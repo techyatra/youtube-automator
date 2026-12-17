@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,3 +44,15 @@ jobs:
             output/_smoke_test.mp4
             output/_smoke_frames/*.png
           retention-days: 7
+      - name: Put the stills on a throwaway branch for quick viewing
+        if: startsWith(github.ref_name, 'claude/')
+        run: |
+          mkdir -p /tmp/stills && cp output/_smoke_frames/*.png /tmp/stills/
+          cd /tmp/stills
+          git init -q -b preview-stills
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "Preview stills for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" preview-stills:claude/preview-stills
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
