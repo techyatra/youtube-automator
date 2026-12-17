@@ -1,9 +1,17 @@
 {
   "niche": "hinglish_dev",
   "channel_name": "Tech Yatra",
+  "formats": {
+    "grid": 3,
+    "spotlight": 2,
+    "explainer": 0
+  },
   "video_length_seconds_target": 50,
   "fps": 30,
-  "resolution": { "width": 1080, "height": 1920 },
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
   "voice": {
     "name": "hi-IN-MadhurNeural",
     "rate": "+8%"
@@ -13,7 +21,7 @@
     "default_language": "hi",
     "contains_synthetic_media": false
   },
-  "publish_mode": "review",
+  "publish_mode": "window",
   "review_window_hours": 12,
   "crosspost": {
     "linkedin": true,

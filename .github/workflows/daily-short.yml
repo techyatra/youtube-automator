@@ -12,6 +12,12 @@ on:
         description: 'Optional topic (leave empty to let the pipeline pick)'
         required: false
         default: ''
+      format:
+        description: 'Format (leave empty to rotate)'
+        type: choice
+        required: false
+        default: ''
+        options: ['', grid, spotlight, explainer]
       dry_run:
         description: 'Dry run: render everything but do not upload or post'
         type: boolean
@@ -61,9 +67,11 @@ jobs:
           SHORT_ARTIFACT_NAME: short-${{ github.run_id }}
           INPUT_TOPIC: ${{ inputs.topic }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_FORMAT: ${{ inputs.format }}
         run: |
           args=(create)
           if [ -n "$INPUT_TOPIC" ]; then args+=(--topic "$INPUT_TOPIC"); fi
+          if [ -n "$INPUT_FORMAT" ]; then args+=(--format "$INPUT_FORMAT"); fi
           if [ "$INPUT_DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           python main.py "${args[@]}"
 
@@ -76,6 +84,7 @@ jobs:
             output/*/final.mp4
             output/*/script.json
             output/*/thumbnails/*.png
+            !output/*/render/**
           retention-days: 14
           if-no-files-found: ignore
 

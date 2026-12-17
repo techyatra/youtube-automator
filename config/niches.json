@@ -20,7 +20,41 @@
       "Developer productivity: Git, VS Code and debugging shortcuts"
     ],
     "cta": "Aise hi practical .NET aur AI tricks ke liye Tech Yatra ko subscribe karo",
-    "hashtags": ["#Shorts", "#TechYatra", "#dotnet", "#csharp", "#coding", "#hindi", "#AI"]
+    "hashtags": [
+      "#Shorts",
+      "#TechYatra",
+      "#dotnet",
+      "#csharp",
+      "#coding",
+      "#hindi",
+      "#AI"
+    ],
+    "format_topic_pools": {
+      "grid": [
+        "LINQ methods visualised (Where, Select, OrderBy, GroupBy, Distinct, Take, Skip, First, Count, Any)",
+        "SQL clauses and joins in motion (WHERE, ORDER BY, GROUP BY, DISTINCT, TOP, all JOIN types)",
+        "Set operations (Union, Intersect, Except) with C# and SQL names",
+        "Git commands every fresher must know (clone, commit, push, pull, fetch, branch, merge, stash)",
+        "HTTP status codes developers meet daily (200, 201, 204, 301, 400, 401, 403, 404, 409, 500, 503)",
+        "HTTP methods and what they do (GET, POST, PUT, PATCH, DELETE)",
+        "Data structures in one screen (Stack, Queue, List, Dictionary, HashSet)",
+        "JavaScript / TypeScript array methods visualised (filter, map, sort, find, some, every, reduce)",
+        "C# keywords and access modifiers at a glance",
+        "Azure services a .NET developer should know, one screen"
+      ],
+      "spotlight": [
+        "Order of execution of a SQL query (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY)",
+        "ASP.NET Core middleware pipeline order",
+        "Angular component lifecycle hooks in order",
+        "5 C# interview questions every fresher gets, one line answers",
+        "Dependency injection lifetimes (Transient, Scoped, Singleton) explained",
+        "Steps to deploy a .NET API to Azure App Service",
+        "Best prompts to make Claude / ChatGPT / Gemini write better code",
+        "Git workflow for a feature branch, step by step",
+        "REST API design rules for beginners",
+        "Debugging steps senior developers follow"
+      ]
+    }
   },
   "dev": {
     "description": "Software development, .NET/C#, and practical AI engineering tips for working developers.",
@@ -43,6 +77,37 @@
       "Career advice for software engineers"
     ],
     "cta": "Follow for more practical dev tips",
-    "hashtags": ["#Shorts", "#dotnet", "#coding", "#AI"]
+    "hashtags": [
+      "#Shorts",
+      "#dotnet",
+      "#coding",
+      "#AI"
+    ],
+    "format_topic_pools": {
+      "grid": [
+        ".NET / C# tips and gotchas",
+        "ASP.NET Core performance and architecture",
+        "AI coding assistants and how to use them well",
+        "LLM / agent engineering concepts explained simply",
+        "Developer productivity and tooling",
+        "System design concepts explained in 45 seconds",
+        "Common bugs and how experienced devs spot them",
+        "Cloud/Azure practical tips for small teams",
+        "Database and SQL tricks",
+        "Career advice for software engineers"
+      ],
+      "spotlight": [
+        ".NET / C# tips and gotchas",
+        "ASP.NET Core performance and architecture",
+        "AI coding assistants and how to use them well",
+        "LLM / agent engineering concepts explained simply",
+        "Developer productivity and tooling",
+        "System design concepts explained in 45 seconds",
+        "Common bugs and how experienced devs spot them",
+        "Cloud/Azure practical tips for small teams",
+        "Database and SQL tricks",
+        "Career advice for software engineers"
+      ]
+    }
   }
 }

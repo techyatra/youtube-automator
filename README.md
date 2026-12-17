@@ -50,6 +50,37 @@ label, and it only goes out if you comment `/approve`.
 The workflows read `config/settings.example.json` (a local `config/settings.json`
 overrides it on your own machine only).
 
+## Video formats
+
+Each day the pipeline picks one of three formats, weighted by `formats` in
+`config/settings.example.json` (default grid 3, spotlight 2, explainer 0), and
+never the same format three days running. Force one with `--format` or the
+workflow's `format` input.
+
+| Format | Looks like | Length | Audio |
+|---|---|---|---|
+| `grid` | Light pastel cheat sheet: big two-line title, 8 to 16 tiles, each tile with a small looping animation (filter, map, sort, join, stack, queue, git branch, request flow and more) and a short Hinglish caption | 12 s | Music bed |
+| `spotlight` | Dark screen with 3 to 5 rows; one row glows at a time (about 3 s each) with its meaning and a line of code | 10 to 16 s | Music bed |
+| `explainer` | The original voiced Shorts: Hindi narration, word-by-word captions, code and comparison cards | 35 to 60 s | Hindi voice |
+
+The grid and spotlight specs are written by Gemini as JSON and drawn by
+`templates/cheatsheet.html`. Any animation name Gemini invents that the
+template does not know becomes a plain badge, so a bad answer never breaks a render.
+
+### Music
+
+`grid` and `spotlight` play a soft generated music bed by default (made in
+Python, no download, no licence question). For nicer music, drop royalty-free
+MP3 or WAV files into `assets/music/` (for example from the YouTube Audio
+Library in YouTube Studio, filtered to "No attribution required"). The pipeline
+then picks one of those instead.
+
+### What stays out of reach for free
+
+Full 3D cinematic clips with characters, and hand-drawn illustrations in every
+tile, need paid image or video generation or a designer. The formats here use
+drawn shapes and motion instead.
+
 ## Setup (one time, about an hour)
 
 Everything below is free. Each platform is optional: if its secrets are
@@ -125,7 +156,8 @@ X/Twitter is left out on purpose: its posting API is paid.
 Every push to a `claude/**` branch that touches the engine or templates runs
 **Preview render**: it renders a built-in Hinglish sample with the real Hindi
 voice, needs no secrets, posts nothing, and saves the MP4 plus still frames
-as the `preview` artifact. Locally: `python scripts/smoke_test.py [--real-voice]`.
+as the `preview` artifact. It also renders sample grid and spotlight cheat sheets.
+Locally: `python scripts/smoke_test.py [--real-voice] [--cheatsheets]`.
 
 ## YouTube API quota
 

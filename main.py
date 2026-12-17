@@ -23,13 +23,15 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from engine import content_safety_check, github_api, script_writer, social  # noqa: E402
+from engine import cheatsheet_writer, content_safety_check, github_api, script_writer, social  # noqa: E402
+from engine.cheatsheet_renderer import render_cheatsheet  # noqa: E402
 from engine import thumbnail_generator, topic_generator, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
 from engine.scene_renderer import render_video  # noqa: E402
@@ -92,7 +94,7 @@ def performance(state: dict, lookback: int) -> dict[str, list[dict]]:
     ]
     if len(scored) < 2:
         return {}
-    keys = ("title", "topic", "pool")
+    keys = ("title", "topic", "pool", "format")
     flat = [{**{k: v.get(k) for k in keys}, **v["stats"]} for v in scored]
     flat.sort(key=lambda v: v.get("views", 0), reverse=True)
     n = max(1, min(3, len(flat) // 2))
@@ -108,6 +110,19 @@ def gh(fn, *args, **kwargs):
     except Exception as exc:  # noqa: BLE001
         print(f"[github] {fn.__name__} failed: {exc}")
         return None
+
+
+def choose_format(state: dict, settings: dict, forced: str | None) -> str:
+    if forced:
+        return forced
+    weights = {k: float(v) for k, v in settings.get("formats", {"explainer": 1}).items() if float(v) > 0}
+    if not weights:
+        return "explainer"
+    last = [v.get("format", "explainer") for v in state["videos"][-2:]]
+    if len(last) == 2 and last[0] == last[1] and len(weights) > 1:
+        weights.pop(last[0], None)  # never the same format three days running
+    names = list(weights)
+    return random.choices(names, weights=[weights[n] for n in names])[0]
 
 
 def review_issue_body(record: dict, script: dict, captions: dict, settings: dict) -> str:
@@ -136,7 +151,7 @@ def review_issue_body(record: dict, script: dict, captions: dict, settings: dict
     elif record["publish_mode"] == "review":
         lines += ["Waiting for you: comment `/approve` to publish, or `/reject` to keep it private."]
     lines += ["", "### Automatic check", f"safe = {safety.get('safe')}: {safety.get('reasoning', '')}"]
-    lines += ["", "### Script"]
+    lines += ["", f"### {'Script' if record.get('format', 'explainer') == 'explainer' else 'On screen'} ({record.get('format', 'explainer')})"]
     for i, scene in enumerate(script["scenes"], 1):
         lines.append(f"{i}. **[{scene['type']}]** {scene['narration']}")
     lines += ["", "### Cross-post captions (posted when the Short goes public)"]
@@ -212,7 +227,9 @@ def cmd_sweep(state: dict, settings: dict) -> None:
     save_state(state)
 
 
-def cmd_create(state: dict, settings: dict, *, dry_run: bool, manual_topic: str | None) -> dict:
+def cmd_create(
+    state: dict, settings: dict, *, dry_run: bool, manual_topic: str | None, forced_format: str | None = None
+) -> dict:
     niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
     channel = settings.get("channel_name", "Tech Yatra")
     mode = settings.get("publish_mode", "window")
@@ -220,51 +237,77 @@ def cmd_create(state: dict, settings: dict, *, dry_run: bool, manual_topic: str 
         cmd_sweep(state, settings)
 
     recent = [v["topic"] for v in state["videos"][-20:]]
+    fmt = choose_format(state, settings, forced_format)
     if manual_topic:
         topic = {"topic": manual_topic, "angle": manual_topic, "pool": "manual"}
     else:
         topic = topic_generator.pick_topic(
             niche_config=niche,
+            format=fmt,
             recent_topics=recent,
             performance=performance(state, int(settings.get("analytics_lookback_videos", 30))),
             channel_name=channel,
         )
-    print(f"[1/8] Topic: {topic['topic']} ({topic['pool']})")
-
-    script = script_writer.write_script(
-        topic=topic["topic"],
-        angle=topic["angle"],
-        niche_config=niche,
-        target_seconds=settings.get("video_length_seconds_target", 50),
-        channel_name=channel,
-    )
-    print(f"[2/8] Script: {len(script['scenes'])} scenes, title={script['title']!r}")
+    print(f"[1/8] Format: {fmt}. Topic: {topic['topic']} ({topic['pool']})")
 
     run_id = now_utc().strftime("%Y%m%d_%H%M%S")
     work_dir = OUTPUT_DIR / run_id
-    (work_dir).mkdir(parents=True, exist_ok=True)
-    (work_dir / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
-    voice = settings["voice"]
-    voice_generator.generate_all_scene_audio(
-        scenes=script["scenes"], voice=voice["name"], rate=voice.get("rate", "+0%"), work_dir=work_dir / "audio"
-    )
-    print(f"[3/8] Voice: {voice['name']}")
+    work_dir.mkdir(parents=True, exist_ok=True)
+    thumbnail = None
 
-    final_mp4 = render_video(
-        scenes=script["scenes"],
-        work_dir=work_dir / "render",
-        out_mp4=work_dir / "final.mp4",
-        fps=settings.get("fps", 30),
-        resolution=(settings["resolution"]["width"], settings["resolution"]["height"]),
-        brand=channel,
-    )
-    print(f"[4/8] Rendered: {final_mp4}")
-
-    thumbs = thumbnail_generator.generate_thumbnails(
-        variant_texts=[script["title"]], out_dir=work_dir / "thumbnails", badge=channel
-    )
-    thumbnail = thumbs[0] if thumbs else None
-    print(f"[5/8] Thumbnail: {thumbnail}")
+    if fmt in ("grid", "spotlight"):
+        spec = cheatsheet_writer.write_cheatsheet(
+            format=fmt, topic=topic["topic"], angle=topic["angle"], niche_config=niche, channel_name=channel
+        )
+        script = {
+            "title": spec["title"],
+            "description": spec["description"],
+            "tags": spec["tags"],
+            "scenes": cheatsheet_writer.as_scenes(spec),
+        }
+        (work_dir / "script.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"[2/8] Cheat sheet: {len(spec.get('tiles') or spec.get('rows'))} items, title={spec['title']!r}")
+        print("[3/8] Voice: none for this format (music bed)")
+        thumbnail = work_dir / "thumbnails" / "poster.png"
+        final_mp4 = render_cheatsheet(
+            spec=spec,
+            work_dir=work_dir / "render",
+            out_mp4=work_dir / "final.mp4",
+            fps=settings.get("fps", 30),
+            seed=len(state["videos"]),
+            poster_png=thumbnail,
+        )
+        print(f"[4/8] Rendered: {final_mp4}")
+        print(f"[5/8] Thumbnail: {thumbnail}")
+    else:
+        script = script_writer.write_script(
+            topic=topic["topic"],
+            angle=topic["angle"],
+            niche_config=niche,
+            target_seconds=settings.get("video_length_seconds_target", 50),
+            channel_name=channel,
+        )
+        print(f"[2/8] Script: {len(script['scenes'])} scenes, title={script['title']!r}")
+        (work_dir / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
+        voice = settings["voice"]
+        voice_generator.generate_all_scene_audio(
+            scenes=script["scenes"], voice=voice["name"], rate=voice.get("rate", "+0%"), work_dir=work_dir / "audio"
+        )
+        print(f"[3/8] Voice: {voice['name']}")
+        final_mp4 = render_video(
+            scenes=script["scenes"],
+            work_dir=work_dir / "render",
+            out_mp4=work_dir / "final.mp4",
+            fps=settings.get("fps", 30),
+            resolution=(settings["resolution"]["width"], settings["resolution"]["height"]),
+            brand=channel,
+        )
+        print(f"[4/8] Rendered: {final_mp4}")
+        thumbs = thumbnail_generator.generate_thumbnails(
+            variant_texts=[script["title"]], out_dir=work_dir / "thumbnails", badge=channel
+        )
+        thumbnail = thumbs[0] if thumbs else None
+        print(f"[5/8] Thumbnail: {thumbnail}")
 
     safety = content_safety_check.check_script_safety(
         title=script["title"], description=script["description"], scenes=script["scenes"]
@@ -298,6 +341,7 @@ def cmd_create(state: dict, settings: dict, *, dry_run: bool, manual_topic: str 
         "run_id": run_id,
         "topic": topic["topic"],
         "pool": topic.get("pool"),
+        "format": fmt,
         "title": script["title"],
         "video_id": video_id,
         "publish_mode": mode if safety["safe"] else "held",
@@ -368,6 +412,7 @@ def main() -> None:
     create = sub.add_parser("create")
     create.add_argument("--dry-run", action="store_true")
     create.add_argument("--topic", default=None)
+    create.add_argument("--format", choices=["grid", "spotlight", "explainer"], default=None)
     sub.add_parser("sweep")
     for name in ("approve", "reject"):
         p = sub.add_parser(name)
@@ -381,7 +426,9 @@ def main() -> None:
     state = load_state()
     command = args.command or "create"
     if command == "create":
-        record = cmd_create(state, settings, dry_run=args.dry_run, manual_topic=args.topic)
+        record = cmd_create(
+            state, settings, dry_run=args.dry_run, manual_topic=args.topic, forced_format=getattr(args, "format", None)
+        )
         print(json.dumps({k: v for k, v in record.items() if k != "captions"}, indent=2, ensure_ascii=False))
     elif command == "sweep":
         cmd_sweep(state, settings)

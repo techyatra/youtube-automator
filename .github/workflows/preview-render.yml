@@ -10,6 +10,7 @@ on:
       - 'engine/**'
       - 'templates/**'
       - 'scripts/smoke_test.py'
+      - 'scripts/sample_cheatsheets.py'
       - 'requirements.txt'
       - '.github/workflows/preview-render.yml'
   workflow_dispatch:
@@ -33,15 +34,20 @@ jobs:
           pip install -r requirements.txt
           playwright install --with-deps chromium
       - name: Render the sample with the real Hindi voice
-        run: python scripts/smoke_test.py --real-voice
-      - name: Check the video
+        run: python scripts/smoke_test.py --real-voice --cheatsheets
+      - name: Check the videos
         run: |
-          ffprobe -v error -show_entries stream=codec_type,width,height,duration -of compact output/_smoke_test.mp4
+          for f in output/_smoke_test.mp4 output/_grid.mp4 output/_grid2.mp4 output/_spotlight.mp4; do
+            echo "$f"; ffprobe -v error -show_entries stream=codec_type,width,height,duration -of compact "$f"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: preview
           path: |
             output/_smoke_test.mp4
+            output/_grid.mp4
+            output/_grid2.mp4
+            output/_spotlight.mp4
             output/_smoke_frames/*.png
           retention-days: 7
       - name: Put the stills on a throwaway branch for quick viewing

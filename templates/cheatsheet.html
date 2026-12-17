@@ -1,0 +1,354 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<!--
+  "Visual cheat sheet" formats, rendered frame by frame like scene.html.
+  - grid:      one screen, a title and 6-16 labelled tiles, each tile a small
+               looping animation of the concept (LINQ Where, SQL JOIN, git push...)
+  - spotlight: 3-5 rows; one row at a time lights up with a coloured glow
+               while the rest stay dim.
+  Python calls setSpec(spec) once and renderFrame(t) for every frame.
+  CSS animations are paused and seeked to t, so frames are deterministic.
+-->
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; }
+  body {
+    font-family: "Inter", "Noto Sans", "Noto Sans Devanagari", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "JetBrains Mono", "Noto Sans Mono", "DejaVu Sans Mono", Consolas, monospace; }
+
+  /* ---------- grid (light, pastel) ---------- */
+  body.grid { background: #f6f1e7; color: #1f2a44; }
+  body.grid #stage { position: relative; width: 1080px; height: 1920px;
+    background: radial-gradient(circle at 50% 35%, #fbf8f1 0%, #f3ecdf 75%); }
+  .head { position: absolute; top: 150px; left: 48px; right: 48px; text-align: center; }
+  .t1 { font-size: 78px; font-weight: 900; letter-spacing: -1px; line-height: 1.02; color: #26355d; }
+  .t2 { font-size: 78px; font-weight: 900; letter-spacing: -1px; line-height: 1.02; color: #d9822b; }
+  .sub { font-size: 32px; font-weight: 500; color: #5b6478; margin-top: 18px; }
+  #grid { position: absolute; left: 48px; right: 48px; display: grid; gap: 18px; }
+  .tile { display: flex; flex-direction: column; align-items: center; }
+  .tile .art { width: 100%; border-radius: 26px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(60, 50, 30, 0.10); }
+  .tile .art svg { width: 100%; height: 100%; }
+  .tile .lbl { margin-top: -22px; padding: 6px 18px; border-radius: 999px; font-weight: 800; font-size: 25px;
+    letter-spacing: 0.5px; color: #1f2a44; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+  .tile .cap { margin-top: 8px; font-size: 21px; font-weight: 600; color: #5b6478; text-align: center;
+    line-height: 1.2; max-width: 100%; }
+  .foot { position: absolute; left: 0; right: 0; text-align: center; }
+  .brand { font-size: 36px; font-weight: 900; color: #26355d; letter-spacing: 1px; }
+  .brand b { color: #d9822b; }
+  .cta { font-size: 25px; color: #6b7280; margin-top: 6px; font-weight: 600; }
+
+  /* ---------- spotlight (dark, neon) ---------- */
+  body.spotlight { background: #0b0d12; color: #f3f4f6; }
+  body.spotlight #stage { position: relative; width: 1080px; height: 1920px;
+    background: radial-gradient(circle at 50% 20%, #171b26 0%, #0b0d12 70%); }
+  body.spotlight .t1 { color: #f3f4f6; }
+  body.spotlight .t2 { color: #facc15; }
+  body.spotlight .sub { color: #9ca3af; }
+  body.spotlight .brand { color: #f3f4f6; }
+  body.spotlight .cta { color: #9ca3af; }
+  #rows { position: absolute; left: 44px; right: 44px; display: flex; flex-direction: column; gap: 16px; }
+  .row { display: flex; gap: 22px; align-items: center; border-radius: 26px; padding: 16px 22px;
+    background: #141824; border: 3px solid #232838; opacity: 0.26; }
+  .row.on { opacity: 1; border-color: var(--c); background: #161c2b;
+    box-shadow: 0 0 0 2px var(--c), 0 0 46px color-mix(in srgb, var(--c) 55%, transparent); }
+  .row .pic { flex: 0 0 250px; height: 170px; border-radius: 18px; background: #0f121b;
+    display: flex; align-items: center; justify-content: center; }
+  .row .pic svg { width: 100%; height: 100%; }
+  .row .txt { flex: 1; min-width: 0; }
+  .row .name { font-size: 42px; font-weight: 900; color: var(--c); }
+  .row .mean { font-size: 27px; font-weight: 600; color: #e5e7eb; margin-top: 4px; line-height: 1.25; }
+  .row .code { margin-top: 10px; font-size: 23px; color: #a7f3d0; background: #0b0e15; border-radius: 12px;
+    padding: 8px 14px; white-space: pre; overflow: hidden; }
+  .row .badge { position: absolute; }
+
+  /* ---------- animation primitives ---------- */
+  .a { animation-duration: var(--p, 3s); animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out; animation-fill-mode: both;
+    animation-delay: var(--d, 0s); transform-box: fill-box; transform-origin: center; }
+  .mv   { animation-name: mv; }
+  .fo   { animation-name: fo; }
+  .mvfo { animation-name: mvfo; }
+  .pop  { animation-name: pop; }
+  .hl   { animation-name: hl; }
+  .shape{ animation-name: shape; }
+  .appear { animation-name: appear; }
+  .pulse { animation-name: pulse; }
+  .dropin { animation-name: dropin; }
+  .slidein { animation-name: slidein; }
+  .spin { animation-name: spin; animation-timing-function: linear; }
+  @keyframes mv { 0%,12% { transform: translate(0,0); } 40%,78% { transform: translate(var(--dx,0px), var(--dy,0px)); } 95%,100% { transform: translate(0,0); } }
+  @keyframes fo { 0%,12% { opacity: 1; } 40%,78% { opacity: .12; } 95%,100% { opacity: 1; } }
+  @keyframes mvfo { 0%,12% { transform: translate(0,0); opacity: 1; } 40%,78% { transform: translate(var(--dx,0px), var(--dy,0px)); opacity: 0.1; } 95%,100% { transform: translate(0,0); opacity: 1; } }
+  @keyframes pop { 0%,12% { transform: scale(1); } 40%,78% { transform: scale(var(--s,1.35)); } 95%,100% { transform: scale(1); } }
+  @keyframes hl { 0%,12% { stroke-width: 0; } 40%,78% { stroke-width: 6px; } 95%,100% { stroke-width: 0; } }
+  @keyframes shape { 0%,12% { rx: 13px; ry: 13px; fill: var(--c1); } 40%,78% { rx: 3px; ry: 3px; fill: var(--c2); } 95%,100% { rx: 13px; ry: 13px; fill: var(--c1); } }
+  @keyframes appear { 0%,35% { opacity: 0; transform: scale(.4); } 50%,82% { opacity: 1; transform: scale(1); } 96%,100% { opacity: 0; transform: scale(1); } }
+  @keyframes pulse { 0%,100% { opacity: .25; } 50% { opacity: .95; } }
+  @keyframes dropin { 0%,10% { transform: translateY(-80px); opacity: 0; } 22% { opacity: 1; } 45%,84% { transform: translateY(0); opacity: 1; } 97%,100% { transform: translateY(0); opacity: 0; } }
+  @keyframes slidein { 0%,10% { transform: translate(var(--dx,60px), 0); opacity: 0; } 22% { opacity: 1; } 45%,84% { transform: translate(0,0); opacity: 1; } 97%,100% { transform: translate(0,0); opacity: 0; } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+</head>
+<body class="grid">
+<div id="stage"></div>
+<script>
+const COLORS = ["#3b82f6", "#ef4444", "#22c55e", "#f59e0b", "#a855f7", "#06b6d4"];
+const PASTEL = ["#dbeafe", "#fde2e2", "#dcfce7", "#fef3c7", "#ede9fe", "#cffafe"];
+const PILL   = ["#bfdbfe", "#fecaca", "#bbf7d0", "#fde68a", "#ddd6fe", "#a5f3fc"];
+const NEON   = ["#22c55e", "#06b6d4", "#a855f7", "#f97316", "#eab308", "#ec4899"];
+let SPEC = null;
+let UID = 0;
+
+function esc(s) {
+  return String(s == null ? "" : s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+// A "ball" is a rect with full rounding so the map primitive can morph it into a square.
+function ball(x, y, c, cls = "", style = "", r = 13) {
+  return `<rect class="a ${cls}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" rx="${r}" ry="${r}"
+    fill="${c}" stroke="#111827" stroke-opacity=".85" stroke-width="0" style="--c1:${c};${style}"/>`;
+}
+function txt(x, y, s, size = 16, fill = "#1f2a44", extra = "") {
+  return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${size}"
+    font-weight="800" fill="${fill}" class="mono" ${extra}>${esc(s)}</text>`;
+}
+const XS = [30, 70, 110, 150, 190];
+
+const PRIMS = {
+  // Items that don't match fall away: LINQ Where, SQL WHERE, Array.filter
+  filter(p, ink) {
+    const cols = [COLORS[0], COLORS[1], COLORS[0], COLORS[1], COLORS[0]];
+    return `<line x1="12" y1="100" x2="208" y2="100" stroke="${ink}" stroke-opacity=".25" stroke-width="3" stroke-dasharray="6 6"/>` +
+      XS.map((x, i) => ball(x, 70, cols[i], i % 2 ? "mvfo" : "", i % 2 ? "--dy:46px" : "")).join("");
+  },
+  // Every item is transformed: LINQ Select, Array.map
+  map(p) { return XS.map((x) => ball(x, 75, COLORS[0], "shape", `--c2:${COLORS[2]}`)).join(""); },
+  // Items line up by size: OrderBy, ORDER BY, sort()
+  sort(p) {
+    const rs = [9, 16, 6, 12, 19];
+    const order = [...rs].sort((a, b) => a - b);
+    return rs.map((r, i) => ball(XS[i], 75, COLORS[3], "mv", `--dx:${XS[order.indexOf(r)] - XS[i]}px`, r)).join("");
+  },
+  // Same-coloured items cluster: GroupBy, GROUP BY
+  group(p) {
+    const xs = [22, 57, 92, 127, 162, 197];
+    const cs = [0, 3, 0, 2, 3, 2];
+    const seen = {};
+    return xs.map((x, i) => {
+      const k = cs[i]; const n = (seen[k] = (seen[k] || 0) + 1) - 1;
+      const tx = 45 + [0, 0, 130, 65][k] * 1; const ty = n === 0 ? 50 : 98;
+      return ball(x, 75, COLORS[k], "mv", `--dx:${tx - x}px;--dy:${ty - 75}px`, 12);
+    }).join("");
+  },
+  // Duplicates disappear: Distinct, SELECT DISTINCT, Set
+  distinct(p) {
+    const cs = [0, 3, 0, 2, 3];
+    return XS.map((x, i) => ball(x, 75, COLORS[cs[i]], i === 2 || i === 4 ? "mvfo" : "", "--dy:-40px")).join("");
+  },
+  // First n stay: Take, TOP, LIMIT
+  take(p) {
+    const n = Math.max(1, Math.min(4, +p.n || 2));
+    return XS.map((x, i) => ball(x, 75, COLORS[4], i < n ? "pop" : "fo", "--s:1.3")).join("") + txt(110, 128, `${n}`, 18, COLORS[4]);
+  },
+  // First n are skipped: Skip, OFFSET
+  skip(p) {
+    const n = Math.max(1, Math.min(4, +p.n || 2));
+    return XS.map((x, i) => ball(x, 75, COLORS[5], i < n ? "mvfo" : "pop", i < n ? "--dy:42px" : "--s:1.25")).join("");
+  },
+  // Only the first item: First, FirstOrDefault, find()
+  first(p) { return XS.map((x, i) => ball(x, 75, COLORS[2], i === 0 ? "pop" : "fo", "--s:1.6")).join(""); },
+  // Items collapse into one number: Count, Sum, Max, aggregate
+  count(p) {
+    return XS.map((x) => ball(x, 70, COLORS[0], "mvfo", `--dx:${110 - x}px`)).join("") +
+      `<g class="a appear">${txt(110, 72, p.text || "5", 40, COLORS[0])}</g>`;
+  },
+  // Items are checked one by one, then a verdict: Any, All, Contains, validation
+  check(p) {
+    return XS.map((x, i) => ball(x, 62, COLORS[2], "pop", `--s:1.3;animation-delay:calc(var(--d,0s) + ${i * 0.12}s)`)).join("") +
+      `<g class="a appear">${txt(110, 118, p.text || "true", 26, COLORS[2])}</g>`;
+  },
+  // Two sets: SQL joins, set operations (Union, Intersect, Except)
+  join(p, ink) {
+    const id = `j${UID++}`; const v = (p.variant || "inner").toLowerCase();
+    const A = `<circle cx="82" cy="72" r="48"/>`, B = `<circle cx="138" cy="72" r="48"/>`;
+    let fill = "";
+    const region = (inner) => `<g class="a pulse" fill="${COLORS[0]}">${inner}</g>`;
+    const defs = `<defs>
+      <clipPath id="${id}cb"><circle cx="138" cy="72" r="48"/></clipPath>
+      <mask id="${id}ma"><rect width="220" height="150" fill="#fff"/><circle cx="138" cy="72" r="48" fill="#000"/></mask>
+      <mask id="${id}mb"><rect width="220" height="150" fill="#fff"/><circle cx="82" cy="72" r="48" fill="#000"/></mask></defs>`;
+    if (v === "inner" || v === "intersect") fill = region(`<g clip-path="url(#${id}cb)">${A}</g>`);
+    else if (v === "left") fill = region(A);
+    else if (v === "right") fill = region(B);
+    else if (v === "full" || v === "union") fill = region(A + B);
+    else if (v === "left_only" || v === "except") fill = region(`<g mask="url(#${id}ma)">${A}</g>`);
+    else if (v === "right_only") fill = region(`<g mask="url(#${id}mb)">${B}</g>`);
+    else if (v === "symmetric") fill = region(`<g mask="url(#${id}ma)">${A}</g><g mask="url(#${id}mb)">${B}</g>`);
+    else fill = region(`<g clip-path="url(#${id}cb)">${A}</g>`);
+    return defs + fill +
+      `<g fill="none" stroke="${ink}" stroke-width="3">${A}${B}</g>` +
+      txt(56, 72, "A", 20, ink) + txt(164, 72, "B", 20, ink);
+  },
+  // LIFO: Stack push/pop/peek, call stack, undo
+  stack(p, ink) {
+    const v = (p.variant || "push").toLowerCase();
+    const box = (y, c, cls = "", st = "") => `<rect class="a ${cls}" x="76" y="${y}" width="68" height="22" rx="5" fill="${c}" style="${st}" stroke="#111827" stroke-width="0"/>`;
+    let s = `<path d="M70 22 V136 H150 V22" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>` +
+      box(110, COLORS[0]) + box(85, COLORS[2]);
+    if (v === "pop") s += box(60, COLORS[3], "mvfo", "--dy:-52px;--dx:58px");
+    else if (v === "peek") s += box(60, COLORS[3], "hl");
+    else s += box(60, COLORS[3], "dropin");
+    return s;
+  },
+  // FIFO: Queue enqueue/dequeue, message queues, BFS
+  queue(p, ink) {
+    const v = (p.variant || "enqueue").toLowerCase();
+    const box = (x, c, cls = "", st = "") => `<rect class="a ${cls}" x="${x}" y="58" width="30" height="34" rx="6" fill="${c}" style="${st}"/>`;
+    let s = `<path d="M22 52 H198 M22 98 H198" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>` +
+      txt(22, 124, "OUT", 12, ink) + txt(198, 124, "IN", 12, ink);
+    if (v === "dequeue") s += box(40, COLORS[1], "mvfo", "--dx:-50px") + box(80, COLORS[0]) + box(120, COLORS[2]);
+    else s += box(40, COLORS[1]) + box(80, COLORS[0]) + box(120, COLORS[2], "slidein", "--dx:70px");
+    return s;
+  },
+  // Data moving between two places: git push/pull, HTTP request/response, API call, deploy
+  flow(p, ink) {
+    const id = `f${UID++}`; const v = (p.variant || "one_way").toLowerCase();
+    const node = (x, label) => `<rect x="${x}" y="50" width="76" height="50" rx="12" fill="#ffffff" stroke="${ink}" stroke-width="3"/>` +
+      txt(x + 38, 75, String(label || "").slice(0, 8), 14, ink);
+    let s = node(4, p.from || "A") + node(140, p.to || "B") +
+      `<path id="${id}a" d="M82 ${v === "round_trip" ? 64 : 75} H138" stroke="${ink}" stroke-width="3" stroke-dasharray="5 5" fill="none"/>` +
+      `<circle class="mover" data-path="${id}a" data-phase="0" r="8" fill="${COLORS[2]}"/>`;
+    if (v === "round_trip")
+      s += `<path id="${id}b" d="M138 88 H82" stroke="${ink}" stroke-width="3" stroke-dasharray="5 5" fill="none"/>` +
+        `<circle class="mover" data-path="${id}b" data-phase="0.5" r="8" fill="${COLORS[3]}"/>`;
+    return s;
+  },
+  // Git history: branch or merge
+  git(p, ink) {
+    const id = `g${UID++}`; const v = (p.variant || "branch").toLowerCase();
+    let s = `<path d="M14 102 H206" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>` +
+      [40, 100, 160].map((x) => `<circle cx="${x}" cy="102" r="9" fill="${COLORS[0]}" stroke="#fff" stroke-width="3"/>`).join("");
+    const path = v === "merge" ? "M14 46 H96 C120 46 126 102 150 102" : "M70 102 C94 102 100 46 124 46 H206";
+    s += `<path id="${id}" d="${path}" stroke="${COLORS[3]}" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+      `<circle class="mover" data-path="${id}" data-phase="0" r="9" fill="${COLORS[3]}" stroke="#fff" stroke-width="3"/>`;
+    return s;
+  },
+  // Repetition: loops, retries, polling, event loop
+  loop(p, ink) {
+    return `<g class="a spin" style="--p:2s"><path d="M110 28 A47 47 0 1 1 63 75" fill="none" stroke="${COLORS[4]}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M52 66 L63 80 L74 66" fill="none" stroke="${COLORS[4]}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>` +
+      txt(110, 77, p.text || "for", 20, ink);
+  },
+  // Layers appearing one by one: architecture tiers, lifecycle steps, call chain
+  layers(p, ink) {
+    const items = (p.items || ["UI", "API", "DB"]).slice(0, 4);
+    const h = 26, gap = 6, top = 75 - (items.length * (h + gap) - gap) / 2;
+    return items.map((it, i) => {
+      const y = top + i * (h + gap);
+      return `<g class="a dropin" style="animation-delay:calc(var(--d,0s) + ${i * 0.18}s)">
+        <rect x="34" y="${y}" width="152" height="${h}" rx="7" fill="${COLORS[i % COLORS.length]}"/>
+        ${txt(110, y + h / 2 + 1, String(it).slice(0, 12), 14, "#ffffff")}</g>`;
+    }).join("");
+  },
+  // Anything else: a keyword, command or status code, gently pulsing
+  badge(p, ink) {
+    const t = String(p.text || "?").slice(0, 14);
+    const size = t.length <= 4 ? 44 : t.length <= 7 ? 32 : t.length <= 10 ? 24 : 19;
+    return `<g class="a pop" style="--s:1.08"><rect x="18" y="38" width="184" height="74" rx="16" fill="#ffffff" stroke="${p.color || COLORS[0]}" stroke-width="4"/>
+      ${txt(110, 76, t, size, p.color || COLORS[0])}</g>`;
+  },
+};
+
+function art(anim, params, ink) {
+  const fn = PRIMS[anim] || PRIMS.badge;
+  return `<svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">${fn(params || {}, ink)}</svg>`;
+}
+
+function head(spec, top) {
+  return `<div class="head" style="top:${top}px"><div class="t1">${esc(spec.title_top)}</div>
+    <div class="t2">${esc(spec.title_bottom || "")}</div><div class="sub">${esc(spec.subtitle || "")}</div></div>`;
+}
+function foot(spec, top) {
+  const brand = esc(spec.brand || "Tech Yatra").replace(/ (\S+)$/, " <b>$1</b>");
+  return `<div class="foot" style="top:${top}px"><div class="brand">${brand}</div><div class="cta">${esc(spec.cta || "")}</div></div>`;
+}
+
+function buildGrid(spec) {
+  const tiles = spec.tiles || [];
+  const n = tiles.length;
+  const cols = n <= 4 ? 2 : n <= 9 ? 3 : 4;
+  const rows = Math.ceil(n / cols);
+  const width = (984 - 18 * (cols - 1)) / cols;
+  const artH = Math.min(width * 0.68, (1050 / rows) - 92);
+  const html = tiles.map((t, i) => {
+    const k = i % PASTEL.length;
+    return `<div class="tile" style="--d:${-(i * 0.37) % 3}s">
+      <div class="art" style="background:${PASTEL[k]};height:${artH}px">${art(t.anim, t.params, "#26355d")}</div>
+      <div class="lbl" style="background:${PILL[k]};font-size:${width < 250 ? 23 : 28}px">${esc(t.label)}</div>
+      ${t.caption ? `<div class="cap">${esc(t.caption)}</div>` : ""}</div>`;
+  }).join("");
+  const stage = document.getElementById("stage");
+  stage.innerHTML = head(spec, 150) +
+    `<div id="grid" style="top:440px;grid-template-columns:repeat(${cols}, 1fr)">${html}</div>`;
+  const gridBottom = document.getElementById("grid").getBoundingClientRect().bottom;
+  stage.insertAdjacentHTML("beforeend", foot(spec, Math.max(gridBottom + 36, 1480)));
+}
+
+function buildSpotlight(spec) {
+  const rows = spec.rows || [];
+  const html = rows.map((r, i) => {
+    const c = NEON[i % NEON.length];
+    return `<div class="row" style="--c:${c}">
+      ${r.anim ? `<div class="pic">${art(r.anim, r.params, "#e5e7eb")}</div>` : ""}
+      <div class="txt"><div class="name">${esc(r.label)}</div><div class="mean">${esc(r.meaning || "")}</div>
+      ${r.code ? `<div class="code mono">${esc(r.code)}</div>` : ""}</div></div>`;
+  }).join("");
+  const stage = document.getElementById("stage");
+  stage.innerHTML = head(spec, 140) + `<div id="rows" style="top:400px">${html}</div>`;
+  const bottom = document.getElementById("rows").getBoundingClientRect().bottom;
+  stage.insertAdjacentHTML("beforeend", foot(spec, Math.max(bottom + 30, 1500)));
+}
+
+function setSpec(spec) {
+  SPEC = spec; UID = 0;
+  document.body.className = spec.format === "spotlight" ? "spotlight" : "grid";
+  if (spec.format === "spotlight") buildSpotlight(spec); else buildGrid(spec);
+  document.getAnimations().forEach((a) => a.pause());
+  window.__movers = [...document.querySelectorAll(".mover")].map((el) => {
+    const path = document.getElementById(el.dataset.path);
+    return { el, path, len: path.getTotalLength(), phase: +el.dataset.phase || 0 };
+  });
+  renderFrame(0);
+}
+
+function renderFrame(t) {
+  if (!SPEC) return;
+  const period = 3;
+  document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t * 1000; });
+  for (const m of window.__movers || []) {
+    const tile = m.el.closest(".tile");
+    const delay = tile ? parseFloat(getComputedStyle(tile).getPropertyValue("--d")) || 0 : 0;
+    const p = ((((t - delay) / period) + m.phase) % 1 + 1) % 1;
+    const u = Math.min(1, Math.max(0, (p - 0.1) / 0.65));
+    const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    const pt = m.path.getPointAtLength(e * m.len);
+    m.el.setAttribute("cx", pt.x); m.el.setAttribute("cy", pt.y);
+    m.el.setAttribute("opacity", p < 0.06 || p > 0.9 ? 0 : 1);
+  }
+  if (SPEC.format === "spotlight") {
+    const rows = [...document.querySelectorAll(".row")];
+    const per = SPEC.seconds_per_row || 3;
+    const idx = Math.min(rows.length - 1, Math.floor(t / per));
+    rows.forEach((r, i) => r.classList.toggle("on", i === idx));
+  }
+}
+window.setSpec = setSpec;
+window.renderFrame = renderFrame;
+</script>
+</body>
+</html>

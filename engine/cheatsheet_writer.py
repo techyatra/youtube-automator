@@ -1,0 +1,170 @@
+"""Gemini writes a cheat-sheet spec: a one-screen animated grid, or a
+spotlight list that lights up one row at a time. The animations come from a
+fixed library in templates/cheatsheet.html, so Gemini only picks which
+animation fits each item; it never writes drawing code."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from engine import gemini_client
+
+ANIMATIONS = """
+- filter: items that don't match fall away (LINQ Where, SQL WHERE, filter())
+- map: every item changes shape and colour (Select, map(), projection)
+- sort: items line up smallest to largest (OrderBy, ORDER BY, sort())
+- group: same-coloured items cluster together (GroupBy, GROUP BY)
+- distinct: duplicate items disappear (Distinct, SELECT DISTINCT, HashSet)
+- take: the first n items stay (Take, TOP, LIMIT). params: {"n": 1-4}
+- skip: the first n items are dropped (Skip, OFFSET). params: {"n": 1-4}
+- first: only the first item is picked (First, FirstOrDefault, find())
+- count: items collapse into one number (Count, Sum, Max, Min, Average). params: {"text": "the result, e.g. 5 or MAX"}
+- check: items are checked one by one, then a verdict (Any, All, Contains, validation). params: {"text": "true or false"}
+- join: two overlapping circles A and B with one region lit. params: {"variant": "inner|left|right|full|left_only|right_only|symmetric"}
+  (SQL INNER/LEFT/RIGHT/FULL JOIN, Union=full, Intersect=inner, Except=left_only)
+- stack: last in, first out. params: {"variant": "push|pop|peek"}
+- queue: first in, first out. params: {"variant": "enqueue|dequeue"}
+- flow: something moves between two boxes. params: {"from": "<=8 chars", "to": "<=8 chars", "variant": "one_way|round_trip"}
+  (git push: Local->GitHub, git pull: GitHub->Local, HTTP request/response: round_trip, deploy, API call)
+- git: commit history. params: {"variant": "branch|merge"}
+- loop: a spinning arrow (for, while, retry, polling, event loop). params: {"text": "<=5 chars"}
+- layers: 2-4 stacked bars appear one by one (architecture tiers, lifecycle order, middleware). params: {"items": ["<=12 chars", ...]}
+- badge: a keyword, command or code shown big (anything the others don't fit: status codes, keywords). params: {"text": "<=14 chars"}
+"""
+
+VALID = {
+    "filter", "map", "sort", "group", "distinct", "take", "skip", "first", "count", "check",
+    "join", "stack", "queue", "flow", "git", "loop", "layers", "badge",
+}
+
+GRID_PROMPT = """You design a one-screen animated "visual cheat sheet" YouTube Short for
+"{channel}" ({audience}). The whole topic fits on one screen: a bold two-line
+title and a grid of labelled tiles. Each tile shows ONE item with a tiny looping
+animation picked from a fixed library. Viewers pause, screenshot and save it.
+
+Topic: {topic}
+Angle: {angle}
+
+Rules:
+- {min_tiles} to {max_tiles} tiles. Each tile is one concrete item of the topic
+  (for "LINQ methods": Where, Select, OrderBy...). Same kind of thing in every tile.
+- label: the exact technical name, <= 13 characters, in English (e.g. "WHERE", "git push", "404").
+- caption: what it does, in simple Hinglish (Roman script), <= 22 characters
+  (e.g. "sirf matching rows", "local se GitHub").
+- anim + params: pick the animation that shows what the item DOES. Every
+  pairing must be technically correct. Use "badge" when nothing else fits.
+  Available animations:
+{animations}
+- title_top: 1-3 words in English, the subject (e.g. "SQL JOINS").
+- title_bottom: 1-3 words, the hook (e.g. "IN MOTION", "CHEAT SHEET", "1 SCREEN MEIN").
+- subtitle: one short Hinglish line (<= 40 characters).
+- cta: a short Hinglish save prompt (<= 45 characters), e.g. "Save karo, interview se pehle kaam aayega".
+- title: YouTube title in Hinglish/English, <= 70 characters.
+- description: 2 Hinglish sentences, a blank line, then these hashtags: {hashtags}
+
+Respond with ONLY a JSON object, no markdown fences:
+{{"title": "...", "description": "...", "tags": ["6-10 tags"],
+  "title_top": "...", "title_bottom": "...", "subtitle": "...", "cta": "...",
+  "tiles": [{{"label": "...", "caption": "...", "anim": "...", "params": {{}}}}]}}
+"""
+
+SPOTLIGHT_PROMPT = """You design a "spotlight" YouTube Short for "{channel}" ({audience}).
+The screen shows a title and 3-5 rows. One row at a time lights up with a
+coloured glow (about 3 seconds each) while the others stay dim, like a
+countdown or a step-by-step list. Viewers save it to revise later.
+
+Topic: {topic}
+Angle: {angle}
+
+Rules:
+- 3 to 5 rows, in a meaningful order (steps in order, or easiest to hardest).
+- label: the technical name, <= 18 characters, English.
+- meaning: what it means or when to use it, simple Hinglish (Roman script), <= 55 characters.
+- code: OPTIONAL tiny example, 1-2 lines, <= 30 characters per line, must be correct.
+- anim + params: OPTIONAL small animation on the left of the row, from this library
+  (leave both out if nothing fits well):
+{animations}
+- title_top (1-3 words, English subject), title_bottom (1-3 word hook),
+  subtitle (<= 40 chars Hinglish), cta (<= 45 chars Hinglish save prompt).
+- title: YouTube title in Hinglish/English, <= 70 characters.
+- description: 2 Hinglish sentences, a blank line, then these hashtags: {hashtags}
+
+Respond with ONLY a JSON object, no markdown fences:
+{{"title": "...", "description": "...", "tags": ["6-10 tags"],
+  "title_top": "...", "title_bottom": "...", "subtitle": "...", "cta": "...",
+  "rows": [{{"label": "...", "meaning": "...", "code": "...", "anim": "...", "params": {{}}}}]}}
+"""
+
+
+def _clean_item(item: dict) -> dict:
+    anim = str(item.get("anim") or "").strip().lower()
+    params = item.get("params") if isinstance(item.get("params"), dict) else {}
+    if anim and anim not in VALID:
+        params = {"text": str(item.get("label", "?"))[:14]}
+        anim = "badge"
+    item["anim"] = anim or None
+    item["params"] = params
+    return item
+
+
+def write_cheatsheet(
+    *,
+    format: str,
+    topic: str,
+    angle: str,
+    niche_config: dict[str, Any],
+    channel_name: str = "Tech Yatra",
+    api_key: str | None = None,
+) -> dict[str, Any]:
+    common = dict(
+        channel=channel_name,
+        audience=niche_config["audience"],
+        topic=topic,
+        angle=angle,
+        animations=ANIMATIONS,
+        hashtags=" ".join(niche_config.get("hashtags", ["#Shorts"])),
+    )
+    if format == "spotlight":
+        spec = gemini_client.generate_json(
+            SPOTLIGHT_PROMPT.format(**common),
+            required_fields=("title", "description", "tags", "title_top", "rows"),
+            api_key=api_key,
+        )
+        spec["rows"] = [_clean_item(r) for r in spec["rows"][:5]]
+        if len(spec["rows"]) < 3:
+            raise ValueError("Gemini returned fewer than 3 spotlight rows")
+        spec["seconds_per_row"] = 3
+    else:
+        spec = gemini_client.generate_json(
+            GRID_PROMPT.format(min_tiles=8, max_tiles=16, **common),
+            required_fields=("title", "description", "tags", "title_top", "tiles"),
+            api_key=api_key,
+        )
+        tiles = [_clean_item(t) for t in spec["tiles"][:16]]
+        for t in tiles:
+            t["anim"] = t["anim"] or "badge"
+            if t["anim"] == "badge" and not t["params"].get("text"):
+                t["params"]["text"] = str(t.get("label", "?"))[:14]
+        if len(tiles) < 4:
+            raise ValueError("Gemini returned fewer than 4 grid tiles")
+        spec["tiles"] = tiles
+        spec["seconds"] = 12
+    spec["format"] = format
+    spec["brand"] = channel_name
+    if "#shorts" not in spec["description"].lower():
+        spec["description"] = spec["description"].rstrip() + "\n\n#Shorts"
+    return spec
+
+
+def as_scenes(spec: dict) -> list[dict]:
+    """A narration-like view of the spec, so the safety check and the social
+    caption writer can read it the same way as a narrated script."""
+    items = spec.get("tiles") or spec.get("rows") or []
+    scenes = [{"type": "title", "narration": f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}: {spec.get('subtitle', '')}", "visual": {}}]
+    for it in items:
+        text = " - ".join(x for x in (it.get("label"), it.get("caption") or it.get("meaning")) if x)
+        visual = {"anim": it.get("anim"), "params": it.get("params")}
+        if it.get("code"):
+            visual["code"] = it["code"]
+        scenes.append({"type": "item", "narration": text, "visual": visual})
+    return scenes

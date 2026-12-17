@@ -14,10 +14,7 @@ Channel: {description}
 Audience: {audience}
 Tone: {tone}
 
-Pick ONE specific, narrow topic for the next 45-60 second Short. Favor topics
-that are concrete and useful today (a trick, an interview question, a common
-mistake, a before/after, an AI prompt that saves time), not vague ("intro to X").
-The viewer should be able to try or say the thing right after watching.
+This Short's format: {format_rule}
 
 Do NOT repeat any of these already-covered topics:
 {recent_topics}
@@ -34,7 +31,7 @@ pool name itself):
 
 Respond with ONLY a JSON object, no markdown fences, no commentary:
 {{
-  "topic": "a specific, narrow topic in <= 12 words, in English",
+  "topic": "a specific topic in <= 12 words, in English",
   "angle": "the specific hook for this video in one sentence, in English",
   "pool": "which topic pool this came from"
 }}
@@ -48,28 +45,51 @@ def _performance_summary(performance: dict[str, list[dict]] | None) -> str:
     for label in ("top", "bottom"):
         for v in performance.get(label, []):
             lines.append(
-                f"- [{label}] {v.get('title')!r} (topic: {v.get('topic')}, pool: {v.get('pool')}) "
+                f"- [{label}] {v.get('title')!r} (format: {v.get('format', 'explainer')}, topic: {v.get('topic')}) "
                 f"views={v.get('views', 0)} likes={v.get('likes', 0)} comments={v.get('comments', 0)}"
             )
     return "\n".join(lines)
 
 
+FORMAT_RULES = {
+    "explainer": (
+        "a 45-60 second narrated explainer. Pick ONE specific, narrow topic that is "
+        "concrete and useful today (a trick, an interview question, a common mistake, "
+        "a before/after, an AI prompt that saves time), not vague ('intro to X')."
+    ),
+    "grid": (
+        "a one-screen animated cheat sheet: a title plus 8-16 labelled tiles, each "
+        "tile one item of the same kind (e.g. 'SQL JOIN types', 'LINQ methods', "
+        "'HTTP status codes'). Pick a topic that naturally IS a set of 8-16 items "
+        "a viewer would screenshot and save."
+    ),
+    "spotlight": (
+        "a list of 3-5 rows that light up one at a time. Pick a topic that is an "
+        "ordered sequence or a short ranked list (steps, order of execution, "
+        "lifecycle, top 5 interview questions)."
+    ),
+}
+
+
 def pick_topic(
     *,
     niche_config: dict[str, Any],
+    format: str = "explainer",
     recent_topics: list[str],
     performance: dict[str, list[dict]] | None = None,
     channel_name: str = "Tech Yatra",
     api_key: str | None = None,
 ) -> dict[str, str]:
+    pools = niche_config.get("format_topic_pools", {}).get(format) or niche_config["topic_pools"]
     prompt = PROMPT_TEMPLATE.format(
+        format_rule=FORMAT_RULES.get(format, FORMAT_RULES["explainer"]),
         channel=channel_name,
         description=niche_config["description"],
         audience=niche_config["audience"],
         tone=niche_config["tone"],
         recent_topics="\n".join(f"- {t}" for t in recent_topics) or "(none yet)",
         performance=_performance_summary(performance),
-        topic_pools="\n".join(f"- {p}" for p in niche_config["topic_pools"]),
+        topic_pools="\n".join(f"- {p}" for p in pools),
     )
     return gemini_client.generate_json(
         prompt, required_fields=("topic", "angle", "pool"), api_key=api_key

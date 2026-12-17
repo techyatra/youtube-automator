@@ -3,6 +3,7 @@ No Gemini key and no YouTube account needed.
 
     python scripts/smoke_test.py               # silent placeholder audio, no network
     python scripts/smoke_test.py --real-voice  # real Hindi voice from edge-tts (needs network)
+    python scripts/smoke_test.py --cheatsheets # also render the grid and spotlight samples
 
 Writes output/_smoke_test.mp4, a thumbnail, and a few still frames to check by eye.
 """
@@ -71,10 +72,40 @@ def fake_words(text: str, seconds: float) -> list[dict]:
     return [{"text": w, "start": i * step, "end": (i + 1) * step} for i, w in enumerate(words)]
 
 
+def render_cheatsheet_samples() -> None:
+    from engine.cheatsheet_renderer import render_cheatsheet
+    from scripts.sample_cheatsheets import GRID, GRID2, SPOTLIGHT
+
+    out_dir = Path("output")
+    stills = out_dir / "_smoke_frames"
+    stills.mkdir(parents=True, exist_ok=True)
+    for name, spec, seed in (("grid", GRID, 0), ("grid2", GRID2, 1), ("spotlight", SPOTLIGHT, 2)):
+        out = render_cheatsheet(
+            spec=spec,
+            work_dir=out_dir / f"_cs_{name}",
+            out_mp4=out_dir / f"_{name}.mp4",
+            seed=seed,
+            poster_png=stills / f"{name}_poster.png",
+        )
+        for t in (0.9, 1.6, 7.3):
+            subprocess.run(
+                ["ffmpeg", "-y", "-ss", f"{t}", "-i", str(out), "-frames:v", "1", "-vf", "scale=540:-1",
+                 str(stills / f"{name}_{t:.1f}.png")],
+                check=True, capture_output=True,
+            )
+        print(f"OK: rendered {out} ({out.stat().st_size} bytes)")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--real-voice", action="store_true")
+    parser.add_argument("--cheatsheets", action="store_true")
+    parser.add_argument("--only-cheatsheets", action="store_true")
     args = parser.parse_args()
+    if args.cheatsheets or args.only_cheatsheets:
+        render_cheatsheet_samples()
+        if args.only_cheatsheets:
+            return
 
     out_dir = Path("output")
     work_dir = out_dir / "_smoke_work"
