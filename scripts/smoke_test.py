@@ -72,14 +72,16 @@ def fake_words(text: str, seconds: float) -> list[dict]:
     return [{"text": w, "start": i * step, "end": (i + 1) * step} for i, w in enumerate(words)]
 
 
-def render_cheatsheet_samples() -> None:
-    from engine.cheatsheet_renderer import render_cheatsheet
-    from scripts.sample_cheatsheets import GRID, GRID2, SPOTLIGHT
+def render_cheatsheet_samples(only: list[str] | None = None) -> None:
+    from engine.cheatsheet_renderer import render_cheatsheet, spec_duration
+    from scripts.sample_cheatsheets import ALL
 
     out_dir = Path("output")
     stills = out_dir / "_smoke_frames"
     stills.mkdir(parents=True, exist_ok=True)
-    for name, spec, seed in (("grid", GRID, 0), ("grid2", GRID2, 1), ("spotlight", SPOTLIGHT, 2)):
+    for seed, (name, spec) in enumerate(ALL.items()):
+        if only and name not in only:
+            continue
         out = render_cheatsheet(
             spec=spec,
             work_dir=out_dir / f"_cs_{name}",
@@ -87,12 +89,18 @@ def render_cheatsheet_samples() -> None:
             seed=seed,
             poster_png=stills / f"{name}_poster.png",
         )
-        for t in (0.9, 1.6, 7.3):
-            subprocess.run(
-                ["ffmpeg", "-y", "-ss", f"{t}", "-i", str(out), "-frames:v", "1", "-vf", "scale=540:-1",
-                 str(stills / f"{name}_{t:.1f}.png")],
-                check=True, capture_output=True,
-            )
+        # One sharp still, plus a strip of 6 moments across the video to check the motion.
+        subprocess.run(
+            ["ffmpeg", "-y", "-ss", "1.6", "-i", str(out), "-frames:v", "1", "-vf", "scale=540:-1",
+             str(stills / f"{name}_1.6.png")],
+            check=True, capture_output=True,
+        )
+        seconds = spec_duration(spec)
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(out), "-vf", f"fps=6/{seconds:.2f},scale=270:-1,tile=6x1",
+             "-frames:v", "1", str(stills / f"{name}_strip.png")],
+            check=True, capture_output=True,
+        )
         print(f"OK: rendered {out} ({out.stat().st_size} bytes)")
 
 

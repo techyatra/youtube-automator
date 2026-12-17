@@ -15,6 +15,7 @@ Audience: {audience}
 Tone: {tone}
 
 This Short's format: {format_rule}
+This Short's subject area: {subject}
 
 Do NOT repeat any of these already-covered topics:
 {recent_topics}
@@ -75,13 +76,20 @@ def pick_topic(
     *,
     niche_config: dict[str, Any],
     format: str = "explainer",
+    subject: str | None = None,
     recent_topics: list[str],
     performance: dict[str, list[dict]] | None = None,
     channel_name: str = "Tech Yatra",
     api_key: str | None = None,
 ) -> dict[str, str]:
-    pools = niche_config.get("format_topic_pools", {}).get(format) or niche_config["topic_pools"]
+    subj = (niche_config.get("subjects") or {}).get(subject or "", {})
+    pools = (
+        subj.get(format)
+        or niche_config.get("format_topic_pools", {}).get(format)
+        or niche_config["topic_pools"]
+    )
     prompt = PROMPT_TEMPLATE.format(
+        subject=subj.get("label", "any of the channel's topics"),
         format_rule=FORMAT_RULES.get(format, FORMAT_RULES["explainer"]),
         channel=channel_name,
         description=niche_config["description"],
@@ -91,9 +99,15 @@ def pick_topic(
         performance=_performance_summary(performance),
         topic_pools="\n".join(f"- {p}" for p in pools),
     )
-    return gemini_client.generate_json(
+    topic = gemini_client.generate_json(
         prompt, required_fields=("topic", "angle", "pool"), api_key=api_key
     )
+    topic["subject"] = subject or "programming"
+    return topic
+
+
+def subject_names(niche_config: dict[str, Any]) -> list[str]:
+    return list((niche_config.get("subjects") or {}).keys())
 
 
 def load_niche_config(niche: str, config_path: Path) -> dict[str, Any]:

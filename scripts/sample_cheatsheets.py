@@ -1,5 +1,6 @@
-"""Hand-written sample specs for the grid and spotlight formats, used by the
-smoke test and the preview workflow (no Gemini needed)."""
+"""Hand-written sample specs for the grid and spotlight formats, one or more per
+subject (programming, AI, DevOps, cloud). Used by the smoke test and the
+preview workflow (no Gemini needed), and handy as examples for `main.py make --spec`."""
 
 GRID = {
     "format": "grid",
@@ -64,4 +65,148 @@ SPOTLIGHT = {
         {"label": "4. SELECT", "meaning": "Ab columns chune jaate hain", "code": "SELECT u.City, COUNT(*)", "anim": "map", "params": {}},
         {"label": "5. ORDER BY", "meaning": "Sabse last mein sorting", "code": "ORDER BY 2 DESC", "anim": "sort", "params": {}},
     ],
+}
+
+
+GRID_AI = {
+    "format": "grid",
+    "subject": "ai",
+    "seconds": 12,
+    "brand": "Tech Yatra",
+    "title_top": "AI BASICS",
+    "title_bottom": "1 SCREEN MEIN",
+    "subtitle": "LLM se Agent tak, sab ek jagah",
+    "cta": "Save karo, AI interview mein kaam aayega",
+    "tiles": [
+        {"label": "LLM", "caption": "agla word predict", "anim": "tokens", "params": {"variant": "predict", "items": ["Main", "code", "likhta", "hoon"]}},
+        {"label": "Token", "caption": "text ke tukde", "anim": "tokens", "params": {"items": ["Chat", "GPT", "is", "smart"]}},
+        {"label": "Prompt", "caption": "sawaal do, jawab lo", "anim": "flow", "params": {"from": "You", "to": "LLM", "variant": "round_trip"}},
+        {"label": "Embedding", "caption": "meaning ko numbers", "anim": "vector", "params": {}},
+        {"label": "Vector DB", "caption": "milti-julti cheez", "anim": "vector", "params": {"text": "search"}},
+        {"label": "RAG", "caption": "apne docs se jawab", "anim": "flow", "params": {"from": "Docs", "to": "LLM"}},
+        {"label": "Neural Net", "caption": "layers mein seekhe", "anim": "neural", "params": {}},
+        {"label": "Training", "caption": "data se seekhna", "anim": "loop", "params": {"text": "epoch"}},
+        {"label": "Fine-tune", "caption": "apne kaam ke liye", "anim": "layers", "params": {"items": ["Base model", "+ your data", "Custom"]}},
+        {"label": "Context", "caption": "ek baar kitna padhe", "anim": "badge", "params": {"text": "128K"}},
+        {"label": "Hallucination", "caption": "confident par galat", "anim": "check", "params": {"text": "false"}},
+        {"label": "AI Agent", "caption": "khud steps chalaye", "anim": "loop", "params": {"text": "tools"}},
+    ],
+}
+
+GRID_DEVOPS = {
+    "format": "grid",
+    "subject": "devops",
+    "seconds": 12,
+    "brand": "Tech Yatra",
+    "title_top": "DEVOPS",
+    "title_bottom": "IN MOTION",
+    "subtitle": "Code se production tak ka safar",
+    "cta": "Save karo, DevOps interview se pehle dekhna",
+    "tiles": [
+        {"label": "git push", "caption": "push pe CI shuru", "anim": "flow", "params": {"from": "Git", "to": "CI"}},
+        {"label": "CI/CD", "caption": "auto build, deploy", "anim": "pipeline", "params": {"items": ["Build", "Test", "Deploy"]}},
+        {"label": "Docker image", "caption": "app + dependencies", "anim": "container", "params": {"text": "app:1.0"}},
+        {"label": "docker run", "caption": "image se container", "anim": "flow", "params": {"from": "Image", "to": "Running"}},
+        {"label": "Kubernetes", "caption": "load pe pods badhao", "anim": "scale", "params": {"variant": "up", "text": "1 → 3 pods"}},
+        {"label": "Load Balancer", "caption": "traffic baanto", "anim": "balance", "params": {}},
+        {"label": "Health check", "caption": "app zinda hai?", "anim": "pulse", "params": {"text": "200 OK"}},
+        {"label": "Alerting", "caption": "down hua to alert", "anim": "pulse", "params": {"variant": "down", "text": "ALERT"}},
+        {"label": "Cron job", "caption": "har 5 min chalao", "anim": "clock", "params": {"text": "*/5"}},
+        {"label": "Secrets", "caption": "password code se bahar", "anim": "lock", "params": {"text": "KEY"}},
+        {"label": "Rollback", "caption": "purana version wapas", "anim": "flow", "params": {"from": "v2", "to": "v1"}},
+        {"label": "Redis cache", "caption": "DB tak mat jao", "anim": "cache", "params": {"variant": "hit", "text": "Redis"}},
+    ],
+}
+
+GRID_CLOUD = {
+    "format": "grid",
+    "subject": "cloud",
+    "seconds": 12,
+    "brand": "Tech Yatra",
+    "title_top": "CLOUD",
+    "title_bottom": "CHEAT SHEET",
+    "subtitle": "Azure, AWS, GCP: same concepts",
+    "cta": "Save karo, cloud interview mein poochte hain",
+    "tiles": [
+        {"label": "Cloud models", "caption": "kaun kya sambhale", "anim": "layers", "params": {"items": ["SaaS", "PaaS", "IaaS"]}},
+        {"label": "Deploy", "caption": "code cloud pe live", "anim": "cloud", "params": {"text": "Azure"}},
+        {"label": "S3 / Blob", "caption": "files store karo", "anim": "cloud", "params": {"text": "S3"}},
+        {"label": "CDN", "caption": "paas wale server se", "anim": "cache", "params": {"variant": "hit", "from": "User", "text": "CDN", "to": "Origin"}},
+        {"label": "Auto scaling", "caption": "load pe servers badhe", "anim": "scale", "params": {"variant": "up"}},
+        {"label": "Load Balancer", "caption": "traffic baanto", "anim": "balance", "params": {"text": "ALB"}},
+        {"label": "Serverless", "caption": "sirf code, server nahi", "anim": "badge", "params": {"text": "fn()"}},
+        {"label": "IAM", "caption": "kaun kya kar sake", "anim": "lock", "params": {"text": "IAM"}},
+        {"label": "Restore", "caption": "backup se wapas", "anim": "cloud", "params": {"variant": "download", "text": "Backup"}},
+        {"label": "Microservices", "caption": "chhote alag services", "anim": "split", "params": {}},
+        {"label": "Region", "caption": "Mumbai = ap-south-1", "anim": "badge", "params": {"text": "ap-south-1"}},
+        {"label": "Pay-as-you-go", "caption": "jitna use, utna bill", "anim": "count", "params": {"text": "bill"}},
+    ],
+}
+
+SPOTLIGHT_AI = {
+    "format": "spotlight",
+    "subject": "ai",
+    "seconds_per_row": 3,
+    "brand": "Tech Yatra",
+    "title_top": "CHATGPT",
+    "title_bottom": "JAWAB KAISE DETA HAI",
+    "subtitle": "5 steps, bilkul simple",
+    "cta": "Save karo aur dost ko bhejo",
+    "rows": [
+        {"label": "1. Tokenize", "meaning": "Aapka text chhote tokens mein tootta hai", "code": "\"Hi there\" -> [Hi][ there]", "anim": "tokens", "params": {"items": ["Hi", "there"]}},
+        {"label": "2. Embeddings", "meaning": "Har token numbers ki list ban jaata hai", "code": "[0.12, -0.80, 0.33, ...]", "anim": "vector", "params": {}},
+        {"label": "3. Transformer", "meaning": "Attention se poora context samajhta hai", "anim": "neural", "params": {}},
+        {"label": "4. Next token", "meaning": "Sabse probable agla token chunta hai", "anim": "tokens", "params": {"variant": "predict", "items": ["I", "am", "fine"]}},
+        {"label": "5. Repeat", "meaning": "Jawab poora hone tak yahi loop chalta hai", "anim": "loop", "params": {"text": "x N"}},
+    ],
+}
+
+SPOTLIGHT_DEVOPS = {
+    "format": "spotlight",
+    "subject": "devops",
+    "seconds_per_row": 3,
+    "brand": "Tech Yatra",
+    "title_top": "CI/CD",
+    "title_bottom": "STEP BY STEP",
+    "subtitle": "Push se production tak",
+    "cta": "Save karo, pehli job mein kaam aayega",
+    "rows": [
+        {"label": "1. git push", "meaning": "Code GitHub pe bhejo", "code": "git push origin main", "anim": "flow", "params": {"from": "Local", "to": "GitHub"}},
+        {"label": "2. Build", "meaning": "CI server code compile karta hai", "code": "dotnet build", "anim": "pipeline", "params": {"items": ["Restore", "Build"]}},
+        {"label": "3. Test", "meaning": "Saare tests pass hone chahiye", "code": "dotnet test", "anim": "check", "params": {"text": "pass"}},
+        {"label": "4. Docker image", "meaning": "App ko ek image mein pack karo", "code": "docker build -t api:1.0 .", "anim": "container", "params": {"text": "api:1.0"}},
+        {"label": "5. Deploy", "meaning": "Image cluster ya cloud pe chalao", "code": "kubectl apply -f app.yaml", "anim": "cloud", "params": {"text": "K8s"}},
+    ],
+}
+
+SPOTLIGHT_CLOUD = {
+    "format": "spotlight",
+    "subject": "cloud",
+    "seconds_per_row": 3,
+    "brand": "Tech Yatra",
+    "title_top": "IaaS PaaS SaaS",
+    "title_bottom": "FARAK SAMJHO",
+    "subtitle": "Kaun kitna kaam sambhalta hai",
+    "cta": "Save karo, interview mein zaroor poochenge",
+    "rows": [
+        {"label": "IaaS", "meaning": "Machine cloud ki, OS aur app tumhare", "code": "Azure VM, AWS EC2", "anim": "layers", "params": {"items": ["App", "OS", "VM"]}},
+        {"label": "PaaS", "meaning": "Sirf code do, server platform sambhale", "code": "Azure App Service", "anim": "cloud", "params": {"text": "App"}},
+        {"label": "SaaS", "meaning": "Bana banaya software, bas use karo", "code": "Gmail, Microsoft 365", "anim": "badge", "params": {"text": "Ready"}},
+    ],
+}
+
+for _spec in (GRID, GRID2, SPOTLIGHT):
+    _spec.setdefault("subject", "programming")
+
+# name -> spec, rendered by scripts/smoke_test.py --cheatsheets
+ALL = {
+    "grid": GRID,
+    "grid2": GRID2,
+    "spotlight": SPOTLIGHT,
+    "grid_ai": GRID_AI,
+    "grid_devops": GRID_DEVOPS,
+    "grid_cloud": GRID_CLOUD,
+    "spot_ai": SPOTLIGHT_AI,
+    "spot_devops": SPOTLIGHT_DEVOPS,
+    "spot_cloud": SPOTLIGHT_CLOUD,
 }

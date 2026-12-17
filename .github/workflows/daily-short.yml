@@ -18,6 +18,12 @@ on:
         required: false
         default: ''
         options: ['', grid, spotlight, explainer]
+      subject:
+        description: 'Subject (leave empty to rotate)'
+        type: choice
+        required: false
+        default: ''
+        options: ['', programming, ai, devops, cloud]
       dry_run:
         description: 'Dry run: render everything but do not upload or post'
         type: boolean
@@ -68,10 +74,12 @@ jobs:
           INPUT_TOPIC: ${{ inputs.topic }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_FORMAT: ${{ inputs.format }}
+          INPUT_SUBJECT: ${{ inputs.subject }}
         run: |
           args=(create)
           if [ -n "$INPUT_TOPIC" ]; then args+=(--topic "$INPUT_TOPIC"); fi
           if [ -n "$INPUT_FORMAT" ]; then args+=(--format "$INPUT_FORMAT"); fi
+          if [ -n "$INPUT_SUBJECT" ]; then args+=(--subject "$INPUT_SUBJECT"); fi
           if [ "$INPUT_DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           python main.py "${args[@]}"
 

@@ -6,6 +6,12 @@
     "spotlight": 2,
     "explainer": 0
   },
+  "subjects": {
+    "programming": 1,
+    "ai": 1,
+    "devops": 1,
+    "cloud": 1
+  },
   "video_length_seconds_target": 50,
   "fps": 30,
   "resolution": {

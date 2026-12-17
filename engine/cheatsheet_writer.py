@@ -1,4 +1,4 @@
-"""Gemini writes a cheat-sheet spec: a one-screen animated grid, or a
+"""ConceptReel: Gemini writes a cheat-sheet spec: a one-screen animated grid, or a
 spotlight list that lights up one row at a time. The animations come from a
 fixed library in templates/cheatsheet.html, so Gemini only picks which
 animation fits each item; it never writes drawing code."""
@@ -29,12 +29,27 @@ ANIMATIONS = """
 - git: commit history. params: {"variant": "branch|merge"}
 - loop: a spinning arrow (for, while, retry, polling, event loop). params: {"text": "<=5 chars"}
 - layers: 2-4 stacked bars appear one by one (architecture tiers, lifecycle order, middleware). params: {"items": ["<=12 chars", ...]}
+- balance: a load balancer sends requests to 3 servers in turn (nginx, ALB, round robin). params: {"text": "<=5 chars, e.g. LB"}
+- scale: copies appear or go away (autoscaling, Kubernetes replicas, scale out/in). params: {"variant": "up|down", "text": "<=10 chars"}
+- container: app, libraries and runtime packed into one box (Docker image, container, packaging). params: {"text": "<=12 chars image name", "items": ["<=10 chars" x3]}
+- pipeline: 2-4 stages light up in order with ticks (CI/CD, build-test-deploy, any ordered process). params: {"items": ["<=7 chars", ...]}
+- cache: a request is served by the cache (hit) or goes on to the database (miss) (Redis, CDN, memoization). params: {"variant": "hit|miss", "from": "<=8", "text": "<=8 cache name", "to": "<=8"}
+- lock: a padlock closes or opens (authentication, authorization, encryption, HTTPS, JWT, secrets, IAM). params: {"variant": "lock|unlock", "text": "<=6 chars, optional"}
+- neural: signals light up layers of neurons (neural network, deep learning, training, inference)
+- tokens: text split into token chips; "predict" adds the next token (tokenization, LLM next-token prediction, autocomplete). params: {"variant": "split|predict", "items": ["<=7 chars", ... up to 4]}
+- cloud: something moves up to the cloud, or down from it (deploy, upload to S3/Blob, backup, restore, sync). params: {"variant": "upload|download", "text": "<=7 chars", "from": "<=5 chars"}
+- pulse: a heartbeat line (monitoring, health check, uptime, logs, alerts). params: {"variant": "up|down", "text": "<=7 chars"}
+- split: one big box breaks into small services (microservices vs monolith, modules, sharding). params: {"text": "<=9 chars", "items": ["<=6 chars" x3]}
+- vector: dots grouped by meaning, a query finds its nearest neighbours (embeddings, vector DB, semantic search, RAG retrieval, clustering). params: {"text": "<=9 chars, optional"}
+- clock: a clock hand going round (cron jobs, schedulers, timeouts, TTL, rate limits per minute). params: {"text": "<=7 chars"}
 - badge: a keyword, command or code shown big (anything the others don't fit: status codes, keywords). params: {"text": "<=14 chars"}
 """
 
 VALID = {
     "filter", "map", "sort", "group", "distinct", "take", "skip", "first", "count", "check",
     "join", "stack", "queue", "flow", "git", "loop", "layers", "badge",
+    "balance", "scale", "container", "pipeline", "cache", "lock", "neural", "tokens", "cloud",
+    "pulse", "split", "vector", "clock",
 }
 
 GRID_PROMPT = """You design a one-screen animated "visual cheat sheet" YouTube Short for
@@ -42,6 +57,7 @@ GRID_PROMPT = """You design a one-screen animated "visual cheat sheet" YouTube S
 title and a grid of labelled tiles. Each tile shows ONE item with a tiny looping
 animation picked from a fixed library. Viewers pause, screenshot and save it.
 
+Subject area: {subject}
 Topic: {topic}
 Angle: {angle}
 
@@ -73,6 +89,7 @@ The screen shows a title and 3-5 rows. One row at a time lights up with a
 coloured glow (about 3 seconds each) while the others stay dim, like a
 countdown or a step-by-step list. Viewers save it to revise later.
 
+Subject area: {subject}
 Topic: {topic}
 Angle: {angle}
 
@@ -113,16 +130,21 @@ def write_cheatsheet(
     topic: str,
     angle: str,
     niche_config: dict[str, Any],
+    subject: str | None = None,
     channel_name: str = "Tech Yatra",
     api_key: str | None = None,
 ) -> dict[str, Any]:
+    subj = (niche_config.get("subjects") or {}).get(subject or "", {})
+    hashtags = list(niche_config.get("hashtags", ["#Shorts"]))
+    hashtags += [h for h in subj.get("hashtags", []) if h not in hashtags]
     common = dict(
         channel=channel_name,
         audience=niche_config["audience"],
+        subject=subj.get("label", subject or "programming"),
         topic=topic,
         angle=angle,
         animations=ANIMATIONS,
-        hashtags=" ".join(niche_config.get("hashtags", ["#Shorts"])),
+        hashtags=" ".join(hashtags),
     )
     if format == "spotlight":
         spec = gemini_client.generate_json(
@@ -150,6 +172,7 @@ def write_cheatsheet(
         spec["tiles"] = tiles
         spec["seconds"] = 12
     spec["format"] = format
+    spec["subject"] = subject or "programming"
     spec["brand"] = channel_name
     if "#shorts" not in spec["description"].lower():
         spec["description"] = spec["description"].rstrip() + "\n\n#Shorts"

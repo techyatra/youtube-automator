@@ -1,7 +1,8 @@
 name: Preview render (no secrets, nothing posted)
 
-# Renders the built-in Hinglish sample with the real Hindi voice so a change
-# to the look or the voice can be checked before any real upload. Needs no
+# Renders the built-in Hinglish sample with the real Hindi voice, and every
+# sample cheat sheet in scripts/sample_cheatsheets.py (programming, AI, DevOps,
+# cloud), so a change to the look or the voice can be checked before any real upload. Needs no
 # secrets and posts nothing anywhere. Download the "preview" artifact.
 on:
   push:
@@ -37,17 +38,14 @@ jobs:
         run: python scripts/smoke_test.py --real-voice --cheatsheets
       - name: Check the videos
         run: |
-          for f in output/_smoke_test.mp4 output/_grid.mp4 output/_grid2.mp4 output/_spotlight.mp4; do
+          for f in output/_*.mp4; do
             echo "$f"; ffprobe -v error -show_entries stream=codec_type,width,height,duration -of compact "$f"
           done
       - uses: actions/upload-artifact@v4
         with:
           name: preview
           path: |
-            output/_smoke_test.mp4
-            output/_grid.mp4
-            output/_grid2.mp4
-            output/_spotlight.mp4
+            output/_*.mp4
             output/_smoke_frames/*.png
           retention-days: 7
       - name: Put the stills on a throwaway branch for quick viewing

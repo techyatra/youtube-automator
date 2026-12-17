@@ -1,8 +1,11 @@
-"""Tech Yatra Shorts pipeline.
+"""ConceptReel: Tech Yatra's visual tech-concept Shorts pipeline.
 
-    python main.py create              # make today's Short (default command)
+    python main.py make                # just make a video (no upload, no posting)
+    python main.py make --subject devops --format grid --topic "Docker commands" --count 2
+    python main.py make --spec scripts/my_sheet.json   # render your own spec, no Gemini needed
+    python main.py create              # make today's Short and upload it (default command)
     python main.py create --dry-run    # everything except YouTube and social posting
-    python main.py create --topic "..."
+    python main.py create --topic "..." --subject ai --format spotlight
     python main.py sweep               # refresh stats, cross-post Shorts that went public
     python main.py approve --issue 12  # publish a held Short now and cross-post it
     python main.py reject --issue 12   # keep a Short private and cancel its scheduled publish
@@ -125,6 +128,26 @@ def choose_format(state: dict, settings: dict, forced: str | None) -> str:
     return random.choices(names, weights=[weights[n] for n in names])[0]
 
 
+def choose_subject(state: dict, settings: dict, niche: dict, forced: str | None) -> str | None:
+    """Rotates programming, AI, DevOps and cloud by weight, never the same one twice running."""
+    names = topic_generator.subject_names(niche)
+    if forced:
+        if names and forced not in names:
+            raise SystemExit(f"Unknown subject {forced!r}. Known: {', '.join(names)}")
+        return forced
+    if not names:
+        return None
+    cfg = settings.get("subjects") or {}
+    weights = {n: float(cfg.get(n, 1)) for n in names if float(cfg.get(n, 1)) > 0}
+    if not weights:
+        return None
+    last = state["videos"][-1].get("subject") if state["videos"] else None
+    if last in weights and len(weights) > 1:
+        weights.pop(last)
+    pick = list(weights)
+    return random.choices(pick, weights=[weights[n] for n in pick])[0]
+
+
 def review_issue_body(record: dict, script: dict, captions: dict, settings: dict) -> str:
     vid = record.get("video_id")
     lines = [f"**{script['title']}**", ""]
@@ -228,7 +251,13 @@ def cmd_sweep(state: dict, settings: dict) -> None:
 
 
 def cmd_create(
-    state: dict, settings: dict, *, dry_run: bool, manual_topic: str | None, forced_format: str | None = None
+    state: dict,
+    settings: dict,
+    *,
+    dry_run: bool,
+    manual_topic: str | None,
+    forced_format: str | None = None,
+    forced_subject: str | None = None,
 ) -> dict:
     niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
     channel = settings.get("channel_name", "Tech Yatra")
@@ -238,17 +267,19 @@ def cmd_create(
 
     recent = [v["topic"] for v in state["videos"][-20:]]
     fmt = choose_format(state, settings, forced_format)
+    subject = choose_subject(state, settings, niche, forced_subject)
     if manual_topic:
-        topic = {"topic": manual_topic, "angle": manual_topic, "pool": "manual"}
+        topic = {"topic": manual_topic, "angle": manual_topic, "pool": "manual", "subject": subject}
     else:
         topic = topic_generator.pick_topic(
             niche_config=niche,
             format=fmt,
+            subject=subject,
             recent_topics=recent,
             performance=performance(state, int(settings.get("analytics_lookback_videos", 30))),
             channel_name=channel,
         )
-    print(f"[1/8] Format: {fmt}. Topic: {topic['topic']} ({topic['pool']})")
+    print(f"[1/8] Format: {fmt}. Subject: {subject}. Topic: {topic['topic']} ({topic['pool']})")
 
     run_id = now_utc().strftime("%Y%m%d_%H%M%S")
     work_dir = OUTPUT_DIR / run_id
@@ -257,7 +288,8 @@ def cmd_create(
 
     if fmt in ("grid", "spotlight"):
         spec = cheatsheet_writer.write_cheatsheet(
-            format=fmt, topic=topic["topic"], angle=topic["angle"], niche_config=niche, channel_name=channel
+            format=fmt, topic=topic["topic"], angle=topic["angle"], niche_config=niche, subject=subject,
+            channel_name=channel,
         )
         script = {
             "title": spec["title"],
@@ -341,6 +373,7 @@ def cmd_create(
         "run_id": run_id,
         "topic": topic["topic"],
         "pool": topic.get("pool"),
+        "subject": subject,
         "format": fmt,
         "title": script["title"],
         "video_id": video_id,
@@ -406,6 +439,80 @@ def cmd_reject(state: dict, settings: dict, issue: int) -> None:
     gh(github_api.close_issue, issue, "not_planned")
 
 
+def _slug(text: str) -> str:
+    out = "".join(c.lower() if c.isalnum() else "-" for c in text)
+    return "-".join(filter(None, out.split("-")))[:40] or "video"
+
+
+def cmd_make(
+    state: dict,
+    settings: dict,
+    *,
+    topic: str | None,
+    fmt: str | None,
+    subject: str | None,
+    count: int,
+    spec_path: str | None,
+) -> list[Path]:
+    """Makes videos only: no upload, no posting, no change to data/state.json.
+    Output goes to output/made/<time>_<title>/ (video.mp4, poster.png, spec.json)."""
+    niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
+    channel = settings.get("channel_name", "Tech Yatra")
+    made: list[Path] = []
+    recent = [v["topic"] for v in state["videos"][-20:]]
+    fake_state = {"videos": list(state["videos"])}
+    for i in range(max(1, count)):
+        if spec_path:
+            spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
+            spec.setdefault("brand", channel)
+            spec.setdefault("format", "spotlight" if spec.get("rows") else "grid")
+            if spec["format"] == "grid":
+                spec.setdefault("seconds", 12)
+            else:
+                spec.setdefault("seconds_per_row", 3)
+            title = spec.get("title") or f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}"
+        else:
+            this_fmt = fmt or choose_format(fake_state, {**settings, "formats": {
+                k: v for k, v in settings.get("formats", {}).items() if k in ("grid", "spotlight")} or {"grid": 1}}, None)
+            this_subject = choose_subject(fake_state, settings, niche, subject)
+            if topic:
+                t = {"topic": topic, "angle": topic}
+            else:
+                t = topic_generator.pick_topic(
+                    niche_config=niche, format=this_fmt, subject=this_subject, recent_topics=recent,
+                    channel_name=channel,
+                )
+            print(f"[make {i + 1}/{count}] {this_fmt} / {this_subject}: {t['topic']}")
+            spec = cheatsheet_writer.write_cheatsheet(
+                format=this_fmt, topic=t["topic"], angle=t["angle"], niche_config=niche,
+                subject=this_subject, channel_name=channel,
+            )
+            title = spec["title"]
+            recent.append(t["topic"])
+            fake_state["videos"].append({"topic": t["topic"], "format": this_fmt, "subject": this_subject})
+        out_dir = OUTPUT_DIR / "made" / f"{now_utc().strftime('%Y%m%d_%H%M%S')}_{i + 1}_{_slug(title)}"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+        video = render_cheatsheet(
+            spec=spec,
+            work_dir=out_dir / "render",
+            out_mp4=out_dir / "video.mp4",
+            fps=settings.get("fps", 30),
+            seed=len(state["videos"]) + i,
+            poster_png=out_dir / "poster.png",
+        )
+        if spec.get("description"):
+            (out_dir / "youtube.txt").write_text(
+                f"{spec.get('title', '')}\n\n{spec['description']}\n\nTags: {', '.join(spec.get('tags', []))}\n",
+                encoding="utf-8",
+            )
+        print(f"[make] {video}")
+        made.append(video)
+        if spec_path:
+            break
+    return made
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command")
@@ -413,6 +520,13 @@ def main() -> None:
     create.add_argument("--dry-run", action="store_true")
     create.add_argument("--topic", default=None)
     create.add_argument("--format", choices=["grid", "spotlight", "explainer"], default=None)
+    create.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
+    make = sub.add_parser("make", help="make videos only: no upload, no posting")
+    make.add_argument("--topic", default=None)
+    make.add_argument("--format", choices=["grid", "spotlight"], default=None)
+    make.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
+    make.add_argument("--count", type=int, default=1)
+    make.add_argument("--spec", default=None, help="render this JSON spec as is (no Gemini needed)")
     sub.add_parser("sweep")
     for name in ("approve", "reject"):
         p = sub.add_parser(name)
@@ -427,9 +541,15 @@ def main() -> None:
     command = args.command or "create"
     if command == "create":
         record = cmd_create(
-            state, settings, dry_run=args.dry_run, manual_topic=args.topic, forced_format=getattr(args, "format", None)
+            state, settings, dry_run=args.dry_run, manual_topic=args.topic,
+            forced_format=getattr(args, "format", None), forced_subject=getattr(args, "subject", None),
         )
         print(json.dumps({k: v for k, v in record.items() if k != "captions"}, indent=2, ensure_ascii=False))
+    elif command == "make":
+        cmd_make(
+            state, settings, topic=args.topic, fmt=args.format, subject=args.subject,
+            count=min(max(args.count, 1), 10), spec_path=args.spec,
+        )
     elif command == "sweep":
         cmd_sweep(state, settings)
     elif command == "approve":

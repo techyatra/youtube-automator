@@ -1,0 +1,72 @@
+name: Make videos (no upload)
+
+# ConceptReel on demand: makes 1 to 5 explainer videos and saves them as a
+# downloadable artifact. Uploads nothing, posts nothing and does not touch
+# data/state.json. Needs only the free GEMINI_API_KEY secret.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Topic (leave empty to let Gemini pick one)'
+        required: false
+        default: ''
+      subject:
+        description: 'Subject (leave empty to rotate)'
+        type: choice
+        required: false
+        default: ''
+        options: ['', programming, ai, devops, cloud]
+      format:
+        description: 'Format (leave empty to rotate)'
+        type: choice
+        required: false
+        default: ''
+        options: ['', grid, spotlight]
+      count:
+        description: 'How many videos'
+        type: choice
+        required: false
+        default: '1'
+        options: ['1', '2', '3', '5']
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+      - name: Make the videos
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          INPUT_TOPIC: ${{ inputs.topic }}
+          INPUT_SUBJECT: ${{ inputs.subject }}
+          INPUT_FORMAT: ${{ inputs.format }}
+          INPUT_COUNT: ${{ inputs.count }}
+        run: |
+          args=(make --count "${INPUT_COUNT:-1}")
+          if [ -n "$INPUT_TOPIC" ]; then args+=(--topic "$INPUT_TOPIC"); fi
+          if [ -n "$INPUT_SUBJECT" ]; then args+=(--subject "$INPUT_SUBJECT"); fi
+          if [ -n "$INPUT_FORMAT" ]; then args+=(--format "$INPUT_FORMAT"); fi
+          python main.py "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: videos-${{ github.run_id }}
+          path: |
+            output/made/*/video.mp4
+            output/made/*/poster.png
+            output/made/*/spec.json
+            output/made/*/youtube.txt
+          retention-days: 14
