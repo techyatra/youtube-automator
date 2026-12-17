@@ -1,12 +1,58 @@
-# Tech Yatra Shorts Automator
+# ConceptReel
 
-One Hindi YouTube Short a day for **Tech Yatra**, made, checked, uploaded and
-cross-posted to LinkedIn, Facebook and Instagram, with nobody needing to touch it.
+**ConceptReel** makes short visual explainer videos for **Tech Yatra**, free:
+one-screen animated cheat sheets and step-by-step "spotlight" lists that teach
+**programming, AI, DevOps and cloud** concepts. It can just make the videos
+for you to post yourself, or run the full daily pipeline that uploads to
+YouTube and cross-posts to LinkedIn, Facebook and Instagram.
+
+Everything it uses is free: Gemini's free API tier for the writing, HTML and
+SVG animations rendered by Playwright and ffmpeg, a generated music bed, and
+GitHub Actions minutes (free for a public repo).
 
 **Audience:** Hindi-speaking B.Tech, BCA and MCA students, freshers looking
-for their first developer job, and junior developers in India. Each Short is
-one practical .NET/C#, SQL, Azure, Angular or AI-tool trick (Claude, ChatGPT,
-Gemini, Cursor), or an interview question, explained in about 50 seconds.
+for their first developer job, and junior developers in India. Each video is
+one concept or one set of related concepts, in short Hinglish.
+
+## Make videos now (no YouTube setup needed)
+
+Only the free Gemini key is needed (step 1 of Setup below).
+
+**On GitHub:** Actions → **Make videos (no upload)** → Run workflow (GitHub lists it
+once this code is on the `main` branch). Pick a
+subject, a format and how many, or type your own topic. When it finishes,
+download the `videos-…` artifact: each folder has `video.mp4`, `poster.png`
+(thumbnail), `spec.json` (what is on screen) and `youtube.txt` (title,
+description and tags to paste). Nothing is uploaded or posted.
+
+**On your own computer:**
+
+```
+pip install -r requirements.txt
+playwright install chromium
+set GEMINI_API_KEY=your-key            (Windows; use export on Mac/Linux)
+python main.py make                                         # Gemini picks subject, format and topic
+python main.py make --subject devops --format grid --count 3
+python main.py make --subject ai --format spotlight --topic "How RAG works"
+python main.py make --spec my_sheet.json                    # your own content, no Gemini at all
+```
+
+For `--spec`, copy any sample from `scripts/sample_cheatsheets.py` into a JSON
+file and change the words. Videos land in `output/made/`.
+
+### Subjects
+
+| Subject | Example grids | Example spotlights |
+|---|---|---|
+| `programming` | SQL and LINQ in motion, Git commands, HTTP codes, data structures | SQL execution order, DI lifetimes |
+| `ai` | LLM, token, prompt, embedding, RAG, agent | How ChatGPT answers, how RAG works |
+| `devops` | CI/CD, Docker, Kubernetes, load balancer, health check | CI/CD step by step, deploying to Kubernetes |
+| `cloud` | IaaS/PaaS/SaaS, autoscaling, CDN, serverless, IAM | IaaS vs PaaS vs SaaS, request path in the cloud |
+
+The topic pools live in `config/niches.json` under `hinglish_dev.subjects`; add
+lines there to steer Gemini. The daily run rotates subjects by the weights in
+`config/settings.example.json` → `subjects` and never picks the same subject
+twice in a row.
 
 **Language:** narration in Hindi (Devanagari) with tech words kept in English,
 voiced by Microsoft's free `hi-IN-MadhurNeural`. On-screen text in short
@@ -59,13 +105,28 @@ workflow's `format` input.
 
 | Format | Looks like | Length | Audio |
 |---|---|---|---|
-| `grid` | Light pastel cheat sheet: big two-line title, 8 to 16 tiles, each tile with a small looping animation (filter, map, sort, join, stack, queue, git branch, request flow and more) and a short Hinglish caption | 12 s | Music bed |
+| `grid` | Light pastel cheat sheet that fills the screen: big two-line title, 8 to 16 tiles, each tile with a small looping animation and a short Hinglish caption. Loops cleanly, so Shorts replays look seamless | 12 s | Music bed |
 | `spotlight` | Dark screen with 3 to 5 rows; one row glows at a time (about 3 s each) with its meaning and a line of code | 10 to 16 s | Music bed |
 | `explainer` | The original voiced Shorts: Hindi narration, word-by-word captions, code and comparison cards | 35 to 60 s | Hindi voice |
 
 The grid and spotlight specs are written by Gemini as JSON and drawn by
 `templates/cheatsheet.html`. Any animation name Gemini invents that the
 template does not know becomes a plain badge, so a bad answer never breaks a render.
+
+### Animation library
+
+Gemini picks one of these for each tile or row; it never writes drawing code.
+
+| Area | Animations |
+|---|---|
+| Data and code | `filter`, `map`, `sort`, `group`, `distinct`, `take`, `skip`, `first`, `count`, `check`, `join` (all SQL join and set variants), `stack`, `queue`, `loop`, `layers`, `badge` |
+| Git and networking | `flow` (one way or round trip), `git` (branch, merge) |
+| DevOps | `pipeline`, `container`, `scale`, `balance`, `pulse`, `clock`, `lock` |
+| Cloud | `cloud` (upload, download), `cache` (hit, miss), `split` (microservices) |
+| AI | `tokens` (split, predict next token), `neural`, `vector` (embeddings, nearest neighbours) |
+
+To add one, write a function in `PRIMS` in `templates/cheatsheet.html`, then
+describe it in `ANIMATIONS` and add it to `VALID` in `engine/cheatsheet_writer.py`.
 
 ### Music
 
@@ -99,7 +160,7 @@ code change (default `gemini-3.8-flash`).
 
 1. In https://console.cloud.google.com create a project, then enable
    **YouTube Data API v3**.
-2. Google Auth Platform → **Branding**: app name "Tech Yatra uploader", your email.
+2. Google Auth Platform → **Branding**: app name "ConceptReel uploader", your email.
 3. **Audience**: User type *External*, then click **Publish app** so the
    status says **In production**. Do not skip this: in *Testing* status Google
    expires the refresh token after 7 days and uploads stop.
@@ -156,7 +217,9 @@ X/Twitter is left out on purpose: its posting API is paid.
 Every push to a `claude/**` branch that touches the engine or templates runs
 **Preview render**: it renders a built-in Hinglish sample with the real Hindi
 voice, needs no secrets, posts nothing, and saves the MP4 plus still frames
-as the `preview` artifact. It also renders sample grid and spotlight cheat sheets.
+as the `preview` artifact. It also renders the nine sample cheat sheets in
+`scripts/sample_cheatsheets.py` (all four subjects) with a still and a strip
+of six moments from each, so the motion can be checked from pictures.
 Locally: `python scripts/smoke_test.py [--real-voice] [--cheatsheets]`.
 
 ## YouTube API quota
@@ -174,18 +237,22 @@ engine/
   voice_generator.py       edge-tts Hindi voice + word timings
   scene_renderer.py        HTML scenes -> Playwright frames -> ffmpeg -> MP4
   thumbnail_generator.py   Thumbnail from an HTML template
+  cheatsheet_writer.py     Gemini writes the grid / spotlight spec (JSON)
+  cheatsheet_renderer.py   Spec -> Playwright frames -> ffmpeg + music -> MP4
+  music.py                 Generated music bed, or your own tracks in assets/music
   content_safety_check.py  Policy + technical accuracy check
   youtube_uploader.py      Upload, scheduled publish, privacy changes, stats
   social.py                LinkedIn link post, Facebook video, Instagram Reel
   github_api.py            Review issues, fetching the MP4 from an earlier run
-templates/                 scene.html, thumbnail.html (Devanagari-ready)
+templates/                 cheatsheet.html (grid + spotlight), scene.html, thumbnail.html
 config/
   settings.example.json    Live settings for the workflows
-  niches.json              hinglish_dev (default) and dev (English)
+  niches.json              hinglish_dev (default, with the four subjects) and dev (English)
 data/state.json            Every Short: ids, schedule, check result, captions, stats, cross-posts
-main.py                    create | sweep | approve --issue N | reject --issue N
+main.py                    make | create | sweep | approve --issue N | reject --issue N
 scripts/                   OAuth/token setup for YouTube, LinkedIn, Meta; smoke test
 .github/workflows/
+  make-videos.yml          Make 1-5 videos as a download, uploads nothing
   daily-short.yml          Make and upload (schedule off until you switch it on)
   sweep.yml                Stats + cross-posting (schedule off until you switch it on)
   review.yml               /approve and /reject comments

@@ -120,9 +120,13 @@ function ball(x, y, c, cls = "", style = "", r = 13) {
   return `<rect class="a ${cls}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" rx="${r}" ry="${r}"
     fill="${c}" stroke="#111827" stroke-opacity=".85" stroke-width="0" style="--c1:${c};${style}"/>`;
 }
+// The mono font has no arrow glyphs, so draw arrows as ASCII.
+function ascii(s) {
+  return String(s ?? "").replace(/[→⟶➜➔]/g, "->").replace(/[←⟵]/g, "<-").replace(/…/g, "...");
+}
 function txt(x, y, s, size = 16, fill = "#1f2a44", extra = "") {
   return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${size}"
-    font-weight="800" fill="${fill}" class="mono" ${extra}>${esc(s)}</text>`;
+    font-weight="800" fill="${fill}" class="mono" ${extra}>${esc(ascii(s))}</text>`;
 }
 const XS = [30, 70, 110, 150, 190];
 function bf() { return document.body.classList.contains("spotlight") ? "#1c2230" : "#ffffff"; }
@@ -289,7 +293,7 @@ const PRIMS = {
       <rect x="${x + 12}" y="54" width="28" height="8" rx="3" fill="#fff" opacity=".85"/><rect x="${x + 12}" y="70" width="28" height="8" rx="3" fill="#fff" opacity=".85"/></g>`;
     const c = v === "down" ? "fo" : "appear";
     return pod(20, "", 0) + pod(84, c, 0) + pod(148, c, 0.25) +
-      txt(110, 124, p.text || (v === "down" ? "x3 → x1" : "x1 → x3"), 16, ink);
+      txt(110, 124, p.text || (v === "down" ? "x3 -> x1" : "x1 -> x3"), 16, ink);
   },
   // App, libraries and runtime packed into one box: Docker image, container, build
   container(p, ink) {
@@ -458,7 +462,7 @@ function buildGrid(spec) {
     `<div id="grid" style="top:${AREA_TOP}px;row-gap:${ROW_GAP}px;grid-template-columns:repeat(${cols}, 1fr)">${html}</div>`;
   const grid = document.getElementById("grid");
   const h = grid.getBoundingClientRect().height;
-  grid.style.top = `${AREA_TOP + Math.max(0, (AREA_BOTTOM - AREA_TOP - h) / 2)}px`;
+  grid.style.top = `${AREA_TOP + Math.max(0, (AREA_BOTTOM - AREA_TOP - h) * 0.35)}px`;
   const gridBottom = grid.getBoundingClientRect().bottom;
   stage.insertAdjacentHTML("beforeend", foot(spec, Math.max(gridBottom + 40, 1560)));
 }
@@ -478,7 +482,7 @@ function buildSpotlight(spec) {
   stage.innerHTML = head(spec, 140) + `<div id="rows" style="top:${AREA_TOP}px;gap:${rows.length <= 3 ? 30 : 18}px">${html}</div>`;
   const box = document.getElementById("rows");
   const h = box.getBoundingClientRect().height;
-  box.style.top = `${AREA_TOP + Math.max(0, (AREA_BOTTOM - AREA_TOP - h) / 2)}px`;
+  box.style.top = `${AREA_TOP + Math.max(0, (AREA_BOTTOM - AREA_TOP - h) * 0.4)}px`;
   const bottom = box.getBoundingClientRect().bottom;
   stage.insertAdjacentHTML("beforeend", foot(spec, Math.max(bottom + 36, 1560)));
 }

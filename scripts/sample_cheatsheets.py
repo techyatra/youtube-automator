@@ -107,7 +107,7 @@ GRID_DEVOPS = {
         {"label": "CI/CD", "caption": "auto build, deploy", "anim": "pipeline", "params": {"items": ["Build", "Test", "Deploy"]}},
         {"label": "Docker image", "caption": "app + dependencies", "anim": "container", "params": {"text": "app:1.0"}},
         {"label": "docker run", "caption": "image se container", "anim": "flow", "params": {"from": "Image", "to": "Running"}},
-        {"label": "Kubernetes", "caption": "load pe pods badhao", "anim": "scale", "params": {"variant": "up", "text": "1 → 3 pods"}},
+        {"label": "Kubernetes", "caption": "load pe pods badhao", "anim": "scale", "params": {"variant": "up", "text": "1 to 3 pods"}},
         {"label": "Load Balancer", "caption": "traffic baanto", "anim": "balance", "params": {}},
         {"label": "Health check", "caption": "app zinda hai?", "anim": "pulse", "params": {"text": "200 OK"}},
         {"label": "Alerting", "caption": "down hua to alert", "anim": "pulse", "params": {"variant": "down", "text": "ALERT"}},
@@ -139,7 +139,7 @@ GRID_CLOUD = {
         {"label": "Restore", "caption": "backup se wapas", "anim": "cloud", "params": {"variant": "download", "text": "Backup"}},
         {"label": "Microservices", "caption": "chhote alag services", "anim": "split", "params": {}},
         {"label": "Region", "caption": "Mumbai = ap-south-1", "anim": "badge", "params": {"text": "ap-south-1"}},
-        {"label": "Pay-as-you-go", "caption": "jitna use, utna bill", "anim": "count", "params": {"text": "bill"}},
+        {"label": "Pay-as-you-go", "caption": "jitna use, utna bill", "anim": "pulse", "params": {"variant": "up", "text": "usage"}},
     ],
 }
 
