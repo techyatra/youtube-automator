@@ -1,21 +1,32 @@
-"""Picks the next video topic using Gemini's free tier, avoiding recent repeats."""
+"""Picks the next video topic with Gemini, avoiding repeats and learning from
+how earlier Shorts actually performed on the channel."""
 
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 from typing import Any
 
-PROMPT_TEMPLATE = """You are a YouTube Shorts topic strategist for a channel about: {description}
+from engine import gemini_client
+
+PROMPT_TEMPLATE = """You are the YouTube Shorts topic strategist for "{channel}".
+Channel: {description}
 Audience: {audience}
 Tone: {tone}
 
-Pick ONE specific, narrow topic for the next 45-60 second short. Favor topics
-that are concrete and visual (a trick, a comparison, a "gotcha", a before/after),
-not vague ("intro to X"). Avoid anything in this list of already-covered topics:
+Pick ONE specific, narrow topic for the next 45-60 second Short. Favor topics
+that are concrete and useful today (a trick, an interview question, a common
+mistake, a before/after, an AI prompt that saves time), not vague ("intro to X").
+The viewer should be able to try or say the thing right after watching.
 
+Do NOT repeat any of these already-covered topics:
 {recent_topics}
+
+What has worked on this channel so far (views after 48 hours or more):
+{performance}
+
+Lean towards the kind of topic and hook that did well, and away from what did
+badly, but keep variety: do not pick the same pool three times in a row.
 
 Pick from or stay close to these topic pools, but make it SPECIFIC (not the
 pool name itself):
@@ -23,54 +34,46 @@ pool name itself):
 
 Respond with ONLY a JSON object, no markdown fences, no commentary:
 {{
-  "topic": "a specific, narrow topic in <= 12 words",
-  "angle": "the specific hook/angle for this video in one sentence",
+  "topic": "a specific, narrow topic in <= 12 words, in English",
+  "angle": "the specific hook for this video in one sentence, in English",
   "pool": "which topic pool this came from"
 }}
 """
 
 
-def _gemini_generate(prompt: str, api_key: str, model: str = "gemini-2.0-flash") -> str:
-    import google.generativeai as genai
-
-    genai.configure(api_key=api_key)
-    gen_model = genai.GenerativeModel(model)
-    response = gen_model.generate_content(prompt)
-    return response.text
-
-
-def _strip_json_fences(text: str) -> str:
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.split("\n", 1)[1] if "\n" in text else text
-        if text.rstrip().endswith("```"):
-            text = text.rstrip()[:-3]
-    return text.strip()
+def _performance_summary(performance: dict[str, list[dict]] | None) -> str:
+    if not performance or not (performance.get("top") or performance.get("bottom")):
+        return "(no data yet - the channel is new, so pick broad-appeal fresher topics)"
+    lines = []
+    for label in ("top", "bottom"):
+        for v in performance.get(label, []):
+            lines.append(
+                f"- [{label}] {v.get('title')!r} (topic: {v.get('topic')}, pool: {v.get('pool')}) "
+                f"views={v.get('views', 0)} likes={v.get('likes', 0)} comments={v.get('comments', 0)}"
+            )
+    return "\n".join(lines)
 
 
 def pick_topic(
     *,
     niche_config: dict[str, Any],
     recent_topics: list[str],
+    performance: dict[str, list[dict]] | None = None,
+    channel_name: str = "Tech Yatra",
     api_key: str | None = None,
 ) -> dict[str, str]:
-    api_key = api_key or os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is not set")
-
     prompt = PROMPT_TEMPLATE.format(
+        channel=channel_name,
         description=niche_config["description"],
         audience=niche_config["audience"],
         tone=niche_config["tone"],
         recent_topics="\n".join(f"- {t}" for t in recent_topics) or "(none yet)",
+        performance=_performance_summary(performance),
         topic_pools="\n".join(f"- {p}" for p in niche_config["topic_pools"]),
     )
-    raw = _gemini_generate(prompt, api_key)
-    data = json.loads(_strip_json_fences(raw))
-    for field in ("topic", "angle", "pool"):
-        if field not in data:
-            raise ValueError(f"Gemini topic response missing `{field}`: {raw!r}")
-    return data
+    return gemini_client.generate_json(
+        prompt, required_fields=("topic", "angle", "pool"), api_key=api_key
+    )
 
 
 def load_niche_config(niche: str, config_path: Path) -> dict[str, Any]:

@@ -1,6 +1,35 @@
 {
+  "hinglish_dev": {
+    "description": "Tech Yatra: practical .NET/C#, SQL, Azure and AI-tool tricks (Claude, ChatGPT, Gemini, Cursor) explained in Hindi, aimed at getting freshers job-ready and making junior developers faster.",
+    "audience": "Hindi-speaking B.Tech, BCA and MCA students, freshers looking for their first developer job, and junior developers (0-3 years) in India, mostly in tier-2 and tier-3 cities, watching on their phones",
+    "tone": "friendly bade bhaiya / senior-developer voice: practical, confident, zero fluff, one concrete trick per video that the viewer can try today",
+    "language": {
+      "narration": "Hindi written in Devanagari script, with technical terms, code names and product names kept in English letters exactly as developers say them (for example: async, await, LINQ, API, SQL, Azure, Claude, ChatGPT, interview)",
+      "on_screen": "short Hinglish in Roman script (for example: 'Ye galti mat karna', 'Interview mein poocha jata hai'), code and product names in English"
+    },
+    "topic_pools": [
+      "C# and .NET interview questions freshers get asked, answered in 45 seconds",
+      ".NET / C# gotchas and tricks (async, LINQ, collections, null handling)",
+      "ASP.NET Core Web API practical tips",
+      "SQL queries and database tricks asked in interviews",
+      "Using Claude, ChatGPT and Gemini to code faster (prompt tricks, real examples)",
+      "AI coding tools for developers (Cursor, Copilot, Claude Code) - what they are good and bad at",
+      "Angular basics and tips for full-stack .NET developers",
+      "Azure and cloud basics a fresher should know",
+      "Resume, GitHub profile and job-hunt tips for developer freshers in India",
+      "Developer productivity: Git, VS Code and debugging shortcuts"
+    ],
+    "cta": "Aise hi practical .NET aur AI tricks ke liye Tech Yatra ko subscribe karo",
+    "hashtags": ["#Shorts", "#TechYatra", "#dotnet", "#csharp", "#coding", "#hindi", "#AI"]
+  },
   "dev": {
     "description": "Software development, .NET/C#, and practical AI engineering tips for working developers.",
+    "audience": "software developers, CS students, people learning AI-assisted coding",
+    "tone": "practical, confident, no fluff, aimed at working developers and students learning to code",
+    "language": {
+      "narration": "English",
+      "on_screen": "English"
+    },
     "topic_pools": [
       ".NET / C# tips and gotchas",
       "ASP.NET Core performance and architecture",
@@ -13,7 +42,7 @@
       "Database and SQL tricks",
       "Career advice for software engineers"
     ],
-    "tone": "practical, confident, no fluff, aimed at working developers and students learning to code",
-    "audience": "software developers, CS students, people learning AI-assisted coding"
+    "cta": "Follow for more practical dev tips",
+    "hashtags": ["#Shorts", "#dotnet", "#coding", "#AI"]
   }
 }

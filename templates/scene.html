@@ -7,7 +7,7 @@
   html, body {
     width: 1080px; height: 1920px; overflow: hidden;
     background: #0b1020;
-    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    font-family: "Inter", "Noto Sans", "Noto Sans Devanagari", -apple-system, "Segoe UI", Arial, sans-serif;
   }
   #stage {
     position: relative; width: 1080px; height: 1920px;
@@ -19,10 +19,10 @@
     display: flex; flex-direction: column; justify-content: center; align-items: center;
     text-align: center;
   }
-  .title { font-size: 86px; font-weight: 800; line-height: 1.15; }
+  .title { font-size: 84px; font-weight: 800; line-height: 1.15; }
   .subtitle { font-size: 44px; font-weight: 400; margin-top: 28px; color: #b9c2ff; }
   .accent { color: #ffd166; }
-  .point-text { font-size: 72px; font-weight: 700; line-height: 1.25; }
+  .point-text { font-size: 70px; font-weight: 700; line-height: 1.25; }
   .stat { font-size: 220px; font-weight: 900; color: #ffd166; }
   .stat-label { font-size: 48px; margin-top: 16px; color: #d7dcff; }
   .code-block {
@@ -50,9 +50,26 @@
     transition: none;
   }
   #caption-bar {
-    position: absolute; left: 60px; right: 60px; bottom: 140px;
-    text-align: center; font-size: 46px; font-weight: 700;
-    text-shadow: 0 4px 16px rgba(0,0,0,0.6);
+    position: absolute; left: 60px; right: 60px; bottom: 300px;
+    text-align: center; font-size: 54px; font-weight: 700; line-height: 1.45;
+    font-family: "Noto Sans Devanagari", "Noto Sans", Arial, sans-serif;
+    text-shadow: 0 4px 16px rgba(0,0,0,0.7);
+  }
+  #caption-bar:empty { display: none; }
+  #caption-bar .wrap {
+    display: inline-block; background: rgba(5, 8, 20, 0.72);
+    border-radius: 20px; padding: 14px 28px;
+  }
+  /* YouTube Shorts overlays (title, buttons) cover the bottom ~280px and the
+     right edge, so captions sit above that and the brand sits at the top. */
+  #brand {
+    position: absolute; top: 90px; left: 0; right: 0; text-align: center;
+    font-size: 34px; font-weight: 800; letter-spacing: 3px; color: #ffd166;
+    text-transform: uppercase; opacity: 0.9;
+  }
+  #progress {
+    position: absolute; top: 0; left: 0; height: 10px; width: 0;
+    background: linear-gradient(90deg, #ffd166, #ff8a3d);
   }
   #caption-bar .current { color: #ffd166; }
   #caption-bar .pending { color: #e7eaff; opacity: 0.85; }
@@ -60,6 +77,8 @@
 </head>
 <body>
 <div id="stage">
+  <div id="progress"></div>
+  <div id="brand">Tech Yatra</div>
   <div class="center" id="content"></div>
   <div id="caption-bar"></div>
 </div>
@@ -121,7 +140,7 @@ function renderContentForType(container, scene, t) {
 function renderCaptions(t) {
   const bar = document.getElementById("caption-bar");
   const words = (SCENE && SCENE.words) || [];
-  if (!words.length) { bar.innerHTML = ""; return; }
+  if (!words.length || t > words[words.length - 1].end + 0.25) { bar.innerHTML = ""; return; }
   let idx = words.findIndex(w => t >= w.start && t < w.end);
   if (idx === -1) {
     idx = words.reduce((acc, w, i) => (w.start <= t ? i : acc), 0);
@@ -133,7 +152,7 @@ function renderCaptions(t) {
     const cls = i === idx ? "current" : "pending";
     parts.push(`<span class="${cls}">${escapeHtml(words[i].text)}</span>`);
   }
-  bar.innerHTML = parts.join(" ");
+  bar.innerHTML = `<span class="wrap">${parts.join(" ")}</span>`;
 }
 
 function escapeHtml(s) {
@@ -147,7 +166,14 @@ function renderFrame(t) {
   if (!SCENE) return;
   renderContentForType(document.getElementById("content"), SCENE, t);
   renderCaptions(t);
+  // Whole-video progress bar: the renderer passes each scene's start offset
+  // and the total length, so the bar runs continuously across scenes.
+  const total = SCENE.total_seconds || 0;
+  const pct = total ? Math.min(100, ((SCENE.start_seconds || 0) + t) / total * 100) : 0;
+  document.getElementById("progress").style.width = pct + "%";
 }
+function setBrand(text) { document.getElementById("brand").textContent = text || ""; }
+window.setBrand = setBrand;
 window.setScene = setScene;
 window.renderFrame = renderFrame;
 </script>

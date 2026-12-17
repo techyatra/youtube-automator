@@ -9,3 +9,5 @@ output/*.png
 output/*.mp3
 output/**/frames/
 .env
+
+output/

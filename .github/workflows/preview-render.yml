@@ -1,0 +1,46 @@
+name: Preview render (no secrets, nothing posted)
+
+# Renders the built-in Hinglish sample with the real Hindi voice so a change
+# to the look or the voice can be checked before any real upload. Needs no
+# secrets and posts nothing anywhere. Download the "preview" artifact.
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'engine/**'
+      - 'templates/**'
+      - 'scripts/smoke_test.py'
+      - 'requirements.txt'
+      - '.github/workflows/preview-render.yml'
+  workflow_dispatch:
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+      - name: Render the sample with the real Hindi voice
+        run: python scripts/smoke_test.py --real-voice
+      - name: Check the video
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,width,height,duration -of compact output/_smoke_test.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: |
+            output/_smoke_test.mp4
+            output/_smoke_frames/*.png
+          retention-days: 7

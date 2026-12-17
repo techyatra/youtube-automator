@@ -1,12 +1,24 @@
 {
-  "niche": "dev",
-  "channel_name": "tech_yatra",
-  "video_length_seconds_target": 45,
+  "niche": "hinglish_dev",
+  "channel_name": "Tech Yatra",
+  "video_length_seconds_target": 50,
   "fps": 30,
   "resolution": { "width": 1080, "height": 1920 },
   "voice": {
-    "en": "en-US-GuyNeural"
+    "name": "hi-IN-MadhurNeural",
+    "rate": "+8%"
   },
-  "privacy_status_on_upload": "public",
-  "category_id": "28"
+  "youtube": {
+    "category_id": "28",
+    "default_language": "hi",
+    "contains_synthetic_media": false
+  },
+  "publish_mode": "review",
+  "review_window_hours": 12,
+  "crosspost": {
+    "linkedin": true,
+    "facebook": true,
+    "instagram": true
+  },
+  "analytics_lookback_videos": 30
 }

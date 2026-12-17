@@ -2,43 +2,55 @@
 
 from __future__ import annotations
 
-import json
-import os
 from typing import Any
+
+from engine import gemini_client
 
 SCENE_TYPES = """
 - "title_card": big title text. visual: {"title": str, "subtitle": str}
 - "text_point": one short statement/kinetic text on screen. visual: {"text": str}
-- "code_snippet": a short code block (<=6 lines). visual: {"code": str, "language": str}
+- "code_snippet": a short code block (<=6 lines, <=34 chars per line). visual: {"code": str, "language": str}
 - "comparison": two-column before/after or wrong/right. visual: {"left_label": str, "left_text": str, "right_label": str, "right_text": str}
 - "stat_card": one big number/fact. visual: {"stat": str, "label": str}
 - "outro_card": closing CTA. visual: {"title": str, "subtitle": str}
 """
 
-PROMPT_TEMPLATE = """Write a {target_seconds}-second YouTube Short script.
+PROMPT_TEMPLATE = """Write a {target_seconds}-second YouTube Short script for "{channel}".
 
 Topic: {topic}
 Angle: {angle}
 Audience: {audience}
 Tone: {tone}
 
-Rules:
-- The hook (first scene) must grab attention in under 3 seconds — a bold claim,
-  a surprising fact, or a direct question. No throat-clearing intros.
-- Write narration as natural spoken sentences, not bullet fragments.
-- Build the middle as a short story/argument, not a list of unrelated facts.
-- End with a concrete, single-sentence CTA (subscribe for more / follow for part 2 / etc.)
-  worked into the outro_card naturally, not bolted on.
-- 4 to 7 scenes total. Each scene's narration should take roughly 4-9 seconds
-  to speak aloud (count ~2.5 words/second).
+Language rules (important):
+- narration: {narration_language}
+- on-screen text inside "visual": {on_screen_language}. Keep it SHORT, at most
+  7 words per line, because it is read on a phone in one glance.
+- title: {on_screen_language}, <= 70 characters, curiosity-driven, no clickbait lies.
+- description: 2-3 sentences in {description_language}, then a blank line, then
+  these hashtags exactly: {hashtags}
+
+Story rules:
+- The hook (first scene) must grab attention in under 3 seconds: a bold claim,
+  a surprising fact, a common mistake, or a direct question. No "namaste dosto"
+  style warm-up and no self-introduction.
+- Write narration as natural spoken sentences, the way a senior developer talks
+  to a junior, not bullet fragments.
+- Build the middle as one short argument or demo, not a list of unrelated facts.
+- Every technical claim must be correct for current versions. If unsure, choose
+  a simpler claim you are sure about.
+- End with this call to action, worked naturally into the outro_card:
+  "{cta}"
+- 5 to 7 scenes total. Each scene's narration should take 5-9 seconds to speak
+  (count about 2.5 words per second).
 - Use these scene types only:
 {scene_types}
 
 Respond with ONLY a JSON object, no markdown fences, no commentary:
 {{
-  "title": "YouTube title, <=70 chars, curiosity-driven, no clickbait lies",
-  "description": "2-3 sentence YouTube description",
-  "tags": ["5 to 8 relevant tags"],
+  "title": "...",
+  "description": "...",
+  "tags": ["6 to 10 relevant tags, mixing English and Hindi search terms"],
   "scenes": [
     {{"type": "title_card", "narration": "...", "visual": {{...fields for this type...}}}},
     ...
@@ -47,49 +59,37 @@ Respond with ONLY a JSON object, no markdown fences, no commentary:
 """
 
 
-def _gemini_generate(prompt: str, api_key: str, model: str = "gemini-2.0-flash") -> str:
-    import google.generativeai as genai
-
-    genai.configure(api_key=api_key)
-    gen_model = genai.GenerativeModel(model)
-    response = gen_model.generate_content(prompt)
-    return response.text
-
-
-def _strip_json_fences(text: str) -> str:
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.split("\n", 1)[1] if "\n" in text else text
-        if text.rstrip().endswith("```"):
-            text = text.rstrip()[:-3]
-    return text.strip()
-
-
 def write_script(
     *,
     topic: str,
     angle: str,
     niche_config: dict[str, Any],
-    target_seconds: int = 45,
+    target_seconds: int = 50,
+    channel_name: str = "Tech Yatra",
     api_key: str | None = None,
 ) -> dict[str, Any]:
-    api_key = api_key or os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is not set")
-
+    language = niche_config.get("language", {})
+    narration_language = language.get("narration", "English")
+    on_screen_language = language.get("on_screen", "English")
     prompt = PROMPT_TEMPLATE.format(
+        channel=channel_name,
         topic=topic,
         angle=angle,
         audience=niche_config["audience"],
         tone=niche_config["tone"],
         target_seconds=target_seconds,
+        narration_language=narration_language,
+        on_screen_language=on_screen_language,
+        description_language="simple Hinglish (Roman script)" if "Hindi" in narration_language else "English",
+        hashtags=" ".join(niche_config.get("hashtags", ["#Shorts"])),
+        cta=niche_config.get("cta", "Subscribe for more"),
         scene_types=SCENE_TYPES,
     )
-    raw = _gemini_generate(prompt, api_key)
-    data = json.loads(_strip_json_fences(raw))
-    for field in ("title", "description", "tags", "scenes"):
-        if field not in data:
-            raise ValueError(f"Gemini script response missing `{field}`: {raw!r}")
+    data = gemini_client.generate_json(
+        prompt, required_fields=("title", "description", "tags", "scenes"), api_key=api_key
+    )
     if not data["scenes"]:
         raise ValueError("Gemini returned a script with zero scenes")
+    if "#shorts" not in data["description"].lower():
+        data["description"] = data["description"].rstrip() + "\n\n#Shorts"
     return data
