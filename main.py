@@ -286,7 +286,7 @@ def cmd_create(
     work_dir.mkdir(parents=True, exist_ok=True)
     thumbnail = None
 
-    if fmt in ("grid", "spotlight"):
+    if fmt in ("grid", "spotlight", "story"):
         spec = cheatsheet_writer.write_cheatsheet(
             format=fmt, topic=topic["topic"], angle=topic["angle"], niche_config=niche, subject=subject,
             channel_name=channel, language=settings.get("language", "english"),
@@ -477,15 +477,17 @@ def cmd_make(
         if spec_path:
             spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
             spec.setdefault("brand", channel)
-            spec.setdefault("format", "spotlight" if spec.get("rows") else "grid")
+            spec.setdefault("format", "story" if spec.get("steps") else "spotlight" if spec.get("rows") else "grid")
             if spec["format"] == "grid":
                 spec.setdefault("seconds", 12)
+            elif spec["format"] == "story":
+                spec.setdefault("seconds_per_step", 4)
             else:
                 spec.setdefault("seconds_per_row", 3)
             title = spec.get("title") or f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}"
         else:
             this_fmt = fmt or choose_format(fake_state, {**settings, "formats": {
-                k: v for k, v in settings.get("formats", {}).items() if k in ("grid", "spotlight")} or {"grid": 1}}, None)
+                k: v for k, v in settings.get("formats", {}).items() if k in ("grid", "spotlight", "story")} or {"story": 1}}, None)
             this_subject = choose_subject(fake_state, settings, niche, subject)
             if topic:
                 t = {"topic": topic, "angle": topic}
@@ -532,12 +534,12 @@ def main() -> None:
     create = sub.add_parser("create")
     create.add_argument("--dry-run", action="store_true")
     create.add_argument("--topic", default=None)
-    create.add_argument("--format", choices=["grid", "spotlight", "explainer"], default=None)
+    create.add_argument("--format", choices=["story", "grid", "spotlight", "explainer"], default=None)
     create.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
     create.add_argument("--language", choices=["english", "hinglish"], default=None)
     make = sub.add_parser("make", help="make videos only: no upload, no posting")
     make.add_argument("--topic", default=None)
-    make.add_argument("--format", choices=["grid", "spotlight"], default=None)
+    make.add_argument("--format", choices=["story", "grid", "spotlight"], default=None)
     make.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
     make.add_argument("--count", type=int, default=1)
     make.add_argument("--spec", default=None, help="render this JSON spec as is (no Gemini needed)")

@@ -2,8 +2,9 @@
   "niche": "hinglish_dev",
   "channel_name": "Tech Yatra",
   "formats": {
-    "grid": 3,
-    "spotlight": 2,
+    "story": 3,
+    "grid": 1,
+    "spotlight": 1,
     "explainer": 0
   },
   "subjects": {

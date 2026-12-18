@@ -150,6 +150,116 @@ Respond with ONLY a JSON object, no markdown fences:
 """
 
 
+STORY_PROMPT = """You write a short visual lesson (a YouTube Short) for "{channel}" ({audience}).
+It teaches ONE concept properly, step by step, on a small 3D stage: a few zones
+(a stack, a heap, a server, a database...) where objects drop in, move, get
+copied, point at each other or fly between zones, while a narrator explains.
+By the end, a student should understand how the thing actually works, the way a
+good teacher would draw it on a whiteboard. Don't list features; build one
+mental model, with a real code line for each step.
+
+Subject area: {subject}
+Topic: {topic}
+Angle: {angle}
+
+Stage vocabulary (use only these):
+- zones: 1 to 3, each {{"id": "short_id", "kind": KIND, "label": "<= 10 chars, shown on a plate"}}
+  KIND: stack (items pile up, last in on top), pool (a round platform, e.g. heap,
+  memory, cache, thread pool), box (a glass container, e.g. DI container, Docker
+  image, object, collection), row (items in a line, e.g. queue, array, pipeline),
+  server, client (a laptop), database, cloud.
+- actions inside a step (they play in order, about 0.2 s apart):
+  {{"do": "add", "id": "x", "zone": "zone_id", "label": "<= 12 chars", "shape": "block|cube|ball|card|chip", "color": COLOR}}
+  {{"do": "copy", "from": "x", "id": "y", "zone": "zone_id", "label": "..."}}   (a duplicate flies over)
+  {{"do": "move", "id": "x", "zone": "zone_id"}}
+  {{"do": "remove", "id": "x"}}
+  {{"do": "label", "id": "x", "label": "new text"}}   (value changes)
+  {{"do": "highlight", "id": "x"}}   (glows for this step)
+  {{"do": "link", "from": "x", "to": "y_or_zone"}}   (a glowing arrow: reference, dependency, points to)
+  {{"do": "unlink", "from": "x", "to": "y"}}
+  {{"do": "send", "from": "x_or_zone", "to": "y_or_zone", "label": "<= 10 chars"}}   (a packet flies: request, response, message, event)
+  COLOR: green, blue, purple, orange, teal, pink, yellow, red
+- An id must be added before it is used, and never used after it is removed.
+- At most 6 items in one zone at a time.
+
+Rules:
+- 4 to 6 steps. Each step: caption (<= 34 characters, {lang_name}, the idea of this
+  step), code (one real, correct line, <= 32 characters, or "" if none fits),
+  say (what the narrator says, 1-2 short sentences, <= 26 words, {lang_name},
+  plain words, no symbols), actions (1 to 5).
+- hook: first spoken line, <= 10 words, a question that makes a student keep
+  watching (e.g. {hook_ex}).
+- outro: <= 10 words, asking viewers to follow {channel}.
+- title_top: 1-3 words, the concept (e.g. "STACK vs HEAP"); title_bottom: 1-3 words
+  (e.g. "IN C#", "EXPLAINED", "IN 30 SECONDS").
+- cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
+- title: YouTube title in {lang_name}, <= 70 characters.
+- description: 2 sentences in {lang_name}, a blank line, then these hashtags: {hashtags}
+- Every statement must be technically correct.
+
+Respond with ONLY a JSON object, no markdown fences:
+{{"title": "...", "description": "...", "tags": ["6-10 tags"],
+  "title_top": "...", "title_bottom": "...", "cta": "...", "hook": "...", "outro": "...",
+  "zones": [{{"id": "...", "kind": "...", "label": "..."}}],
+  "steps": [{{"caption": "...", "code": "...", "say": "...", "actions": [{{"do": "...", "id": "..."}}]}}]}}
+"""
+
+ZONE_KINDS = {"stack", "pool", "box", "row", "server", "client", "database", "cloud"}
+ACTIONS = {"add", "copy", "move", "remove", "label", "highlight", "link", "unlink", "send"}
+
+
+def clean_story(spec: dict) -> dict:
+    """Keeps only zones and actions the stage can draw, and drops actions that
+    refer to things that don't exist (yet, or any more)."""
+    zones = []
+    for z in spec.get("zones", [])[:3]:
+        if not isinstance(z, dict) or not z.get("id"):
+            continue
+        kind = str(z.get("kind", "")).lower()
+        zones.append({"id": str(z["id"]), "kind": kind if kind in ZONE_KINDS else "pool", "label": str(z.get("label", ""))[:10]})
+    if not zones:
+        raise ValueError("Gemini returned a story with no zones")
+    zone_ids = {z["id"] for z in zones}
+    alive: set[str] = set()
+    steps = []
+    for st in spec.get("steps", [])[:6]:
+        acts = []
+        for a in st.get("actions", [])[:6]:
+            if not isinstance(a, dict) or a.get("do") not in ACTIONS:
+                continue
+            d = a["do"]
+            known = alive | zone_ids
+            if d in ("add", "copy"):
+                if not a.get("id") or a["id"] in alive or a["id"] in zone_ids or a.get("zone") not in zone_ids:
+                    continue
+                if d == "copy" and a.get("from") not in alive:
+                    a["do"] = "add"
+                alive.add(a["id"])
+            elif d == "move":
+                if a.get("id") not in alive or a.get("zone") not in zone_ids:
+                    continue
+            elif d == "remove":
+                if a.get("id") not in alive:
+                    continue
+                alive.discard(a["id"])
+            elif d in ("label", "highlight"):
+                if a.get("id") not in alive:
+                    continue
+            elif d in ("link", "unlink", "send"):
+                if a.get("from") not in known or a.get("to") not in known:
+                    continue
+            if "label" in a:
+                a["label"] = str(a["label"])[:14]
+            acts.append(a)
+        if acts:
+            steps.append({"caption": str(st.get("caption", ""))[:40], "code": str(st.get("code", "") or "")[:40],
+                          "say": str(st.get("say", "")), "actions": acts})
+    if len(steps) < 3:
+        raise ValueError("Gemini returned fewer than 3 usable story steps")
+    spec["zones"], spec["steps"] = zones, steps
+    return spec
+
+
 def _clean_item(item: dict) -> dict:
     anim = str(item.get("anim") or "").strip().lower()
     params = item.get("params") if isinstance(item.get("params"), dict) else {}
@@ -188,7 +298,15 @@ def write_cheatsheet(
         hashtags=" ".join(hashtags),
         **LANGUAGES[language],
     )
-    if format == "spotlight":
+    if format == "story":
+        spec = gemini_client.generate_json(
+            STORY_PROMPT.format(**common),
+            required_fields=("title", "description", "tags", "title_top", "zones", "steps"),
+            api_key=api_key,
+        )
+        spec = clean_story(spec)
+        spec["seconds_per_step"] = 4
+    elif format == "spotlight":
         spec = gemini_client.generate_json(
             SPOTLIGHT_PROMPT.format(**common),
             required_fields=("title", "description", "tags", "title_top", "rows"),
@@ -225,6 +343,10 @@ def write_cheatsheet(
 def as_scenes(spec: dict) -> list[dict]:
     """A narration-like view of the spec, so the safety check and the social
     caption writer can read it the same way as a narrated script."""
+    if spec.get("steps"):
+        scenes = [{"type": "title", "narration": spec.get("hook", ""), "visual": {}}]
+        scenes += [{"type": "item", "narration": st.get("say", ""), "visual": {"code": st.get("code", "")}} for st in spec["steps"]]
+        return scenes
     items = spec.get("tiles") or spec.get("rows") or []
     scenes = [{"type": "title", "narration": f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}: {spec.get('subtitle', '')}", "visual": {}}]
     for it in items:

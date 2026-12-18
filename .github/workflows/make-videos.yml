@@ -21,7 +21,7 @@ on:
         type: choice
         required: false
         default: ''
-        options: ['', grid, spotlight]
+        options: ['', story, grid, spotlight]
       language:
         description: 'Language of the text and voice-over'
         type: choice

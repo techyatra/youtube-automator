@@ -133,19 +133,29 @@ function mat(color, opts = {}) { return new THREE.MeshStandardMaterial({ color, 
 
 // ---------- zones ----------
 const ZONE_KINDS = ["stack", "pool", "box", "row", "server", "client", "database", "cloud"];
-function zoneXs(n) { return n === 1 ? [0] : n === 2 ? [-1.9, 1.9] : [-3.2, 0, 3.2]; }
+// Half width and front edge of each zone kind, used for spacing, framing and plates.
+const ZONE_HALF = { stack: 1.25, pool: 1.6, box: 1.25, row: 0.8, server: 0.75, client: 0.95, database: 0.85, cloud: 1.3 };
+const ZONE_FRONT = { stack: 0.9, pool: 1.6, box: 1.0, row: 2.4, server: 0.7, client: 0.8, database: 0.85, cloud: 0.9 };
+function zoneXs(zs) {
+  // Pack zones side by side with a fixed gap, centred on x = 0.
+  const GAP = 0.7, halves = zs.map((z) => ZONE_HALF[z.kind] || 1.2);
+  const total = halves.reduce((a, h) => a + 2 * h, 0) + GAP * (zs.length - 1);
+  let x = -total / 2; const xs = [];
+  for (const h of halves) { xs.push(x + h); x += 2 * h + GAP; }
+  return { xs, half: total / 2 };
+}
 
 function plate(text, x, z, width = 2.4) {
   const tex = labelTexture(text, { w: 640, h: 160, bg: SPEC.theme === "clay" ? "#263248" : "#0b0f18", fg: SPEC.theme === "clay" ? "#fffaf2" : "#ffc83d", size: 78, radius: 40, border: SPEC.theme === "clay" ? null : "rgba(255,200,61,.55)" });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(width, width / 4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
-  m.position.set(x, 0.32, z); m.rotation.x = -0.35;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(width, width / 4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
+  m.position.set(x, 0.32, z); m.rotation.x = -0.35; m.renderOrder = 20;
   scene.add(m); return m;
 }
 
 function buildZone(z, x) {
   const g = new THREE.Group(); g.position.x = x; scene.add(g);
   const base = mat(PAL.base, { roughness: 0.35, metalness: 0.2 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: PAL.glass, roughness: 0.08, metalness: 0, transmission: 0.0, transparent: true, opacity: 0.16 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: PAL.glass, roughness: 0.08, metalness: 0, transmission: 0.0, transparent: true, opacity: 0.16, depthWrite: false });
   const add = (geo, m, px, py, pz, shadow = true) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = shadow; o.receiveShadow = true; g.add(o); return o; };
   let top = 0.2;
   switch (z.kind) {
@@ -198,7 +208,7 @@ function buildZone(z, x) {
     }
   }
   z.group = g; z.top = top; z.x = x;
-  if (z.label) plate(z.label, x, 1.35);
+  if (z.label) plate(z.label, x, (ZONE_FRONT[z.kind] || 1.0) + 0.45);
 }
 
 function slotPos(z, i, h) {
@@ -266,9 +276,12 @@ function planTimes() {
 function compile() {
   // Build zones
   const zs = (SPEC.zones || []).slice(0, 3);
-  const xs = zoneXs(zs.length || 1);
-  zs.forEach((z, i) => { z.kind = ZONE_KINDS.includes(z.kind) ? z.kind : "pool"; ZONES[z.id] = z; buildZone(z, xs[i]); z.members = []; });
-  camera.userData.dist = zs.length >= 3 ? 23 : zs.length === 2 ? 18.5 : 15;
+  zs.forEach((z) => { z.kind = ZONE_KINDS.includes(z.kind) ? z.kind : "pool"; });
+  const { xs, half } = zoneXs(zs);
+  zs.forEach((z, i) => { ZONES[z.id] = z; buildZone(z, xs[i]); z.members = []; });
+  // Pull the camera back just enough that the widest zone keeps a margin on both sides.
+  const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+  camera.userData.dist = Math.max(14, (half + 0.8) / tanH);
   // Walk the steps in order and record every placement.
   let colorIdx = 0;
   const pos = (o) => o.places.length ? o.places[o.places.length - 1].pos : null;
@@ -420,7 +433,7 @@ function renderFrame(t) {
   // Camera: slow push-in and drift, so the stage never sits still.
   const d = camera.userData.dist || 17;
   const push = 1 - 0.06 * ease(t / 6);
-  camera.position.set(Math.sin(t * 0.22) * 1.3, 7.4 * push + 0.6, d * push);
+  camera.position.set(Math.sin(t * 0.22) * 0.5, 7.4 * push + 0.6, d * push);
   camera.lookAt(0, 2.05, 0);
 
   // Items
