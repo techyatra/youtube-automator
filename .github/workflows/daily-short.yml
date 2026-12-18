@@ -18,6 +18,12 @@ on:
         required: false
         default: ''
         options: ['', grid, spotlight, explainer]
+      language:
+        description: 'Language of the text and voice-over (leave empty for settings)'
+        type: choice
+        required: false
+        default: ''
+        options: ['', english, hinglish]
       subject:
         description: 'Subject (leave empty to rotate)'
         type: choice
@@ -75,11 +81,13 @@ jobs:
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_FORMAT: ${{ inputs.format }}
           INPUT_SUBJECT: ${{ inputs.subject }}
+          INPUT_LANGUAGE: ${{ inputs.language }}
         run: |
           args=(create)
           if [ -n "$INPUT_TOPIC" ]; then args+=(--topic "$INPUT_TOPIC"); fi
           if [ -n "$INPUT_FORMAT" ]; then args+=(--format "$INPUT_FORMAT"); fi
           if [ -n "$INPUT_SUBJECT" ]; then args+=(--subject "$INPUT_SUBJECT"); fi
+          if [ -n "$INPUT_LANGUAGE" ]; then args+=(--language "$INPUT_LANGUAGE"); fi
           if [ "$INPUT_DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           python main.py "${args[@]}"
 

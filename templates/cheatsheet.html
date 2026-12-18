@@ -516,7 +516,12 @@ function renderFrame(t) {
   if (SPEC.format === "spotlight") {
     const rows = [...document.querySelectorAll(".row")];
     const per = SPEC.seconds_per_row || 3;
-    const idx = Math.min(rows.length - 1, Math.floor(t / per));
+    const starts = SPEC._timing && SPEC._timing.rows;
+    // With a voice-over, each row lights while its line is spoken
+    // (none during the hook); otherwise every row gets the same time.
+    const idx = starts
+      ? starts.reduce((k, s, i) => (t >= s ? i : k), -1)
+      : Math.min(rows.length - 1, Math.floor(t / per));
     rows.forEach((r, i) => r.classList.toggle("on", i === idx));
   }
 }

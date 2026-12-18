@@ -45,6 +45,30 @@ ANIMATIONS = """
 - badge: a keyword, command or code shown big (anything the others don't fit: status codes, keywords). params: {"text": "<=14 chars"}
 """
 
+# On-screen text and voice-over language. English is the default.
+LANGUAGES = {
+    "english": dict(
+        lang_name="simple English",
+        caption_ex='"only matching rows", "local to GitHub"',
+        title_bottom_ex='"IN MOTION", "CHEAT SHEET", "IN 1 SCREEN"',
+        cta_ex='"Save this before your next interview"',
+        hook_ex='"Why does your query return duplicates?"',
+    ),
+    "hinglish": dict(
+        lang_name="simple Hinglish (Hindi in Roman script, tech words in English)",
+        caption_ex='"sirf matching rows", "local se GitHub"',
+        title_bottom_ex='"IN MOTION", "CHEAT SHEET", "1 SCREEN MEIN"',
+        cta_ex='"Save karo, interview se pehle kaam aayega"',
+        hook_ex='"Query mein duplicate kyun aa rahe hain?"',
+    ),
+}
+
+
+def normalize_language(language: str | None) -> str:
+    lang = (language or "english").strip().lower()
+    return lang if lang in LANGUAGES else "english"
+
+
 VALID = {
     "filter", "map", "sort", "group", "distinct", "take", "skip", "first", "count", "check",
     "join", "stack", "queue", "flow", "git", "loop", "layers", "badge",
@@ -65,22 +89,28 @@ Rules:
 - {min_tiles} to {max_tiles} tiles. Each tile is one concrete item of the topic
   (for "LINQ methods": Where, Select, OrderBy...). Same kind of thing in every tile.
 - label: the exact technical name, <= 13 characters, in English (e.g. "WHERE", "git push", "404").
-- caption: what it does, in simple Hinglish (Roman script), <= 22 characters
-  (e.g. "sirf matching rows", "local se GitHub").
+- caption: what it does, in {lang_name}, <= 22 characters
+  (e.g. {caption_ex}).
 - anim + params: pick the animation that shows what the item DOES. Every
   pairing must be technically correct. Use "badge" when nothing else fits.
   Available animations:
 {animations}
 - title_top: 1-3 words in English, the subject (e.g. "SQL JOINS").
-- title_bottom: 1-3 words, the hook (e.g. "IN MOTION", "CHEAT SHEET", "1 SCREEN MEIN").
-- subtitle: one short Hinglish line (<= 40 characters).
-- cta: a short Hinglish save prompt (<= 45 characters), e.g. "Save karo, interview se pehle kaam aayega".
-- title: YouTube title in Hinglish/English, <= 70 characters.
-- description: 2 Hinglish sentences, a blank line, then these hashtags: {hashtags}
+- title_bottom: 1-3 words, the hook (e.g. {title_bottom_ex}).
+- subtitle: one short line in {lang_name} (<= 40 characters).
+- cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
+- title: YouTube title in {lang_name}, <= 70 characters.
+- description: 2 sentences in {lang_name}, a blank line, then these hashtags: {hashtags}
+Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or code):
+- hook: the first spoken line, <= 12 words, a question or a surprising fact that
+  makes a student keep watching (e.g. {hook_ex}).
+- narration: 2-3 short spoken sentences that tie the grid together, <= 45 words.
+- outro: a closing line, <= 12 words, asking viewers to follow {channel} for more.
 
 Respond with ONLY a JSON object, no markdown fences:
 {{"title": "...", "description": "...", "tags": ["6-10 tags"],
   "title_top": "...", "title_bottom": "...", "subtitle": "...", "cta": "...",
+  "hook": "...", "narration": "...", "outro": "...",
   "tiles": [{{"label": "...", "caption": "...", "anim": "...", "params": {{}}}}]}}
 """
 
@@ -96,20 +126,27 @@ Angle: {angle}
 Rules:
 - 3 to 5 rows, in a meaningful order (steps in order, or easiest to hardest).
 - label: the technical name, <= 18 characters, English.
-- meaning: what it means or when to use it, simple Hinglish (Roman script), <= 55 characters.
+- meaning: what it means or when to use it, in {lang_name}, <= 55 characters.
 - code: OPTIONAL tiny example, 1-2 lines, <= 30 characters per line, must be correct.
 - anim + params: OPTIONAL small animation on the left of the row, from this library
   (leave both out if nothing fits well):
 {animations}
 - title_top (1-3 words, English subject), title_bottom (1-3 word hook),
-  subtitle (<= 40 chars Hinglish), cta (<= 45 chars Hinglish save prompt).
-- title: YouTube title in Hinglish/English, <= 70 characters.
-- description: 2 Hinglish sentences, a blank line, then these hashtags: {hashtags}
+  subtitle (<= 40 chars, {lang_name}), cta (<= 45 chars save prompt, {lang_name}).
+- title: YouTube title in {lang_name}, <= 70 characters.
+- description: 2 sentences in {lang_name}, a blank line, then these hashtags: {hashtags}
+Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or code):
+- hook: the first spoken line, <= 12 words, a question or a surprising fact that
+  makes a student keep watching (e.g. {hook_ex}).
+- say (in every row): what the narrator says while that row is lit, 1-2 short
+  sentences, <= 22 words. Explain the idea simply; don't just repeat the label.
+- outro: a closing line, <= 12 words, asking viewers to follow {channel} for more.
 
 Respond with ONLY a JSON object, no markdown fences:
 {{"title": "...", "description": "...", "tags": ["6-10 tags"],
   "title_top": "...", "title_bottom": "...", "subtitle": "...", "cta": "...",
-  "rows": [{{"label": "...", "meaning": "...", "code": "...", "anim": "...", "params": {{}}}}]}}
+  "hook": "...", "outro": "...",
+  "rows": [{{"label": "...", "meaning": "...", "code": "...", "say": "...", "anim": "...", "params": {{}}}}]}}
 """
 
 
@@ -133,10 +170,14 @@ def write_cheatsheet(
     subject: str | None = None,
     channel_name: str = "Tech Yatra",
     api_key: str | None = None,
+    language: str | None = None,
 ) -> dict[str, Any]:
+    language = normalize_language(language)
     subj = (niche_config.get("subjects") or {}).get(subject or "", {})
     hashtags = list(niche_config.get("hashtags", ["#Shorts"]))
     hashtags += [h for h in subj.get("hashtags", []) if h not in hashtags]
+    if language == "english":
+        hashtags = [h for h in hashtags if h.lower() != "#hindi"]
     common = dict(
         channel=channel_name,
         audience=niche_config["audience"],
@@ -145,6 +186,7 @@ def write_cheatsheet(
         angle=angle,
         animations=ANIMATIONS,
         hashtags=" ".join(hashtags),
+        **LANGUAGES[language],
     )
     if format == "spotlight":
         spec = gemini_client.generate_json(
@@ -172,6 +214,7 @@ def write_cheatsheet(
         spec["tiles"] = tiles
         spec["seconds"] = 12
     spec["format"] = format
+    spec["language"] = language
     spec["subject"] = subject or "programming"
     spec["brand"] = channel_name
     if "#shorts" not in spec["description"].lower():

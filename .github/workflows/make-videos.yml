@@ -22,6 +22,17 @@ on:
         required: false
         default: ''
         options: ['', grid, spotlight]
+      language:
+        description: 'Language of the text and voice-over'
+        type: choice
+        required: false
+        default: english
+        options: [english, hinglish]
+      voice:
+        description: 'Add a voice-over (free Microsoft Edge voice)'
+        type: boolean
+        required: false
+        default: true
       count:
         description: 'How many videos'
         type: choice
@@ -55,8 +66,11 @@ jobs:
           INPUT_SUBJECT: ${{ inputs.subject }}
           INPUT_FORMAT: ${{ inputs.format }}
           INPUT_COUNT: ${{ inputs.count }}
+          INPUT_LANGUAGE: ${{ inputs.language }}
+          INPUT_VOICE: ${{ inputs.voice }}
         run: |
-          args=(make --count "${INPUT_COUNT:-1}")
+          args=(make --count "${INPUT_COUNT:-1}" --language "${INPUT_LANGUAGE:-english}")
+          if [ "$INPUT_VOICE" = "false" ]; then args+=(--no-voice); fi
           if [ -n "$INPUT_TOPIC" ]; then args+=(--topic "$INPUT_TOPIC"); fi
           if [ -n "$INPUT_SUBJECT" ]; then args+=(--subject "$INPUT_SUBJECT"); fi
           if [ -n "$INPUT_FORMAT" ]; then args+=(--format "$INPUT_FORMAT"); fi

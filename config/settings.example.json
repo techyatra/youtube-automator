@@ -12,6 +12,12 @@
     "devops": 1,
     "cloud": 1
   },
+  "language": "english",
+  "cheatsheet_voiceover": true,
+  "cheatsheet_voice": {
+    "english": {"name": "en-IN-PrabhatNeural", "rate": "+5%"},
+    "hinglish": {"name": "hi-IN-MadhurNeural", "rate": "+5%"}
+  },
   "video_length_seconds_target": 50,
   "fps": 30,
   "resolution": {
@@ -24,7 +30,7 @@
   },
   "youtube": {
     "category_id": "28",
-    "default_language": "hi",
+    "default_language": "",
     "contains_synthetic_media": false
   },
   "publish_mode": "window",

@@ -1,4 +1,5 @@
-"""Renders a cheat-sheet spec (grid or spotlight) to an MP4 with music.
+"""Renders a cheat-sheet spec (grid or spotlight) to an MP4 with music, and a
+voice-over when the spec has spoken lines (see engine/narration.py).
 
 Same "edit as code" idea as scene_renderer: templates/cheatsheet.html draws
 the frame for any time t, Playwright screenshots each frame, ffmpeg joins
@@ -13,12 +14,14 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from engine import music
+from engine import music, narration
 
 TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "templates" / "cheatsheet.html"
 
 
 def spec_duration(spec: dict) -> float:
+    if spec.get("_timing", {}).get("end"):
+        return float(spec["_timing"]["end"])
     if spec.get("format") == "spotlight":
         return len(spec.get("rows", [])) * float(spec.get("seconds_per_row", 3)) + 1.0
     return float(spec.get("seconds", 12))
@@ -32,8 +35,19 @@ def render_cheatsheet(
     fps: int = 30,
     seed: int = 0,
     poster_png: Path | None = None,
+    voice: dict | None = None,
 ) -> Path:
+    """voice: {"name": edge-tts voice, "rate": "+5%"} to narrate the spec's
+    spoken lines, or None for music only."""
     from playwright.sync_api import sync_playwright
+
+    spec = dict(spec)
+    spec.pop("_timing", None)
+    voice_plan = None
+    if voice and narration.has_lines(spec):
+        voice_plan = narration.plan(spec, voice, work_dir)
+        if voice_plan:
+            spec["_timing"] = voice_plan["timing"]
 
     seconds = spec_duration(spec)
     frames_dir = work_dir / "frames"
@@ -61,13 +75,21 @@ def render_cheatsheet(
 
     track = music.pick_music(seconds, work_dir, seed=seed)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    if voice_plan:
+        audio = narration.mix(clips=voice_plan["clips"], music=track, seconds=seconds,
+                              out_audio=work_dir / "mix.m4a")
+        audio_in = ["-i", str(audio)]
+        audio_filter: list[str] = []
+    else:
+        audio_in = ["-stream_loop", "-1", "-i", str(track)]
+        audio_filter = ["-af", f"afade=t=in:d=0.4,afade=t=out:st={max(0.0, seconds - 0.8):.2f}:d=0.8,volume=0.9"]
     result = subprocess.run(
         [
             "ffmpeg", "-y",
             "-framerate", str(fps), "-i", str(frames_dir / "frame_%05d.png"),
-            "-stream_loop", "-1", "-i", str(track),
+            *audio_in,
             "-t", f"{seconds:.2f}",
-            "-af", f"afade=t=in:d=0.4,afade=t=out:st={max(0.0, seconds - 0.8):.2f}:d=0.8,volume=0.9",
+            *audio_filter,
             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
             "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
             "-shortest", str(out_mp4),

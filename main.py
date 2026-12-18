@@ -35,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from engine import cheatsheet_writer, content_safety_check, github_api, script_writer, social  # noqa: E402
 from engine.cheatsheet_renderer import render_cheatsheet  # noqa: E402
-from engine import thumbnail_generator, topic_generator, voice_generator  # noqa: E402
+from engine import narration, thumbnail_generator, topic_generator, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
 from engine.scene_renderer import render_video  # noqa: E402
 
@@ -289,7 +289,7 @@ def cmd_create(
     if fmt in ("grid", "spotlight"):
         spec = cheatsheet_writer.write_cheatsheet(
             format=fmt, topic=topic["topic"], angle=topic["angle"], niche_config=niche, subject=subject,
-            channel_name=channel,
+            channel_name=channel, language=settings.get("language", "english"),
         )
         script = {
             "title": spec["title"],
@@ -299,7 +299,8 @@ def cmd_create(
         }
         (work_dir / "script.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"[2/8] Cheat sheet: {len(spec.get('tiles') or spec.get('rows'))} items, title={spec['title']!r}")
-        print("[3/8] Voice: none for this format (music bed)")
+        cs_voice = cheatsheet_voice(settings, spec["language"])
+        print(f"[3/8] Voice: {cs_voice['name'] if cs_voice else 'none (music bed)'}")
         thumbnail = work_dir / "thumbnails" / "poster.png"
         final_mp4 = render_cheatsheet(
             spec=spec,
@@ -308,6 +309,7 @@ def cmd_create(
             fps=settings.get("fps", 30),
             seed=len(state["videos"]),
             poster_png=thumbnail,
+            voice=cs_voice,
         )
         print(f"[4/8] Rendered: {final_mp4}")
         print(f"[5/8] Thumbnail: {thumbnail}")
@@ -363,7 +365,7 @@ def cmd_create(
         category_id=yt_cfg.get("category_id", "28"),
         privacy_status=privacy,
         publish_at=publish_at,
-        default_language=yt_cfg.get("default_language"),
+        default_language=yt_cfg.get("default_language") or ("hi" if settings.get("language") == "hinglish" else "en"),
         contains_synthetic_media=yt_cfg.get("contains_synthetic_media"),
         dry_run=dry_run,
     )
@@ -444,6 +446,13 @@ def _slug(text: str) -> str:
     return "-".join(filter(None, out.split("-")))[:40] or "video"
 
 
+def cheatsheet_voice(settings: dict, language: str, enabled: bool = True) -> dict | None:
+    """The free edge-tts voice for the cheat-sheet formats, or None for music only."""
+    if not enabled or settings.get("cheatsheet_voiceover", True) is False:
+        return None
+    return narration.voice_for(language, settings)
+
+
 def cmd_make(
     state: dict,
     settings: dict,
@@ -453,11 +462,14 @@ def cmd_make(
     subject: str | None,
     count: int,
     spec_path: str | None,
+    language: str | None = None,
+    voice_on: bool = True,
 ) -> list[Path]:
     """Makes videos only: no upload, no posting, no change to data/state.json.
     Output goes to output/made/<time>_<title>/ (video.mp4, poster.png, spec.json)."""
     niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
     channel = settings.get("channel_name", "Tech Yatra")
+    language = cheatsheet_writer.normalize_language(language or settings.get("language"))
     made: list[Path] = []
     recent = [v["topic"] for v in state["videos"][-20:]]
     fake_state = {"videos": list(state["videos"])}
@@ -485,7 +497,7 @@ def cmd_make(
             print(f"[make {i + 1}/{count}] {this_fmt} / {this_subject}: {t['topic']}")
             spec = cheatsheet_writer.write_cheatsheet(
                 format=this_fmt, topic=t["topic"], angle=t["angle"], niche_config=niche,
-                subject=this_subject, channel_name=channel,
+                subject=this_subject, channel_name=channel, language=language,
             )
             title = spec["title"]
             recent.append(t["topic"])
@@ -500,6 +512,7 @@ def cmd_make(
             fps=settings.get("fps", 30),
             seed=len(state["videos"]) + i,
             poster_png=out_dir / "poster.png",
+            voice=cheatsheet_voice(settings, spec.get("language", language), voice_on),
         )
         if spec.get("description"):
             (out_dir / "youtube.txt").write_text(
@@ -521,12 +534,16 @@ def main() -> None:
     create.add_argument("--topic", default=None)
     create.add_argument("--format", choices=["grid", "spotlight", "explainer"], default=None)
     create.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
+    create.add_argument("--language", choices=["english", "hinglish"], default=None)
     make = sub.add_parser("make", help="make videos only: no upload, no posting")
     make.add_argument("--topic", default=None)
     make.add_argument("--format", choices=["grid", "spotlight"], default=None)
     make.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
     make.add_argument("--count", type=int, default=1)
     make.add_argument("--spec", default=None, help="render this JSON spec as is (no Gemini needed)")
+    make.add_argument("--language", choices=["english", "hinglish"], default=None,
+                      help="on-screen text and voice-over (default: settings, else english)")
+    make.add_argument("--no-voice", action="store_true", help="music only, no voice-over")
     sub.add_parser("sweep")
     for name in ("approve", "reject"):
         p = sub.add_parser(name)
@@ -537,6 +554,8 @@ def main() -> None:
     args = parser.parse_args()
 
     settings = load_settings()
+    if getattr(args, "language", None) and args.command == "create":
+        settings["language"] = args.language
     state = load_state()
     command = args.command or "create"
     if command == "create":
@@ -549,6 +568,7 @@ def main() -> None:
         cmd_make(
             state, settings, topic=args.topic, fmt=args.format, subject=args.subject,
             count=min(max(args.count, 1), 10), spec_path=args.spec,
+            language=args.language, voice_on=not args.no_voice,
         )
     elif command == "sweep":
         cmd_sweep(state, settings)
