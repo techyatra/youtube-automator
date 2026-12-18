@@ -1,154 +1,283 @@
-# YouTube Automator
+# ConceptReel
 
-A fully automated, **zero-cost** YouTube Shorts pipeline for `@tech_yatra`: picks a
-topic, writes a script, generates voice, renders a vertical video from
-HTML/CSS/JS scenes, generates a thumbnail, runs an automated safety check, and
-uploads — on a daily schedule, with no human in the loop, via GitHub Actions.
+**ConceptReel** makes short visual explainer videos for **Tech Yatra**, free:
+3D "story" explainers that teach one concept step by step, plus one-screen
+animated cheat sheets and "spotlight" lists, for **programming, AI, DevOps and
+cloud** concepts. It can just make the videos
+for you to post yourself, or run the full daily pipeline that uploads to
+YouTube and cross-posts to LinkedIn, Facebook and Instagram.
 
-**Niche:** .NET/C#, software development, and practical AI engineering tips.
+Everything it uses is free: Gemini's free API tier for the writing, HTML and
+SVG animations plus a three.js 3D stage rendered by Playwright and ffmpeg, a
+free Microsoft neural voice (edge-tts), a generated music bed, and
+GitHub Actions minutes (free for a public repo).
 
-## Why this is actually free
+**Audience:** Hindi-speaking B.Tech, BCA and MCA students, freshers looking
+for their first developer job, and junior developers in India. Each video is
+one concept, in English by default (Hinglish is an option).
 
-| Piece | Tool | Cost |
-|---|---|---|
-| Script/topic writing | Gemini free tier | Free |
-| Voice | [`edge-tts`](https://github.com/rany2/edge-tts) (unofficial Microsoft Edge TTS) | Free, no API key |
-| Visuals | HTML/CSS/JS rendered with Playwright + ffmpeg | Free |
-| Upload | YouTube Data API v3 | Free (quota-limited — see below) |
-| Scheduling | GitHub Actions cron | Free (public repo) / free tier minutes (private) |
-| State | A committed `data/state.json` | Free |
+## Make videos now (no YouTube setup needed)
 
-No ElevenLabs, no paid image-gen, no server to rent.
+Only the free Gemini key is needed (step 1 of Setup below).
 
-## How it works
+**On GitHub:** Actions → **Make videos (no upload)** → Run workflow (GitHub lists it
+once this code is on the `main` branch). Pick a
+subject, a format and how many, or type your own topic. When it finishes,
+download the `videos-…` artifact: each folder has `video.mp4`, `poster.png`
+(thumbnail), `spec.json` (what is on screen) and `youtube.txt` (title,
+description and tags to paste). Nothing is uploaded or posted.
+
+**On your own computer:**
 
 ```
-topic_generator.py --> script_writer.py --> voice_generator.py --> scene_renderer.py --> thumbnail_generator.py --> content_safety_check.py --> youtube_uploader.py
-     (Gemini)             (Gemini)             (edge-tts)        (Playwright+ffmpeg)        (Playwright)              (Gemini)                 (YouTube API)
-```
-
-`main.py` runs all of these in order. `.github/workflows/daily-short.yml` runs
-`main.py` once a day and commits the updated `data/state.json` (so future runs
-know which topics were already covered).
-
-### The one automated safety net
-
-Since there is **zero human review**, `content_safety_check.py` asks Gemini to
-flag copyright, misinformation, impersonation, or clickbait problems in the
-script *before* upload. If it flags anything, the video still uploads — just
-as `private` instead of `public` — so nothing is lost, but nothing bad goes
-live unattended either. Check `data/state.json` periodically for any `"safe":
-false` entries and decide whether to publish them manually.
-
-## First-time setup
-
-### 1. Get a Gemini API key (free)
-
-1. Go to https://aistudio.google.com
-2. Sign in with Google → Get API Key → Create API Key
-3. No credit card required
-
-### 2. Enable the YouTube Data API
-
-1. Go to https://console.cloud.google.com → create a new project (or reuse one)
-2. APIs & Services → Library → search **YouTube Data API v3** → Enable
-3. APIs & Services → OAuth consent screen:
-   - User type: **External**
-   - Fill in app name/contact, add scope `.../auth/youtube.upload`
-   - Add your own Google account as a **Test user**
-   - **Important:** while the app is in "Testing" status, Google expires the
-     refresh token after 7 days of the pipeline NOT running. Since this runs
-     daily, that's never a problem — but if you ever pause it for over a
-     week, you'll need to redo step 3 below. To avoid this entirely, submit
-     the app for verification and set it to **Production** (takes Google a
-     few days to review; not required to get started).
-4. APIs & Services → Credentials → Create Credentials → OAuth client ID:
-   - Application type: **Desktop app**
-   - Download the `client_secret.json` file
-
-### 3. Mint your refresh token (run once, locally — not in CI)
-
-```bash
-pip install google-auth-oauthlib
-python scripts/youtube_oauth_setup.py path/to/client_secret.json
-```
-
-This opens a browser once for you to sign in and grant access, then prints:
-```
-YOUTUBE_CLIENT_ID=...
-YOUTUBE_CLIENT_SECRET=...
-YOUTUBE_REFRESH_TOKEN=...
-```
-
-### 4. Add GitHub Secrets
-
-In your repo: Settings → Secrets and variables → Actions → New repository secret.
-Add all four:
-- `GEMINI_API_KEY`
-- `YOUTUBE_CLIENT_ID`
-- `YOUTUBE_CLIENT_SECRET`
-- `YOUTUBE_REFRESH_TOKEN`
-
-### 5. Configure your channel settings
-
-```bash
-cp config/settings.example.json config/settings.json
-```
-Edit niche, video length, voice, and upload privacy defaults as you like.
-`config/niches.json` has the full topic pool and tone for the `dev` niche —
-edit it any time to steer content.
-
-### 6. Test it
-
-Local dry run (does everything except the real upload):
-```bash
 pip install -r requirements.txt
 playwright install chromium
-export GEMINI_API_KEY=...  YOUTUBE_CLIENT_ID=...  YOUTUBE_CLIENT_SECRET=...  YOUTUBE_REFRESH_TOKEN=...
-python main.py --dry-run
+set GEMINI_API_KEY=your-key            (Windows; use export on Mac/Linux)
+python main.py make                                         # Gemini picks subject, format and topic
+python main.py make --subject devops --format grid --count 3
+python main.py make --subject ai --format spotlight --topic "How RAG works"
+python main.py make --format story --topic "Stack vs heap in C#"   # 3D story, English voice
+python main.py make --language hinglish --no-voice          # Hinglish text, music only
+python main.py make --spec my_sheet.json                    # your own content, no Gemini at all
 ```
-Check `output/<run_id>/final.mp4` before trusting it with a real upload.
 
-Or trigger the real GitHub Actions workflow manually once (Actions tab →
-"Generate and publish a YouTube Short" → Run workflow → tick "Dry run" first).
+For `--spec`, copy any sample from `scripts/sample_cheatsheets.py` into a JSON
+file and change the words. Videos land in `output/made/`.
 
-### 7. Turn it on
+### Subjects
 
-Once you're happy with the output, leave `dry_run` unchecked and the
-`daily-short.yml` cron schedule takes over — nothing more to do.
+| Subject | Example grids | Example spotlights |
+|---|---|---|
+| `programming` | SQL and LINQ in motion, Git commands, HTTP codes, data structures | SQL execution order, DI lifetimes |
+| `ai` | LLM, token, prompt, embedding, RAG, agent | How ChatGPT answers, how RAG works |
+| `devops` | CI/CD, Docker, Kubernetes, load balancer, health check | CI/CD step by step, deploying to Kubernetes |
+| `cloud` | IaaS/PaaS/SaaS, autoscaling, CDN, serverless, IAM | IaaS vs PaaS vs SaaS, request path in the cloud |
+
+The topic pools live in `config/niches.json` under `hinglish_dev.subjects`; add
+lines there to steer Gemini. The daily run rotates subjects by the weights in
+`config/settings.example.json` → `subjects` and never picks the same subject
+twice in a row.
+
+**Language:** English by default, set by `language` in
+`config/settings.example.json`, the `--language english|hinglish` flag, or the
+workflow's `language` input. Story, grid and spotlight videos get a voice-over
+for the hook, every step and the closing line, with the animation timed to the
+voice: `en-IN-PrabhatNeural` for English, `hi-IN-MadhurNeural` for Hinglish
+(change them under `cheatsheet_voice`). Turn the voice off with `--no-voice`,
+the workflow's `voice` box, or `"cheatsheet_voiceover": false`; the music bed
+stays either way. If the voice service fails, the video is made with music only.
+The older `explainer` format keeps its Hindi narration.
+
+## What happens every day
+
+```
+06:00 IST  Daily Short
+           1. sweep: refresh views/likes of earlier Shorts, cross-post any that went public
+           2. topic  (Gemini, steered by which earlier Shorts got the most and least views)
+           3. script (Gemini, Hinglish, 5-7 scenes)
+           4. voice  (edge-tts Hindi, word timings)
+           5. render (HTML scenes -> Playwright frames -> ffmpeg, 1080x1920)
+           6. thumbnail
+           7. check  (Gemini: YouTube policy risk + technical accuracy)
+           8. upload to YouTube as private with "publish at 18:00 IST"
+           9. open a GitHub issue with the link, script and captions
+18:00 IST  YouTube makes the Short public by itself
+18:45 IST  Sweep: posts it to LinkedIn, Facebook (video) and Instagram (Reel),
+           comments the results on the issue and closes it
+```
+
+You get a GitHub email for each issue. **You don't have to do anything.** If
+you don't like a Short, comment `/reject` on its issue before 18:00 IST and it
+stays private. Comment `/approve` to publish it straight away. Only the repo
+owner's comments are obeyed.
+
+If the automatic check flags anything (wrong code, a risky claim, copyright),
+that Short is **held**: it stays private, the issue gets a `needs-attention`
+label, and it only goes out if you comment `/approve`.
+
+### Publish modes (`config/settings.example.json` → `publish_mode`)
+
+| mode | what happens |
+| --- | --- |
+| `window` (default) | private upload, public by itself after `review_window_hours` (12) unless you `/reject` |
+| `review` | private upload, waits for your `/approve` |
+| `auto` | public immediately and cross-posted at once |
+
+The workflows read `config/settings.example.json` (a local `config/settings.json`
+overrides it on your own machine only).
+
+## Video formats
+
+Each day the pipeline picks one of three formats, weighted by `formats` in
+`config/settings.example.json` (default story 3, grid 1, spotlight 1, explainer 0), and
+never the same format three days running. Force one with `--format` or the
+workflow's `format` input.
+
+| Format | Looks like | Length | Audio |
+|---|---|---|---|
+| `story` | 3D studio stage that teaches one concept in 4 to 6 steps: a hook question, then blocks drop into a stack, objects appear on a heap, glowing arrows link them, packets fly between a laptop and a server, and so on. Each step has a caption, a line of code and a spoken sentence, and it ends on a follow card | 25 to 40 s | English voice + music |
+| `grid` | Light pastel cheat sheet that fills the screen: big two-line title, 8 to 16 tiles, each tile with a small looping animation and a short Hinglish caption. Loops cleanly, so Shorts replays look seamless | 12 s | Music bed |
+| `spotlight` | Dark screen with 3 to 5 rows; one row glows at a time (about 3 s each) with its meaning and a line of code | 10 to 16 s | Music bed |
+| `explainer` | The original voiced Shorts: Hindi narration, word-by-word captions, code and comparison cards | 35 to 60 s | Hindi voice |
+
+A story spec is a list of zones (`stack`, `pool`, `box`, `row`, `server`,
+`client`, `database`, `cloud`) and steps whose actions are `add`, `copy`,
+`move`, `remove`, `label`, `highlight`, `link`, `unlink` and `send`. Gemini
+only writes that list; `templates/story.html` draws it with three.js, so a bad
+answer can't break a render. See `STORY_STACK_HEAP` in
+`scripts/sample_cheatsheets.py` for a full example.
+
+The grid and spotlight specs are written by Gemini as JSON and drawn by
+`templates/cheatsheet.html`. Any animation name Gemini invents that the
+template does not know becomes a plain badge, so a bad answer never breaks a render.
+
+### Animation library
+
+Gemini picks one of these for each tile or row; it never writes drawing code.
+
+| Area | Animations |
+|---|---|
+| Data and code | `filter`, `map`, `sort`, `group`, `distinct`, `take`, `skip`, `first`, `count`, `check`, `join` (all SQL join and set variants), `stack`, `queue`, `loop`, `layers`, `badge` |
+| Git and networking | `flow` (one way or round trip), `git` (branch, merge) |
+| DevOps | `pipeline`, `container`, `scale`, `balance`, `pulse`, `clock`, `lock` |
+| Cloud | `cloud` (upload, download), `cache` (hit, miss), `split` (microservices) |
+| AI | `tokens` (split, predict next token), `neural`, `vector` (embeddings, nearest neighbours) |
+
+To add one, write a function in `PRIMS` in `templates/cheatsheet.html`, then
+describe it in `ANIMATIONS` and add it to `VALID` in `engine/cheatsheet_writer.py`.
+
+### Music
+
+`grid` and `spotlight` play a soft generated music bed by default (made in
+Python, no download, no licence question). For nicer music, drop royalty-free
+MP3 or WAV files into `assets/music/` (for example from the YouTube Audio
+Library in YouTube Studio, filtered to "No attribution required"). The pipeline
+then picks one of those instead.
+
+### What stays out of reach for free
+
+Full 3D cinematic clips with characters, and hand-drawn illustrations in every
+tile, need paid image or video generation or a designer. The formats here use
+drawn shapes and motion instead.
+
+## Setup (one time, about an hour)
+
+Everything below is free. Each platform is optional: if its secrets are
+missing, that platform is simply skipped.
+
+Add every value as a **GitHub Actions secret**: repo → Settings → Secrets and
+variables → Actions → New repository secret.
+
+### 1. Gemini (required)
+
+Create a key at https://aistudio.google.com/apikey → secret `GEMINI_API_KEY`.
+Optional: an Actions *variable* `GEMINI_MODEL` to change the model without a
+code change (default `gemini-3.8-flash`).
+
+### 2. YouTube (required)
+
+1. In https://console.cloud.google.com create a project, then enable
+   **YouTube Data API v3**.
+2. Google Auth Platform → **Branding**: app name "ConceptReel uploader", your email.
+3. **Audience**: User type *External*, then click **Publish app** so the
+   status says **In production**. Do not skip this: in *Testing* status Google
+   expires the refresh token after 7 days and uploads stop.
+4. **Clients** → Create client → *Desktop app* → download the JSON.
+5. On your own computer:
+   ```
+   pip install google-auth-oauthlib
+   python scripts/youtube_oauth_setup.py path/to/client_secret.json
+   ```
+   Sign in with the account that owns the Tech Yatra channel and choose the
+   channel. "Google hasn't verified this app" is expected: Advanced → Go to app.
+6. Add the three printed values as secrets: `YOUTUBE_CLIENT_ID`,
+   `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`.
+7. Optional: verify the channel with a phone number at
+   https://www.youtube.com/verify so custom thumbnails are allowed.
+
+### 3. LinkedIn (optional)
+
+1. https://www.linkedin.com/developers/apps → create an app (it needs a
+   LinkedIn Page; the Tech Yatra page works).
+2. Products: add **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect**.
+3. Auth → add redirect URL `http://localhost:8765/callback`.
+4. On your computer: `python scripts/linkedin_oauth_setup.py <client_id> <client_secret>`
+5. Add secrets `LINKEDIN_ACCESS_TOKEN` and `LINKEDIN_PERSON_URN`.
+
+LinkedIn tokens last 60 days. When one runs out, the Short's issue shows the
+LinkedIn error and stays open; run step 4 again and update the secret.
+
+### 4. Facebook Page and Instagram (optional)
+
+1. The Instagram account must be a **Professional** (Creator or Business)
+   account linked to the Tech Yatra **Facebook Page**.
+2. https://developers.facebook.com → Create app → type *Business*. Add
+   **Facebook Login for Business** and **Instagram** (API with Facebook Login).
+3. While you are the app's admin, posting to your own Page and Instagram
+   works without Meta's App Review.
+4. On your computer: `python scripts/meta_token_setup.py` and follow its prompts.
+5. Add secrets `META_PAGE_ID`, `META_PAGE_ACCESS_TOKEN`, `META_IG_USER_ID`.
+
+X/Twitter is left out on purpose: its posting API is paid.
+
+### 5. Test, then switch on
+
+1. Actions → **Daily Short** → Run workflow with *Dry run* ticked. It renders
+   a real Short and uploads nothing. Download the `short-…` artifact to watch it.
+2. Run it again without *Dry run*. You get an issue; the Short goes public
+   12 hours later.
+3. Switch on the schedule: in `.github/workflows/daily-short.yml` and
+   `.github/workflows/sweep.yml`, remove the `#` in front of `schedule:` and
+   `- cron:`, and commit.
+
+## Checking a change to the look or voice
+
+Every push to a `claude/**` branch that touches the engine or templates runs
+**Preview render**: it renders a built-in Hinglish sample with the real Hindi
+voice, needs no secrets, posts nothing, and saves the MP4 plus still frames
+as the `preview` artifact. It also renders the nine sample cheat sheets in
+`scripts/sample_cheatsheets.py` (all four subjects) with a still and a strip
+of six moments from each, so the motion can be checked from pictures.
+Locally: `python scripts/smoke_test.py [--real-voice] [--cheatsheets]`.
 
 ## YouTube API quota
 
-The free default quota is 10,000 units/day; one video upload costs ~1,600
-units, so you can comfortably upload several videos a day without asking
-Google for a quota increase (one video/day uses a small fraction of it).
+The free daily quota covers one upload a day several times over, including
+the thumbnail, the stats refresh and any approve or reject.
 
 ## Project layout
 
 ```
 engine/
-  topic_generator.py       Gemini picks the next topic, avoiding recent repeats
-  script_writer.py         Gemini writes the scene-by-scene script
-  voice_generator.py       edge-tts voice + word-level timing per scene
-  scene_renderer.py        HTML/CSS/JS scenes -> Playwright frames -> ffmpeg -> MP4
-  thumbnail_generator.py   HTML thumbnail template -> Playwright screenshot
-  content_safety_check.py  Gemini pre-publish policy check (the safety net)
-  youtube_uploader.py      Refresh-token-based unattended upload
-templates/
-  scene.html                Video scene template (6 scene types, kinetic text, captions)
-  thumbnail.html             Thumbnail template
+  gemini_client.py         One place for the Gemini model, with retries
+  topic_generator.py       Picks the topic, learning from earlier views
+  script_writer.py         Hinglish scene-by-scene script
+  voice_generator.py       edge-tts Hindi voice + word timings
+  scene_renderer.py        HTML scenes -> Playwright frames -> ffmpeg -> MP4
+  thumbnail_generator.py   Thumbnail from an HTML template
+  cheatsheet_writer.py     Gemini writes the grid / spotlight spec (JSON)
+  cheatsheet_renderer.py   Spec -> Playwright frames -> ffmpeg + music -> MP4
+  music.py                 Generated music bed, or your own tracks in assets/music
+  content_safety_check.py  Policy + technical accuracy check
+  youtube_uploader.py      Upload, scheduled publish, privacy changes, stats
+  social.py                LinkedIn link post, Facebook video, Instagram Reel
+  github_api.py            Review issues, fetching the MP4 from an earlier run
+templates/                 cheatsheet.html (grid + spotlight), scene.html, thumbnail.html
 config/
-  settings.example.json     Copy to settings.json and edit
-  niches.json                Topic pools / tone per niche
-data/
-  state.json                 Run history (committed by the workflow each day)
-main.py                      Orchestrator: python main.py [--dry-run] [--topic "..."]
+  settings.example.json    Live settings for the workflows
+  niches.json              hinglish_dev (default, with the four subjects) and dev (English)
+data/state.json            Every Short: ids, schedule, check result, captions, stats, cross-posts
+main.py                    make | create | sweep | approve --issue N | reject --issue N
+scripts/                   OAuth/token setup for YouTube, LinkedIn, Meta; smoke test
 .github/workflows/
-  daily-short.yml             The scheduler
+  make-videos.yml          Make 1-5 videos as a download, uploads nothing
+  daily-short.yml          Make and upload (schedule off until you switch it on)
+  sweep.yml                Stats + cross-posting (schedule off until you switch it on)
+  review.yml               /approve and /reject comments
+  preview-render.yml       Sample render on claude/** pushes
 ```
 
 ## Adding a new scene type
 
-Add a case to `renderContentForType()` in `templates/scene.html` (CSS/JS,
-no build step), add it to the `SCENE_TYPES` list in
-`engine/script_writer.py` so Gemini knows it exists, done.
+Add a case to `renderContentForType()` in `templates/scene.html`, then add it
+to `SCENE_TYPES` in `engine/script_writer.py` so Gemini knows it exists.

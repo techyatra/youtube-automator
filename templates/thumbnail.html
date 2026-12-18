@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 1280px; height: 720px; overflow: hidden; font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; font-family: "Inter", "Noto Sans", "Noto Sans Devanagari", -apple-system, "Segoe UI", Arial, sans-serif; }
   #stage {
     width: 1280px; height: 720px; position: relative;
     background: radial-gradient(circle at 70% 30%, #1a2040 0%, #0b1020 70%);
@@ -29,11 +29,12 @@
 <body>
   <div id="stage">
     <div id="corner"></div>
-    <div id="badge">tech_yatra</div>
+    <div id="badge">Tech Yatra</div>
     <div id="title"></div>
   </div>
 <script>
 function setThumbnail(data) {
+  if (data.badge) document.getElementById("badge").textContent = data.badge;
   document.getElementById("title").innerHTML = (data.text || "")
     .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }

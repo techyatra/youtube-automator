@@ -1,6 +1,176 @@
 {
+  "hinglish_dev": {
+    "description": "Tech Yatra: programming, AI, DevOps and cloud concepts explained visually in Hinglish (one-screen animated cheat sheets and step-by-step spotlight lists), aimed at getting freshers job-ready and making junior developers faster.",
+    "audience": "Hindi-speaking B.Tech, BCA and MCA students, freshers looking for their first developer job, and junior developers (0-3 years) in India, mostly in tier-2 and tier-3 cities, watching on their phones",
+    "tone": "friendly bade bhaiya / senior-developer voice: practical, confident, zero fluff, one concrete trick per video that the viewer can try today",
+    "language": {
+      "narration": "Hindi written in Devanagari script, with technical terms, code names and product names kept in English letters exactly as developers say them (for example: async, await, LINQ, API, SQL, Azure, Claude, ChatGPT, interview)",
+      "on_screen": "short Hinglish in Roman script (for example: 'Ye galti mat karna', 'Interview mein poocha jata hai'), code and product names in English"
+    },
+    "topic_pools": [
+      "C# and .NET interview questions freshers get asked, answered in 45 seconds",
+      ".NET / C# gotchas and tricks (async, LINQ, collections, null handling)",
+      "ASP.NET Core Web API practical tips",
+      "SQL queries and database tricks asked in interviews",
+      "Using Claude, ChatGPT and Gemini to code faster (prompt tricks, real examples)",
+      "AI coding tools for developers (Cursor, Copilot, Claude Code) - what they are good and bad at",
+      "Angular basics and tips for full-stack .NET developers",
+      "Azure and cloud basics a fresher should know",
+      "Resume, GitHub profile and job-hunt tips for developer freshers in India",
+      "Developer productivity: Git, VS Code and debugging shortcuts"
+    ],
+    "cta": "Aise hi visual tech concepts ke liye Tech Yatra ko subscribe karo",
+    "hashtags": [
+      "#Shorts",
+      "#TechYatra",
+      "#coding",
+      "#hindi"
+    ],
+    "format_topic_pools": {
+      "grid": [
+        "LINQ methods visualised (Where, Select, OrderBy, GroupBy, Distinct, Take, Skip, First, Count, Any)",
+        "SQL clauses and joins in motion (WHERE, ORDER BY, GROUP BY, DISTINCT, TOP, all JOIN types)",
+        "Set operations (Union, Intersect, Except) with C# and SQL names",
+        "Git commands every fresher must know (clone, commit, push, pull, fetch, branch, merge, stash)",
+        "HTTP status codes developers meet daily (200, 201, 204, 301, 400, 401, 403, 404, 409, 500, 503)",
+        "HTTP methods and what they do (GET, POST, PUT, PATCH, DELETE)",
+        "Data structures in one screen (Stack, Queue, List, Dictionary, HashSet)",
+        "JavaScript / TypeScript array methods visualised (filter, map, sort, find, some, every, reduce)",
+        "C# keywords and access modifiers at a glance",
+        "Azure services a .NET developer should know, one screen"
+      ],
+      "spotlight": [
+        "Order of execution of a SQL query (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY)",
+        "ASP.NET Core middleware pipeline order",
+        "Angular component lifecycle hooks in order",
+        "5 C# interview questions every fresher gets, one line answers",
+        "Dependency injection lifetimes (Transient, Scoped, Singleton) explained",
+        "Steps to deploy a .NET API to Azure App Service",
+        "Best prompts to make Claude / ChatGPT / Gemini write better code",
+        "Git workflow for a feature branch, step by step",
+        "REST API design rules for beginners",
+        "Debugging steps senior developers follow"
+      ]
+    },
+    "subjects": {
+      "programming": {
+        "label": "Programming (C#/.NET, SQL, JavaScript, Git, data structures)",
+        "hashtags": [
+          "#programming",
+          "#dotnet",
+          "#sql"
+        ],
+        "grid": [
+          "LINQ methods visualised (Where, Select, OrderBy, GroupBy, Distinct, Take, Skip, First, Count, Any)",
+          "SQL clauses and joins in motion (WHERE, ORDER BY, GROUP BY, DISTINCT, TOP, all JOIN types)",
+          "Set operations (Union, Intersect, Except) with C# and SQL names",
+          "Git commands every fresher must know (clone, commit, push, pull, fetch, branch, merge, stash)",
+          "HTTP status codes developers meet daily (200, 201, 204, 301, 400, 401, 403, 404, 409, 500, 503)",
+          "HTTP methods and what they do (GET, POST, PUT, PATCH, DELETE)",
+          "Data structures in one screen (Stack, Queue, List, Dictionary, HashSet)",
+          "JavaScript / TypeScript array methods visualised (filter, map, sort, find, some, every, reduce)",
+          "C# keywords and access modifiers at a glance",
+          "Azure services a .NET developer should know, one screen",
+          "OOP concepts in one screen (class, object, inheritance, polymorphism, encapsulation, abstraction, interface)",
+          "Big-O complexities every fresher should know (O(1), O(log n), O(n), O(n log n), O(n^2))",
+          "Sorting and searching algorithms at a glance"
+        ],
+        "spotlight": [
+          "Order of execution of a SQL query (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY)",
+          "ASP.NET Core middleware pipeline order",
+          "Angular component lifecycle hooks in order",
+          "5 C# interview questions every fresher gets, one line answers",
+          "Dependency injection lifetimes (Transient, Scoped, Singleton) explained",
+          "Git workflow for a feature branch, step by step",
+          "REST API design rules for beginners",
+          "Debugging steps senior developers follow",
+          "What happens when you type a URL in the browser, step by step",
+          "How a C# program runs: code, compiler, IL, CLR, JIT, machine code"
+        ]
+      },
+      "ai": {
+        "label": "AI and machine learning (LLMs, prompts, RAG, agents, ML basics)",
+        "hashtags": [
+          "#AI",
+          "#ChatGPT",
+          "#machinelearning"
+        ],
+        "grid": [
+          "AI and LLM words every developer should know (LLM, token, prompt, embedding, RAG, agent, fine-tuning, context window)",
+          "Machine learning basics in one screen (dataset, features, labels, training, testing, overfitting, accuracy)",
+          "Types of machine learning (supervised, unsupervised, reinforcement) with examples",
+          "Prompt engineering techniques (role, examples, step by step, format, constraints)",
+          "Parts of a RAG system (documents, chunking, embeddings, vector DB, retrieval, LLM answer)",
+          "AI tools for developers and what each is best at (ChatGPT, Claude, Gemini, Copilot, Cursor)",
+          "Neural network building blocks (neuron, weights, bias, activation, layers, loss, backpropagation)"
+        ],
+        "spotlight": [
+          "How ChatGPT answers a question, step by step",
+          "How RAG answers from your own documents, step by step",
+          "How a machine learning model is trained, step by step",
+          "How an AI agent completes a task (plan, call tool, observe, repeat)",
+          "5 prompt tricks that make AI write better code",
+          "Steps to build your first AI chatbot with an API"
+        ]
+      },
+      "devops": {
+        "label": "DevOps (Git, CI/CD, Docker, Kubernetes, monitoring)",
+        "hashtags": [
+          "#DevOps",
+          "#Docker",
+          "#Kubernetes"
+        ],
+        "grid": [
+          "DevOps concepts in motion (CI/CD, Docker, Kubernetes, load balancer, health check, rollback, secrets)",
+          "Docker commands every fresher should know (build, run, ps, logs, exec, stop, images, pull, push)",
+          "Kubernetes objects at a glance (Pod, Deployment, Service, Ingress, ConfigMap, Secret, Namespace, HPA)",
+          "Git commands for team work (clone, branch, commit, push, pull, merge, rebase, stash)",
+          "Deployment strategies (rolling, blue-green, canary, recreate, rollback)",
+          "Monitoring and logging words (logs, metrics, traces, alerts, uptime, health check)"
+        ],
+        "spotlight": [
+          "CI/CD pipeline from git push to production, step by step",
+          "How a Docker container is built and run, step by step",
+          "What happens when you deploy to Kubernetes, step by step",
+          "Git feature branch workflow, step by step",
+          "Blue-green deployment explained in steps",
+          "Steps to debug a failing production deployment"
+        ]
+      },
+      "cloud": {
+        "label": "Cloud (Azure, AWS, GCP basics: compute, storage, networking, security)",
+        "hashtags": [
+          "#cloud",
+          "#Azure",
+          "#AWS"
+        ],
+        "grid": [
+          "Cloud concepts every fresher should know (IaaS, PaaS, SaaS, region, autoscaling, load balancer, CDN, serverless)",
+          "Same service, different cloud: Azure vs AWS vs GCP names (VM, storage, database, functions)",
+          "Azure services a .NET developer should know, one screen",
+          "Cloud storage types (blob/object, file, disk, database, cache, archive)",
+          "Cloud security basics (IAM, roles, keys, encryption, firewall, VPC, MFA)",
+          "Serverless building blocks (functions, triggers, queues, events, API gateway)"
+        ],
+        "spotlight": [
+          "IaaS vs PaaS vs SaaS: who manages what",
+          "Steps to deploy a .NET API to Azure App Service",
+          "How a request reaches your app in the cloud (DNS, CDN, load balancer, app, database)",
+          "How autoscaling works, step by step",
+          "5 ways to cut your cloud bill as a beginner",
+          "Steps to host a static website on the cloud for free"
+        ]
+      }
+    }
+  },
   "dev": {
     "description": "Software development, .NET/C#, and practical AI engineering tips for working developers.",
+    "audience": "software developers, CS students, people learning AI-assisted coding",
+    "tone": "practical, confident, no fluff, aimed at working developers and students learning to code",
+    "language": {
+      "narration": "English",
+      "on_screen": "English"
+    },
     "topic_pools": [
       ".NET / C# tips and gotchas",
       "ASP.NET Core performance and architecture",
@@ -13,7 +183,38 @@
       "Database and SQL tricks",
       "Career advice for software engineers"
     ],
-    "tone": "practical, confident, no fluff, aimed at working developers and students learning to code",
-    "audience": "software developers, CS students, people learning AI-assisted coding"
+    "cta": "Follow for more practical dev tips",
+    "hashtags": [
+      "#Shorts",
+      "#dotnet",
+      "#coding",
+      "#AI"
+    ],
+    "format_topic_pools": {
+      "grid": [
+        ".NET / C# tips and gotchas",
+        "ASP.NET Core performance and architecture",
+        "AI coding assistants and how to use them well",
+        "LLM / agent engineering concepts explained simply",
+        "Developer productivity and tooling",
+        "System design concepts explained in 45 seconds",
+        "Common bugs and how experienced devs spot them",
+        "Cloud/Azure practical tips for small teams",
+        "Database and SQL tricks",
+        "Career advice for software engineers"
+      ],
+      "spotlight": [
+        ".NET / C# tips and gotchas",
+        "ASP.NET Core performance and architecture",
+        "AI coding assistants and how to use them well",
+        "LLM / agent engineering concepts explained simply",
+        "Developer productivity and tooling",
+        "System design concepts explained in 45 seconds",
+        "Common bugs and how experienced devs spot them",
+        "Cloud/Azure practical tips for small teams",
+        "Database and SQL tricks",
+        "Career advice for software engineers"
+      ]
+    }
   }
 }

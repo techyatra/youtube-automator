@@ -1,17 +1,21 @@
-"""Unattended YouTube Data API v3 uploads, driven entirely by a refresh token
-(no browser, no local server — safe to run in GitHub Actions).
+"""Unattended YouTube Data API v3 calls, driven entirely by a refresh token
+(no browser, no local server - safe to run in GitHub Actions).
 
 The refresh token is minted ONCE, interactively, on your own machine via
-`scripts/youtube_oauth_setup.py`, then stored as a GitHub Secret. Google
-OAuth refresh tokens for apps in "Testing" publish status expire after 7
-days of inactivity but do NOT expire on a fixed schedule like LinkedIn's —
-as long as this pipeline runs at least once a week, it keeps working. Set
-your OAuth consent screen to "In production" (see README) to remove even
-that limit.
+`scripts/youtube_oauth_setup.py`, then stored as a GitHub Secret.
+
+IMPORTANT: Google gives refresh tokens a fixed 7-day life when the OAuth app
+is External and still in "Testing" status, no matter how often it is used
+(https://developers.google.com/identity/protocols/oauth2#expiration). Before
+minting the token, set the consent screen's publishing status to
+"In production" (see README). An unverified production app only shows the
+owner a one-time "Google hasn't verified this app" warning, which is fine
+for a single-channel tool.
 """
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -37,44 +41,73 @@ def _build_credentials(*, client_id: str, client_secret: str, refresh_token: str
     return creds
 
 
+def youtube_client() -> Any:
+    """Builds an authorized client from the YOUTUBE_* environment variables."""
+    from googleapiclient.discovery import build
+
+    creds = _build_credentials(
+        client_id=os.environ["YOUTUBE_CLIENT_ID"],
+        client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],
+        refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],
+    )
+    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+
+def has_credentials() -> bool:
+    return all(
+        os.environ.get(k)
+        for k in ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")
+    )
+
+
 def upload_video(
     *,
-    client_id: str,
-    client_secret: str,
-    refresh_token: str,
     video_path: Path,
     thumbnail_path: Path | None,
     title: str,
     description: str,
     tags: Iterable[str] | None,
     category_id: str = "28",
-    privacy_status: str = "public",
+    privacy_status: str = "private",
+    publish_at: str | None = None,
+    default_language: str | None = None,
+    contains_synthetic_media: bool | None = None,
     dry_run: bool = False,
 ) -> str | None:
+    """Uploads and returns the video id.
+
+    `publish_at` (RFC 3339, UTC) only works with privacy_status="private":
+    YouTube then flips the video to public by itself at that time.
+    """
     if dry_run:
-        print(f"[dry-run] would upload `{video_path}` titled `{title[:120]}` (privacy={privacy_status})")
+        print(
+            f"[dry-run] would upload `{video_path}` titled `{title[:100]}` "
+            f"(privacy={privacy_status}, publish_at={publish_at})"
+        )
         return None
 
-    from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
 
-    creds = _build_credentials(
-        client_id=client_id, client_secret=client_secret, refresh_token=refresh_token
-    )
-    youtube = build("youtube", "v3", credentials=creds, cache_discovery=False)
-
-    body: dict[str, Any] = {
-        "snippet": {
-            "title": title[:100],
-            "description": description[:5000],
-            "tags": list(tags or ()),
-            "categoryId": str(category_id),
-        },
-        "status": {"privacyStatus": privacy_status, "selfDeclaredMadeForKids": False},
+    youtube = youtube_client()
+    snippet: dict[str, Any] = {
+        "title": title[:100],
+        "description": description[:5000],
+        "tags": list(tags or ()),
+        "categoryId": str(category_id),
     }
+    if default_language:
+        snippet["defaultLanguage"] = default_language
+        snippet["defaultAudioLanguage"] = default_language
+    status: dict[str, Any] = {"privacyStatus": privacy_status, "selfDeclaredMadeForKids": False}
+    if publish_at:
+        status["privacyStatus"] = "private"
+        status["publishAt"] = publish_at
+    if contains_synthetic_media is not None:
+        status["containsSyntheticMedia"] = contains_synthetic_media
+
     response = youtube.videos().insert(
         part="snippet,status",
-        body=body,
+        body={"snippet": snippet, "status": status},
         media_body=MediaFileUpload(str(video_path), chunksize=-1, resumable=True),
     ).execute()
     video_id = response.get("id")
@@ -82,9 +115,60 @@ def upload_video(
         raise RuntimeError(f"YouTube upload returned no video id: {response}")
 
     if thumbnail_path and thumbnail_path.is_file():
-        youtube.thumbnails().set(
-            videoId=video_id,
-            media_body=MediaFileUpload(str(thumbnail_path)),
-        ).execute()
+        # Custom thumbnails need a phone-verified channel. A refusal here
+        # should never lose the upload, so it is reported and skipped.
+        try:
+            youtube.thumbnails().set(
+                videoId=video_id, media_body=MediaFileUpload(str(thumbnail_path))
+            ).execute()
+        except Exception as exc:  # noqa: BLE001
+            print(f"[youtube] thumbnail not set (channel may need phone verification): {exc}")
 
     return str(video_id)
+
+
+def set_privacy(video_id: str, privacy_status: str) -> dict:
+    """Changes an uploaded video's privacy, clearing any scheduled publishAt."""
+    youtube = youtube_client()
+    current = youtube.videos().list(part="status", id=video_id).execute()
+    items = current.get("items") or []
+    if not items:
+        raise RuntimeError(f"Video {video_id} not found on the channel")
+    status = items[0]["status"]
+    new_status = {
+        "privacyStatus": privacy_status,
+        "selfDeclaredMadeForKids": status.get("selfDeclaredMadeForKids", False),
+    }
+    if "containsSyntheticMedia" in status:
+        new_status["containsSyntheticMedia"] = status["containsSyntheticMedia"]
+    return youtube.videos().update(
+        part="status", body={"id": video_id, "status": new_status}
+    ).execute()
+
+
+def fetch_video_details(video_ids: list[str]) -> dict[str, dict]:
+    """Returns {video_id: {privacy, views, likes, comments}} for up to 50 ids per call."""
+    if not video_ids:
+        return {}
+    youtube = youtube_client()
+    out: dict[str, dict] = {}
+    for i in range(0, len(video_ids), 50):
+        batch = video_ids[i : i + 50]
+        resp = youtube.videos().list(part="statistics,status", id=",".join(batch)).execute()
+        for item in resp.get("items", []):
+            stats = item.get("statistics", {})
+            out[item["id"]] = {
+                "privacy": item.get("status", {}).get("privacyStatus"),
+                "views": int(stats.get("viewCount", 0)),
+                "likes": int(stats.get("likeCount", 0)),
+                "comments": int(stats.get("commentCount", 0)),
+            }
+    return out
+
+
+def video_url(video_id: str) -> str:
+    return f"https://www.youtube.com/shorts/{video_id}"
+
+
+def studio_url(video_id: str) -> str:
+    return f"https://studio.youtube.com/video/{video_id}/edit"
