@@ -37,7 +37,7 @@ jobs:
         run: python scripts/smoke_test.py --real-voice --cheatsheets
       - name: Check the videos
         run: |
-          for f in output/_smoke_test.mp4 output/_grid.mp4 output/_grid2.mp4 output/_spotlight.mp4; do
+          for f in output/_smoke_test.mp4 output/_grid.mp4 output/_grid2.mp4 output/_spotlight.mp4 output/_dotnet11.mp4; do
             echo "$f"; ffprobe -v error -show_entries stream=codec_type,width,height,duration -of compact "$f"
           done
       - uses: actions/upload-artifact@v4
@@ -48,17 +48,18 @@ jobs:
             output/_grid.mp4
             output/_grid2.mp4
             output/_spotlight.mp4
+            output/_dotnet11.mp4
             output/_smoke_frames/*.png
           retention-days: 7
       - name: Put the stills on a throwaway branch for quick viewing
         if: startsWith(github.ref_name, 'claude/')
         run: |
-          mkdir -p /tmp/stills && cp output/_smoke_frames/*.png /tmp/stills/
+          mkdir -p /tmp/stills && cp output/_smoke_frames/*.png /tmp/stills/ && cp output/_dotnet11.mp4 output/_spotlight.mp4 /tmp/stills/ 2>/dev/null || true
           cd /tmp/stills
           git init -q -b preview-stills
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add . && git commit -q -m "Preview stills for ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" preview-stills:claude/preview-stills
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" preview-stills:claude/preview-stills-${GITHUB_REF_NAME#claude/}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

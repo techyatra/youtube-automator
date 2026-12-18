@@ -74,12 +74,12 @@ def fake_words(text: str, seconds: float) -> list[dict]:
 
 def render_cheatsheet_samples() -> None:
     from engine.cheatsheet_renderer import render_cheatsheet
-    from scripts.sample_cheatsheets import GRID, GRID2, SPOTLIGHT
+    from scripts.sample_cheatsheets import DOTNET11, GRID, GRID2, SPOTLIGHT
 
     out_dir = Path("output")
     stills = out_dir / "_smoke_frames"
     stills.mkdir(parents=True, exist_ok=True)
-    for name, spec, seed in (("grid", GRID, 0), ("grid2", GRID2, 1), ("spotlight", SPOTLIGHT, 2)):
+    for name, spec, seed in (("grid", GRID, 0), ("grid2", GRID2, 1), ("spotlight", SPOTLIGHT, 2), ("dotnet11", DOTNET11, 3)):
         out = render_cheatsheet(
             spec=spec,
             work_dir=out_dir / f"_cs_{name}",

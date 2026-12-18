@@ -65,3 +65,25 @@ SPOTLIGHT = {
         {"label": "5. ORDER BY", "meaning": "Sabse last mein sorting", "code": "ORDER BY 2 DESC", "anim": "sort", "params": {}},
     ],
 }
+
+DOTNET11 = {
+    "format": "spotlight",
+    "seconds_per_row": 3,
+    "brand": "Tech Yatra",
+    "title_top": ".NET 11",
+    "title_bottom": "NAYA KYA HAI",
+    "subtitle": "November 2026 release, 5 kaam ki cheezein",
+    "cta": "Save karo, upgrade se pehle kaam aayega",
+    "rows": [
+        {"label": "1. Union types", "meaning": "C# 15: ek value, kai possible types", "code": "// Success ya Error, dono mein se ek",
+         "anim": "badge", "params": {"text": "A | B", "color": "#a855f7"}},
+        {"label": "2. Runtime Async", "meaning": "Runtime khud async chalata hai", "code": "await GetOrdersAsync();",
+         "anim": "flow", "params": {"from": "Task", "to": "Runtime"}},
+        {"label": "3. LINQ FullJoin", "meaning": "Dono lists ke sab items, match ya nahi", "code": "orders.FullJoin(users, ...)",
+         "anim": "join", "params": {"variant": "full"}},
+        {"label": "4. Decimal128", "meaning": "Paise ke hisaab ka naya decimal", "code": "Decimal128 price;",
+         "anim": "badge", "params": {"text": "128", "color": "#22c55e"}},
+        {"label": "5. File-based apps", "meaning": "Ek .cs file mein doosri files jodo", "code": "#:include helpers.cs",
+         "anim": "layers", "params": {"items": ["app.cs", "helpers.cs"]}},
+    ],
+}
