@@ -12,6 +12,7 @@ on:
       - 'templates/**'
       - 'scripts/smoke_test.py'
       - 'scripts/sample_cheatsheets.py'
+      - 'scripts/preview_only.txt'
       - 'requirements.txt'
       - '.github/workflows/preview-render.yml'
   workflow_dispatch:
@@ -35,7 +36,13 @@ jobs:
           pip install -r requirements.txt
           playwright install --with-deps chromium
       - name: Render the sample with the real Hindi voice
-        run: python scripts/smoke_test.py --real-voice --cheatsheets
+        run: |
+          # scripts/preview_only.txt (optional) limits the run to a few samples while iterating.
+          if [ -s scripts/preview_only.txt ]; then
+            python scripts/smoke_test.py --only-cheatsheets --only "$(cat scripts/preview_only.txt)"
+          else
+            python scripts/smoke_test.py --real-voice --cheatsheets
+          fi
       - name: Check the videos
         run: |
           for f in output/_*.mp4; do

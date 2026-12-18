@@ -3,6 +3,7 @@
 The spec can carry spoken lines:
   hook   - first line, said in the first ~2 seconds
   rows[].say (spotlight) - said while that row is lit
+  steps[].say (story)    - said while that step plays
   narration (grid)       - one short paragraph over the grid
   outro  - closing follow line
 
@@ -41,7 +42,7 @@ def voice_for(language: str, settings: dict | None = None) -> dict:
 def has_lines(spec: dict) -> bool:
     if spec.get("hook") or spec.get("outro") or spec.get("narration"):
         return True
-    return any(r.get("say") for r in spec.get("rows", []))
+    return any(r.get("say") for r in spec.get("rows", []) + spec.get("steps", []))
 
 
 def _say(text: str, voice: dict, out: Path, synth) -> float:
@@ -66,20 +67,24 @@ def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] 
             hook_end = t
 
         timing: dict[str, Any] = {"hook_end": round(hook_end, 3)}
-        if spec.get("format") == "spotlight":
-            per = float(spec.get("seconds_per_row", 3))
+        if spec.get("format") in ("spotlight", "story"):
+            story = spec["format"] == "story"
+            key = "steps" if story else "rows"
+            per = float(spec.get("seconds_per_step" if story else "seconds_per_row", 4 if story else 3))
             starts = []
-            for i, row in enumerate(spec.get("rows", [])):
+            for i, row in enumerate(spec.get(key, [])):
                 starts.append(round(t, 3))
+                # A story step needs time for its actions to play out.
+                least = max(3.0, 1.2 + 0.22 * len(row.get("actions", []))) if story else ROW_MIN
                 if row.get("say"):
-                    out = audio / f"row_{i:02d}.mp3"
+                    out = audio / f"{key}_{i:02d}.mp3"
                     d = _say(row["say"], voice, out, synth)
                     clips.append({"path": out, "start": t})
-                    t += max(ROW_MIN, d + GAP)
+                    t += max(least, d + GAP)
                 else:
-                    t += per
-            timing["rows"] = starts
-            timing["rows_end"] = round(t, 3)
+                    t += max(least, per)
+            timing[key] = starts
+            timing[key + "_end"] = round(t, 3)
         else:
             if spec.get("narration"):
                 d = _say(spec["narration"], voice, audio / "narration.mp3", synth)

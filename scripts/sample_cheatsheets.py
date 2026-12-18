@@ -218,6 +218,49 @@ SPOTLIGHT_NET11 = {
     ],
 }
 
+# The 3D "story" format: one concept, taught step by step, English voice-over.
+STORY_STACK_HEAP = {
+    "format": "story",
+    "subject": "programming",
+    "language": "english",
+    "brand": "Tech Yatra",
+    "title_top": "STACK vs HEAP",
+    "title_bottom": "IN C#",
+    "cta": "Save this before your next .NET interview",
+    "hook": "Where does your C# variable actually live?",
+    "outro": "Follow Tech Yatra for one concept a day.",
+    "zones": [
+        {"id": "stack", "kind": "stack", "label": "STACK"},
+        {"id": "heap", "kind": "pool", "label": "HEAP"},
+    ],
+    "steps": [
+        {"caption": "Value types go on the stack", "code": "int age = 25;",
+         "say": "When you write int age equals 25, the number goes straight onto the stack. It is small and very fast.",
+         "actions": [{"do": "add", "id": "age", "zone": "stack", "label": "age = 25", "color": "green"}]},
+        {"caption": "Assigning copies the value", "code": "int copy = age;",
+         "say": "Assign it to another int and C# copies the value. Now there are two separate boxes.",
+         "actions": [{"do": "copy", "from": "age", "id": "copy", "zone": "stack", "label": "copy = 25", "color": "teal"}]},
+        {"caption": "Objects live on the heap", "code": "var user = new User();",
+         "say": "Use new, and the object is created on the heap. The stack only keeps a reference that points to it.",
+         "actions": [{"do": "add", "id": "obj", "zone": "heap", "label": "User", "shape": "cube", "color": "purple"},
+                     {"do": "add", "id": "user", "zone": "stack", "label": "user", "color": "blue"},
+                     {"do": "link", "from": "user", "to": "obj"}]},
+        {"caption": "Two references, one object", "code": "var admin = user;",
+         "say": "Copy the reference and nothing new is created. Both variables point to the same object, so a change shows in both.",
+         "actions": [{"do": "add", "id": "admin", "zone": "stack", "label": "admin", "color": "orange"},
+                     {"do": "link", "from": "admin", "to": "obj"},
+                     {"do": "highlight", "id": "obj"}]},
+        {"caption": "Method ends: stack is cleared", "code": "} // method returns",
+         "say": "When the method returns, its stack frame is wiped at once. The object stays on the heap, with nothing pointing to it.",
+         "actions": [{"do": "remove", "id": "admin"}, {"do": "remove", "id": "user"},
+                     {"do": "remove", "id": "copy"}, {"do": "remove", "id": "age"},
+                     {"do": "highlight", "id": "obj"}]},
+        {"caption": "The garbage collector frees it", "code": "// GC runs on its own",
+         "say": "Later, the garbage collector finds objects nobody points to, and frees that memory for you.",
+         "actions": [{"do": "label", "id": "obj", "label": "no refs"}, {"do": "remove", "id": "obj"}]},
+    ],
+}
+
 # name -> spec, rendered by scripts/smoke_test.py --cheatsheets
 ALL = {
     "grid": GRID,
@@ -230,4 +273,5 @@ ALL = {
     "spot_devops": SPOTLIGHT_DEVOPS,
     "spot_cloud": SPOTLIGHT_CLOUD,
     "net11": SPOTLIGHT_NET11,
+    "story_stack_heap": STORY_STACK_HEAP,
 }

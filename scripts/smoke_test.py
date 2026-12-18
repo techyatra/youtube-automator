@@ -73,6 +73,7 @@ def fake_words(text: str, seconds: float) -> list[dict]:
 
 
 def render_cheatsheet_samples(only: list[str] | None = None) -> None:
+    from engine import narration
     from engine.cheatsheet_renderer import render_cheatsheet, spec_duration
     from scripts.sample_cheatsheets import ALL
 
@@ -82,20 +83,34 @@ def render_cheatsheet_samples(only: list[str] | None = None) -> None:
     for seed, (name, spec) in enumerate(ALL.items()):
         if only and name not in only:
             continue
+        voice = narration.voice_for(spec.get("language", "english")) if narration.has_lines(spec) else None
+        work = out_dir / f"_cs_{name}"
         out = render_cheatsheet(
             spec=spec,
-            work_dir=out_dir / f"_cs_{name}",
+            work_dir=work,
             out_mp4=out_dir / f"_{name}.mp4",
             seed=seed,
             poster_png=stills / f"{name}_poster.png",
+            voice=voice,
         )
+        if spec.get("format") == "story":
+            # Full-size stills across the story: hook, each step settled, outro.
+            from engine.cheatsheet_renderer import probe_seconds
+            total = probe_seconds(out)
+            for k, frac in enumerate((0.04, 0.22, 0.38, 0.52, 0.66, 0.8, 0.97)):
+                subprocess.run(
+                    ["ffmpeg", "-y", "-ss", f"{total * frac:.2f}", "-i", str(out), "-frames:v", "1",
+                     "-vf", "scale=540:-1", str(stills / f"{name}_s{k}.png")],
+                    check=True, capture_output=True,
+                )
         # One sharp still, plus a strip of 6 moments across the video to check the motion.
         subprocess.run(
             ["ffmpeg", "-y", "-ss", "1.6", "-i", str(out), "-frames:v", "1", "-vf", "scale=540:-1",
              str(stills / f"{name}_1.6.png")],
             check=True, capture_output=True,
         )
-        seconds = spec_duration(spec)
+        from engine.cheatsheet_renderer import probe_seconds
+        seconds = probe_seconds(out)
         subprocess.run(
             ["ffmpeg", "-y", "-i", str(out), "-vf", f"fps=6/{seconds:.2f},scale=270:-1,tile=6x1",
              "-frames:v", "1", str(stills / f"{name}_strip.png")],
@@ -109,9 +124,10 @@ def main() -> None:
     parser.add_argument("--real-voice", action="store_true")
     parser.add_argument("--cheatsheets", action="store_true")
     parser.add_argument("--only-cheatsheets", action="store_true")
+    parser.add_argument("--only", default="", help="comma-separated sample names to render")
     args = parser.parse_args()
     if args.cheatsheets or args.only_cheatsheets:
-        render_cheatsheet_samples()
+        render_cheatsheet_samples([n.strip() for n in args.only.split(",") if n.strip()] or None)
         if args.only_cheatsheets:
             return
 
