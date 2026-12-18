@@ -219,7 +219,7 @@ const PRIMS = {
   flow(p, ink) {
     const id = `f${UID++}`; const v = (p.variant || "one_way").toLowerCase();
     const node = (x, label) => `<rect x="${x}" y="50" width="76" height="50" rx="12" fill="#ffffff" stroke="${ink}" stroke-width="3"/>` +
-      txt(x + 38, 75, String(label || "").slice(0, 8), 14, ink);
+      txt(x + 38, 75, String(label || "").slice(0, 8), 14, "#26355d");
     let s = node(4, p.from || "A") + node(140, p.to || "B") +
       `<path id="${id}a" d="M82 ${v === "round_trip" ? 64 : 75} H138" stroke="${ink}" stroke-width="3" stroke-dasharray="5 5" fill="none"/>` +
       `<circle class="mover" data-path="${id}a" data-phase="0" r="8" fill="${COLORS[2]}"/>`;
