@@ -198,6 +198,26 @@ SPOTLIGHT_CLOUD = {
 for _spec in (GRID, GRID2, SPOTLIGHT):
     _spec.setdefault("subject", "programming")
 
+# Trending .NET topic: .NET 11 and C# 15, released Nov 10, 2026.
+# Code lines follow Microsoft Learn's "What's new" pages.
+SPOTLIGHT_NET11 = {
+    "format": "spotlight",
+    "subject": "programming",
+    "seconds_per_row": 3,
+    "brand": "Tech Yatra",
+    "title_top": ".NET 11 + C# 15",
+    "title_bottom": "5 NAYE FEATURES",
+    "subtitle": "Nov 2026 release, sabse naya .NET",
+    "cta": "Save karo, .NET interview mein kaam aayega",
+    "rows": [
+        {"label": "1. Union types", "meaning": "Ek type, kai options, compiler check kare", "code": "public union Pet(Cat, Dog, Bird);", "anim": "split", "params": {"text": "Pet", "items": ["Cat", "Dog", "Bird"]}},
+        {"label": "2. Runtime Async", "meaning": "async ab runtime khud chalata hai", "code": "TargetFramework: net11.0", "anim": "flow", "params": {"from": "await", "to": "runtime"}},
+        {"label": "3. Labeled break", "meaning": "Nested loop se seedha bahar", "code": "break outer;", "anim": "loop", "params": {"text": "outer"}},
+        {"label": "4. Collection args", "meaning": "List banate hi capacity bhi do", "code": "[with(capacity: 10), .. values]", "anim": "tokens", "params": {"items": ["with()", "..values"]}},
+        {"label": "5. Zstandard", "meaning": "Tez compression ab built-in", "code": "System.IO.Compression", "anim": "badge", "params": {"text": "zstd"}},
+    ],
+}
+
 # name -> spec, rendered by scripts/smoke_test.py --cheatsheets
 ALL = {
     "grid": GRID,
@@ -209,4 +229,5 @@ ALL = {
     "spot_ai": SPOTLIGHT_AI,
     "spot_devops": SPOTLIGHT_DEVOPS,
     "spot_cloud": SPOTLIGHT_CLOUD,
+    "net11": SPOTLIGHT_NET11,
 }
