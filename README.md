@@ -1,18 +1,20 @@
 # ConceptReel
 
 **ConceptReel** makes short visual explainer videos for **Tech Yatra**, free:
-one-screen animated cheat sheets and step-by-step "spotlight" lists that teach
-**programming, AI, DevOps and cloud** concepts. It can just make the videos
+3D "story" explainers that teach one concept step by step, plus one-screen
+animated cheat sheets and "spotlight" lists, for **programming, AI, DevOps and
+cloud** concepts. It can just make the videos
 for you to post yourself, or run the full daily pipeline that uploads to
 YouTube and cross-posts to LinkedIn, Facebook and Instagram.
 
 Everything it uses is free: Gemini's free API tier for the writing, HTML and
-SVG animations rendered by Playwright and ffmpeg, a generated music bed, and
+SVG animations plus a three.js 3D stage rendered by Playwright and ffmpeg, a
+free Microsoft neural voice (edge-tts), a generated music bed, and
 GitHub Actions minutes (free for a public repo).
 
 **Audience:** Hindi-speaking B.Tech, BCA and MCA students, freshers looking
 for their first developer job, and junior developers in India. Each video is
-one concept or one set of related concepts, in short Hinglish.
+one concept, in English by default (Hinglish is an option).
 
 ## Make videos now (no YouTube setup needed)
 
@@ -34,6 +36,8 @@ set GEMINI_API_KEY=your-key            (Windows; use export on Mac/Linux)
 python main.py make                                         # Gemini picks subject, format and topic
 python main.py make --subject devops --format grid --count 3
 python main.py make --subject ai --format spotlight --topic "How RAG works"
+python main.py make --format story --topic "Stack vs heap in C#"   # 3D story, English voice
+python main.py make --language hinglish --no-voice          # Hinglish text, music only
 python main.py make --spec my_sheet.json                    # your own content, no Gemini at all
 ```
 
@@ -54,9 +58,15 @@ lines there to steer Gemini. The daily run rotates subjects by the weights in
 `config/settings.example.json` → `subjects` and never picks the same subject
 twice in a row.
 
-**Language:** narration in Hindi (Devanagari) with tech words kept in English,
-voiced by Microsoft's free `hi-IN-MadhurNeural`. On-screen text in short
-Hinglish. Captions are burned in, word by word, in Devanagari.
+**Language:** English by default, set by `language` in
+`config/settings.example.json`, the `--language english|hinglish` flag, or the
+workflow's `language` input. Story, grid and spotlight videos get a voice-over
+for the hook, every step and the closing line, with the animation timed to the
+voice: `en-IN-PrabhatNeural` for English, `hi-IN-MadhurNeural` for Hinglish
+(change them under `cheatsheet_voice`). Turn the voice off with `--no-voice`,
+the workflow's `voice` box, or `"cheatsheet_voiceover": false`; the music bed
+stays either way. If the voice service fails, the video is made with music only.
+The older `explainer` format keeps its Hindi narration.
 
 ## What happens every day
 
@@ -99,15 +109,23 @@ overrides it on your own machine only).
 ## Video formats
 
 Each day the pipeline picks one of three formats, weighted by `formats` in
-`config/settings.example.json` (default grid 3, spotlight 2, explainer 0), and
+`config/settings.example.json` (default story 3, grid 1, spotlight 1, explainer 0), and
 never the same format three days running. Force one with `--format` or the
 workflow's `format` input.
 
 | Format | Looks like | Length | Audio |
 |---|---|---|---|
+| `story` | 3D studio stage that teaches one concept in 4 to 6 steps: a hook question, then blocks drop into a stack, objects appear on a heap, glowing arrows link them, packets fly between a laptop and a server, and so on. Each step has a caption, a line of code and a spoken sentence, and it ends on a follow card | 25 to 40 s | English voice + music |
 | `grid` | Light pastel cheat sheet that fills the screen: big two-line title, 8 to 16 tiles, each tile with a small looping animation and a short Hinglish caption. Loops cleanly, so Shorts replays look seamless | 12 s | Music bed |
 | `spotlight` | Dark screen with 3 to 5 rows; one row glows at a time (about 3 s each) with its meaning and a line of code | 10 to 16 s | Music bed |
 | `explainer` | The original voiced Shorts: Hindi narration, word-by-word captions, code and comparison cards | 35 to 60 s | Hindi voice |
+
+A story spec is a list of zones (`stack`, `pool`, `box`, `row`, `server`,
+`client`, `database`, `cloud`) and steps whose actions are `add`, `copy`,
+`move`, `remove`, `label`, `highlight`, `link`, `unlink` and `send`. Gemini
+only writes that list; `templates/story.html` draws it with three.js, so a bad
+answer can't break a render. See `STORY_STACK_HEAP` in
+`scripts/sample_cheatsheets.py` for a full example.
 
 The grid and spotlight specs are written by Gemini as JSON and drawn by
 `templates/cheatsheet.html`. Any animation name Gemini invents that the
