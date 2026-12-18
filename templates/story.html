@@ -148,7 +148,7 @@ function zoneXs(zs) {
 function plate(text, x, z, width = 2.4) {
   const tex = labelTexture(text, { w: 640, h: 160, bg: SPEC.theme === "clay" ? "#263248" : "#0b0f18", fg: SPEC.theme === "clay" ? "#fffaf2" : "#ffc83d", size: 78, radius: 40, border: SPEC.theme === "clay" ? null : "rgba(255,200,61,.55)" });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(width, width / 4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
-  m.position.set(x, 0.32, z); m.rotation.x = -0.35; m.renderOrder = 20;
+  m.position.set(x, 0.1, z); m.rotation.x = -0.5; m.renderOrder = 20;
   scene.add(m); return m;
 }
 
@@ -208,7 +208,7 @@ function buildZone(z, x) {
     }
   }
   z.group = g; z.top = top; z.x = x;
-  if (z.label) plate(z.label, x, (ZONE_FRONT[z.kind] || 1.0) + 0.45);
+  if (z.label) plate(z.label, x, (ZONE_FRONT[z.kind] || 1.0) + 0.85);
 }
 
 function slotPos(z, i, h) {
