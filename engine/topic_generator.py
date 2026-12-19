@@ -26,7 +26,7 @@ What has worked on this channel so far (views after 48 hours or more):
 Lean towards the kind of topic and hook that did well, and away from what did
 badly, but keep variety: do not pick the same pool three times in a row.
 
-Pick from or stay close to these topic pools, but make it SPECIFIC (not the
+{owner_notes}Pick from or stay close to these topic pools, but make it SPECIFIC (not the
 pool name itself):
 {topic_pools}
 
@@ -81,6 +81,7 @@ def pick_topic(
     performance: dict[str, list[dict]] | None = None,
     channel_name: str = "Tech Yatra",
     api_key: str | None = None,
+    owner_notes: list[str] | None = None,
 ) -> dict[str, str]:
     subj = (niche_config.get("subjects") or {}).get(subject or "", {})
     pools = (
@@ -98,6 +99,10 @@ def pick_topic(
         recent_topics="\n".join(f"- {t}" for t in recent_topics) or "(none yet)",
         performance=_performance_summary(performance),
         topic_pools="\n".join(f"- {p}" for p in pools),
+        owner_notes=(
+            "The channel owner's feedback on earlier videos (follow anything about topics):\n"
+            + "\n".join(f"- {n}" for n in owner_notes) + "\n\n"
+        ) if owner_notes else "",
     )
     topic = gemini_client.generate_json(
         prompt, required_fields=("topic", "angle", "pool"), api_key=api_key

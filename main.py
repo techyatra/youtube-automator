@@ -9,6 +9,9 @@
     python main.py sweep               # refresh stats, cross-post Shorts that went public
     python main.py approve --issue 12  # publish a held Short now and cross-post it
     python main.py reject --issue 12   # keep a Short private and cancel its scheduled publish
+    python main.py make --length long --queue --first-date 2026-12-25   # make ahead into the upload queue
+    python main.py queue               # list the upload queue
+    python main.py comment --issue 12  # act on a /feedback, /redo, /date or /remove comment (COMMENT_BODY)
 
 create: topic (steered by past views) -> Hinglish script -> Hindi voice ->
 render -> thumbnail -> safety + accuracy check -> upload -> review issue.
@@ -33,7 +36,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from engine import cheatsheet_writer, content_safety_check, github_api, script_writer, social  # noqa: E402
+from engine import cheatsheet_writer, content_safety_check, feedback, github_api, script_writer, social  # noqa: E402
+from engine import video_queue  # noqa: E402
 from engine.cheatsheet_renderer import render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
@@ -102,6 +106,11 @@ def performance(state: dict, lookback: int) -> dict[str, list[dict]]:
     flat.sort(key=lambda v: v.get("views", 0), reverse=True)
     n = max(1, min(3, len(flat) // 2))
     return {"top": flat[:n], "bottom": flat[-n:]}
+
+
+def owner_notes(settings: dict) -> list[str]:
+    """The owner's newest /feedback notes, which every new video follows."""
+    return feedback.recent(int(settings.get("feedback_notes_used", 15)))
 
 
 def gh(fn, *args, **kwargs):
@@ -265,12 +274,30 @@ def cmd_create(
     if not dry_run:
         cmd_sweep(state, settings)
 
+    queued = None
+    if not (manual_topic or forced_format or forced_subject) and github_api.has_github():
+        try:
+            queued = video_queue.next_due()
+        except Exception as exc:  # noqa: BLE001
+            print(f"[queue] could not read the upload queue: {exc}")
+    if queued is None and not (manual_topic or forced_format or forced_subject) \
+            and settings.get("make_when_queue_empty", True) is False:
+        print("[queue] Nothing due in the queue and make_when_queue_empty is false: no upload today.")
+        return {"run_id": None, "skipped": "queue empty"}
+
     recent = [v["topic"] for v in state["videos"][-20:]]
-    fmt = choose_format(state, settings, forced_format)
-    subject = choose_subject(state, settings, niche, forced_subject)
-    if manual_topic:
+    notes = owner_notes(settings)
+    if queued:
+        fmt, subject = queued.get("format") or "story", queued.get("subject")
+        topic = {"topic": queued.get("topic", queued["title"]), "angle": "", "pool": "queue", "subject": subject}
+        print(f"[queue] Using queued video {queued['id']} ({queued.get('date') or 'no date'}): {queued['title']}")
+    elif manual_topic:
+        fmt = choose_format(state, settings, forced_format)
+        subject = choose_subject(state, settings, niche, forced_subject)
         topic = {"topic": manual_topic, "angle": manual_topic, "pool": "manual", "subject": subject}
     else:
+        fmt = choose_format(state, settings, forced_format)
+        subject = choose_subject(state, settings, niche, forced_subject)
         topic = topic_generator.pick_topic(
             niche_config=niche,
             format=fmt,
@@ -278,6 +305,7 @@ def cmd_create(
             recent_topics=recent,
             performance=performance(state, int(settings.get("analytics_lookback_videos", 30))),
             channel_name=channel,
+            owner_notes=notes,
         )
     print(f"[1/8] Format: {fmt}. Subject: {subject}. Topic: {topic['topic']} ({topic['pool']})")
 
@@ -286,10 +314,30 @@ def cmd_create(
     work_dir.mkdir(parents=True, exist_ok=True)
     thumbnail = None
 
-    if fmt in ("grid", "spotlight", "story"):
+    if queued:
+        files = video_queue.download(queued, work_dir / "queued")
+        spec = json.loads(files["spec.json"].read_text(encoding="utf-8"))
+        script = {
+            "title": spec["title"],
+            "description": spec["description"],
+            "tags": spec["tags"],
+            "scenes": cheatsheet_writer.as_scenes(spec),
+        }
+        (work_dir / "script.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+        final_mp4 = work_dir / "final.mp4"
+        final_mp4.write_bytes(files["video.mp4"].read_bytes())
+        thumbnail = work_dir / "thumbnails" / "poster.png"
+        thumbnail.parent.mkdir(parents=True, exist_ok=True)
+        if "poster.png" in files:
+            thumbnail.write_bytes(files["poster.png"].read_bytes())
+        else:
+            thumbnail = None
+        print(f"[2-5/8] Took the finished video from the queue: {final_mp4}")
+    elif fmt in ("grid", "spotlight", "story"):
         spec = cheatsheet_writer.write_cheatsheet(
             format=fmt, topic=topic["topic"], angle=topic["angle"], niche_config=niche, subject=subject,
             channel_name=channel, language=settings.get("language", "english"),
+            length=settings.get("length", "short"), owner_notes=notes,
         )
         script = {
             "title": spec["title"],
@@ -385,6 +433,7 @@ def cmd_create(
         "safety": safety,
         "captions": captions,
         "artifact": os.environ.get("SHORT_ARTIFACT_NAME"),
+        "queue_id": queued["id"] if queued else None,
         "dry_run": dry_run,
         "created_at": iso(now_utc()),
     }
@@ -410,6 +459,13 @@ def cmd_create(
                 labels=labels,
             )
         save_state(state)
+        if queued:
+            # The video is on YouTube now, so it leaves the queue.
+            gh(video_queue.remove, queued)
+            if queued.get("issue"):
+                where = f"See #{record['issue']}." if record.get("issue") else f"{yt.video_url(video_id)}"
+                gh(github_api.comment, queued["issue"], f"Uploaded to YouTube today. {where}")
+                gh(github_api.close_issue, queued["issue"])
     print(f"[8/8] Done. issue={record.get('issue')}")
     return record
 
@@ -464,6 +520,9 @@ def cmd_make(
     spec_path: str | None,
     language: str | None = None,
     voice_on: bool = True,
+    length: str | None = None,
+    queue: bool = False,
+    first_date: str | None = None,
 ) -> list[Path]:
     """Makes videos only: no upload, no posting, no change to data/state.json.
     Output goes to output/made/<time>_<title>/ (video.mp4, poster.png, spec.json)."""
@@ -473,6 +532,14 @@ def cmd_make(
     made: list[Path] = []
     recent = [v["topic"] for v in state["videos"][-20:]]
     fake_state = {"videos": list(state["videos"])}
+    notes = owner_notes(settings)
+    length = cheatsheet_writer.normalize_length(length) if length else "auto"
+    if queue and not github_api.has_github():
+        print("[make] The upload queue lives on GitHub; run this from the Make videos workflow to queue videos.")
+        queue = False
+    dates: list[str | None] = [None] * max(1, count)
+    if queue:
+        dates = video_queue.assign_dates(video_queue.parse_date(first_date), max(1, count), video_queue.taken_dates())
     for i in range(max(1, count)):
         if spec_path:
             spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
@@ -494,13 +561,15 @@ def cmd_make(
             else:
                 t = topic_generator.pick_topic(
                     niche_config=niche, format=this_fmt, subject=this_subject, recent_topics=recent,
-                    channel_name=channel,
+                    channel_name=channel, owner_notes=notes,
                 )
             print(f"[make {i + 1}/{count}] {this_fmt} / {this_subject}: {t['topic']}")
             spec = cheatsheet_writer.write_cheatsheet(
                 format=this_fmt, topic=t["topic"], angle=t["angle"], niche_config=niche,
                 subject=this_subject, channel_name=channel, language=language,
+                length=length, owner_notes=notes,
             )
+            spec["topic"] = t["topic"]
             title = spec["title"]
             recent.append(t["topic"])
             fake_state["videos"].append({"topic": t["topic"], "format": this_fmt, "subject": this_subject})
@@ -523,9 +592,127 @@ def cmd_make(
             )
         print(f"[make] {video}")
         made.append(video)
+        if queue:
+            item = video_queue.add(
+                out_dir, spec=spec, topic=spec.get("topic") or title, subject=spec.get("subject"),
+                post_date=dates[i], made_at=iso(now_utc()),
+            )
+            print(f"[queue] Added {item['id']} for {item['date'] or 'the next free day'} (issue #{item['issue']})")
         if spec_path:
             break
     return made
+
+
+def cmd_queue() -> None:
+    text = video_queue.summary(video_queue.items())
+    print(text)
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        with open(summary_path, "a", encoding="utf-8") as fh:
+            fh.write("## Upload queue\n\n" + text + "\n")
+
+
+def remake(settings: dict, *, topic: str, fmt: str, subject: str | None, length: str | None,
+           language: str | None, note: str, out_dir: Path, seed: int) -> dict:
+    """Makes a video again from the same topic, following the owner's note."""
+    niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
+    spec = cheatsheet_writer.write_cheatsheet(
+        format=fmt if fmt in ("story", "grid", "spotlight") else "story", topic=topic, angle=topic,
+        niche_config=niche, subject=subject, channel_name=settings.get("channel_name", "Tech Yatra"),
+        language=language or settings.get("language"), length=length, owner_notes=owner_notes(settings),
+        redo_note=note,
+    )
+    spec["topic"] = topic
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+    render_cheatsheet(
+        spec=spec, work_dir=out_dir / "render", out_mp4=out_dir / "video.mp4", fps=settings.get("fps", 30),
+        seed=seed, poster_png=out_dir / "poster.png", voice=cheatsheet_voice(settings, spec.get("language", "english")),
+    )
+    return spec
+
+
+def cmd_comment(state: dict, settings: dict, issue: int, body: str) -> str:
+    """Acts on an owner's comment on a video issue. Returns the command it ran."""
+    parts = (body or "").strip().split(None, 1)
+    word = parts[0].lower() if parts else ""
+    rest = parts[1].strip() if len(parts) > 1 else ""
+    queued = video_queue.find_by_issue(issue) if word in ("/date", "/remove", "/redo", "/feedback") else None
+    record = next((v for v in state["videos"] if v.get("issue") == issue), None)
+
+    if word == "/approve":
+        cmd_approve(state, settings, issue)
+    elif word == "/reject":
+        cmd_reject(state, settings, issue)
+    elif word == "/feedback":
+        if not rest:
+            github_api.comment(issue, "Add your note after `/feedback`, for example `/feedback more real-world examples`.")
+            return word
+        title = (queued or record or {}).get("title")
+        feedback.add(rest, issue=issue, title=title)
+        github_api.comment(issue, "Saved. Every video made from now on will follow this note. "
+                                  "To remake this video with it, comment `/redo` and the change you want.")
+    elif word == "/date":
+        if not queued:
+            github_api.comment(issue, "Only a video waiting in the queue can get a new date.")
+            return word
+        try:
+            new = video_queue.parse_date(rest)
+        except ValueError as exc:
+            github_api.comment(issue, str(exc))
+            return word
+        if new and new < video_queue.today_ist():
+            github_api.comment(issue, "That date has passed. Pick today or a later day.")
+            return word
+        queued["date"] = new.isoformat() if new else None
+        video_queue.save(queued)
+        others = [m for m in video_queue.items() if m.get("date") == queued["date"] and m["id"] != queued["id"]]
+        clash = f" Another queued video also has that date (#{others[0].get('issue')}); they'll go on consecutive days." if queued["date"] and others else ""
+        github_api.comment(issue, f"This video will now post on {queued['date'] or 'the next free day'}.{clash}")
+    elif word == "/remove":
+        if not queued:
+            github_api.comment(issue, "This video isn't in the queue any more.")
+            return word
+        video_queue.remove(queued)
+        github_api.comment(issue, "Removed from the queue. It won't be uploaded.")
+        github_api.close_issue(issue, "not_planned")
+    elif word == "/redo":
+        note = rest or "Make it clearer and more visual."
+        out_dir = OUTPUT_DIR / "redo" / now_utc().strftime("%Y%m%d_%H%M%S")
+        if queued:
+            spec = remake(settings, topic=queued.get("topic") or queued["title"], fmt=queued.get("format") or "story",
+                          subject=queued.get("subject"), length=queued.get("length"), language=queued.get("language"),
+                          note=note, out_dir=out_dir, seed=queued.get("redo_count", 0) + 7)
+            video_queue.replace_files(queued, out_dir)
+            queued.update(title=spec["title"], redo_note=note, redo_count=queued.get("redo_count", 0) + 1)
+            video_queue.save(queued)
+            github_api.comment(issue, f"Remade with your note: {note}\n\nThe new video replaced the old one in the "
+                                      f"[draft release]({queued.get('release_url')}). Its date stays "
+                                      f"{queued.get('date') or 'the next free day'}.")
+        elif record:
+            if record.get("privacy_status") == "public":
+                github_api.comment(issue, "This video is already public, so I won't replace it. Your note is saved as feedback instead.")
+                feedback.add(note, issue=issue, title=record.get("title"))
+                return word
+            spec = remake(settings, topic=record["topic"], fmt=record.get("format") or "story", subject=record.get("subject"),
+                          length=settings.get("length", "short"), language=settings.get("language"), note=note,
+                          out_dir=out_dir, seed=len(state["videos"]) + 7)
+            item = video_queue.add(out_dir, spec=spec, topic=record["topic"], subject=record.get("subject"),
+                                   post_date=video_queue.today_ist().isoformat(), made_at=iso(now_utc()))
+            item["redo_note"] = note
+            video_queue.save(item)
+            if record.get("video_id"):
+                yt.set_privacy(record["video_id"], "private")
+            record.update(privacy_status="private", publish_at=None, rejected=True, redone_as=item["id"])
+            save_state(state)
+            github_api.comment(issue, f"Remade with your note: {note}\n\nThis upload stays private. The new version is "
+                                      f"first in the queue (#{item['issue']}) and goes up with the next daily run.")
+            github_api.close_issue(issue, "not_planned")
+        else:
+            github_api.comment(issue, "I couldn't find this video in the queue or in the uploads.")
+    else:
+        print(f"[comment] Not a command: {word!r}")
+    return word
 
 
 def main() -> None:
@@ -546,7 +733,14 @@ def main() -> None:
     make.add_argument("--language", choices=["english", "hinglish"], default=None,
                       help="on-screen text and voice-over (default: settings, else english)")
     make.add_argument("--no-voice", action="store_true", help="music only, no voice-over")
+    make.add_argument("--length", choices=["auto", "short", "medium", "long"], default=None,
+                      help="story length: short ~30 s, medium ~60 s, long ~90 s (default: auto, Gemini decides)")
+    make.add_argument("--queue", action="store_true", help="add the videos to the upload queue (GitHub only)")
+    make.add_argument("--first-date", default=None, help="queue from this day (YYYY-MM-DD), one video a day")
     sub.add_parser("sweep")
+    sub.add_parser("queue", help="list the upload queue")
+    com = sub.add_parser("comment", help="act on an issue comment; the text comes from COMMENT_BODY")
+    com.add_argument("--issue", type=int, required=True)
     for name in ("approve", "reject"):
         p = sub.add_parser(name)
         p.add_argument("--issue", type=int, required=True)
@@ -571,9 +765,14 @@ def main() -> None:
             state, settings, topic=args.topic, fmt=args.format, subject=args.subject,
             count=min(max(args.count, 1), 10), spec_path=args.spec,
             language=args.language, voice_on=not args.no_voice,
+            length=args.length, queue=args.queue, first_date=args.first_date,
         )
     elif command == "sweep":
         cmd_sweep(state, settings)
+    elif command == "queue":
+        cmd_queue()
+    elif command == "comment":
+        cmd_comment(state, settings, args.issue, os.environ.get("COMMENT_BODY", ""))
     elif command == "approve":
         cmd_approve(state, settings, args.issue)
     elif command == "reject":

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       topic:
-        description: 'Optional topic (leave empty to let the pipeline pick)'
+        description: 'Optional topic (empty = next video from the upload queue, else the pipeline picks)'
         required: false
         default: ''
       format:
@@ -90,6 +90,12 @@ jobs:
           if [ -n "$INPUT_LANGUAGE" ]; then args+=(--language "$INPUT_LANGUAGE"); fi
           if [ "$INPUT_DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           python main.py "${args[@]}"
+
+      - name: Show the upload queue
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python main.py queue || true
 
       - name: Keep the video for later cross-posting
         if: always()

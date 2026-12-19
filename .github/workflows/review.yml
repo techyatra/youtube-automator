@@ -1,22 +1,30 @@
-name: Review commands (/approve, /reject)
+name: Video commands (/approve, /reject, /feedback, /redo, /date, /remove)
 
-# Comment /approve or /reject on a "short-review" issue. Only the repository
-# owner's comments are acted on; anyone else's are ignored.
+# Comment a command on a video's issue: "short-review" issues are uploaded
+# Shorts, "short-queue" issues are videos waiting in the upload queue.
+# Only the repository owner's comments are acted on; anyone else's are ignored.
+#   /approve, /reject        publish now, or keep private (uploaded Shorts)
+#   /feedback <note>         saved in data/feedback.json; every later video follows it
+#   /redo <note>             make this video again with your note
+#   /date YYYY-MM-DD         change when a queued video posts (/date today, /date none)
+#   /remove                  take a queued video out of the queue
 on:
   issue_comment:
     types: [created]
 
-concurrency:
-  group: shorts-state
-  cancel-in-progress: false
-
 jobs:
   act:
+    # Everything except /redo is quick and needs no browser.
     if: >-
       !github.event.issue.pull_request &&
-      contains(github.event.issue.labels.*.name, 'short-review') &&
+      (contains(github.event.issue.labels.*.name, 'short-review') || contains(github.event.issue.labels.*.name, 'short-queue')) &&
       github.event.comment.author_association == 'OWNER' &&
-      (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject'))
+      (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject') ||
+       startsWith(github.event.comment.body, '/feedback') || startsWith(github.event.comment.body, '/date') ||
+       startsWith(github.event.comment.body, '/remove'))
+    concurrency:
+      group: shorts-state
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -43,18 +51,84 @@ jobs:
           META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number }}
-          COMMAND: ${{ startsWith(github.event.comment.body, '/approve') && 'approve' || 'reject' }}
-        run: python main.py "$COMMAND" --issue "$ISSUE"
-      - name: Save state
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: python main.py comment --issue "$ISSUE"
+      - name: Save state and feedback
         if: always()
+        env:
+          ISSUE: ${{ github.event.issue.number }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/state.json
+          if [ -f data/feedback.json ]; then git add data/feedback.json; fi
           git diff --staged --quiet && exit 0
-          git commit -m "chore: $COMMAND Short from issue #$ISSUE"
+          git commit -m "chore: video command on issue #$ISSUE"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
           exit 1
+
+  redo:
+    # /redo draws a new video, so it needs ffmpeg and a browser. It has its own
+    # lane so a long remake never holds up the daily upload.
+    if: >-
+      !github.event.issue.pull_request &&
+      (contains(github.event.issue.labels.*.name, 'short-review') || contains(github.event.issue.labels.*.name, 'short-queue')) &&
+      github.event.comment.author_association == 'OWNER' &&
+      startsWith(github.event.comment.body, '/redo')
+    concurrency:
+      group: video-redo-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      issues: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+      - name: Say it started
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "Remaking this video with your note. A short video takes about 15 minutes, a long one about 40."
+      - name: Remake the video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: python main.py comment --issue "$ISSUE"
+      - name: Say it failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "The remake failed. The details are in $RUN_URL"
+      - name: Save state
+        if: always()
         env:
           ISSUE: ${{ github.event.issue.number }}
-          COMMAND: ${{ startsWith(github.event.comment.body, '/approve') && 'approve' || 'reject' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/state.json
+          if [ -f data/feedback.json ]; then git add data/feedback.json; fi
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: /redo on issue #$ISSUE"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

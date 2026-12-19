@@ -1,0 +1,217 @@
+"""The upload queue: videos made ahead of time, waiting for the daily run.
+
+Each queued video lives in a draft GitHub release (private to the repository's
+owners even in a public repository) holding video.mp4, poster.png and
+spec.json. The release text shows the title and posting date, and carries the
+queue details as JSON in a hidden comment. Each queued video also gets an issue
+labelled `short-queue`, where the owner can comment /date, /remove, /redo or
+/feedback.
+
+The daily run takes, in order:
+  1. the earliest video whose date is today or already past (India time),
+  2. otherwise the oldest video with no date,
+and leaves videos with a future date alone. Only the daily run uploads, so
+there is never more than one upload a day.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import uuid
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+from engine import github_api
+
+TAG_PREFIX = "queue-"
+QUEUE_LABEL = "short-queue"
+IST = timezone(timedelta(hours=5, minutes=30))
+_META_RE = re.compile(r"<!-- conceptreel-queue\s*(\{.*?\})\s*-->", re.S)
+
+
+def today_ist() -> date:
+    return datetime.now(IST).date()
+
+
+def parse_date(text: str | None) -> date | None:
+    """Accepts YYYY-MM-DD, DD-MM-YYYY, DD/MM/YYYY, 'today' and 'tomorrow'.
+    Returns None for empty, 'none' or 'any' (no fixed date)."""
+    value = (text or "").strip().lower()
+    if value in ("", "none", "any", "next", "-"):
+        return None
+    if value == "today":
+        return today_ist()
+    if value == "tomorrow":
+        return today_ist() + timedelta(days=1)
+    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%Y/%m/%d"):
+        try:
+            return datetime.strptime(value, fmt).date()
+        except ValueError:
+            pass
+    raise ValueError(f"Could not read the date {text!r}. Use YYYY-MM-DD, for example 2026-12-25.")
+
+
+def _body(meta: dict) -> str:
+    when = meta.get("date") or "the next free day"
+    lines = [
+        f"**{meta.get('title', '')}**",
+        "",
+        f"- Posts on: **{when}** (the daily run uploads one video a day)",
+        f"- Topic: {meta.get('topic', '')}",
+        f"- Style: {meta.get('format', '')}, length: {meta.get('length', 'short')}, language: {meta.get('language', 'english')}",
+    ]
+    if meta.get("issue"):
+        lines.append(f"- To change the date, remake or remove it, comment on issue #{meta['issue']}")
+    if meta.get("redo_note"):
+        lines.append(f"- Remade with: {meta['redo_note']}")
+    lines += ["", "Download `video.mp4` below to watch it.", "", "<!-- conceptreel-queue", json.dumps(meta, ensure_ascii=False), "-->"]
+    return "\n".join(lines)
+
+
+def _meta(release: dict) -> dict | None:
+    if not release.get("draft") or not str(release.get("tag_name", "")).startswith(TAG_PREFIX):
+        return None
+    m = _META_RE.search(release.get("body") or "")
+    if not m:
+        return None
+    try:
+        meta = json.loads(m.group(1))
+    except json.JSONDecodeError:
+        return None
+    meta["release_id"] = release["id"]
+    meta["release_url"] = release.get("html_url")
+    meta["_assets"] = {a["name"]: a for a in release.get("assets", [])}
+    meta["_release"] = release
+    return meta
+
+
+def items() -> list[dict]:
+    """Every queued video, in the order the daily run would take them."""
+    found = [m for m in (_meta(r) for r in github_api.list_releases()) if m]
+    return sorted(found, key=_order_key)
+
+
+def _order_key(m: dict):
+    d = m.get("date")
+    return (0, d, m.get("created_at", "")) if d else (1, "", m.get("created_at", ""))
+
+
+def next_due(today: date | None = None) -> dict | None:
+    today = today or today_ist()
+    for m in items():
+        if not m.get("date") or date.fromisoformat(m["date"]) <= today:
+            return m
+    return None
+
+
+def taken_dates() -> set[str]:
+    return {m["date"] for m in items() if m.get("date")}
+
+
+def assign_dates(first: date | None, count: int, taken: set[str]) -> list[str | None]:
+    """Consecutive free days from `first`, skipping days that already have a video."""
+    if not first:
+        return [None] * count
+    out, day = [], first
+    while len(out) < count:
+        if day.isoformat() not in taken:
+            out.append(day.isoformat())
+            taken.add(day.isoformat())
+        day += timedelta(days=1)
+    return out
+
+
+def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_date: str | None,
+        made_at: str) -> dict:
+    """Stores a finished video (video.mp4, poster.png, spec.json in video_dir) in the queue."""
+    meta = {
+        "id": uuid.uuid4().hex[:8],
+        "title": spec.get("title") or f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}".strip(),
+        "topic": topic,
+        "subject": subject or spec.get("subject"),
+        "format": spec.get("format"),
+        "length": spec.get("length", "short"),
+        "language": spec.get("language", "english"),
+        "date": post_date,
+        "created_at": made_at,
+        "redo_count": 0,
+    }
+    release = github_api.create_draft_release(tag=TAG_PREFIX + meta["id"], name=f"[Queued] {meta['title']}", body=_body(meta))
+    for name in ("video.mp4", "poster.png", "spec.json"):
+        if (video_dir / name).is_file():
+            github_api.upload_release_asset(release, video_dir / name)
+    github_api.ensure_label(QUEUE_LABEL, "0e8a16", "A video waiting in the upload queue")
+    meta["issue"] = github_api.create_issue(title=f"[Queued] {meta['title']}", body=issue_body(meta, release), labels=[QUEUE_LABEL])
+    github_api.update_release(release["id"], body=_body(meta))
+    meta["release_id"] = release["id"]
+    meta["release_url"] = release.get("html_url")
+    return meta
+
+
+def save(meta: dict) -> None:
+    """Writes changed queue details (date, redo note) back to the release and its issue."""
+    clean = {k: v for k, v in meta.items() if not k.startswith("_") and k not in ("release_id", "release_url")}
+    github_api.update_release(meta["release_id"], name=f"[Queued] {clean['title']}", body=_body(clean))
+    if meta.get("issue"):
+        github_api.update_issue(meta["issue"], title=f"[Queued] {clean['title']}", body=issue_body(clean, meta.get("_release")))
+
+
+def replace_files(meta: dict, video_dir: Path) -> None:
+    release = meta.get("_release") or {"id": meta["release_id"], "assets": list(meta.get("_assets", {}).values())}
+    if "upload_url" not in release:
+        release = next(r for r in github_api.list_releases() if r["id"] == meta["release_id"])
+    for name in ("video.mp4", "poster.png", "spec.json"):
+        if (video_dir / name).is_file():
+            github_api.upload_release_asset(release, video_dir / name)
+
+
+def download(meta: dict, dest_dir: Path) -> dict[str, Path]:
+    out = {}
+    for name, asset in meta.get("_assets", {}).items():
+        out[name] = github_api.download_release_asset(asset, dest_dir / name)
+    return out
+
+
+def remove(meta: dict) -> None:
+    github_api.delete_release(meta["release_id"])
+
+
+def find_by_issue(issue: int) -> dict | None:
+    return next((m for m in items() if m.get("issue") == issue), None)
+
+
+def issue_body(meta: dict, release: dict | None) -> str:
+    when = meta.get("date") or "the next free day"
+    url = (release or {}).get("html_url") or meta.get("release_url")
+    lines = [
+        f"**{meta.get('title', '')}** is waiting in the upload queue.",
+        "",
+        f"- Posts on: **{when}**",
+        f"- Topic: {meta.get('topic', '')}",
+        f"- Style: {meta.get('format', '')}, length {meta.get('length', 'short')}, {meta.get('language', 'english')}",
+    ]
+    if url:
+        lines.append(f"- Watch: download `video.mp4` from the [draft release]({url}) (only you can see it)")
+    if meta.get("redo_note"):
+        lines.append(f"- Remade with: {meta['redo_note']}")
+    lines += [
+        "",
+        "Comment one of these:",
+        "- `/date 2026-12-25` to post it on that day (`/date today`, or `/date none` for the next free day)",
+        "- `/redo slower, bigger code` to make it again with your notes",
+        "- `/feedback what you liked or didn't` to shape every video after this one",
+        "- `/remove` to take it out of the queue",
+        "",
+        f"<sub>queue id {meta.get('id')}</sub>",
+    ]
+    return "\n".join(lines)
+
+
+def summary(queue: list[dict]) -> str:
+    if not queue:
+        return "The upload queue is empty."
+    rows = ["| # | Posts on | Title | Issue |", "|---|---|---|---|"]
+    for i, m in enumerate(queue, 1):
+        rows.append(f"| {i} | {m.get('date') or 'next free day'} | {m.get('title', '')} | #{m.get('issue', '')} |")
+    return "\n".join(rows)
