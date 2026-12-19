@@ -12,8 +12,8 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
   a { color: var(--blue); }
-  header { display: flex; align-items: center; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line); background: #0a0e16; position: sticky; top: 0; z-index: 5; }
-  .logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #ffc83d, #ff8a3d); color: #1a1200; font-weight: 900; display: grid; place-items: center; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line); background: #0a0e16; position: sticky; top: 0; z-index: 5; }
+  .logo { flex: none; width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #ffc83d, #ff8a3d); color: #1a1200; font-weight: 900; display: grid; place-items: center; }
   header h1 { font-size: 18px; margin: 0; }
   header .sub { color: var(--muted); font-size: 13px; }
   header .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
@@ -63,7 +63,7 @@
   .stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
   .stat div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
   .stat b { display: block; font-size: 24px; } .stat span { color: var(--muted); font-size: 13px; }
-  @media (max-width: 560px) { .stat { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .stat b { font-size: 20px; } .stat div { padding: 10px; } .stat span { font-size: 12px; } }
   .note { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
   .note:first-child { border-top: 0; } .note p { margin: 0; flex: 1; }
   #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #24314a; border: 1px solid var(--line); padding: 12px 18px; border-radius: 12px; display: none; max-width: 92vw; z-index: 20; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
@@ -124,7 +124,7 @@
       <div>
         <div class="card">
           <h2>Next upload</h2>
-          <div id="nextUp" class="empty">Connect your key in Settings to see the queue.</div>
+          <div id="nextUp"><div class="empty">Connect your key in Settings to see the queue.</div></div>
         </div>
         <div class="card">
           <h2>How it works</h2>
@@ -143,7 +143,7 @@
     <div class="card">
       <h2>Upload queue</h2>
       <p class="hint">Videos waiting to be posted, in the order the daily run will take them. Only you can see them.</p>
-      <div id="queueList" class="empty">Nothing loaded yet.</div>
+      <div id="queueList"><div class="empty">Nothing loaded yet.</div></div>
     </div>
   </section>
 
@@ -156,7 +156,7 @@
     <div class="card">
       <h2>Recent runs</h2>
       <p class="hint">Updates by itself every 20 seconds. Finished Make videos runs have a download at the bottom of their GitHub page.</p>
-      <div id="runList" class="empty">Nothing loaded yet.</div>
+      <div id="runList"><div class="empty">Nothing loaded yet.</div></div>
     </div>
   </section>
 
@@ -164,7 +164,7 @@
     <div class="card">
       <h2>Uploaded to YouTube</h2>
       <p class="hint">Newest first. A private one can still be published now, kept private, or remade.</p>
-      <div id="upList" class="empty">Nothing loaded yet.</div>
+      <div id="upList"><div class="empty">Nothing loaded yet.</div></div>
     </div>
   </section>
 
@@ -173,7 +173,7 @@
       <div class="card">
         <h2>Your notes for every video</h2>
         <p class="hint">The newest 15 go into every topic pick and script Gemini writes. Remove a note to stop it.</p>
-        <div id="noteList" class="empty">Nothing loaded yet.</div>
+        <div id="noteList"><div class="empty">Nothing loaded yet.</div></div>
       </div>
       <div class="card">
         <h2>Add a note</h2>
@@ -294,7 +294,7 @@ function fmtDay(iso) {
 function ago(iso) {
   const s = (Date.now() - new Date(iso)) / 1000;
   if (s < 90) return "just now"; if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  if (s < 86400) return `${Math.round(s / 3600)} h ago`; return `${Math.round(s / 86400)} days ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`; const d = Math.round(s / 86400); return d === 1 ? "1 day ago" : `${d} days ago`;
 }
 
 // ---------------------------------------------------------------- queue
@@ -309,21 +309,34 @@ async function loadQueue() {
   }
   return items.sort((a, b) => orderKey(a).localeCompare(orderKey(b)));
 }
-function nextDue(items) {
-  const t = todayIST();
-  return items.find((m) => !m.date || m.date <= t) || items[0] || null;
+function addDays(iso, n) { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+// The day of the next daily run: today if it's before 6:00 AM in India, else tomorrow.
+function firstRunDay() { const h = new Date(Date.now() + 5.5 * 3600e3).getUTCHours(); return h < 6 ? todayIST() : addDays(todayIST(), 1); }
+// Plays the daily run forward, one video a day, to show the real posting order.
+function postingPlan(items) {
+  const rest = items.slice(), out = []; let day = firstRunDay();
+  for (let guard = 0; rest.length && guard < 800; guard++, day = addDays(day, 1)) {
+    const dated = rest.filter((m) => m.date && m.date <= day).sort((a, b) => orderKey(a).localeCompare(orderKey(b)))[0];
+    const pick = dated || rest.filter((m) => !m.date).sort((a, b) => orderKey(a).localeCompare(orderKey(b)))[0];
+    if (pick) { out.push({ ...pick, expected: day }); rest.splice(rest.indexOf(pick), 1); }
+  }
+  return out;
 }
-function renderQueue(items) {
+let DAILY_ON = false;
+function renderQueue(raw) {
+  const items = postingPlan(raw);
   $("#qCount").textContent = items.length; $("#sQueued").textContent = items.length;
-  const due = nextDue(items);
+  const due = items[0];
+  const when = (m) => new Date(m.expected + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
   $("#nextUp").innerHTML = due
-    ? `<h3 style="margin:6px 0 2px">${esc(due.title)}</h3><div class="meta">${due.date && due.date > todayIST() ? "Posts on " + esc(due.date) : "Posts at the next daily run"} · ${esc(due.length || "short")} ${esc(due.format || "")}</div>`
+    ? `<h3 style="margin:6px 0 2px">${esc(due.title)}</h3><div class="meta">${DAILY_ON ? "Posts " + esc(when(due)) + " at 6:00 AM" : "Posts at the first daily run, once the daily upload is on"} · ${esc(due.length || "short")} ${esc(due.format || "")}</div>`
     : `<div class="meta">The queue is empty, so the daily run will make a fresh video.</div>`;
   if (!items.length) { $("#queueList").innerHTML = `<div class="empty">The queue is empty. Make videos with "Add to the upload queue" ticked.</div>`; return; }
-  $("#queueList").innerHTML = items.map((m, i) => {
-    const d = fmtDay(m.date);
+  const note = DAILY_ON ? "" : `<p class="meta" style="margin:0 0 6px">The daily upload is off, so these dates are when each video would go out once it's on.</p>`;
+  $("#queueList").innerHTML = note + items.map((m, i) => {
+    const d = fmtDay(m.expected);
     return `<div class="item">
-      <div class="date ${m === due ? "next" : ""}"><b>${esc(d.big)}</b><span>${esc(d.small)}</span></div>
+      <div class="date ${i === 0 ? "next" : ""}"><b>${esc(d.big)}</b><span>${esc(d.small)}</span><span style="display:block;font-size:10px">${m.date ? "set date" : "next free day"}</span></div>
       <div>
         <h3>${esc(m.title)}</h3>
         <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag ${esc(m.length)}">${esc(m.length || "short")}</span><span class="tag">${esc(m.language || "english")}</span>${esc(m.topic || "")}</div>
@@ -483,6 +496,7 @@ async function loadDaily() {
   const f = await readFile(".github/workflows/daily-short.yml");
   const on = f && /^\s{2}schedule:/m.test(f.text);
   const pill = $("#dailyPill");
+  DAILY_ON = !!on;
   pill.textContent = on ? "Daily upload: on, 6:00 AM" : "Daily upload: off";
   pill.className = "pill " + (on ? "ok" : "off");
   pill.title = on ? "The daily run uploads one video every morning." : "Turns on after the YouTube setup in the README.";
@@ -529,12 +543,12 @@ async function connect() {
 }
 async function refreshRuns() { try { renderRuns(await loadRuns()); } catch (e) { $("#runList").innerHTML = `<div class="empty">${esc(e.message)}</div>`; } }
 async function refreshAll() {
+  await loadDaily().catch(() => {});
   const jobs = [
     loadQueue().then(renderQueue).catch((e) => ($("#queueList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     refreshRuns(),
     loadUploaded().then(renderUploaded).catch((e) => ($("#upList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadNotes().then(renderNotes).catch((e) => ($("#noteList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
-    loadDaily().catch(() => {}),
   ];
   await Promise.all(jobs);
 }

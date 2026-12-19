@@ -208,10 +208,28 @@ def issue_body(meta: dict, release: dict | None) -> str:
     return "\n".join(lines)
 
 
+def posting_plan(queue: list[dict], first_day: date | None = None) -> list[tuple[str, dict]]:
+    """Plays the daily run forward, one video a day, and returns (day, video) in posting order."""
+    now = datetime.now(IST)
+    day = first_day or (now.date() if now.hour < 6 else now.date() + timedelta(days=1))
+    rest, out = list(queue), []
+    for _ in range(800):
+        if not rest:
+            break
+        dated = sorted((m for m in rest if m.get("date") and date.fromisoformat(m["date"]) <= day), key=_order_key)
+        pick = dated[0] if dated else next(iter(sorted((m for m in rest if not m.get("date")), key=_order_key)), None)
+        if pick:
+            out.append((day.isoformat(), pick))
+            rest.remove(pick)
+        day += timedelta(days=1)
+    return out
+
+
 def summary(queue: list[dict]) -> str:
     if not queue:
         return "The upload queue is empty."
-    rows = ["| # | Posts on | Title | Issue |", "|---|---|---|---|"]
-    for i, m in enumerate(queue, 1):
-        rows.append(f"| {i} | {m.get('date') or 'next free day'} | {m.get('title', '')} | #{m.get('issue', '')} |")
+    rows = ["| # | Posts on (once the daily upload is on) | Title | Issue |", "|---|---|---|---|"]
+    for i, (day, m) in enumerate(posting_plan(queue), 1):
+        kind = "set date" if m.get("date") else "next free day"
+        rows.append(f"| {i} | {day} ({kind}) | {m.get('title', '')} | #{m.get('issue', '')} |")
     return "\n".join(rows)
