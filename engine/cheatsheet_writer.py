@@ -107,6 +107,7 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
 - narration: 2-3 short spoken sentences that tie the grid together, <= 45 words.
 - outro: a closing line, <= 12 words, asking viewers to follow {channel} for more.
 
+{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
 {{"title": "...", "description": "...", "tags": ["6-10 tags"],
   "title_top": "...", "title_bottom": "...", "subtitle": "...", "cta": "...",
@@ -142,6 +143,7 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
   sentences, <= 22 words. Explain the idea simply; don't just repeat the label.
 - outro: a closing line, <= 12 words, asking viewers to follow {channel} for more.
 
+{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
 {{"title": "...", "description": "...", "tags": ["6-10 tags"],
   "title_top": "...", "title_bottom": "...", "subtitle": "...", "cta": "...",
@@ -183,7 +185,7 @@ Stage vocabulary (use only these):
 - At most 6 items in one zone at a time.
 
 Rules:
-- 4 to 6 steps. Each step: caption (<= 34 characters, {lang_name}, the idea of this
+- {step_rule} Each step: caption (<= 34 characters, {lang_name}, the idea of this
   step), code (one real, correct line, <= 32 characters, or "" if none fits),
   say (what the narrator says, 1-2 short sentences, <= 26 words, {lang_name},
   plain words, no symbols), actions (1 to 5).
@@ -196,7 +198,7 @@ Rules:
 - title: YouTube title in {lang_name}, <= 70 characters.
 - description: 2 sentences in {lang_name}, a blank line, then these hashtags: {hashtags}
 - Every statement must be technically correct.
-
+{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
 {{"title": "...", "description": "...", "tags": ["6-10 tags"],
   "title_top": "...", "title_bottom": "...", "cta": "...", "hook": "...", "outro": "...",
@@ -204,11 +206,39 @@ Respond with ONLY a JSON object, no markdown fences:
   "steps": [{{"caption": "...", "code": "...", "say": "...", "actions": [{{"do": "...", "id": "..."}}]}}]}}
 """
 
+# How many story steps each length asks for. A step is about 4 to 6 seconds
+# with the voice-over, so short is about 30 s, medium about 60 s and long about 90 s.
+LENGTHS = {
+    "short": (4, 6, "4 to 6 steps (about 30 seconds)."),
+    "medium": (7, 9, "7 to 9 steps (about 60 seconds): go one level deeper than the basics."),
+    "long": (10, 12, "10 to 12 steps (about 90 seconds): walk through the whole flow, start to finish."),
+    "auto": (4, 12, "4 to 12 steps: pick by how much the concept needs, 4 to 6 for a simple idea and up to 12 for one with several stages."),
+}
+
+
+def normalize_length(length: str | None) -> str:
+    value = str(length or "").strip().lower()
+    return value if value in LENGTHS else "short"
+
+
+def owner_notes_block(notes: list[str] | None, redo_note: str | None = None) -> str:
+    """The channel owner's own feedback, added to the prompt so later videos follow it."""
+    lines = []
+    if notes:
+        lines.append("\nThe channel owner gave this feedback on earlier videos. Follow it unless it")
+        lines.append("contradicts a rule above:")
+        lines += [f"- {n}" for n in notes]
+    if redo_note:
+        lines.append("\nThis is a remake of an earlier version of this video. The owner asked for:")
+        lines.append(f"- {redo_note}")
+    return "\n".join(lines) + ("\n" if lines else "")
+
+
 ZONE_KINDS = {"stack", "pool", "box", "row", "server", "client", "database", "cloud"}
 ACTIONS = {"add", "copy", "move", "remove", "label", "highlight", "link", "unlink", "send"}
 
 
-def clean_story(spec: dict) -> dict:
+def clean_story(spec: dict, max_steps: int = 6) -> dict:
     """Keeps only zones and actions the stage can draw, and drops actions that
     refer to things that don't exist (yet, or any more)."""
     zones = []
@@ -222,7 +252,7 @@ def clean_story(spec: dict) -> dict:
     zone_ids = {z["id"] for z in zones}
     alive: set[str] = set()
     steps = []
-    for st in spec.get("steps", [])[:6]:
+    for st in spec.get("steps", [])[:max_steps]:
         acts = []
         for a in st.get("actions", [])[:6]:
             if not isinstance(a, dict) or a.get("do") not in ACTIONS:
@@ -281,8 +311,13 @@ def write_cheatsheet(
     channel_name: str = "Tech Yatra",
     api_key: str | None = None,
     language: str | None = None,
+    length: str | None = None,
+    owner_notes: list[str] | None = None,
+    redo_note: str | None = None,
 ) -> dict[str, Any]:
     language = normalize_language(language)
+    length = normalize_length(length)
+    lo, hi, step_rule = LENGTHS[length]
     subj = (niche_config.get("subjects") or {}).get(subject or "", {})
     hashtags = list(niche_config.get("hashtags", ["#Shorts"]))
     hashtags += [h for h in subj.get("hashtags", []) if h not in hashtags]
@@ -296,6 +331,8 @@ def write_cheatsheet(
         angle=angle,
         animations=ANIMATIONS,
         hashtags=" ".join(hashtags),
+        step_rule=step_rule,
+        owner_notes=owner_notes_block(owner_notes, redo_note),
         **LANGUAGES[language],
     )
     if format == "story":
@@ -304,8 +341,9 @@ def write_cheatsheet(
             required_fields=("title", "description", "tags", "title_top", "zones", "steps"),
             api_key=api_key,
         )
-        spec = clean_story(spec)
+        spec = clean_story(spec, max_steps=hi)
         spec["seconds_per_step"] = 4
+        spec["length"] = length
     elif format == "spotlight":
         spec = gemini_client.generate_json(
             SPOTLIGHT_PROMPT.format(**common),

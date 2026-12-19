@@ -14,6 +14,9 @@
     "cloud": 1
   },
   "language": "english",
+  "length": "short",
+  "make_when_queue_empty": true,
+  "feedback_notes_used": 15,
   "cheatsheet_voiceover": true,
   "cheatsheet_voice": {
     "english": {"name": "en-IN-PrabhatNeural", "rate": "+5%"},

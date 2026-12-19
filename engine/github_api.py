@@ -114,3 +114,86 @@ def download_artifact_file(*, artifact_name: str, file_name: str, dest_dir: Path
                 out.write_bytes(zf.read(member))
                 return out
     return None
+
+
+def update_issue(issue: int, *, title: str | None = None, body: str | None = None,
+                 labels: list[str] | None = None) -> None:
+    data = {k: v for k, v in {"title": title and title[:250], "body": body, "labels": labels}.items() if v is not None}
+    _check(requests.patch(_repo_url(f"/issues/{issue}"), headers=_headers(), json=data, timeout=30), "update issue")
+
+
+def get_issue(issue: int) -> dict:
+    return _check(requests.get(_repo_url(f"/issues/{issue}"), headers=_headers(), timeout=30), "get issue").json()
+
+
+# ---------------------------------------------------------------- draft releases
+# The upload queue keeps each waiting video in a draft release. Drafts are only
+# visible to people with write access to the repository, so queued videos stay
+# private even though the repository is public.
+
+def list_releases() -> list[dict]:
+    out: list[dict] = []
+    for page in range(1, 11):
+        resp = _check(
+            requests.get(_repo_url("/releases"), headers=_headers(), params={"per_page": 100, "page": page}, timeout=30),
+            "list releases",
+        )
+        batch = resp.json()
+        out += batch
+        if len(batch) < 100:
+            break
+    return out
+
+
+def create_draft_release(*, tag: str, name: str, body: str) -> dict:
+    return _check(
+        requests.post(
+            _repo_url("/releases"),
+            headers=_headers(),
+            json={"tag_name": tag, "name": name[:120], "body": body, "draft": True},
+            timeout=30,
+        ),
+        "create release",
+    ).json()
+
+
+def update_release(release_id: int, *, name: str | None = None, body: str | None = None) -> dict:
+    data = {k: v for k, v in {"name": name and name[:120], "body": body}.items() if v is not None}
+    return _check(
+        requests.patch(_repo_url(f"/releases/{release_id}"), headers=_headers(), json=data, timeout=30),
+        "update release",
+    ).json()
+
+
+def delete_release(release_id: int) -> None:
+    resp = requests.delete(_repo_url(f"/releases/{release_id}"), headers=_headers(), timeout=30)
+    if resp.status_code not in (204, 404):
+        _check(resp, "delete release")
+
+
+def upload_release_asset(release: dict, path: Path, name: str | None = None) -> dict:
+    name = name or path.name
+    for asset in release.get("assets", []):
+        if asset["name"] == name:
+            requests.delete(_repo_url(f"/releases/assets/{asset['id']}"), headers=_headers(), timeout=30)
+    url = release["upload_url"].split("{", 1)[0]
+    ctype = {".mp4": "video/mp4", ".png": "image/png", ".json": "application/json"}.get(path.suffix, "application/octet-stream")
+    with path.open("rb") as fh:
+        return _check(
+            requests.post(url, headers={**_headers(), "Content-Type": ctype}, params={"name": name}, data=fh, timeout=600),
+            "upload release asset",
+        ).json()
+
+
+def download_release_asset(asset: dict, dest: Path) -> Path:
+    resp = _check(
+        requests.get(
+            _repo_url(f"/releases/assets/{asset['id']}"),
+            headers={**_headers(), "Accept": "application/octet-stream"},
+            timeout=600,
+        ),
+        "download release asset",
+    )
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(resp.content)
+    return dest

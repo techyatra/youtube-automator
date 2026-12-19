@@ -22,10 +22,12 @@ Only the free Gemini key is needed (step 1 of Setup below).
 
 **On GitHub:** Actions → **Make videos (no upload)** → Run workflow (GitHub lists it
 once this code is on the `main` branch). Pick a
-subject, a format and how many, or type your own topic. When it finishes,
+subject, a format, a length and how many, or type your own topic. When it finishes,
 download the `videos-…` artifact: each folder has `video.mp4`, `poster.png`
 (thumbnail), `spec.json` (what is on screen) and `youtube.txt` (title,
-description and tags to paste). Nothing is uploaded or posted.
+description and tags to paste). This workflow never uploads or posts; with
+**Add to the upload queue** ticked, the videos also wait in the queue for the
+daily run (see below).
 
 **On your own computer:**
 
@@ -68,11 +70,53 @@ the workflow's `voice` box, or `"cheatsheet_voiceover": false`; the music bed
 stays either way. If the voice service fails, the video is made with music only.
 The older `explainer` format keeps its Hindi narration.
 
+## Length, the upload queue and feedback
+
+**Length** (story videos): `short` is 4 to 6 steps (about 30 s), `medium` 7 to 9
+(about 60 s) and `long` 10 to 12 (about 90 s). Leave it empty on Make videos and
+Gemini picks by how much the topic needs. The daily run uses `length` in
+`config/settings.example.json` (default `short`). A long video takes about 40
+minutes to draw on GitHub; it still costs nothing.
+
+**How many:** the "How many videos" box on Make videos (1, 2, 3 or 5). The daily
+run always makes or posts one.
+
+**Topics:** type one, or leave it empty and Gemini picks a specific topic from
+the lists in `config/niches.json`, skipping the last 20 topics and leaning
+towards what got views once YouTube is connected.
+
+**Upload queue:** make videos whenever you have ideas and let them go out one a
+day. With **Add to the upload queue** ticked, each video is stored in a *draft*
+release (only you can see drafts, even though the repo is public) and gets an
+issue labelled `short-queue`. Set **Queue from this date** to give them
+consecutive days from that date, skipping days already taken; leave it empty
+and they take the next free day. Each morning the Daily Short run takes the
+earliest video whose date has come, otherwise the oldest video with no date,
+and only makes a fresh one when nothing is waiting (set
+`"make_when_queue_empty": false` to skip those days instead). Videos with a
+future date wait. Actions → Daily Short and Make videos both print the queue in
+their run summary.
+
+**Commands** (comment on the video's issue; only the repo owner's comments count):
+
+| Comment | On | What happens |
+|---|---|---|
+| `/date 2026-12-25` | queued video | posts on that day; `/date today`, or `/date none` for the next free day |
+| `/remove` | queued video | takes it out of the queue |
+| `/redo slower, bigger code` | queued or uploaded-but-private video | makes it again with your note; a queued one keeps its date, an uploaded one stays private and its remake goes first in the queue |
+| `/feedback more real-world examples` | any video | saved in `data/feedback.json`; the newest 15 notes go into every later topic pick and script |
+| `/approve`, `/reject` | uploaded video | publish now, or keep private |
+
+Feedback shapes what Gemini writes: topics, steps, examples, code, wording.
+Things like voice speed or colours are settings and template changes, so ask
+for those directly. To drop a note, delete its line in `data/feedback.json`.
+
 ## What happens every day
 
 ```
 06:00 IST  Daily Short
            1. sweep: refresh views/likes of earlier Shorts, cross-post any that went public
+           (if a queued video is due, it is uploaded as is and steps 2-6 are skipped)
            2. topic  (Gemini, steered by which earlier Shorts got the most and least views)
            3. script (Gemini, Hinglish, 5-7 scenes)
            4. voice  (edge-tts Hindi, word timings)
@@ -261,19 +305,22 @@ engine/
   content_safety_check.py  Policy + technical accuracy check
   youtube_uploader.py      Upload, scheduled publish, privacy changes, stats
   social.py                LinkedIn link post, Facebook video, Instagram Reel
-  github_api.py            Review issues, fetching the MP4 from an earlier run
+  github_api.py            Review issues, draft releases, fetching the MP4 from an earlier run
+  video_queue.py           The upload queue (draft releases + short-queue issues)
+  feedback.py              Your /feedback notes, fed into Gemini's prompts
 templates/                 cheatsheet.html (grid + spotlight), scene.html, thumbnail.html
 config/
   settings.example.json    Live settings for the workflows
   niches.json              hinglish_dev (default, with the four subjects) and dev (English)
 data/state.json            Every Short: ids, schedule, check result, captions, stats, cross-posts
-main.py                    make | create | sweep | approve --issue N | reject --issue N
+data/feedback.json         Your /feedback notes (created on the first one)
+main.py                    make | create | sweep | queue | comment --issue N | approve --issue N | reject --issue N
 scripts/                   OAuth/token setup for YouTube, LinkedIn, Meta; smoke test
 .github/workflows/
-  make-videos.yml          Make 1-5 videos as a download, uploads nothing
+  make-videos.yml          Make 1-5 videos as a download and into the upload queue
   daily-short.yml          Make and upload (schedule off until you switch it on)
   sweep.yml                Stats + cross-posting (schedule off until you switch it on)
-  review.yml               /approve and /reject comments
+  review.yml               /approve, /reject, /feedback, /redo, /date, /remove comments
   preview-render.yml       Sample render on claude/** pushes
 ```
 

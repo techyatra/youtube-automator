@@ -1,8 +1,10 @@
 name: Make videos (no upload)
 
 # ConceptReel on demand: makes 1 to 5 explainer videos and saves them as a
-# downloadable artifact. Uploads nothing, posts nothing and does not touch
-# data/state.json. Needs only the free GEMINI_API_KEY secret.
+# downloadable artifact. With "Add to the upload queue" ticked (the default),
+# each video also waits in the queue, and the Daily Short run uploads one a
+# day from it. This workflow itself never uploads or posts anything.
+# Needs only the free GEMINI_API_KEY secret.
 on:
   workflow_dispatch:
     inputs:
@@ -39,13 +41,30 @@ on:
         required: false
         default: '1'
         options: ['1', '2', '3', '5']
+      length:
+        description: 'Length of story videos (empty = Gemini decides by topic)'
+        type: choice
+        required: false
+        default: ''
+        options: ['', short, medium, long]
+      queue:
+        description: 'Add to the upload queue (the daily run posts one a day)'
+        type: boolean
+        required: false
+        default: true
+      first_date:
+        description: 'Queue from this date, one a day (YYYY-MM-DD; empty = next free day)'
+        required: false
+        default: ''
 
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # A long video takes about 40 minutes to draw, so five long ones need hours.
+    timeout-minutes: 330
     permissions:
-      contents: read
+      contents: write
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -68,9 +87,16 @@ jobs:
           INPUT_COUNT: ${{ inputs.count }}
           INPUT_LANGUAGE: ${{ inputs.language }}
           INPUT_VOICE: ${{ inputs.voice }}
+          INPUT_LENGTH: ${{ inputs.length }}
+          INPUT_QUEUE: ${{ inputs.queue }}
+          INPUT_FIRST_DATE: ${{ inputs.first_date }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           args=(make --count "${INPUT_COUNT:-1}" --language "${INPUT_LANGUAGE:-english}")
           if [ "$INPUT_VOICE" = "false" ]; then args+=(--no-voice); fi
+          if [ -n "$INPUT_LENGTH" ]; then args+=(--length "$INPUT_LENGTH"); fi
+          if [ "$INPUT_QUEUE" != "false" ]; then args+=(--queue); fi
+          if [ -n "$INPUT_FIRST_DATE" ]; then args+=(--first-date "$INPUT_FIRST_DATE"); fi
           if [ -n "$INPUT_TOPIC" ]; then args+=(--topic "$INPUT_TOPIC"); fi
           if [ -n "$INPUT_SUBJECT" ]; then args+=(--subject "$INPUT_SUBJECT"); fi
           if [ -n "$INPUT_FORMAT" ]; then args+=(--format "$INPUT_FORMAT"); fi
@@ -84,3 +110,8 @@ jobs:
             output/made/*/spec.json
             output/made/*/youtube.txt
           retention-days: 14
+      - name: Show the upload queue
+        if: always() && inputs.queue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python main.py queue || true
