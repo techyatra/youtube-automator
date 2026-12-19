@@ -47,6 +47,7 @@ def _assemble_scene_video(
         "-i", str(frames_dir / "frame_%05d.png"),
         "-i", str(audio_path),
         "-c:v", "libx264", "-pix_fmt", "yuv420p",
+        "-af", "apad", "-ar", "44100", "-ac", "2",
         "-c:a", "aac", "-b:a", "192k",
         "-shortest",
         str(out_mp4),
@@ -74,6 +75,7 @@ def render_video(
     out_mp4: Path,
     fps: int = 30,
     resolution: tuple[int, int] = (1080, 1920),
+    brand: str | None = None,
 ) -> Path:
     """`scenes` must already have `audio_path`, `duration_seconds`, `words` set
     (see engine.voice_generator.generate_all_scene_audio)."""
@@ -91,11 +93,22 @@ def render_video(
     if os.environ.get("PLAYWRIGHT_CHROMIUM_PATH"):
         launch_kwargs["executable_path"] = os.environ["PLAYWRIGHT_CHROMIUM_PATH"]
 
+    # Tell each scene where it sits in the whole video, for the progress bar.
+    total = sum(float(s["duration_seconds"]) + TAIL_PAD_SECONDS for s in scenes)
+    offset = 0.0
+    for scene in scenes:
+        scene["start_seconds"] = offset
+        scene["total_seconds"] = total
+        offset += float(scene["duration_seconds"]) + TAIL_PAD_SECONDS
+
     with sync_playwright() as pw:
         browser = pw.chromium.launch(**launch_kwargs)
         page = browser.new_page(viewport={"width": resolution[0], "height": resolution[1]})
         page.goto(TEMPLATE_PATH.as_uri())
         page.wait_for_function("window.renderFrame !== undefined")
+        page.evaluate("document.fonts.ready")
+        if brand is not None:
+            page.evaluate("setBrand", brand)
 
         for i, scene in enumerate(scenes):
             scene_dir = work_dir / f"scene_{i:02d}"

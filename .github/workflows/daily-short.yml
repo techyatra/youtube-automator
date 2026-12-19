@@ -1,66 +1,116 @@
-name: Generate and publish a YouTube Short
+name: Daily Short (create, upload, schedule)
 
 on:
-  # Disabled for now — re-enable this once GEMINI_API_KEY and the
-  # YOUTUBE_* secrets are configured, otherwise this fires and fails
-  # every day for no reason.
+  # OFF until the secrets in README "Setup" are added. To switch on, remove
+  # the two # marks below. 00:30 UTC = 6:00 AM IST; with the default 12-hour
+  # window each Short goes public at about 6:00 PM IST.
   # schedule:
-  #   # Every day at 14:00 UTC (~7:30 PM IST). Adjust to taste.
-  #   - cron: '0 14 * * *'
+  #   - cron: '30 0 * * *'
   workflow_dispatch:
     inputs:
       topic:
-        description: 'Optional manual topic override'
+        description: 'Optional topic (leave empty to let the pipeline pick)'
         required: false
         default: ''
-      dry_run:
-        description: 'Dry run (skip the real YouTube upload)'
+      format:
+        description: 'Format (leave empty to rotate)'
+        type: choice
         required: false
-        default: 'false'
+        default: ''
+        options: ['', story, grid, spotlight, explainer]
+      language:
+        description: 'Language of the text and voice-over (leave empty for settings)'
+        type: choice
+        required: false
+        default: ''
+        options: ['', english, hinglish]
+      subject:
+        description: 'Subject (leave empty to rotate)'
+        type: choice
+        required: false
+        default: ''
+        options: ['', programming, ai, devops, cloud]
+      dry_run:
+        description: 'Dry run: render everything but do not upload or post'
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: shorts-state
+  cancel-in-progress: false
 
 jobs:
-  publish:
+  create:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: write
-
+      issues: write
+      actions: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: pip
 
-      - name: Install Python dependencies
-        run: pip install -r requirements.txt
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
 
-      - name: Install Playwright Chromium
-        run: playwright install --with-deps chromium
-
-      - name: Run pipeline
-        id: run
+      - name: Create today's Short
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHORT_ARTIFACT_NAME: short-${{ github.run_id }}
+          INPUT_TOPIC: ${{ inputs.topic }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_FORMAT: ${{ inputs.format }}
+          INPUT_SUBJECT: ${{ inputs.subject }}
+          INPUT_LANGUAGE: ${{ inputs.language }}
         run: |
-          ARGS=""
-          if [ -n "${{ github.event.inputs.topic }}" ]; then
-            ARGS="$ARGS --topic \"${{ github.event.inputs.topic }}\""
-          fi
-          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
-            ARGS="$ARGS --dry-run"
-          fi
-          eval python main.py $ARGS
+          args=(create)
+          if [ -n "$INPUT_TOPIC" ]; then args+=(--topic "$INPUT_TOPIC"); fi
+          if [ -n "$INPUT_FORMAT" ]; then args+=(--format "$INPUT_FORMAT"); fi
+          if [ -n "$INPUT_SUBJECT" ]; then args+=(--subject "$INPUT_SUBJECT"); fi
+          if [ -n "$INPUT_LANGUAGE" ]; then args+=(--language "$INPUT_LANGUAGE"); fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          python main.py "${args[@]}"
 
-      - name: Commit updated state
+      - name: Keep the video for later cross-posting
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ github.run_id }}
+          path: |
+            output/*/final.mp4
+            output/*/script.json
+            output/*/thumbnails/*.png
+            !output/*/render/**
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Save state
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/state.json
-          git diff --staged --quiet || git commit -m "chore: record video run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          git push
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: record Short run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

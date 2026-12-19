@@ -1,0 +1,532 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<!--
+  "Visual cheat sheet" formats, rendered frame by frame like scene.html.
+  - grid:      one screen, a title and 6-16 labelled tiles, each tile a small
+               looping animation of the concept (LINQ Where, SQL JOIN, git push...)
+  - spotlight: 3-5 rows; one row at a time lights up with a coloured glow
+               while the rest stay dim.
+  Python calls setSpec(spec) once and renderFrame(t) for every frame.
+  CSS animations are paused and seeked to t, so frames are deterministic.
+-->
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; }
+  body {
+    font-family: "Inter", "Noto Sans", "Noto Sans Devanagari", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "JetBrains Mono", "Noto Sans Mono", "DejaVu Sans Mono", Consolas, monospace; }
+
+  /* ---------- grid (light, pastel) ---------- */
+  body.grid { background: #f6f1e7; color: #1f2a44; }
+  body.grid #stage { position: relative; width: 1080px; height: 1920px;
+    background: radial-gradient(circle at 50% 35%, #fbf8f1 0%, #f3ecdf 75%); }
+  .head { position: absolute; top: 150px; left: 48px; right: 48px; text-align: center; }
+  .t1 { font-size: 78px; font-weight: 900; letter-spacing: -1px; line-height: 1.02; color: #26355d; }
+  .t2 { font-size: 78px; font-weight: 900; letter-spacing: -1px; line-height: 1.02; color: #d9822b; }
+  .sub { font-size: 32px; font-weight: 500; color: #5b6478; margin-top: 18px; }
+  #grid { position: absolute; left: 48px; right: 48px; display: grid; gap: 18px; }
+  .tile { display: flex; flex-direction: column; align-items: center; }
+  .tile .art { width: 100%; border-radius: 26px; display: flex; align-items: center; justify-content: center;
+    padding: 10px 10px 30px; box-shadow: 0 6px 18px rgba(60, 50, 30, 0.10); }
+  .tile .art svg { width: 100%; height: 100%; }
+  .tile .lbl { margin-top: -22px; padding: 6px 18px; border-radius: 999px; font-weight: 800; font-size: 25px;
+    letter-spacing: 0.5px; color: #1f2a44; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+  .tile .cap { margin-top: 8px; font-size: 21px; font-weight: 600; color: #5b6478; text-align: center;
+    line-height: 1.2; max-width: 100%; }
+  .foot { position: absolute; left: 0; right: 0; text-align: center; }
+  .brand { font-size: 36px; font-weight: 900; color: #26355d; letter-spacing: 1px; }
+  .brand b { color: #d9822b; }
+  .cta { font-size: 27px; color: #6b7280; margin-top: 6px; font-weight: 600; }
+  .ent { will-change: transform, opacity; }
+
+  /* ---------- spotlight (dark, neon) ---------- */
+  body.spotlight { background: #0b0d12; color: #f3f4f6; }
+  body.spotlight #stage { position: relative; width: 1080px; height: 1920px;
+    background: radial-gradient(circle at 50% 20%, #171b26 0%, #0b0d12 70%); }
+  body.spotlight .t1 { color: #f3f4f6; }
+  body.spotlight .t2 { color: #facc15; }
+  body.spotlight .sub { color: #9ca3af; }
+  body.spotlight .brand { color: #f3f4f6; }
+  body.spotlight .cta { color: #9ca3af; }
+  #rows { position: absolute; left: 44px; right: 44px; display: flex; flex-direction: column; gap: 16px; }
+  .row { display: flex; gap: 22px; align-items: center; border-radius: 26px; padding: 16px 22px;
+    background: #141824; border: 3px solid #232838; opacity: 0.26; }
+  .row.on { opacity: 1; border-color: var(--c); background: #161c2b;
+    box-shadow: 0 0 0 2px var(--c), 0 0 46px color-mix(in srgb, var(--c) 55%, transparent); }
+  .row .pic { flex: 0 0 250px; height: 170px; border-radius: 18px; background: #0f121b;
+    display: flex; align-items: center; justify-content: center; }
+  .row .pic svg { width: 100%; height: 100%; }
+  .row .txt { flex: 1; min-width: 0; }
+  .row .name { font-size: 42px; font-weight: 900; color: var(--c); }
+  .row .mean { font-size: 27px; font-weight: 600; color: #e5e7eb; margin-top: 4px; line-height: 1.25; }
+  .row .code { margin-top: 10px; font-size: 23px; color: #a7f3d0; background: #0b0e15; border-radius: 12px;
+    padding: 8px 14px; white-space: pre; overflow: hidden; }
+  .row .badge { position: absolute; }
+
+  /* ---------- animation primitives ---------- */
+  .a { animation-duration: var(--p, 3s); animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out; animation-fill-mode: both;
+    animation-delay: var(--d, 0s); transform-box: fill-box; transform-origin: center; }
+  .mv   { animation-name: mv; }
+  .fo   { animation-name: fo; }
+  .mvfo { animation-name: mvfo; }
+  .pop  { animation-name: pop; }
+  .hl   { animation-name: hl; }
+  .shape{ animation-name: shape; }
+  .appear { animation-name: appear; }
+  .pulse { animation-name: pulse; }
+  .dropin { animation-name: dropin; }
+  .slidein { animation-name: slidein; }
+  .spin { animation-name: spin; animation-timing-function: linear; }
+  .lit  { animation-name: lit; }
+  .draw { animation-name: draw; animation-timing-function: linear; }
+  .blink { animation-name: blink; }
+  @keyframes mv { 0%,12% { transform: translate(0,0); } 40%,78% { transform: translate(var(--dx,0px), var(--dy,0px)); } 95%,100% { transform: translate(0,0); } }
+  @keyframes fo { 0%,12% { opacity: 1; } 40%,78% { opacity: .12; } 95%,100% { opacity: 1; } }
+  @keyframes mvfo { 0%,12% { transform: translate(0,0); opacity: 1; } 40%,78% { transform: translate(var(--dx,0px), var(--dy,0px)); opacity: 0.1; } 95%,100% { transform: translate(0,0); opacity: 1; } }
+  @keyframes pop { 0%,12% { transform: scale(1); } 40%,78% { transform: scale(var(--s,1.35)); } 95%,100% { transform: scale(1); } }
+  @keyframes hl { 0%,12% { stroke-width: 0; } 40%,78% { stroke-width: 6px; } 95%,100% { stroke-width: 0; } }
+  @keyframes shape { 0%,12% { rx: 13px; ry: 13px; fill: var(--c1); } 40%,78% { rx: 3px; ry: 3px; fill: var(--c2); } 95%,100% { rx: 13px; ry: 13px; fill: var(--c1); } }
+  @keyframes appear { 0%,35% { opacity: 0; transform: scale(.4); } 50%,82% { opacity: 1; transform: scale(1); } 96%,100% { opacity: 0; transform: scale(1); } }
+  @keyframes pulse { 0%,100% { opacity: .25; } 50% { opacity: .95; } }
+  @keyframes dropin { 0%,10% { transform: translateY(-80px); opacity: 0; } 22% { opacity: 1; } 45%,84% { transform: translateY(0); opacity: 1; } 97%,100% { transform: translateY(0); opacity: 0; } }
+  @keyframes slidein { 0%,10% { transform: translate(var(--dx,60px), 0); opacity: 0; } 22% { opacity: 1; } 45%,84% { transform: translate(0,0); opacity: 1; } 97%,100% { transform: translate(0,0); opacity: 0; } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes lit { 0%,12% { fill: var(--c1,#cbd5e1); } 24%,86% { fill: var(--c2,#22c55e); } 98%,100% { fill: var(--c1,#cbd5e1); } }
+  @keyframes draw { 0% { stroke-dashoffset: 100; } 70%,100% { stroke-dashoffset: 0; } }
+  @keyframes blink { 0%,20% { opacity: 0; } 30%,85% { opacity: 1; } 95%,100% { opacity: 0; } }
+</style>
+</head>
+<body class="grid">
+<div id="stage"></div>
+<script>
+const COLORS = ["#3b82f6", "#ef4444", "#22c55e", "#f59e0b", "#a855f7", "#06b6d4"];
+const PASTEL = ["#dbeafe", "#fde2e2", "#dcfce7", "#fef3c7", "#ede9fe", "#cffafe"];
+const PILL   = ["#bfdbfe", "#fecaca", "#bbf7d0", "#fde68a", "#ddd6fe", "#a5f3fc"];
+const NEON   = ["#22c55e", "#06b6d4", "#a855f7", "#f97316", "#eab308", "#ec4899"];
+let SPEC = null;
+let UID = 0;
+
+function esc(s) {
+  return String(s == null ? "" : s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+// A "ball" is a rect with full rounding so the map primitive can morph it into a square.
+function ball(x, y, c, cls = "", style = "", r = 13) {
+  return `<rect class="a ${cls}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" rx="${r}" ry="${r}"
+    fill="${c}" stroke="#111827" stroke-opacity=".85" stroke-width="0" style="--c1:${c};${style}"/>`;
+}
+// The mono font has no arrow glyphs, so draw arrows as ASCII.
+function ascii(s) {
+  return String(s ?? "").replace(/[→⟶➜➔]/g, "->").replace(/[←⟵]/g, "<-").replace(/…/g, "...");
+}
+function txt(x, y, s, size = 16, fill = "#1f2a44", extra = "") {
+  return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${size}"
+    font-weight="800" fill="${fill}" class="mono" ${extra}>${esc(ascii(s))}</text>`;
+}
+const XS = [30, 70, 110, 150, 190];
+function bf() { return document.body.classList.contains("spotlight") ? "#1c2230" : "#ffffff"; }
+function nbox(x, y, w, h, label, ink, size = 13) {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${bf()}" stroke="${ink}" stroke-width="3"/>` +
+    txt(x + w / 2, y + h / 2 + 1, String(label || "").slice(0, 8), size, ink);
+}
+function dl(x) { return `animation-delay:calc(var(--d,0s) + ${x}s)`; }
+
+const PRIMS = {
+  // Items that don't match fall away: LINQ Where, SQL WHERE, Array.filter
+  filter(p, ink) {
+    const cols = [COLORS[0], COLORS[1], COLORS[0], COLORS[1], COLORS[0]];
+    return `<line x1="12" y1="100" x2="208" y2="100" stroke="${ink}" stroke-opacity=".25" stroke-width="3" stroke-dasharray="6 6"/>` +
+      XS.map((x, i) => ball(x, 70, cols[i], i % 2 ? "mvfo" : "", i % 2 ? "--dy:46px" : "")).join("");
+  },
+  // Every item is transformed: LINQ Select, Array.map
+  map(p) { return XS.map((x) => ball(x, 75, COLORS[0], "shape", `--c2:${COLORS[2]}`)).join(""); },
+  // Items line up by size: OrderBy, ORDER BY, sort()
+  sort(p) {
+    const rs = [9, 16, 6, 12, 19];
+    const order = [...rs].sort((a, b) => a - b);
+    return rs.map((r, i) => ball(XS[i], 75, COLORS[3], "mv", `--dx:${XS[order.indexOf(r)] - XS[i]}px`, r)).join("");
+  },
+  // Same-coloured items cluster: GroupBy, GROUP BY
+  group(p) {
+    const xs = [22, 57, 92, 127, 162, 197];
+    const cs = [0, 3, 0, 2, 3, 2];
+    const seen = {};
+    return xs.map((x, i) => {
+      const k = cs[i]; const n = (seen[k] = (seen[k] || 0) + 1) - 1;
+      const tx = 45 + [0, 0, 130, 65][k] * 1; const ty = n === 0 ? 50 : 98;
+      return ball(x, 75, COLORS[k], "mv", `--dx:${tx - x}px;--dy:${ty - 75}px`, 12);
+    }).join("");
+  },
+  // Duplicates disappear: Distinct, SELECT DISTINCT, Set
+  distinct(p) {
+    const cs = [0, 3, 0, 2, 3];
+    return XS.map((x, i) => ball(x, 75, COLORS[cs[i]], i === 2 || i === 4 ? "mvfo" : "", "--dy:-40px")).join("");
+  },
+  // First n stay: Take, TOP, LIMIT
+  take(p) {
+    const n = Math.max(1, Math.min(4, +p.n || 2));
+    const x0 = XS[0] - 17, x1 = XS[n - 1] + 17;
+    return XS.map((x, i) => ball(x, 82, COLORS[4], i < n ? "pop" : "fo", "--s:1.3")).join("") +
+      `<path d="M${x0} 56 V46 H${x1} V56" fill="none" stroke="${COLORS[4]}" stroke-width="3" stroke-linecap="round"/>` +
+      txt((x0 + x1) / 2, 30, `${n}`, 20, COLORS[4]);
+  },
+  // First n are skipped: Skip, OFFSET
+  skip(p) {
+    const n = Math.max(1, Math.min(4, +p.n || 2));
+    return XS.map((x, i) => ball(x, 75, COLORS[5], i < n ? "mvfo" : "pop", i < n ? "--dy:42px" : "--s:1.25")).join("");
+  },
+  // Only the first item: First, FirstOrDefault, find()
+  first(p) { return XS.map((x, i) => ball(x, 75, COLORS[2], i === 0 ? "pop" : "fo", "--s:1.6")).join(""); },
+  // Items collapse into one number: Count, Sum, Max, aggregate
+  count(p) {
+    return XS.map((x) => ball(x, 70, COLORS[0], "mvfo", `--dx:${110 - x}px`)).join("") +
+      `<g class="a appear">${txt(110, 72, p.text || "5", 40, COLORS[0])}</g>`;
+  },
+  // Items are checked one by one, then a verdict: Any, All, Contains, validation
+  check(p) {
+    return XS.map((x, i) => ball(x, 62, COLORS[2], "pop", `--s:1.3;animation-delay:calc(var(--d,0s) + ${i * 0.12}s)`)).join("") +
+      `<g class="a appear">${txt(110, 118, p.text || "true", 26, COLORS[2])}</g>`;
+  },
+  // Two sets: SQL joins, set operations (Union, Intersect, Except)
+  join(p, ink) {
+    const id = `j${UID++}`; const v = (p.variant || "inner").toLowerCase();
+    const A = `<circle cx="82" cy="72" r="48"/>`, B = `<circle cx="138" cy="72" r="48"/>`;
+    let fill = "";
+    const region = (inner) => `<g class="a pulse" fill="${COLORS[0]}">${inner}</g>`;
+    const defs = `<defs>
+      <clipPath id="${id}cb"><circle cx="138" cy="72" r="48"/></clipPath>
+      <mask id="${id}ma"><rect width="220" height="150" fill="#fff"/><circle cx="138" cy="72" r="48" fill="#000"/></mask>
+      <mask id="${id}mb"><rect width="220" height="150" fill="#fff"/><circle cx="82" cy="72" r="48" fill="#000"/></mask></defs>`;
+    if (v === "inner" || v === "intersect") fill = region(`<g clip-path="url(#${id}cb)">${A}</g>`);
+    else if (v === "left") fill = region(A);
+    else if (v === "right") fill = region(B);
+    else if (v === "full" || v === "union") fill = region(A + B);
+    else if (v === "left_only" || v === "except") fill = region(`<g mask="url(#${id}ma)">${A}</g>`);
+    else if (v === "right_only") fill = region(`<g mask="url(#${id}mb)">${B}</g>`);
+    else if (v === "symmetric") fill = region(`<g mask="url(#${id}ma)">${A}</g><g mask="url(#${id}mb)">${B}</g>`);
+    else fill = region(`<g clip-path="url(#${id}cb)">${A}</g>`);
+    return defs + fill +
+      `<g fill="none" stroke="${ink}" stroke-width="3">${A}${B}</g>` +
+      txt(56, 72, "A", 20, ink) + txt(164, 72, "B", 20, ink);
+  },
+  // LIFO: Stack push/pop/peek, call stack, undo
+  stack(p, ink) {
+    const v = (p.variant || "push").toLowerCase();
+    const box = (y, c, cls = "", st = "") => `<rect class="a ${cls}" x="76" y="${y}" width="68" height="22" rx="5" fill="${c}" style="${st}" stroke="#111827" stroke-width="0"/>`;
+    let s = `<path d="M70 22 V136 H150 V22" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>` +
+      box(110, COLORS[0]) + box(85, COLORS[2]);
+    if (v === "pop") s += box(60, COLORS[3], "mvfo", "--dy:-52px;--dx:58px");
+    else if (v === "peek") s += box(60, COLORS[3], "hl");
+    else s += box(60, COLORS[3], "dropin");
+    return s;
+  },
+  // FIFO: Queue enqueue/dequeue, message queues, BFS
+  queue(p, ink) {
+    const v = (p.variant || "enqueue").toLowerCase();
+    const box = (x, c, cls = "", st = "") => `<rect class="a ${cls}" x="${x}" y="58" width="30" height="34" rx="6" fill="${c}" style="${st}"/>`;
+    let s = `<path d="M22 52 H198 M22 98 H198" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>` +
+      txt(22, 124, "OUT", 12, ink) + txt(198, 124, "IN", 12, ink);
+    if (v === "dequeue") s += box(40, COLORS[1], "mvfo", "--dx:-50px") + box(80, COLORS[0]) + box(120, COLORS[2]);
+    else s += box(40, COLORS[1]) + box(80, COLORS[0]) + box(120, COLORS[2], "slidein", "--dx:70px");
+    return s;
+  },
+  // Data moving between two places: git push/pull, HTTP request/response, API call, deploy
+  flow(p, ink) {
+    const id = `f${UID++}`; const v = (p.variant || "one_way").toLowerCase();
+    const node = (x, label) => nbox(x, 50, 76, 50, label, ink, 14);
+    let s = node(4, p.from || "A") + node(140, p.to || "B") +
+      `<path id="${id}a" d="M82 ${v === "round_trip" ? 64 : 75} H138" stroke="${ink}" stroke-width="3" stroke-dasharray="5 5" fill="none"/>` +
+      `<circle class="mover" data-path="${id}a" data-phase="0" r="8" fill="${COLORS[2]}"/>`;
+    if (v === "round_trip")
+      s += `<path id="${id}b" d="M138 88 H82" stroke="${ink}" stroke-width="3" stroke-dasharray="5 5" fill="none"/>` +
+        `<circle class="mover" data-path="${id}b" data-phase="0.5" r="8" fill="${COLORS[3]}"/>`;
+    return s;
+  },
+  // Git history: branch or merge
+  git(p, ink) {
+    const id = `g${UID++}`; const v = (p.variant || "branch").toLowerCase();
+    let s = `<path d="M14 102 H206" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>` +
+      [40, 100, 160].map((x) => `<circle cx="${x}" cy="102" r="9" fill="${COLORS[0]}" stroke="#fff" stroke-width="3"/>`).join("");
+    const path = v === "merge" ? "M14 46 H96 C120 46 126 102 150 102" : "M70 102 C94 102 100 46 124 46 H206";
+    s += `<path id="${id}" d="${path}" stroke="${COLORS[3]}" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+      `<circle class="mover" data-path="${id}" data-phase="0" r="9" fill="${COLORS[3]}" stroke="#fff" stroke-width="3"/>`;
+    return s;
+  },
+  // Repetition: loops, retries, polling, event loop
+  loop(p, ink) {
+    return `<g class="a spin" style="--p:2s"><path d="M110 28 A47 47 0 1 1 63 75" fill="none" stroke="${COLORS[4]}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M52 66 L63 80 L74 66" fill="none" stroke="${COLORS[4]}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>` +
+      txt(110, 77, p.text || "for", 20, ink);
+  },
+  // Layers appearing one by one: architecture tiers, lifecycle steps, call chain
+  layers(p, ink) {
+    const items = (p.items || ["UI", "API", "DB"]).slice(0, 4);
+    const h = 26, gap = 6, top = 75 - (items.length * (h + gap) - gap) / 2;
+    return items.map((it, i) => {
+      const y = top + i * (h + gap);
+      return `<g class="a dropin" style="animation-delay:calc(var(--d,0s) + ${i * 0.18}s)">
+        <rect x="34" y="${y}" width="152" height="${h}" rx="7" fill="${COLORS[i % COLORS.length]}"/>
+        ${txt(110, y + h / 2 + 1, String(it).slice(0, 12), 14, "#ffffff")}</g>`;
+    }).join("");
+  },
+  // ---------- DevOps, cloud and AI ----------
+  // A load balancer spreads requests over servers: nginx, Azure/AWS load balancer, round robin
+  balance(p, ink) {
+    const id = `b${UID++}`;
+    let s = nbox(4, 52, 56, 46, p.text || "LB", ink, 14);
+    [26, 75, 124].forEach((y, i) => {
+      s += `<path id="${id}${i}" d="M60 75 C104 75 108 ${y} 148 ${y}" stroke="${ink}" stroke-opacity=".35" stroke-width="2.5" stroke-dasharray="5 5" fill="none"/>` +
+        nbox(148, y - 17, 66, 34, `S${i + 1}`, ink, 13) +
+        `<circle class="mover" data-path="${id}${i}" data-phase="${-i / 3}" r="7" fill="${COLORS[i]}"/>`;
+    });
+    return s;
+  },
+  // More copies appear under load, or go away: autoscaling, Kubernetes replicas, scale out/in
+  scale(p, ink) {
+    const v = (p.variant || "up").toLowerCase();
+    const pod = (x, cls, d) => `<g class="a ${cls}" style="${dl(d)}"><rect x="${x}" y="40" width="52" height="58" rx="11" fill="${COLORS[5]}"/>
+      <rect x="${x + 12}" y="54" width="28" height="8" rx="3" fill="#fff" opacity=".85"/><rect x="${x + 12}" y="70" width="28" height="8" rx="3" fill="#fff" opacity=".85"/></g>`;
+    const c = v === "down" ? "fo" : "appear";
+    return pod(20, "", 0) + pod(84, c, 0) + pod(148, c, 0.25) +
+      txt(110, 124, p.text || (v === "down" ? "x3 -> x1" : "x1 -> x3"), 16, ink);
+  },
+  // App, libraries and runtime packed into one box: Docker image, container, build
+  container(p, ink) {
+    const parts = (p.items || ["code", "libs", "runtime"]).slice(0, 3);
+    const ys = [100, 74, 48];
+    return `<rect x="38" y="24" width="144" height="108" rx="10" fill="none" stroke="${ink}" stroke-width="4"/>
+      <rect x="38" y="24" width="144" height="16" rx="6" fill="${ink}" opacity=".85"/>` +
+      txt(110, 33, String(p.text || "image").slice(0, 12), 11, bf()) +
+      parts.map((it, i) => `<g class="a dropin" style="${dl(i * 0.2)}"><rect x="54" y="${ys[i]}" width="112" height="22" rx="5" fill="${[COLORS[0], COLORS[3], COLORS[2]][i]}"/>
+        ${txt(110, ys[i] + 12, String(it).slice(0, 10), 12, "#ffffff")}</g>`).join("");
+  },
+  // Stages light up in order: CI/CD pipeline, build-test-deploy, request lifecycle
+  pipeline(p, ink) {
+    const items = (p.items || ["Build", "Test", "Deploy"]).slice(0, 4);
+    const n = items.length;
+    const xs = items.map((_, i) => 30 + (n === 1 ? 80 : (160 * i) / (n - 1)));
+    return `<path d="M${xs[0]} 62 H${xs[n - 1]}" stroke="${ink}" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>` +
+      items.map((it, i) => `<circle class="a lit" cx="${xs[i]}" cy="62" r="19" style="--c1:#cbd5e1;--c2:${COLORS[2]};${dl(i * 0.4)}"/>
+        <path class="a blink" style="${dl(i * 0.4)}" d="M${xs[i] - 8} 62 l6 6 l11 -12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        ${txt(xs[i], 104, String(it).slice(0, 7), 13, ink)}`).join("");
+  },
+  // Cache hit returns fast, a miss goes to the database: Redis, CDN, memoization
+  cache(p, ink) {
+    const id = `c${UID++}`; const v = (p.variant || "hit").toLowerCase();
+    const hit = v !== "miss";
+    let s = nbox(4, 56, 54, 40, p.from || "App", ink, 12) + nbox(83, 56, 54, 40, p.text || "Cache", ink, 12) +
+      `<g opacity="${hit ? 0.35 : 1}">${nbox(162, 56, 54, 40, p.to || "DB", ink, 12)}</g>`;
+    const path = hit ? "M58 70 H83 V82 H58" : "M58 76 H162";
+    s += `<path id="${id}" d="${path}" fill="none" stroke="none"/>` +
+      `<circle class="mover" data-path="${id}" data-phase="0" r="7" fill="${hit ? COLORS[2] : COLORS[1]}"/>` +
+      txt(110, 32, hit ? "HIT" : "MISS", 18, hit ? COLORS[2] : COLORS[1]);
+    return s;
+  },
+  // A padlock closes or opens: authentication, encryption, HTTPS, JWT, secrets
+  lock(p, ink) {
+    const v = (p.variant || "lock").toLowerCase();
+    const open = v === "unlock";
+    return `<g transform="translate(0,${open ? 0 : -14})"><path class="a mv" style="--dy:${open ? -14 : 14}px" d="M84 70 V50 A26 26 0 0 1 136 50 V70" fill="none" stroke="${ink}" stroke-width="9" stroke-linecap="round"/></g>
+      <rect x="66" y="66" width="88" height="64" rx="12" fill="${COLORS[3]}"/>` +
+      (p.text ? txt(110, 99, String(p.text).slice(0, 6), 17, "#ffffff")
+        : `<circle cx="110" cy="92" r="8" fill="#1f2a44"/><rect x="106" y="94" width="8" height="18" rx="3" fill="#1f2a44"/>`);
+  },
+  // Signals flow through layers of neurons: neural network, deep learning, forward pass, training
+  neural(p, ink) {
+    const L = [[40, [45, 75, 105]], [110, [27, 59, 91, 123]], [180, [60, 90]]];
+    let s = "";
+    for (let a = 0; a < L.length - 1; a++)
+      for (const y1 of L[a][1]) for (const y2 of L[a + 1][1])
+        s += `<line x1="${L[a][0]}" y1="${y1}" x2="${L[a + 1][0]}" y2="${y2}" stroke="${ink}" stroke-opacity=".22" stroke-width="2"/>`;
+    L.forEach(([x, ys], a) => ys.forEach((y) => {
+      s += `<circle class="a lit" cx="${x}" cy="${y}" r="11" style="--c1:#cbd5e1;--c2:${COLORS[4]};${dl(a * 0.35)}"/>`;
+    }));
+    return s;
+  },
+  // Text split into tokens; "predict" adds the next token: LLM tokenization, next-token prediction
+  tokens(p, ink) {
+    const predict = (p.variant || "").toLowerCase() === "predict";
+    let items = Array.isArray(p.items) && p.items.length ? p.items.map(String)
+      : String(p.text || "Hello world!").match(/\s*[^\s!?.,]+|[!?.,]/g) || ["?"];
+    items = items.map((t) => t.trim()).filter(Boolean).slice(0, 4);
+    const size = 14, cw = 8.6;
+    const ws = items.map((t) => Math.min(70, t.length * cw + 16));
+    const total = ws.reduce((a, b) => a + b, 0) + 8 * (items.length - 1);
+    const k = Math.min(1, 204 / total);
+    let x = 110 - (total * k) / 2;
+    return items.map((t, i) => {
+      const w = ws[i] * k; const cx = x + w / 2; x += w + 8 * k;
+      const last = predict && i === items.length - 1;
+      const c = last ? COLORS[2] : COLORS[i % 4 === 1 ? 3 : i % 4 === 2 ? 4 : i % 4 === 3 ? 5 : 0];
+      return `<g class="a ${last ? "appear" : "slidein"}" style="--dx:${(110 - cx) * 0.6}px;${dl(last ? 0.5 : i * 0.12)}">
+        <rect x="${cx - w / 2}" y="58" width="${w}" height="34" rx="8" fill="${bf()}" stroke="${c}" stroke-width="3" ${last ? 'stroke-dasharray="6 4"' : ""}/>
+        ${txt(cx, 76, t.slice(0, 7), size * Math.max(0.75, k), c)}</g>`;
+    }).join("") + (predict ? txt(110, 120, "next token?", 12, ink, 'opacity=".7"') : "");
+  },
+  // Something goes up to the cloud or comes back: deploy, upload to S3 / Blob Storage, backup, sync
+  cloud(p, ink) {
+    const id = `u${UID++}`; const down = (p.variant || "").toLowerCase() === "download";
+    const shapes = (attrs) => `<g ${attrs}><circle cx="88" cy="46" r="20"/><circle cx="118" cy="36" r="26"/><circle cx="148" cy="48" r="18"/><rect x="68" y="44" width="98" height="24" rx="12"/></g>`;
+    return shapes(`fill="${ink}" stroke="${ink}" stroke-width="6"`) + shapes(`fill="${bf()}"`) +
+      txt(117, 51, String(p.text || "Cloud").slice(0, 7), 14, ink) +
+      `<rect x="84" y="108" width="52" height="30" rx="6" fill="${bf()}" stroke="${ink}" stroke-width="3"/>` +
+      txt(110, 124, String(p.from || "PC").slice(0, 5), 11, ink) +
+      `<path id="${id}" d="${down ? "M110 76 V106" : "M110 106 V76"}" stroke="${ink}" stroke-opacity=".35" stroke-width="2.5" stroke-dasharray="4 4" fill="none"/>` +
+      `<circle class="mover" data-path="${id}" data-phase="0" r="7" fill="${COLORS[2]}"/>`;
+  },
+  // A heartbeat line: monitoring, health checks, uptime, alerts
+  pulse(p, ink) {
+    const down = (p.variant || "").toLowerCase() === "down";
+    const c = down ? COLORS[1] : COLORS[2];
+    const d = down ? "M10 82 H210" : "M10 82 H60 L74 82 L88 40 L102 122 L116 62 L128 82 H210";
+    return `<path d="${d}" fill="none" stroke="${ink}" stroke-opacity=".15" stroke-width="5" stroke-linejoin="round"/>` +
+      `<path class="a draw" pathLength="100" stroke-dasharray="100" d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` +
+      txt(178, 26, String(p.text || (down ? "DOWN" : "UP")).slice(0, 7), 15, c);
+  },
+  // One big box breaks into small services: microservices vs monolith, modules, sharding
+  split(p, ink) {
+    const items = (p.items || ["Auth", "Order", "Pay"]).slice(0, 3);
+    return `<g class="a fo"><rect x="46" y="36" width="128" height="80" rx="12" fill="${COLORS[4]}"/>${txt(110, 77, String(p.text || "App").slice(0, 9), 18, "#ffffff")}</g>` +
+      items.map((it, i) => `<g class="a appear" style="${dl(i * 0.12)}"><rect x="${16 + i * 66}" y="50" width="56" height="52" rx="10" fill="${COLORS[[0, 2, 3][i]]}"/>
+        ${txt(44 + i * 66, 77, String(it).slice(0, 6), 12, "#ffffff")}</g>`).join("");
+  },
+  // Similar things sit close together; a query finds its nearest neighbours: embeddings, vector DB, RAG, semantic search
+  vector(p, ink) {
+    const A = [[48, 46], [68, 36], [64, 60], [42, 66]], B = [[150, 100], [172, 92], [166, 116], [146, 120]], C = [[154, 38], [174, 52]];
+    const dot = ([x, y], c) => `<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`;
+    const q = [86, 76];
+    return `<path d="M14 136 H206 M14 136 V14" stroke="${ink}" stroke-opacity=".25" stroke-width="3"/>` +
+      A.map((pt) => dot(pt, COLORS[0])).join("") + B.map((pt) => dot(pt, COLORS[3])).join("") + C.map((pt) => dot(pt, COLORS[4])).join("") +
+      `<g class="a appear">${[A[2], A[3]].map(([x, y]) => `<line x1="${q[0]}" y1="${q[1]}" x2="${x}" y2="${y}" stroke="${COLORS[1]}" stroke-width="3" stroke-dasharray="4 3"/>`).join("")}
+        <circle cx="${q[0]}" cy="${q[1]}" r="9" fill="${bf()}" stroke="${COLORS[1]}" stroke-width="4"/></g>` +
+      (p.text ? txt(160, 26, String(p.text).slice(0, 9), 13, ink) : "");
+  },
+  // A clock hand going round: cron jobs, schedulers, timeouts, TTL
+  clock(p, ink) {
+    const ticks = Array.from({ length: 12 }, (_, i) => {
+      const a = (i * Math.PI) / 6;
+      return `<line x1="${70 + Math.sin(a) * 36}" y1="${75 - Math.cos(a) * 36}" x2="${70 + Math.sin(a) * 42}" y2="${75 - Math.cos(a) * 42}" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+    }).join("");
+    return `<circle cx="70" cy="75" r="50" fill="${bf()}" stroke="${ink}" stroke-width="4"/>` + ticks +
+      `<g class="a spin" style="--p:3s"><circle cx="70" cy="75" r="50" fill="none" stroke="none"/>
+        <line x1="70" y1="75" x2="70" y2="38" stroke="${COLORS[1]}" stroke-width="5" stroke-linecap="round"/></g>
+      <circle cx="70" cy="75" r="6" fill="${ink}"/>` +
+      txt(168, 75, String(p.text || "cron").slice(0, 7), 17, ink);
+  },
+  // Anything else: a keyword, command or status code, gently pulsing
+  badge(p, ink) {
+    const t = String(p.text || "?").slice(0, 14);
+    const size = t.length <= 4 ? 44 : t.length <= 7 ? 32 : t.length <= 10 ? 24 : 19;
+    return `<g class="a pop" style="--s:1.08"><rect x="18" y="38" width="184" height="74" rx="16" fill="${bf()}" stroke="${p.color || COLORS[0]}" stroke-width="4"/>
+      ${txt(110, 76, t, size, p.color || COLORS[0])}</g>`;
+  },
+};
+
+function art(anim, params, ink) {
+  const fn = PRIMS[anim] || PRIMS.badge;
+  return `<svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">${fn(params || {}, ink)}</svg>`;
+}
+
+function head(spec, top) {
+  return `<div class="head" style="top:${top}px"><div class="t1">${esc(spec.title_top)}</div>
+    <div class="t2">${esc(spec.title_bottom || "")}</div><div class="sub">${esc(spec.subtitle || "")}</div></div>`;
+}
+function foot(spec, top) {
+  const brand = esc(spec.brand || "Tech Yatra").replace(/ (\S+)$/, " <b>$1</b>");
+  return `<div class="foot" style="top:${top}px"><div class="brand">${brand}</div><div class="cta">${esc(spec.cta || "")}</div></div>`;
+}
+
+function buildGrid(spec) {
+  const tiles = spec.tiles || [];
+  const n = tiles.length;
+  const cols = n <= 4 ? 2 : n <= 9 ? 3 : 4;
+  const rows = Math.ceil(n / cols);
+  const width = (984 - 18 * (cols - 1)) / cols;
+  // Fill the space between the title and the footer, like a printed cheat sheet.
+  const AREA_TOP = 430, AREA_BOTTOM = 1510, ROW_GAP = 26, EXTRA = 66;
+  const artH = Math.max(120, Math.min(width * 0.95, (AREA_BOTTOM - AREA_TOP - ROW_GAP * (rows - 1)) / rows - EXTRA));
+  const html = tiles.map((t, i) => {
+    const k = i % PASTEL.length;
+    return `<div class="tile" style="--d:${-(i * 0.37) % 3}s">
+      <div class="art" style="background:${PASTEL[k]};height:${artH}px">${art(t.anim, t.params, "#26355d")}</div>
+      <div class="lbl" style="background:${PILL[k]};font-size:${width < 250 ? 23 : 28}px">${esc(t.label)}</div>
+      ${t.caption ? `<div class="cap">${esc(t.caption)}</div>` : ""}</div>`;
+  }).join("");
+  const stage = document.getElementById("stage");
+  stage.innerHTML = head(spec, 150) +
+    `<div id="grid" style="top:${AREA_TOP}px;row-gap:${ROW_GAP}px;grid-template-columns:repeat(${cols}, 1fr)">${html}</div>`;
+  const grid = document.getElementById("grid");
+  const h = grid.getBoundingClientRect().height;
+  grid.style.top = `${AREA_TOP + Math.max(0, (AREA_BOTTOM - AREA_TOP - h) * 0.35)}px`;
+  const gridBottom = grid.getBoundingClientRect().bottom;
+  stage.insertAdjacentHTML("beforeend", foot(spec, Math.max(gridBottom + 40, 1560)));
+}
+
+function buildSpotlight(spec) {
+  const rows = spec.rows || [];
+  const picH = rows.length <= 3 ? 230 : rows.length === 4 ? 200 : 172;
+  const html = rows.map((r, i) => {
+    const c = NEON[i % NEON.length];
+    return `<div class="row" style="--c:${c}">
+      ${r.anim ? `<div class="pic" style="height:${picH}px">${art(r.anim, r.params, "#e5e7eb")}</div>` : ""}
+      <div class="txt"><div class="name">${esc(r.label)}</div><div class="mean">${esc(r.meaning || "")}</div>
+      ${r.code ? `<div class="code mono">${esc(r.code)}</div>` : ""}</div></div>`;
+  }).join("");
+  const stage = document.getElementById("stage");
+  const AREA_TOP = 410, AREA_BOTTOM = 1520;
+  stage.innerHTML = head(spec, 140) + `<div id="rows" style="top:${AREA_TOP}px;gap:${rows.length <= 3 ? 30 : 18}px">${html}</div>`;
+  const box = document.getElementById("rows");
+  const h = box.getBoundingClientRect().height;
+  box.style.top = `${AREA_TOP + Math.max(0, (AREA_BOTTOM - AREA_TOP - h) * 0.4)}px`;
+  const bottom = box.getBoundingClientRect().bottom;
+  stage.insertAdjacentHTML("beforeend", foot(spec, Math.max(bottom + 36, 1560)));
+}
+
+function setSpec(spec) {
+  SPEC = spec; UID = 0;
+  document.body.className = spec.format === "spotlight" ? "spotlight" : "grid";
+  if (spec.format === "spotlight") buildSpotlight(spec); else buildGrid(spec);
+  document.getAnimations().forEach((a) => a.pause());
+  window.__movers = [...document.querySelectorAll(".mover")].map((el) => {
+    const path = document.getElementById(el.dataset.path);
+    return { el, path, len: path.getTotalLength(), phase: +el.dataset.phase || 0 };
+  });
+  renderFrame(0);
+}
+
+function renderFrame(t) {
+  if (!SPEC) return;
+  const period = 3;
+  document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t * 1000; });
+  for (const m of window.__movers || []) {
+    const tile = m.el.closest(".tile");
+    const delay = tile ? parseFloat(getComputedStyle(tile).getPropertyValue("--d")) || 0 : 0;
+    const p = ((((t - delay) / period) + m.phase) % 1 + 1) % 1;
+    const u = Math.min(1, Math.max(0, (p - 0.1) / 0.65));
+    const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    const pt = m.path.getPointAtLength(e * m.len);
+    m.el.setAttribute("cx", pt.x); m.el.setAttribute("cy", pt.y);
+    m.el.setAttribute("opacity", p < 0.06 || p > 0.9 ? 0 : 1);
+  }
+  if (SPEC.format === "spotlight") {
+    const rows = [...document.querySelectorAll(".row")];
+    const per = SPEC.seconds_per_row || 3;
+    const starts = SPEC._timing && SPEC._timing.rows;
+    // With a voice-over, each row lights while its line is spoken
+    // (none during the hook); otherwise every row gets the same time.
+    const idx = starts
+      ? starts.reduce((k, s, i) => (t >= s ? i : k), -1)
+      : Math.min(rows.length - 1, Math.floor(t / per));
+    rows.forEach((r, i) => r.classList.toggle("on", i === idx));
+  }
+}
+window.setSpec = setSpec;
+window.renderFrame = renderFrame;
+</script>
+</body>
+</html>

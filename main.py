@@ -1,8 +1,24 @@
-"""Orchestrator: topic -> script -> voice -> render -> thumbnail -> safety check -> upload.
+"""ConceptReel: Tech Yatra's visual tech-concept Shorts pipeline.
 
-    python main.py                  # full run, picks topic automatically, publishes
-    python main.py --dry-run        # does everything except the real YouTube upload
-    python main.py --topic "..."    # skip topic picking, use this topic directly
+    python main.py make                # just make a video (no upload, no posting)
+    python main.py make --subject devops --format grid --topic "Docker commands" --count 2
+    python main.py make --spec scripts/my_sheet.json   # render your own spec, no Gemini needed
+    python main.py create              # make today's Short and upload it (default command)
+    python main.py create --dry-run    # everything except YouTube and social posting
+    python main.py create --topic "..." --subject ai --format spotlight
+    python main.py sweep               # refresh stats, cross-post Shorts that went public
+    python main.py approve --issue 12  # publish a held Short now and cross-post it
+    python main.py reject --issue 12   # keep a Short private and cancel its scheduled publish
+
+create: topic (steered by past views) -> Hinglish script -> Hindi voice ->
+render -> thumbnail -> safety + accuracy check -> upload -> review issue.
+
+publish_mode in config/settings.json decides what happens after upload:
+  window  (default) upload private with publishAt = now + review_window_hours.
+          YouTube publishes it by itself; comment /reject on the issue to stop it.
+  review  upload private and wait for /approve on the issue.
+  auto    publish immediately and cross-post right away.
+A failed safety check always keeps the video private and waits for /approve.
 """
 
 from __future__ import annotations
@@ -10,16 +26,18 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from engine import content_safety_check, script_writer, thumbnail_generator  # noqa: E402
-from engine import topic_generator, voice_generator  # noqa: E402
+from engine import cheatsheet_writer, content_safety_check, github_api, script_writer, social  # noqa: E402
+from engine.cheatsheet_renderer import render_cheatsheet  # noqa: E402
+from engine import narration, thumbnail_generator, topic_generator, voice_generator  # noqa: E402
+from engine import youtube_uploader as yt  # noqa: E402
 from engine.scene_renderer import render_video  # noqa: E402
-from engine.youtube_uploader import upload_video  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 CONFIG_DIR = ROOT / "config"
@@ -27,125 +45,539 @@ DATA_DIR = ROOT / "data"
 OUTPUT_DIR = ROOT / "output"
 STATE_PATH = DATA_DIR / "state.json"
 
+REVIEW_LABEL = "short-review"
+ATTENTION_LABEL = "needs-attention"
 
-def load_json(path: Path, default: object) -> object:
-    if path.is_file():
-        return json.loads(path.read_text(encoding="utf-8"))
-    return default
+
+# --------------------------------------------------------------------------- helpers
+
+def now_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def iso(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_iso(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
 def load_settings() -> dict:
-    settings_path = CONFIG_DIR / "settings.json"
-    if not settings_path.is_file():
-        settings_path = CONFIG_DIR / "settings.example.json"
-    return json.loads(settings_path.read_text(encoding="utf-8"))
+    path = CONFIG_DIR / "settings.json"
+    if not path.is_file():
+        path = CONFIG_DIR / "settings.example.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_state() -> dict:
+    if STATE_PATH.is_file():
+        return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    return {"videos": []}
 
 
 def save_state(state: dict) -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    STATE_PATH.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    STATE_PATH.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def run(*, dry_run: bool, manual_topic: str | None) -> dict:
-    settings = load_settings()
-    niches = topic_generator.load_niche_config
-    niche_config = niches(settings["niche"], CONFIG_DIR / "niches.json")
+def find_by_issue(state: dict, issue: int) -> dict:
+    for record in state["videos"]:
+        if record.get("issue") == issue:
+            return record
+    raise SystemExit(f"No video in data/state.json is linked to issue #{issue}")
 
-    state = load_json(STATE_PATH, {"videos": []})
-    recent_topics = [v["topic"] for v in state["videos"][-15:]]
 
-    gemini_key = os.environ["GEMINI_API_KEY"]
+def performance(state: dict, lookback: int) -> dict[str, list[dict]]:
+    """Top and bottom Shorts by views, only counting ones public for 48h+."""
+    cutoff = now_utc() - timedelta(hours=48)
+    scored = [
+        v for v in state["videos"][-lookback:]
+        if v.get("stats") and v.get("published_at") and parse_iso(v["published_at"]) < cutoff
+    ]
+    if len(scored) < 2:
+        return {}
+    keys = ("title", "topic", "pool", "format")
+    flat = [{**{k: v.get(k) for k in keys}, **v["stats"]} for v in scored]
+    flat.sort(key=lambda v: v.get("views", 0), reverse=True)
+    n = max(1, min(3, len(flat) // 2))
+    return {"top": flat[:n], "bottom": flat[-n:]}
 
-    if manual_topic:
-        topic_data = {"topic": manual_topic, "angle": manual_topic, "pool": "manual"}
-    else:
-        topic_data = topic_generator.pick_topic(
-            niche_config=niche_config, recent_topics=recent_topics, api_key=gemini_key
+
+def gh(fn, *args, **kwargs):
+    """Runs a GitHub helper when available; failures never stop the pipeline."""
+    if not github_api.has_github():
+        return None
+    try:
+        return fn(*args, **kwargs)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[github] {fn.__name__} failed: {exc}")
+        return None
+
+
+def choose_format(state: dict, settings: dict, forced: str | None) -> str:
+    if forced:
+        return forced
+    weights = {k: float(v) for k, v in settings.get("formats", {"explainer": 1}).items() if float(v) > 0}
+    if not weights:
+        return "explainer"
+    last = [v.get("format", "explainer") for v in state["videos"][-2:]]
+    if len(last) == 2 and last[0] == last[1] and len(weights) > 1:
+        weights.pop(last[0], None)  # never the same format three days running
+    names = list(weights)
+    return random.choices(names, weights=[weights[n] for n in names])[0]
+
+
+def choose_subject(state: dict, settings: dict, niche: dict, forced: str | None) -> str | None:
+    """Rotates programming, AI, DevOps and cloud by weight, never the same one twice running."""
+    names = topic_generator.subject_names(niche)
+    if forced:
+        if names and forced not in names:
+            raise SystemExit(f"Unknown subject {forced!r}. Known: {', '.join(names)}")
+        return forced
+    if not names:
+        return None
+    cfg = settings.get("subjects") or {}
+    weights = {n: float(cfg.get(n, 1)) for n in names if float(cfg.get(n, 1)) > 0}
+    if not weights:
+        return None
+    last = state["videos"][-1].get("subject") if state["videos"] else None
+    if last in weights and len(weights) > 1:
+        weights.pop(last)
+    pick = list(weights)
+    return random.choices(pick, weights=[weights[n] for n in pick])[0]
+
+
+def review_issue_body(record: dict, script: dict, captions: dict, settings: dict) -> str:
+    vid = record.get("video_id")
+    lines = [f"**{script['title']}**", ""]
+    if vid:
+        lines += [f"- Watch (private until published): {yt.video_url(vid)}", f"- YouTube Studio: {yt.studio_url(vid)}"]
+    if record.get("artifact"):
+        lines.append(f"- The MP4 is also in the run's artifacts as `{record['artifact']}`")
+    lines.append("")
+    safety = record["safety"]
+    if not safety.get("safe"):
+        lines += [
+            "### Held: the automatic check flagged this video",
+            *[f"- {c}" for c in safety.get("concerns", [])],
+            f"_{safety.get('reasoning', '')}_",
+            "",
+            "It stays **private** until you comment `/approve`.",
+        ]
+    elif record["publish_mode"] == "window":
+        local = parse_iso(record["publish_at"]).astimezone(timezone(timedelta(hours=5, minutes=30)))
+        lines += [
+            f"Goes **public automatically at {local:%d %b %I:%M %p} IST**.",
+            "Comment `/reject` to stop it, or `/approve` to publish it now.",
+        ]
+    elif record["publish_mode"] == "review":
+        lines += ["Waiting for you: comment `/approve` to publish, or `/reject` to keep it private."]
+    lines += ["", "### Automatic check", f"safe = {safety.get('safe')}: {safety.get('reasoning', '')}"]
+    lines += ["", f"### {'Script' if record.get('format', 'explainer') == 'explainer' else 'On screen'} ({record.get('format', 'explainer')})"]
+    for i, scene in enumerate(script["scenes"], 1):
+        lines.append(f"{i}. **[{scene['type']}]** {scene['narration']}")
+    lines += ["", "### Cross-post captions (posted when the Short goes public)"]
+    names = {"linkedin": "LinkedIn", "instagram": "Instagram", "facebook": "Facebook"}
+    for platform, name in names.items():
+        enabled = settings.get("crosspost", {}).get(platform, True)
+        lines += [f"**{name}**{'' if enabled else ' (turned off)'}", "```", captions.get(platform, ""), "```"]
+    lines += ["", f"<sub>run {record['run_id']} · topic pool: {record.get('pool')}</sub>"]
+    return "\n".join(lines)
+
+
+def crosspost_record(record: dict, settings: dict, *, video_path: Path | None) -> dict:
+    """Cross-posts a public video once, saving per-platform results on the record."""
+    previous = record.get("crosspost") or {}
+    if not video_path and record.get("artifact"):
+        video_path = gh(
+            github_api.download_artifact_file,
+            artifact_name=record["artifact"],
+            file_name="final.mp4",
+            dest_dir=OUTPUT_DIR / record["run_id"],
         )
-    print(f"[1/7] Topic: {topic_data['topic']}")
-
-    script = script_writer.write_script(
-        topic=topic_data["topic"],
-        angle=topic_data["angle"],
-        niche_config=niche_config,
-        target_seconds=settings.get("video_length_seconds_target", 45),
-        api_key=gemini_key,
+    enabled = dict(settings.get("crosspost", {}))
+    for platform, result in previous.items():
+        if result.get("status") == "posted":
+            enabled[platform] = False  # never post the same Short twice
+    results = social.crosspost(
+        video_path=video_path,
+        youtube_url=yt.video_url(record["video_id"]),
+        script={"title": record["title"], "scenes": [], "description": ""},
+        captions=record.get("captions", {}),
+        enabled=enabled,
     )
-    print(f"[2/7] Script written: {len(script['scenes'])} scenes, title={script['title']!r}")
+    for platform, result in previous.items():
+        if result.get("status") == "posted":
+            results[platform] = result
+    record["crosspost"] = results
+    record["crossposted_at"] = iso(now_utc())
+    record["crosspost_attempts"] = record.get("crosspost_attempts", 0) + 1
+    summary = "\n".join(
+        f"- {p}: {r['status']} ({r.get('id') or r.get('reason') or r.get('error') or ''})"
+        for p, r in results.items()
+    )
+    print("[crosspost]\n" + summary)
+    if record.get("issue"):
+        gh(github_api.comment, record["issue"], f"Live: {yt.video_url(record['video_id'])}\n\nCross-posting:\n{summary}")
+        if not any(r["status"] == "failed" for r in results.values()):
+            gh(github_api.close_issue, record["issue"])
+    return results
 
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+
+# --------------------------------------------------------------------------- commands
+
+def cmd_sweep(state: dict, settings: dict) -> None:
+    """Refreshes view counts and cross-posts any Short that has gone public."""
+    if not yt.has_credentials():
+        print("[sweep] YouTube secrets not set; skipping")
+        return
+    ids = [v["video_id"] for v in state["videos"] if v.get("video_id") and not v.get("rejected")]
+    lookback = int(settings.get("analytics_lookback_videos", 30))
+    details = yt.fetch_video_details(ids[-lookback:])
+    for record in state["videos"]:
+        info = details.get(record.get("video_id") or "")
+        if not info:
+            continue
+        record["privacy_status"] = info["privacy"]
+        record["stats"] = {k: info[k] for k in ("views", "likes", "comments")}
+        record["stats_at"] = iso(now_utc())
+        if info["privacy"] == "public":
+            record.setdefault("published_at", record.get("publish_at") or iso(now_utc()))
+            failed = any(r.get("status") == "failed" for r in (record.get("crosspost") or {}).values())
+            if not record.get("crossposted_at") or (failed and record.get("crosspost_attempts", 0) < 3):
+                crosspost_record(record, settings, video_path=None)
+    save_state(state)
+
+
+def cmd_create(
+    state: dict,
+    settings: dict,
+    *,
+    dry_run: bool,
+    manual_topic: str | None,
+    forced_format: str | None = None,
+    forced_subject: str | None = None,
+) -> dict:
+    niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
+    channel = settings.get("channel_name", "Tech Yatra")
+    mode = settings.get("publish_mode", "window")
+    if not dry_run:
+        cmd_sweep(state, settings)
+
+    recent = [v["topic"] for v in state["videos"][-20:]]
+    fmt = choose_format(state, settings, forced_format)
+    subject = choose_subject(state, settings, niche, forced_subject)
+    if manual_topic:
+        topic = {"topic": manual_topic, "angle": manual_topic, "pool": "manual", "subject": subject}
+    else:
+        topic = topic_generator.pick_topic(
+            niche_config=niche,
+            format=fmt,
+            subject=subject,
+            recent_topics=recent,
+            performance=performance(state, int(settings.get("analytics_lookback_videos", 30))),
+            channel_name=channel,
+        )
+    print(f"[1/8] Format: {fmt}. Subject: {subject}. Topic: {topic['topic']} ({topic['pool']})")
+
+    run_id = now_utc().strftime("%Y%m%d_%H%M%S")
     work_dir = OUTPUT_DIR / run_id
-    voice = settings["voice"]["en"]
-    voice_generator.generate_all_scene_audio(
-        scenes=script["scenes"], voice=voice, work_dir=work_dir / "audio"
-    )
-    print("[3/7] Voice generated for all scenes")
+    work_dir.mkdir(parents=True, exist_ok=True)
+    thumbnail = None
 
-    final_mp4 = render_video(
-        scenes=script["scenes"],
-        work_dir=work_dir / "render",
-        out_mp4=work_dir / "final.mp4",
-        fps=settings.get("fps", 30),
-        resolution=(settings["resolution"]["width"], settings["resolution"]["height"]),
-    )
-    print(f"[4/7] Video rendered: {final_mp4}")
-
-    thumb_paths = thumbnail_generator.generate_thumbnails(
-        variant_texts=[script["title"]], out_dir=work_dir / "thumbnails"
-    )
-    thumbnail_path = thumb_paths[0] if thumb_paths else None
-    print(f"[5/7] Thumbnail generated: {thumbnail_path}")
+    if fmt in ("grid", "spotlight", "story"):
+        spec = cheatsheet_writer.write_cheatsheet(
+            format=fmt, topic=topic["topic"], angle=topic["angle"], niche_config=niche, subject=subject,
+            channel_name=channel, language=settings.get("language", "english"),
+        )
+        script = {
+            "title": spec["title"],
+            "description": spec["description"],
+            "tags": spec["tags"],
+            "scenes": cheatsheet_writer.as_scenes(spec),
+        }
+        (work_dir / "script.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"[2/8] Cheat sheet: {len(spec.get('tiles') or spec.get('rows'))} items, title={spec['title']!r}")
+        cs_voice = cheatsheet_voice(settings, spec["language"])
+        print(f"[3/8] Voice: {cs_voice['name'] if cs_voice else 'none (music bed)'}")
+        thumbnail = work_dir / "thumbnails" / "poster.png"
+        final_mp4 = render_cheatsheet(
+            spec=spec,
+            work_dir=work_dir / "render",
+            out_mp4=work_dir / "final.mp4",
+            fps=settings.get("fps", 30),
+            seed=len(state["videos"]),
+            poster_png=thumbnail,
+            voice=cs_voice,
+        )
+        print(f"[4/8] Rendered: {final_mp4}")
+        print(f"[5/8] Thumbnail: {thumbnail}")
+    else:
+        script = script_writer.write_script(
+            topic=topic["topic"],
+            angle=topic["angle"],
+            niche_config=niche,
+            target_seconds=settings.get("video_length_seconds_target", 50),
+            channel_name=channel,
+        )
+        print(f"[2/8] Script: {len(script['scenes'])} scenes, title={script['title']!r}")
+        (work_dir / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
+        voice = settings["voice"]
+        voice_generator.generate_all_scene_audio(
+            scenes=script["scenes"], voice=voice["name"], rate=voice.get("rate", "+0%"), work_dir=work_dir / "audio"
+        )
+        print(f"[3/8] Voice: {voice['name']}")
+        final_mp4 = render_video(
+            scenes=script["scenes"],
+            work_dir=work_dir / "render",
+            out_mp4=work_dir / "final.mp4",
+            fps=settings.get("fps", 30),
+            resolution=(settings["resolution"]["width"], settings["resolution"]["height"]),
+            brand=channel,
+        )
+        print(f"[4/8] Rendered: {final_mp4}")
+        thumbs = thumbnail_generator.generate_thumbnails(
+            variant_texts=[script["title"]], out_dir=work_dir / "thumbnails", badge=channel
+        )
+        thumbnail = thumbs[0] if thumbs else None
+        print(f"[5/8] Thumbnail: {thumbnail}")
 
     safety = content_safety_check.check_script_safety(
-        title=script["title"],
-        description=script["description"],
-        scenes=script["scenes"],
-        api_key=gemini_key,
+        title=script["title"], description=script["description"], scenes=script["scenes"]
     )
-    print(f"[6/7] Safety check: safe={safety['safe']} concerns={safety['concerns']}")
+    print(f"[6/8] Check: safe={safety['safe']} concerns={safety['concerns']}")
+    captions = social.write_captions(script=script, channel_name=channel)
 
-    privacy_status = settings.get("privacy_status_on_upload", "public")
-    if not safety["safe"]:
-        privacy_status = "private"
-        print(f"    -> BLOCKING public upload (uploading private instead): {safety['reasoning']}")
-
-    video_id = upload_video(
-        client_id=os.environ["YOUTUBE_CLIENT_ID"],
-        client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],
-        refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],
+    yt_cfg = settings.get("youtube", {})
+    publish_at = None
+    privacy = "private"
+    if safety["safe"] and mode == "auto":
+        privacy = "public"
+    elif safety["safe"] and mode == "window":
+        publish_at = iso(now_utc() + timedelta(hours=float(settings.get("review_window_hours", 12))))
+    video_id = yt.upload_video(
         video_path=final_mp4,
-        thumbnail_path=thumbnail_path,
+        thumbnail_path=thumbnail,
         title=script["title"],
         description=script["description"],
         tags=script["tags"],
-        category_id=settings.get("category_id", "28"),
-        privacy_status=privacy_status,
+        category_id=yt_cfg.get("category_id", "28"),
+        privacy_status=privacy,
+        publish_at=publish_at,
+        default_language=yt_cfg.get("default_language") or ("hi" if settings.get("language") == "hinglish" else "en"),
+        contains_synthetic_media=yt_cfg.get("contains_synthetic_media"),
         dry_run=dry_run,
     )
-    print(f"[7/7] Upload: video_id={video_id} privacy={privacy_status} dry_run={dry_run}")
+    print(f"[7/8] Upload: id={video_id} privacy={privacy} publish_at={publish_at} dry_run={dry_run}")
 
     record = {
         "run_id": run_id,
-        "topic": topic_data["topic"],
+        "topic": topic["topic"],
+        "pool": topic.get("pool"),
+        "subject": subject,
+        "format": fmt,
         "title": script["title"],
         "video_id": video_id,
-        "privacy_status": privacy_status,
+        "publish_mode": mode if safety["safe"] else "held",
+        "privacy_status": privacy,
+        "publish_at": publish_at,
         "safety": safety,
+        "captions": captions,
+        "artifact": os.environ.get("SHORT_ARTIFACT_NAME"),
         "dry_run": dry_run,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": iso(now_utc()),
     }
-    state["videos"].append(record)
-    save_state(state)
+    if privacy == "public":
+        record["published_at"] = record["created_at"]
+
+    if not dry_run:
+        state["videos"].append(record)
+        save_state(state)
+        if privacy == "public":
+            crosspost_record(record, settings, video_path=final_mp4)
+        else:
+            gh(github_api.ensure_label, REVIEW_LABEL, "fbca04", "A Short waiting to go public")
+            labels = [REVIEW_LABEL]
+            if not safety["safe"]:
+                gh(github_api.ensure_label, ATTENTION_LABEL, "d93f0b", "The automatic check held this Short")
+                labels.append(ATTENTION_LABEL)
+            prefix = "Held" if not safety["safe"] else ("Scheduled" if publish_at else "Review")
+            record["issue"] = gh(
+                github_api.create_issue,
+                title=f"[{prefix}] {script['title']}",
+                body=review_issue_body(record, script, captions, settings),
+                labels=labels,
+            )
+        save_state(state)
+    print(f"[8/8] Done. issue={record.get('issue')}")
     return record
 
 
+def cmd_approve(state: dict, settings: dict, issue: int) -> None:
+    record = find_by_issue(state, issue)
+    if record.get("crossposted_at") and record.get("privacy_status") == "public":
+        gh(github_api.comment, issue, "This Short is already public and cross-posted.")
+        return
+    yt.set_privacy(record["video_id"], "public")
+    record.update(privacy_status="public", published_at=iso(now_utc()), approved=True, rejected=False)
+    save_state(state)
+    crosspost_record(record, settings, video_path=None)
+    save_state(state)
+
+
+def cmd_reject(state: dict, settings: dict, issue: int) -> None:
+    record = find_by_issue(state, issue)
+    was_public = record.get("privacy_status") == "public"
+    yt.set_privacy(record["video_id"], "private")
+    note = (
+        "It was already public, so it is private again now. Posts already made on other sites stay up."
+        if was_public
+        else "It stays private and will not be published."
+    )
+    record.update(privacy_status="private", publish_at=None, rejected=True)
+    save_state(state)
+    gh(github_api.comment, issue, note)
+    gh(github_api.close_issue, issue, "not_planned")
+
+
+def _slug(text: str) -> str:
+    out = "".join(c.lower() if c.isalnum() else "-" for c in text)
+    return "-".join(filter(None, out.split("-")))[:40] or "video"
+
+
+def cheatsheet_voice(settings: dict, language: str, enabled: bool = True) -> dict | None:
+    """The free edge-tts voice for the cheat-sheet formats, or None for music only."""
+    if not enabled or settings.get("cheatsheet_voiceover", True) is False:
+        return None
+    return narration.voice_for(language, settings)
+
+
+def cmd_make(
+    state: dict,
+    settings: dict,
+    *,
+    topic: str | None,
+    fmt: str | None,
+    subject: str | None,
+    count: int,
+    spec_path: str | None,
+    language: str | None = None,
+    voice_on: bool = True,
+) -> list[Path]:
+    """Makes videos only: no upload, no posting, no change to data/state.json.
+    Output goes to output/made/<time>_<title>/ (video.mp4, poster.png, spec.json)."""
+    niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
+    channel = settings.get("channel_name", "Tech Yatra")
+    language = cheatsheet_writer.normalize_language(language or settings.get("language"))
+    made: list[Path] = []
+    recent = [v["topic"] for v in state["videos"][-20:]]
+    fake_state = {"videos": list(state["videos"])}
+    for i in range(max(1, count)):
+        if spec_path:
+            spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
+            spec.setdefault("brand", channel)
+            spec.setdefault("format", "story" if spec.get("steps") else "spotlight" if spec.get("rows") else "grid")
+            if spec["format"] == "grid":
+                spec.setdefault("seconds", 12)
+            elif spec["format"] == "story":
+                spec.setdefault("seconds_per_step", 4)
+            else:
+                spec.setdefault("seconds_per_row", 3)
+            title = spec.get("title") or f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}"
+        else:
+            this_fmt = fmt or choose_format(fake_state, {**settings, "formats": {
+                k: v for k, v in settings.get("formats", {}).items() if k in ("grid", "spotlight", "story")} or {"story": 1}}, None)
+            this_subject = choose_subject(fake_state, settings, niche, subject)
+            if topic:
+                t = {"topic": topic, "angle": topic}
+            else:
+                t = topic_generator.pick_topic(
+                    niche_config=niche, format=this_fmt, subject=this_subject, recent_topics=recent,
+                    channel_name=channel,
+                )
+            print(f"[make {i + 1}/{count}] {this_fmt} / {this_subject}: {t['topic']}")
+            spec = cheatsheet_writer.write_cheatsheet(
+                format=this_fmt, topic=t["topic"], angle=t["angle"], niche_config=niche,
+                subject=this_subject, channel_name=channel, language=language,
+            )
+            title = spec["title"]
+            recent.append(t["topic"])
+            fake_state["videos"].append({"topic": t["topic"], "format": this_fmt, "subject": this_subject})
+        out_dir = OUTPUT_DIR / "made" / f"{now_utc().strftime('%Y%m%d_%H%M%S')}_{i + 1}_{_slug(title)}"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+        video = render_cheatsheet(
+            spec=spec,
+            work_dir=out_dir / "render",
+            out_mp4=out_dir / "video.mp4",
+            fps=settings.get("fps", 30),
+            seed=len(state["videos"]) + i,
+            poster_png=out_dir / "poster.png",
+            voice=cheatsheet_voice(settings, spec.get("language", language), voice_on),
+        )
+        if spec.get("description"):
+            (out_dir / "youtube.txt").write_text(
+                f"{spec.get('title', '')}\n\n{spec['description']}\n\nTags: {', '.join(spec.get('tags', []))}\n",
+                encoding="utf-8",
+            )
+        print(f"[make] {video}")
+        made.append(video)
+        if spec_path:
+            break
+    return made
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--topic", default=None)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command")
+    create = sub.add_parser("create")
+    create.add_argument("--dry-run", action="store_true")
+    create.add_argument("--topic", default=None)
+    create.add_argument("--format", choices=["story", "grid", "spotlight", "explainer"], default=None)
+    create.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
+    create.add_argument("--language", choices=["english", "hinglish"], default=None)
+    make = sub.add_parser("make", help="make videos only: no upload, no posting")
+    make.add_argument("--topic", default=None)
+    make.add_argument("--format", choices=["story", "grid", "spotlight"], default=None)
+    make.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
+    make.add_argument("--count", type=int, default=1)
+    make.add_argument("--spec", default=None, help="render this JSON spec as is (no Gemini needed)")
+    make.add_argument("--language", choices=["english", "hinglish"], default=None,
+                      help="on-screen text and voice-over (default: settings, else english)")
+    make.add_argument("--no-voice", action="store_true", help="music only, no voice-over")
+    sub.add_parser("sweep")
+    for name in ("approve", "reject"):
+        p = sub.add_parser(name)
+        p.add_argument("--issue", type=int, required=True)
+    # Backwards compatible: `python main.py --dry-run` still means create.
+    parser.add_argument("--dry-run", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--topic", default=None, help=argparse.SUPPRESS)
     args = parser.parse_args()
-    record = run(dry_run=args.dry_run, manual_topic=args.topic)
-    print(json.dumps(record, indent=2))
+
+    settings = load_settings()
+    if getattr(args, "language", None) and args.command == "create":
+        settings["language"] = args.language
+    state = load_state()
+    command = args.command or "create"
+    if command == "create":
+        record = cmd_create(
+            state, settings, dry_run=args.dry_run, manual_topic=args.topic,
+            forced_format=getattr(args, "format", None), forced_subject=getattr(args, "subject", None),
+        )
+        print(json.dumps({k: v for k, v in record.items() if k != "captions"}, indent=2, ensure_ascii=False))
+    elif command == "make":
+        cmd_make(
+            state, settings, topic=args.topic, fmt=args.format, subject=args.subject,
+            count=min(max(args.count, 1), 10), spec_path=args.spec,
+            language=args.language, voice_on=not args.no_voice,
+        )
+    elif command == "sweep":
+        cmd_sweep(state, settings)
+    elif command == "approve":
+        cmd_approve(state, settings, args.issue)
+    elif command == "reject":
+        cmd_reject(state, settings, args.issue)
 
 
 if __name__ == "__main__":
