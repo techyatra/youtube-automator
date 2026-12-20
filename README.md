@@ -16,6 +16,27 @@ GitHub Actions minutes (free for a public repo).
 for their first developer job, and junior developers in India. Each video is
 one concept, in English by default (Hinglish is an option).
 
+## The board (one web page for everything)
+
+`docs/index.html` is the **ConceptReel board**: make videos (topic, length, how
+many, start date), see the upload queue in posting order, watch, re-date,
+remake or remove queued videos, follow runs in progress, publish or keep
+private uploaded Shorts, and add or remove feedback notes. It runs in your
+browser and talks to GitHub directly; there is no server and nothing to pay for.
+
+Set it up once:
+
+1. **Turn on GitHub Pages:** repo **Settings → Pages → Build and deployment →
+   Deploy from a branch**, branch `main`, folder `/docs`, Save. After a minute
+   the board is at `https://<owner>.github.io/<repo>/`.
+2. **Make a key for it:** your picture → Settings → Developer settings →
+   Personal access tokens → **Fine-grained tokens** → Generate new token. Only
+   this repository; repository permissions **Actions**, **Contents** and
+   **Issues** set to Read and write. Paste it into the board's Settings tab.
+   It is kept in that browser only.
+
+Open `docs/index.html?demo=1` to try the board with sample data.
+
 ## Make videos now (no YouTube setup needed)
 
 Only the free Gemini key is needed (step 1 of Setup below).
@@ -308,6 +329,7 @@ engine/
   github_api.py            Review issues, draft releases, fetching the MP4 from an earlier run
   video_queue.py           The upload queue (draft releases + short-queue issues)
   feedback.py              Your /feedback notes, fed into Gemini's prompts
+docs/index.html            The board: one web page to make, queue and review videos
 templates/                 cheatsheet.html (grid + spotlight), scene.html, thumbnail.html
 config/
   settings.example.json    Live settings for the workflows
