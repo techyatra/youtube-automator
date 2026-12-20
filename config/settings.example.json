@@ -39,6 +39,7 @@
   },
   "publish_mode": "window",
   "review_window_hours": 12,
+  "publish_hours_ist": [18, 20, 22],
   "crosspost": {
     "linkedin": true,
     "facebook": true,

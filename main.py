@@ -37,7 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from engine import cheatsheet_writer, content_safety_check, feedback, github_api, script_writer, social  # noqa: E402
-from engine import video_queue  # noqa: E402
+from engine import channel_report, video_queue  # noqa: E402
 from engine.cheatsheet_renderer import render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
@@ -236,6 +236,70 @@ def crosspost_record(record: dict, settings: dict, *, video_path: Path | None) -
 
 # --------------------------------------------------------------------------- commands
 
+def publish_time(now: datetime, settings: dict, n_videos: int) -> datetime:
+    """When the next Short goes public.
+
+    With `publish_hours_ist` set (for example [18, 20, 22]) the Shorts take
+    turns at those times so the weekly report can compare them; each still
+    stays private for at least `review_window_hours`. With it empty, the Short
+    goes public exactly `review_window_hours` after upload.
+    """
+    window = timedelta(hours=float(settings.get("review_window_hours", 12)))
+    hours = [int(h) for h in settings.get("publish_hours_ist") or []]
+    if not hours:
+        return now + window
+    ist = timezone(timedelta(hours=5, minutes=30))
+    hour = hours[n_videos % len(hours)]
+    target = now.astimezone(ist).replace(hour=hour, minute=0, second=0, microsecond=0)
+    while target < now + window:
+        target += timedelta(days=1)
+    return target.astimezone(timezone.utc)
+
+
+def cmd_report(state: dict, settings: dict, *, sample: bool = False) -> str:
+    """Weekly channel report: posts it as an issue and saves it under data/reports."""
+    channel = settings.get("channel_name", "Tech Yatra")
+    if sample:
+        records, data = channel_report.sample_data()
+    else:
+        if not yt.has_credentials():
+            print("[report] YouTube secrets not set; skipping")
+            return ""
+        records = state["videos"]
+        ids = [v["video_id"] for v in records if v.get("video_id") and not v.get("dry_run")]
+        try:
+            data = channel_report.fetch(ids)
+        except channel_report.MissingPermission:
+            text = (
+                "The weekly report needs YouTube's read-only analytics permission, which the current "
+                "YouTube key doesn't have. Run `python scripts/youtube_oauth_setup.py` again (it now asks "
+                "for it), enable **YouTube Analytics API** in the same Google Cloud project, and update "
+                "the `YOUTUBE_REFRESH_TOKEN` secret."
+            )
+            gh(github_api.ensure_label, "weekly-report", "0e8a16", "Weekly channel report")
+            gh(github_api.create_issue, title="Weekly channel report: permission needed", body=text, labels=["weekly-report"])
+            print(text)
+            return text
+    report = channel_report.build(records, data)
+    advice = channel_report.suggest(report, channel) if os.environ.get("GEMINI_API_KEY") else None
+    body = channel_report.to_markdown(report, advice)
+    if sample:
+        body = "> Sample numbers, made up for testing. Nothing here is from your channel.\n\n" + body
+    out = DATA_DIR / "reports" / f"{report['end']}{'-sample' if sample else ''}.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(body + "\n", encoding="utf-8")
+    if not sample:
+        gh(github_api.ensure_label, "weekly-report", "0e8a16", "Weekly channel report")
+        number = gh(
+            github_api.create_issue,
+            title=f"Weekly channel report: {report['start']} to {report['end']}",
+            body=body, labels=["weekly-report"],
+        )
+        print(f"[report] posted as issue #{number}" if number else "[report] GitHub not available; saved only")
+    print(body)
+    return body
+
+
 def cmd_sweep(state: dict, settings: dict) -> None:
     """Refreshes view counts and cross-posts any Short that has gone public."""
     if not yt.has_credentials():
@@ -403,7 +467,7 @@ def cmd_create(
     if safety["safe"] and mode == "auto":
         privacy = "public"
     elif safety["safe"] and mode == "window":
-        publish_at = iso(now_utc() + timedelta(hours=float(settings.get("review_window_hours", 12))))
+        publish_at = iso(publish_time(now_utc(), settings, len(state["videos"])))
     video_id = yt.upload_video(
         video_path=final_mp4,
         thumbnail_path=thumbnail,
@@ -738,6 +802,8 @@ def main() -> None:
     make.add_argument("--queue", action="store_true", help="add the videos to the upload queue (GitHub only)")
     make.add_argument("--first-date", default=None, help="queue from this day (YYYY-MM-DD), one video a day")
     sub.add_parser("sweep")
+    rep = sub.add_parser("report", help="weekly channel report from YouTube Analytics")
+    rep.add_argument("--sample", action="store_true", help="made-up numbers, no keys needed, nothing posted")
     sub.add_parser("queue", help="list the upload queue")
     com = sub.add_parser("comment", help="act on an issue comment; the text comes from COMMENT_BODY")
     com.add_argument("--issue", type=int, required=True)
@@ -769,6 +835,8 @@ def main() -> None:
         )
     elif command == "sweep":
         cmd_sweep(state, settings)
+    elif command == "report":
+        cmd_report(state, settings, sample=args.sample)
     elif command == "queue":
         cmd_queue()
     elif command == "comment":

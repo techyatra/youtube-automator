@@ -23,6 +23,8 @@ import sys
 SCOPES = (
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube",
+    # Read-only analytics for the weekly channel report.
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
 )
 
 
