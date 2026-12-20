@@ -242,7 +242,8 @@ code change (default `gemini-3.8-flash`).
 ### 2. YouTube (required)
 
 1. In https://console.cloud.google.com create a project, then enable
-   **YouTube Data API v3**.
+   **YouTube Data API v3** and **YouTube Analytics API** (the second is for
+   the weekly report; both are free).
 2. Google Auth Platform → **Branding**: app name "ConceptReel uploader", your email.
 3. **Audience**: User type *External*, then click **Publish app** so the
    status says **In production**. Do not skip this: in *Testing* status Google
@@ -290,10 +291,43 @@ X/Twitter is left out on purpose: its posting API is paid.
 1. Actions → **Daily Short** → Run workflow with *Dry run* ticked. It renders
    a real Short and uploads nothing. Download the `short-…` artifact to watch it.
 2. Run it again without *Dry run*. You get an issue; the Short goes public
-   12 hours later.
-3. Switch on the schedule: in `.github/workflows/daily-short.yml` and
-   `.github/workflows/sweep.yml`, remove the `#` in front of `schedule:` and
-   `- cron:`, and commit.
+   that evening (see "Publish time" below).
+3. Switch on the schedule: in `.github/workflows/daily-short.yml`,
+   `.github/workflows/sweep.yml` and `.github/workflows/weekly-report.yml`,
+   remove the `#` in front of `schedule:` and `- cron:`, and commit.
+
+## Weekly channel report
+
+Every Sunday at 10:00 AM IST (once switched on) **Weekly channel report**
+opens an issue labelled `weekly-report` and saves the same text under
+`data/reports/`. It is read-only: it never changes a video.
+
+- **Channel:** views, minutes watched and net subscribers, this week against last.
+- **Each Short:** views, *watched* (average % of the Short people saw, the
+  clearest sign of whether they stayed or swiped away), likes, shares,
+  subscribers gained.
+- **Publish time:** median views per go-public time (IST), and the best time
+  once each time has at least two Shorts.
+- **How people found you** (Shorts feed, search, ...) and **who watches**
+  (age, gender, top countries), over the last 28 days.
+- **Try next week:** two or three changes Gemini suggests from those numbers.
+
+YouTube's numbers run about three days behind, so the report covers the week
+ending three days ago. Try it without any YouTube keys: Actions → **Weekly
+channel report** → Run workflow with *Sample* ticked (made-up numbers, nothing
+posted). Locally: `python main.py report --sample`.
+
+It needs the read-only analytics permission. `scripts/youtube_oauth_setup.py`
+asks for it; a YouTube key made before this change keeps uploading, and the
+report opens an issue explaining how to add the permission.
+
+### Publish time
+
+`publish_hours_ist` in `config/settings.example.json` (default `[18, 20, 22]`)
+makes the Shorts take turns going public at 6, 8 and 10 PM IST, always at least
+`review_window_hours` after upload, so the weekly report can tell which time
+works. Once it shows a clear winner, set the list to that one hour. An empty
+list means exactly `review_window_hours` after upload.
 
 ## Checking a change to the look or voice
 
@@ -325,6 +359,7 @@ engine/
   music.py                 Generated music bed, or your own tracks in assets/music
   content_safety_check.py  Policy + technical accuracy check
   youtube_uploader.py      Upload, scheduled publish, privacy changes, stats
+  channel_report.py        Weekly report from YouTube Analytics (read-only) + Gemini advice
   social.py                LinkedIn link post, Facebook video, Instagram Reel
   github_api.py            Review issues, draft releases, fetching the MP4 from an earlier run
   video_queue.py           The upload queue (draft releases + short-queue issues)
@@ -342,6 +377,7 @@ scripts/                   OAuth/token setup for YouTube, LinkedIn, Meta; smoke 
   make-videos.yml          Make 1-5 videos as a download and into the upload queue
   daily-short.yml          Make and upload (schedule off until you switch it on)
   sweep.yml                Stats + cross-posting (schedule off until you switch it on)
+  weekly-report.yml        Weekly channel report (schedule off until you switch it on)
   review.yml               /approve, /reject, /feedback, /redo, /date, /remove comments
   preview-render.yml       Sample render on claude/** pushes
 ```

@@ -22,6 +22,8 @@ from typing import Any, Iterable
 SCOPES: tuple[str, ...] = (
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube",
+    # Read-only channel analytics for the weekly report (engine/channel_report.py).
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
 )
 
 
@@ -35,22 +37,27 @@ def _build_credentials(*, client_id: str, client_secret: str, refresh_token: str
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=list(SCOPES),
+        # No scopes on refresh: the token keeps whatever was granted at sign-in,
+        # so a token minted before the analytics permission still uploads.
     )
     creds.refresh(Request())
     return creds
+
+
+def credentials_from_env() -> Any:
+    """Refreshed credentials from the YOUTUBE_* environment variables."""
+    return _build_credentials(
+        client_id=os.environ["YOUTUBE_CLIENT_ID"],
+        client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],
+        refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],
+    )
 
 
 def youtube_client() -> Any:
     """Builds an authorized client from the YOUTUBE_* environment variables."""
     from googleapiclient.discovery import build
 
-    creds = _build_credentials(
-        client_id=os.environ["YOUTUBE_CLIENT_ID"],
-        client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],
-        refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],
-    )
-    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+    return build("youtube", "v3", credentials=credentials_from_env(), cache_discovery=False)
 
 
 def has_credentials() -> bool:

@@ -1,0 +1,57 @@
+name: Weekly channel report (read-only)
+
+on:
+  # OFF until the YouTube secrets in README "Setup" are added. 04:30 UTC on
+  # Sunday = 10:00 AM IST. Remove the # marks to switch on.
+  # schedule:
+  #   - cron: '30 4 * * 0'
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: 'Sample: made-up numbers, no YouTube keys needed, nothing posted'
+        type: boolean
+        default: false
+
+concurrency:
+  group: shorts-state
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Build the report
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_SAMPLE: ${{ inputs.sample }}
+        run: |
+          if [ "$INPUT_SAMPLE" = "true" ]; then
+            python main.py report --sample | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            python main.py report | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Save the report
+        if: ${{ inputs.sample != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/reports || true
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: weekly channel report $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
