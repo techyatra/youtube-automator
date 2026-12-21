@@ -105,6 +105,16 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips span { background: var(--panel2); border-radius: 99px; padding: 4px 10px; font-size: 13px; } .chips b { font-weight: 700; margin-left: 4px; color: var(--muted); }
   .prog { height: 14px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin-top: 16px; } .prog i { display: block; height: 100%; background: linear-gradient(90deg, #ffc83d, #ff8a3d); border-radius: 99px; width: 0; }
   .review { background: var(--panel2); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 14px; } .review b.up { color: var(--green); } .review b.down { color: var(--red); }
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.idea{background:#fff;border:1px solid #e1e6ef;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.idea h3{margin:0;font-size:16px;line-height:1.3}
+.idea .why{color:#4a5568;font-size:14px;margin:0}
+.idea .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.heat{letter-spacing:1px;color:#e8590c;font-size:13px}
+.area{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:#eef2ff;color:#3b4cca}
+.chips.filt span{cursor:pointer}.chips.filt span.on{background:#3b4cca;color:#fff}
+.pick{display:grid;gap:10px;margin-top:6px}.pick label{display:flex;gap:10px;align-items:flex-start;border:1px solid #e1e6ef;border-radius:10px;padding:10px;cursor:pointer}
+.pick label.off{opacity:.55;cursor:not-allowed}.pick small{display:block;color:#667085}
 </style>
 </head>
 <body>
@@ -117,6 +127,7 @@
 <nav>
   <button data-tab="channel" class="on">Channel</button>
   <button data-tab="goal">Goal</button>
+  <button data-tab="ideas">Ideas</button>
   <button data-tab="create">New videos</button>
   <button data-tab="queue">Queue<span class="count" id="qCount">0</span></button>
   <button data-tab="activity">In progress<span class="count" id="aCount">0</span></button>
@@ -191,6 +202,17 @@
         <div id="goalPace"><div class="empty">No numbers yet.</div></div>
       </div>
     </div>
+  </section>
+
+  <section id="ideas">
+    <div class="card">
+      <div class="chHead">
+        <div class="grow"><h2>Video ideas</h2><div class="meta" id="ideaMeta">Trending in technology this week, picked for your channel.</div></div>
+        <button class="btn small ghost" id="ideaRefresh">Refresh ideas</button>
+      </div>
+      <div class="chips filt" id="ideaAreas"></div>
+    </div>
+    <div class="ideas" id="ideaList"><div class="empty">No ideas yet. Press Refresh ideas.</div></div>
   </section>
 
   <section id="create">
@@ -496,7 +518,7 @@ async function watch(m) {
 }
 
 // ---------------------------------------------------------------- runs
-const RUN_NAMES = { "make-videos.yml": "Make videos", "daily-short.yml": "Daily upload", "review.yml": "Video command", "sweep.yml": "Stats and cross-posting", "preview-render.yml": "Test render", "weekly-report.yml": "Weekly channel report", "channel-stats.yml": "Channel numbers" };
+const RUN_NAMES = { "make-videos.yml": "Make videos", "daily-short.yml": "Daily upload", "review.yml": "Video command", "sweep.yml": "Stats and cross-posting", "preview-render.yml": "Test render", "weekly-report.yml": "Weekly channel report", "channel-stats.yml": "Channel numbers", "ideas.yml": "Video ideas" };
 async function loadRuns() {
   const r = await gh(`/repos/{repo}/actions/runs?per_page=20`);
   return r.workflow_runs || [];
@@ -715,6 +737,53 @@ $("#noteBtn").onclick = async () => {
   await saveNotes(notes, "Add a feedback note"); $("#noteText").value = "";
 };
 
+// ---------------------------------------------------------------- ideas
+const AREA_SUBJECT = { "AI and LLMs": "ai", "AI agents and tools": "ai", "Cloud": "cloud", "DevOps": "devops", "Programming": "programming" };
+let IDEAS = null, IDEA_AREA = "";
+async function loadIdeas() { const f = await readFile("data/ideas.json"); IDEAS = f ? JSON.parse(f.text) : null; renderIdeas(); }
+function renderIdeas() {
+  if (!IDEAS || !(IDEAS.ideas || []).length) { $("#ideaAreas").innerHTML = ""; return; }
+  $("#ideaMeta").textContent = `Trending in technology this week, picked for your channel. Updated ${ago(IDEAS.updated_at)}.`;
+  const areas = [...new Set(IDEAS.ideas.map((i) => i.area).filter(Boolean))];
+  $("#ideaAreas").innerHTML = ["", ...areas].map((a) => `<span data-a="${esc(a)}" class="${a === IDEA_AREA ? "on" : ""}">${esc(a || "All")}</span>`).join("");
+  $$("#ideaAreas span").forEach((x) => (x.onclick = () => { IDEA_AREA = x.dataset.a; renderIdeas(); }));
+  const list = IDEAS.ideas.filter((i) => !IDEA_AREA || i.area === IDEA_AREA);
+  const dots = (h) => "\u25CF".repeat(h) + "\u25CB".repeat(5 - h);
+  $("#ideaList").innerHTML = list.map((i) => `<div class="idea">
+      <div class="row" style="margin:0"><span class="area">${esc(i.area || "Tech")}</span><span class="heat" title="How hot this topic is">${dots(i.heat || 3)}</span></div>
+      <h3>${esc(i.title)}</h3>
+      <p class="why">${esc(i.why || "")}</p>
+      ${i.search_term ? `<div class="meta">People search: ${esc(i.search_term)}</div>` : ""}
+      <div class="row"><button class="btn small" data-id="${esc(i.id)}">Make this</button><span class="meta">Best as a ${i.best_as === "long" ? "long video" : "Short"}</span></div>
+    </div>`).join("");
+  $$("#ideaList button[data-id]").forEach((b) => (b.onclick = () => makeIdea(IDEAS.ideas.find((i) => i.id === b.dataset.id))));
+}
+async function makeIdea(i) {
+  if (!i) return;
+  const html = `<div class="pick">
+      <label><input type="radio" name="fmt" value="short" checked><span><b>Short</b><small>About 45 to 60 seconds, upright, with voice. Goes into the Queue.</small></span></label>
+      <label class="off"><input type="radio" name="fmt" value="long" disabled><span><b>Long video</b><small>8 to 12 minutes in chapters. Coming soon.</small></span></label>
+    </div>`;
+  const ok = await ask(i.title, "Which kind of video should I make?", html);
+  if (ok === null) return;
+  const picked = $("input[name=fmt]:checked");
+  const fmt = picked ? picked.value : "short";
+  if (fmt !== "short") { toast("Long videos aren't ready yet.", true); return; }
+  const inputs = { topic: i.title, subject: AREA_SUBJECT[i.area] || "", format: "", language: "english", voice: "true", count: "1", length: "", queue: "true", first_date: "" };
+  try {
+    await gh(`/repos/{repo}/actions/workflows/make-videos.yml/dispatches`, { method: "POST", body: { ref: "main", inputs } });
+    toast("Making the Short now. Follow it in In progress.");
+    setTimeout(refreshRuns, 6000); show("activity");
+  } catch (e) { toast(e.message, true); }
+}
+$("#ideaRefresh").onclick = async () => {
+  try {
+    await gh(`/repos/{repo}/actions/workflows/ideas.yml/dispatches`, { method: "POST", body: { ref: "main" } });
+    toast("Looking for new ideas. They show here in about three minutes.");
+    setTimeout(() => loadIdeas().catch(() => {}), 180000); setTimeout(refreshRuns, 5000);
+  } catch (e) { toast(e.message, true); }
+};
+
 // ---------------------------------------------------------------- make videos
 $$("#lengthSeg button").forEach((b) => (b.onclick = () => { $$("#lengthSeg button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); }));
 $("#firstDate").min = todayIST();
@@ -795,6 +864,7 @@ async function refreshAll() {
     loadNotes().then(renderNotes).catch((e) => ($("#noteList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadChannel().then(renderChannel).catch((e) => ($("#chMeta").textContent = e.message)),
     loadGoal().catch(() => {}),
+    loadIdeas().catch(() => {}),
   ];
   await Promise.all(jobs);
 }
@@ -839,6 +909,12 @@ function demoApi(path, opts) {
       countries_28: [{ country: "IN", views: 2950 }],
     })) });
   }
+  if (/ideas\.json/.test(path)) return Promise.resolve({ sha: "i", content: b64encode(JSON.stringify({ updated_at: new Date(Date.now() - 5 * 36e5).toISOString(), ideas: [
+    { id: "d1", title: "MCP servers explained: give Claude your own tools", area: "AI agents and tools", why: "Several MCP tutorials passed 40K views a day this week and developers on Hacker News keep asking how it works.", best_as: "long", search_term: "mcp server tutorial", heat: 5 },
+    { id: "d2", title: "Which AI model should developers use this month?", area: "AI and LLMs", why: "New model launches this week drew over 100K views a day on comparison videos.", best_as: "short", search_term: "best ai model for coding", heat: 4 },
+    { id: "d3", title: "GitHub Actions in 60 seconds", area: "DevOps", why: "CI and CD basics are searched daily and short explainers keep getting steady views.", best_as: "short", search_term: "github actions tutorial", heat: 3 },
+    { id: "d4", title: "C# 14 features you will actually use", area: "Programming", why: "Your audience already finds you for C#, and .NET 10 videos are rising.", best_as: "long", search_term: "c# 14 new features", heat: 4 },
+  ] })) });
   if (/goal\.json/.test(path)) return Promise.resolve({ sha: "g", content: b64encode(JSON.stringify({ target: 10000, by: "2027-02-01", start_subscribers: 3810, plan: ["Two long tutorials a week on topics people search for", "Remake the best old .NET 7 videos for .NET 10 and 11", "One Short a day that links to the matching long video", "Chapters, end screens and a playlist on every long video"] })) });
   if (/latest\.json/.test(path)) return Promise.resolve({ sha: "l", content: b64encode(JSON.stringify({
     start: day(-10), end: day(-3), issue: 8, summary: "Views rose 12% and How RAG works led the week.",

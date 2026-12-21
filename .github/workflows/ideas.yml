@@ -1,0 +1,47 @@
+name: Video ideas for the board (read-only)
+
+# Saves data/ideas.json: trending tech topics this week (YouTube, Hacker News,
+# GitHub) turned into video ideas by Gemini. The board's Refresh ideas button
+# starts it. Read-only everywhere; uploads and posts nothing.
+on:
+  workflow_dispatch:
+  # A daily run can be switched on here later:
+  # schedule:
+  #   - cron: '30 0 * * *'   # 6:00 AM IST
+
+concurrency:
+  group: shorts-state
+  cancel-in-progress: false
+
+jobs:
+  ideas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Find ideas
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          python main.py ideas | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save them
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ideas.json
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: video ideas $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

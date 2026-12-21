@@ -320,6 +320,17 @@ def cmd_insights() -> None:
     print(channel_insights.to_markdown(data))
 
 
+def cmd_ideas() -> None:
+    """Trending video ideas for the board's Ideas tab (data/ideas.json)."""
+    from engine import trend_ideas
+
+    data = trend_ideas.fetch_and_build(ROOT)
+    out = ROOT / "data" / "ideas.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    print(trend_ideas.to_markdown(data))
+
+
 def cmd_channel() -> None:
     """Saves data/channel.json (channel numbers and recent uploads) for the board."""
     if not yt.has_credentials():
@@ -873,6 +884,7 @@ def main() -> None:
     rep.add_argument("--sample", action="store_true", help="made-up numbers, no keys needed, nothing posted")
     sub.add_parser("channel", help="save channel numbers and recent uploads for the board")
     sub.add_parser("insights", help="save the deeper channel analysis (data/insights.json)")
+    sub.add_parser("ideas", help="save trending video ideas for the board (data/ideas.json)")
     sub.add_parser("queue", help="list the upload queue")
     com = sub.add_parser("comment", help="act on an issue comment; the text comes from COMMENT_BODY")
     com.add_argument("--issue", type=int, required=True)
@@ -910,6 +922,8 @@ def main() -> None:
         cmd_channel()
     elif command == "insights":
         cmd_insights()
+    elif command == "ideas":
+        cmd_ideas()
     elif command == "queue":
         cmd_queue()
     elif command == "comment":
