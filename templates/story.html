@@ -146,7 +146,7 @@ function zoneXs(zs) {
 }
 
 function plate(text, x, z, width = 2.4) {
-  const tex = labelTexture(text, { w: 640, h: 160, bg: SPEC.theme === "clay" ? "#263248" : "#0b0f18", fg: SPEC.theme === "clay" ? "#fffaf2" : "#ffc83d", size: 78, radius: 40, border: SPEC.theme === "clay" ? null : "rgba(255,200,61,.55)" });
+  const tex = labelTexture(text, { w: 640, h: 160, bg: !(SPEC.look ? SPEC.look.dark : SPEC.theme !== "clay") ? "#263248" : "#0b0f18", fg: !(SPEC.look ? SPEC.look.dark : SPEC.theme !== "clay") ? "#fffaf2" : "#ffc83d", size: 78, radius: 40, border: !(SPEC.look ? SPEC.look.dark : SPEC.theme !== "clay") ? null : "rgba(255,200,61,.55)" });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(width, width / 4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
   m.position.set(x, 0.1, z); m.rotation.x = -0.5; m.renderOrder = 20;
   scene.add(m); return m;
@@ -394,10 +394,31 @@ function highlight(code) {
   }).join("");
 }
 
+// A look (engine/looks.py) paints the background, titles, panels and stage per video.
+function applyLook(L) {
+  const st = document.createElement("style");
+  st.textContent = `
+    body, body.clay { background: ${L.bg} !important; color: ${L.ink} !important; }
+    #beam { display: ${L.beam ? "block" : "none"} !important; }
+    #title .t2, body.clay #title .t2, #hook em { color: ${L.accent} !important; }
+    #dots i.done, body.clay #dots i.done { background: ${L.accent} !important; }
+    #dots i, body.clay #dots i { background: ${L.dark ? "rgba(255,255,255,.18)" : "rgba(0,0,0,.12)"} !important; }
+    #code div, body.clay #code div, #hook div, body.clay #hook div { background: ${L.panel} !important; color: ${L.panel_ink} !important; }
+    .tag, body.clay .tag { background: ${L.panel} !important; color: ${L.panel_ink} !important; }
+    #outro .card, body.clay #outro .card { background: ${L.card} !important; border-color: ${L.accent} !important; }
+    #outro .logo { background: linear-gradient(135deg, ${L.accent}, ${L.accent2}) !important; }
+    #foot .brand b { color: ${L.accent2} !important; }`;
+  document.head.appendChild(st);
+}
+const toInt = (c, d) => (typeof c === "string" && c.startsWith("#")) ? parseInt(c.slice(1), 16) : d;
+
 function setSpec(spec) {
   SPEC = spec;
-  PAL = PALETTES[spec.theme === "clay" ? "clay" : "studio"];
-  document.body.classList.toggle("clay", spec.theme === "clay");
+  const L = spec.look || null;
+  const light = L ? !L.dark : spec.theme === "clay";
+  PAL = PALETTES[light ? "clay" : "studio"];
+  document.body.classList.toggle("clay", light);
+  if (L) applyLook(L);
   $("#title .t1").textContent = spec.title_top || "";
   $("#title .t2").textContent = spec.title_bottom || "";
   $("#foot .brand").innerHTML = esc(spec.brand || "Tech Yatra").replace(/(\S+)$/, "<b>$1</b>");
@@ -410,16 +431,16 @@ function setSpec(spec) {
   $("#dots").innerHTML = spec.steps.map(() => "<i></i>").join("");
 
   // Lights and floor
-  scene.add(new THREE.HemisphereLight(0xdfe8ff, spec.theme === "clay" ? 0xcbb89a : 0x1a2030, spec.theme === "clay" ? 1.4 : 0.9));
-  const key = new THREE.DirectionalLight(0xfff1dd, spec.theme === "clay" ? 2.0 : 2.6);
+  scene.add(new THREE.HemisphereLight(0xdfe8ff, toInt(L && L.ground, light ? 0xcbb89a : 0x1a2030), light ? 1.4 : 0.9));
+  const key = new THREE.DirectionalLight(0xfff1dd, light ? 2.0 : 2.6);
   key.position.set(4, 13, 9); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0004;
   Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 });
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x8fb4ff, spec.theme === "clay" ? 0.4 : 1.2); rim.position.set(-6, 6, -8); scene.add(rim);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: spec.theme === "clay" ? 0.18 : 0.45 }));
+  const rim = new THREE.DirectionalLight(toInt(L && L.rim, 0x8fb4ff), light ? 0.4 : 1.2); rim.position.set(-6, 6, -8); scene.add(rim);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: light ? 0.18 : 0.45 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 0.04, 80), new THREE.MeshStandardMaterial({ color: spec.theme === "clay" ? 0xeadfce : 0x1a2131, roughness: 0.55, metalness: 0.1 }));
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 0.04, 80), new THREE.MeshStandardMaterial({ color: toInt(L && L.disc, light ? 0xeadfce : 0x1a2131), roughness: 0.55, metalness: 0.1 }));
   disc.position.y = -0.03; disc.receiveShadow = true; scene.add(disc);
 
   T = planTimes();

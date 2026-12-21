@@ -151,6 +151,7 @@ def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_da
         "language": spec.get("language", "english"),
         "date": post_date,
         "created_at": made_at,
+        "look": (spec.get("look") or {}).get("name"),
         "redo_count": 0,
     }
     release = github_api.create_draft_release(tag=TAG_PREFIX + meta["id"], name=f"[Queued] {meta['title']}", body=_body(meta))

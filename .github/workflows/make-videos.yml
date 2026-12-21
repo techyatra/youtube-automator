@@ -110,6 +110,24 @@ jobs:
             output/made/*/spec.json
             output/made/*/youtube.txt
           retention-days: 14
+      - name: Put samples on a throwaway branch for review (claude/ branches only)
+        if: startsWith(github.ref_name, 'claude/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/samples
+          for d in output/made/*/; do
+            n=$(basename "$d")
+            cp "$d/video.mp4" "/tmp/samples/$n.mp4" 2>/dev/null || true
+            cp "$d/poster.png" "/tmp/samples/$n.png" 2>/dev/null || true
+            cp "$d/spec.json" "/tmp/samples/$n.json" 2>/dev/null || true
+          done
+          cd /tmp/samples
+          git init -q -b samples
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "Samples from run ${GITHUB_RUN_ID}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" samples:claude/samples-${GITHUB_RUN_ID}
       - name: Show the upload queue
         if: always() && inputs.queue
         env:

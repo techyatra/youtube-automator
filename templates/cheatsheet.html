@@ -490,6 +490,15 @@ function buildSpotlight(spec) {
 function setSpec(spec) {
   SPEC = spec; UID = 0;
   document.body.className = spec.format === "spotlight" ? "spotlight" : "grid";
+  if (spec.look) {
+    // Grid stays light and spotlight stays dark; the look changes the background tint and the accents.
+    const L = spec.look, st = document.createElement("style");
+    const bg = spec.format === "spotlight" ? (L.dark ? L.bg : "radial-gradient(circle at 50% 20%, #171b26 0%, #0b0d12 70%)")
+                                           : (L.dark ? "radial-gradient(circle at 50% 35%, #fbf8f1 0%, #f3ecdf 75%)" : L.bg);
+    st.textContent = `body.${document.body.className} #stage { background: ${bg} !important; }
+      .t2, .brand b { color: ${L.accent} !important; }`;
+    document.head.appendChild(st);
+  }
   if (spec.format === "spotlight") buildSpotlight(spec); else buildGrid(spec);
   document.getAnimations().forEach((a) => a.pause());
   window.__movers = [...document.querySelectorAll(".mover")].map((el) => {
