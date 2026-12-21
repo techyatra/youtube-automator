@@ -158,12 +158,15 @@
   /* Command: menu down the left side, one huge headline number, calm green accent */
   body.t-command { --bg: #f6f8f7; --yellow: #10b981; --accent: #0f9d6e; }
   @media (min-width: 900px) {
-    body.t-command nav { position: fixed; top: 75px; left: 0; bottom: 0; width: 200px; flex-direction: column; padding: 16px 10px; border: 0; border-right: 1px solid var(--line); background: #fff; }
+    body.t-command { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: start; }
+    body.t-command > * { grid-column: 1 / -1; }
+    body.t-command > nav { grid-column: 1; position: sticky; top: 80px; flex-direction: column; padding: 16px 10px; border: 0; background: transparent; }
+    body.t-command > main { grid-column: 2; max-width: 1080px; margin: 0; }
     body.t-command nav button { text-align: left; border: 0; border-radius: 10px; }
     body.t-command nav button.on { background: #e7f8f1; color: #0f7a56; }
-    body.t-command main { margin-left: 200px; max-width: 1080px; }
   }
   body.t-command .btn { background: #10b981; color: #fff; }
+  body.t-command .btn.ghost { background: #fff; color: #0f7a56; border-color: #cdeee0; }
   body.t-command .card { border-radius: 12px; }
   body.t-command #chTotals { grid-template-columns: 2fr 1fr 1fr 1fr; }
   body.t-command #chTotals div:first-child { background: #0f9d6e; color: #fff; }
