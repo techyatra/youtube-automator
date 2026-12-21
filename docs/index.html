@@ -811,7 +811,7 @@ function spark(days) {
   const bars = days.map((d, i) => {
     const bh = Math.max(1, (Math.abs(d.net) / max) * (h / 2 - 4));
     const y = d.net >= 0 ? h / 2 - bh : h / 2;
-    return `<rect x="${(i * bw).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${bh.toFixed(1)}" fill="${d.net >= 0 ? "#15935d" : "#d64545"}"><title>${esc(d.day)}: ${d.net >= 0 ? "+" : ""}${d.net}</title></rect>`;
+    return `<rect x="${(i * bw).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${bh.toFixed(1)}" style="fill:${d.net >= 0 ? "var(--acc-bar, #15935d)" : "#d64545"}"><title>${esc(d.day)}: ${d.net >= 0 ? "+" : ""}${d.net}</title></rect>`;
   }).join("");
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}" stroke="#e1e6ef"/>${bars}</svg>`;
 }
