@@ -73,7 +73,9 @@ def load_settings() -> dict:
         path = CONFIG_DIR / "settings.example.json"
     from engine import suggestions
 
-    return suggestions.merge_settings(json.loads(path.read_text(encoding="utf-8")))
+    settings = suggestions.merge_settings(json.loads(path.read_text(encoding="utf-8")))
+    github_api.ISSUES_ON = bool(settings.get("github_issues", False))
+    return settings
 
 
 def load_state() -> dict:
@@ -462,9 +464,20 @@ def cmd_create(
     queued = None
     if not (manual_topic or forced_format or forced_subject) and github_api.has_github():
         try:
-            queued = video_queue.next_due()
+            queued = video_queue.next_due(min_age_hours=float(settings.get("min_preview_hours", 12)))
         except Exception as exc:  # noqa: BLE001
             print(f"[queue] could not read the upload queue: {exc}")
+    if queued is None and not dry_run and settings.get("upload_only_from_queue", True) and github_api.has_github():
+        # Nothing has waited long enough on the board, so nothing goes up today. Make the next
+        # video now and queue it for tomorrow, so the owner can watch it first.
+        if settings.get("make_when_queue_empty", True) is False and not (manual_topic or forced_format or forced_subject):
+            print("[queue] Nothing ready in the queue and make_when_queue_empty is false: no upload today.")
+            return {"run_id": None, "skipped": "queue empty"}
+        tomorrow = (video_queue.today_ist() + timedelta(days=1)).isoformat()
+        print(f"[queue] Nothing ready to upload today. Making one video for the queue, to post from {tomorrow}.")
+        cmd_make(state, settings, topic=manual_topic, fmt=forced_format, subject=forced_subject, count=1,
+                 spec_path=None, queue=True, first_date=tomorrow)
+        return {"run_id": None, "skipped": "queued for review"}
     if queued is None and not (manual_topic or forced_format or forced_subject) \
             and settings.get("make_when_queue_empty", True) is False:
         print("[queue] Nothing due in the queue and make_when_queue_empty is false: no upload today.")
@@ -655,8 +668,8 @@ def cmd_create(
     return record
 
 
-def cmd_approve(state: dict, settings: dict, issue: int) -> None:
-    record = find_by_issue(state, issue)
+def cmd_approve(state: dict, settings: dict, issue: int | None, record: dict | None = None) -> None:
+    record = record or find_by_issue(state, issue)
     if record.get("crossposted_at") and record.get("privacy_status") == "public":
         gh(github_api.comment, issue, "This Short is already public and cross-posted.")
         return
@@ -667,8 +680,8 @@ def cmd_approve(state: dict, settings: dict, issue: int) -> None:
     save_state(state)
 
 
-def cmd_reject(state: dict, settings: dict, issue: int) -> None:
-    record = find_by_issue(state, issue)
+def cmd_reject(state: dict, settings: dict, issue: int | None, record: dict | None = None) -> None:
+    record = record or find_by_issue(state, issue)
     was_public = record.get("privacy_status") == "public"
     yt.set_privacy(record["video_id"], "private")
     note = (
@@ -782,7 +795,7 @@ def cmd_make(
                 out_dir, spec=spec, topic=spec.get("topic") or title, subject=spec.get("subject"),
                 post_date=dates[i], made_at=iso(now_utc()),
             )
-            print(f"[queue] Added {item['id']} for {item['date'] or 'the next free day'} (issue #{item['issue']})")
+            print(f"[queue] Added {item['id']} for {item['date'] or 'the next free day'}")
         if spec_path:
             break
     return made
@@ -824,11 +837,26 @@ def cmd_comment(state: dict, settings: dict, issue: int, body: str) -> str:
     rest = parts[1].strip() if len(parts) > 1 else ""
     queued = video_queue.find_by_issue(issue) if word in ("/date", "/remove", "/redo", "/feedback") else None
     record = next((v for v in state["videos"] if v.get("issue") == issue), None)
+    return run_command(state, settings, word, rest, queued=queued, record=record, issue=issue)
 
+
+def cmd_board(state: dict, settings: dict, command: str, target: str, note: str) -> str:
+    """A command from the board's buttons. target is a queue id or a YouTube video id."""
+    word = "/" + command.strip().lstrip("/").lower()
+    queued = next((m for m in video_queue.items() if m.get("id") == target), None)
+    record = next((v for v in state["videos"] if target and target in (v.get("video_id"), v.get("run_id"))), None)
+    if not (queued or record):
+        raise SystemExit(f"No queued or uploaded video has the id {target!r}.")
+    return run_command(state, settings, word, (note or "").strip(), queued=queued, record=record,
+                       issue=(queued or record).get("issue"))
+
+
+def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: dict | None,
+                record: dict | None, issue: int | None) -> str:
     if word == "/approve":
-        cmd_approve(state, settings, issue)
+        cmd_approve(state, settings, issue, record)
     elif word == "/reject":
-        cmd_reject(state, settings, issue)
+        cmd_reject(state, settings, issue, record)
     elif word == "/feedback":
         if not rest:
             github_api.comment(issue, "Add your note after `/feedback`, for example `/feedback more real-world examples`.")
@@ -852,7 +880,7 @@ def cmd_comment(state: dict, settings: dict, issue: int, body: str) -> str:
         queued["date"] = new.isoformat() if new else None
         video_queue.save(queued)
         others = [m for m in video_queue.items() if m.get("date") == queued["date"] and m["id"] != queued["id"]]
-        clash = f" Another queued video also has that date (#{others[0].get('issue')}); they'll go on consecutive days." if queued["date"] and others else ""
+        clash = f" Another queued video ({others[0].get('title')}) also has that date; they'll go on consecutive days." if queued["date"] and others else ""
         github_api.comment(issue, f"This video will now post on {queued['date'] or 'the next free day'}.{clash}")
     elif word == "/remove":
         if not queued:
@@ -869,7 +897,8 @@ def cmd_comment(state: dict, settings: dict, issue: int, body: str) -> str:
                           subject=queued.get("subject"), length=queued.get("length"), language=queued.get("language"),
                           note=note, out_dir=out_dir, seed=queued.get("redo_count", 0) + 7)
             video_queue.replace_files(queued, out_dir)
-            queued.update(title=spec["title"], redo_note=note, redo_count=queued.get("redo_count", 0) + 1)
+            queued.update(title=spec["title"], redo_note=note, redo_count=queued.get("redo_count", 0) + 1,
+                          updated_at=iso(now_utc()))
             video_queue.save(queued)
             github_api.comment(issue, f"Remade with your note: {note}\n\nThe new video replaced the old one in the "
                                       f"[draft release]({queued.get('release_url')}). Its date stays "
@@ -891,7 +920,7 @@ def cmd_comment(state: dict, settings: dict, issue: int, body: str) -> str:
             record.update(privacy_status="private", publish_at=None, rejected=True, redone_as=item["id"])
             save_state(state)
             github_api.comment(issue, f"Remade with your note: {note}\n\nThis upload stays private. The new version is "
-                                      f"first in the queue (#{item['issue']}) and goes up with the next daily run.")
+                                      f"first in the queue and goes up once you've had time to watch it.")
             github_api.close_issue(issue, "not_planned")
         else:
             github_api.comment(issue, "I couldn't find this video in the queue or in the uploads.")
@@ -928,6 +957,10 @@ def main() -> None:
     sub.add_parser("channel", help="save channel numbers and recent uploads for the board")
     sub.add_parser("insights", help="save the deeper channel analysis (data/insights.json)")
     sub.add_parser("ideas", help="save trending video ideas for the board (data/ideas.json)")
+    board = sub.add_parser("board", help="run a command from the board's buttons")
+    board.add_argument("--cmd", required=True, choices=["approve", "reject", "feedback", "redo", "date", "remove"])
+    board.add_argument("--target", required=True, help="queue id or YouTube video id")
+    board.add_argument("--note", default="")
     sub.add_parser("suggest-latest", help="turn the latest weekly report's advice into suggestions on the board")
     sub.add_parser("queue", help="list the upload queue")
     com = sub.add_parser("comment", help="act on an issue comment; the text comes from COMMENT_BODY")
@@ -968,6 +1001,8 @@ def main() -> None:
         cmd_insights()
     elif command == "ideas":
         cmd_ideas()
+    elif command == "board":
+        cmd_board(state, settings, args.cmd, args.target, args.note)
     elif command == "suggest-latest":
         from engine import suggestions
 

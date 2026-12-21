@@ -99,11 +99,24 @@ def _order_key(m: dict):
     return (0, d, m.get("created_at", "")) if d else (1, "", m.get("created_at", ""))
 
 
-def next_due(today: date | None = None) -> dict | None:
+def next_due(today: date | None = None, min_age_hours: float = 0) -> dict | None:
+    """The next video due today or earlier that has waited at least min_age_hours,
+    so the owner always had time to watch it on the board before it goes up."""
     today = today or today_ist()
+    now = datetime.now(timezone.utc)
     for m in items():
-        if not m.get("date") or date.fromisoformat(m["date"]) <= today:
-            return m
+        if m.get("date") and date.fromisoformat(m["date"]) > today:
+            continue
+        made = m.get("updated_at") or m.get("created_at")
+        if min_age_hours and made:
+            try:
+                age = (now - datetime.fromisoformat(made.replace("Z", "+00:00"))).total_seconds() / 3600
+            except ValueError:
+                age = min_age_hours
+            if age < min_age_hours:
+                print(f"[queue] {m.get('title')!r} has only been on the board {age:.1f} h; waiting for {min_age_hours:g} h.")
+                continue
+        return m
     return None
 
 

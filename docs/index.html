@@ -472,7 +472,15 @@ async function gh(path, opts = {}) {
   const type = res.headers.get("content-type") || "";
   return type.includes("json") ? res.json() : res.text();
 }
-const comment = (issue, body) => gh(`/repos/{repo}/issues/${issue}/comments`, { method: "POST", body: { body } });
+// Buttons start the "Video command" run directly, so nothing is posted on GitHub issues and no email goes out.
+const boardCmd = (command, target, note = "") => gh(`/repos/{repo}/actions/workflows/review.yml/dispatches`, { method: "POST", body: { ref: "main", inputs: { command, target: String(target), note } } });
+async function addFeedback(text, title) {
+  const f = await readFile("data/feedback.json");
+  const notes = f ? JSON.parse(f.text).notes || [] : [];
+  notes.push({ text: text.slice(0, 500), issue: null, video: title || null, at: new Date().toISOString().replace(/\.\d+Z$/, "Z") });
+  await putFile("data/feedback.json", JSON.stringify({ notes }, null, 2) + "\n", "add feedback from the board");
+  renderNotes(notes);
+}
 function b64encode(text) { const bytes = new TextEncoder().encode(text); let s = ""; bytes.forEach((b) => (s += String.fromCharCode(b))); return btoa(s); }
 function b64decode(b64) { const bin = atob(b64.replace(/\n/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); }
 async function readFile(path) {
@@ -553,23 +561,22 @@ function renderQueue(raw) {
 }
 async function queueAction(act, m) {
   if (act === "watch") return watch(m);
-  if (!m.issue) return toast("This video has no issue to send commands to.", true);
-  let body = null;
+  let cmd = null, note = "";
   if (act === "date") {
     const v = await ask("Change the posting date", "Pick a day, or clear it to post on the next free day.", `<input type="date" id="dlgIn" min="${todayIST()}" value="${esc(m.date || "")}">`);
-    if (v === null) return; body = `/date ${v || "none"}`;
+    if (v === null) return; cmd = "date"; note = v || "none";
   } else if (act === "redo") {
     const v = await ask("Remake this video", "Say what to change. The date stays the same.", `<textarea id="dlgIn" placeholder="e.g. slower, bigger code, add a real example"></textarea>`);
-    if (v === null) return; body = `/redo ${v}`;
+    if (v === null) return; cmd = "redo"; note = v;
   } else if (act === "feedback") {
     const v = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn" placeholder="What did you like or not like?"></textarea>`);
-    if (!v) return; body = `/feedback ${v}`;
+    if (!v) return; try { await addFeedback(v, m.title); toast("Saved. Every new video follows it."); } catch (e) { toast(e.message, true); } return;
   } else if (act === "remove") {
     const v = await ask("Remove from the queue?", `"${m.title}" won't be uploaded. This can't be undone.`, "");
-    if (v === null) return; body = "/remove";
+    if (v === null) return; cmd = "remove";
   }
   try {
-    await comment(m.issue, body);
+    await boardCmd(cmd, m.id, note);
     toast(act === "redo" ? "Remaking it now. It shows in In progress and takes 15 to 40 minutes." : "Sent. The queue updates in about a minute.");
     setTimeout(refreshAll, 60000);
   } catch (e) { toast(e.message, true); }
@@ -624,7 +631,7 @@ function renderUploaded(videos) {
   if (!videos.length) { $("#upList").innerHTML = `<div class="empty">Nothing uploaded yet. Uploads start once YouTube is connected and the daily run is on.</div>`; return; }
   $("#upList").innerHTML = videos.slice(0, 30).map((v, i) => {
     const status = v.rejected ? "Kept private" : v.privacy_status === "public" ? "Public" : v.publish_mode === "held" ? "Held for your check" : v.publish_at ? "Goes public " + new Date(v.publish_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "Private";
-    const open = v.issue && !v.rejected && v.privacy_status !== "public";
+    const open = v.video_id && !v.dry_run && !v.rejected && v.privacy_status !== "public";
     const views = v.stats ? ` · ${v.stats.views} views, ${v.stats.likes} likes` : "";
     return `<div class="item"><div class="date"><b>${esc(fmtDay((v.created_at || "").slice(0, 10)).big)}</b><span>${esc(fmtDay((v.created_at || "").slice(0, 10)).small)}</span></div><div>
       <h3>${esc(v.title)}</h3><div class="meta"><span class="tag ${esc(v.format)}">${esc(v.format || "")}</span>${esc(status)}${esc(views)}</div>
@@ -632,7 +639,7 @@ function renderUploaded(videos) {
       <div class="actions">
         ${v.video_id ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://youtu.be/${esc(v.video_id)}">YouTube</a>` : ""}
         ${open ? `<button class="btn small" data-up="approve" data-i="${i}">Publish now</button><button class="btn small ghost" data-up="reject" data-i="${i}">Keep private</button><button class="btn small ghost" data-up="redo" data-i="${i}">Remake</button>` : ""}
-        ${v.issue ? `<button class="btn small ghost" data-up="feedback" data-i="${i}">Feedback</button>` : ""}
+        <button class="btn small ghost" data-up="feedback" data-i="${i}">Feedback</button>
       </div></div></div>`;
   }).join("");
   $$("#upList [data-up]").forEach((b) => (b.onclick = () => uploadedAction(b.dataset.up, videos[+b.dataset.i])));
@@ -645,12 +652,12 @@ function reviewHtml(r) {
   return `<div class="review"><b class="${word[0]}">${esc(word[1])}</b> · ${esc(facts)}${st.why ? `<br>${esc(st.why)}` : ""}${st.try_next ? `<br><b>Try next:</b> ${esc(st.try_next)}` : ""}</div>`;
 }
 async function uploadedAction(act, v) {
-  let body;
-  if (act === "approve") { if ((await ask("Publish now?", `"${v.title}" goes public on YouTube right away and is cross-posted.`, "")) === null) return; body = "/approve"; }
-  else if (act === "reject") { if ((await ask("Keep it private?", `"${v.title}" won't be published.`, "")) === null) return; body = "/reject"; }
-  else if (act === "redo") { const t = await ask("Remake this video", "This upload stays private and the remake goes first in the queue.", `<textarea id="dlgIn"></textarea>`); if (t === null) return; body = `/redo ${t}`; }
-  else { const t = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn"></textarea>`); if (!t) return; body = `/feedback ${t}`; }
-  try { await comment(v.issue, body); toast("Sent. It takes about a minute to show here."); setTimeout(refreshAll, 60000); }
+  let cmd, note = "";
+  if (act === "approve") { if ((await ask("Publish now?", `"${v.title}" goes public on YouTube right away and is cross-posted.`, "")) === null) return; cmd = "approve"; }
+  else if (act === "reject") { if ((await ask("Keep it private?", `"${v.title}" won't be published.`, "")) === null) return; cmd = "reject"; }
+  else if (act === "redo") { const t = await ask("Remake this video", "This upload stays private and the remake goes into the queue for you to watch first.", `<textarea id="dlgIn"></textarea>`); if (t === null) return; cmd = "redo"; note = t; }
+  else { const t = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn"></textarea>`); if (!t) return; try { await addFeedback(t, v.title); toast("Saved. Every new video follows it."); } catch (e) { toast(e.message, true); } return; }
+  try { await boardCmd(cmd, v.video_id, note); toast("Started. It takes about a minute to show here."); setTimeout(refreshAll, 60000); }
   catch (e) { toast(e.message, true); }
 }
 
@@ -725,7 +732,13 @@ function renderChannel({ channel, report }) {
     $("#tipHint").textContent = `From the weekly report for ${report.start} to ${report.end}: two or three changes to try in the coming week.`;
     $("#chTips").innerHTML = `${report.summary ? `<p style="margin-top:0">${esc(report.summary)}</p>` : ""}
       <ol class="tips">${report.changes.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
-      ${report.issue ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://github.com/${esc(store.repo)}/issues/${esc(report.issue)}">Full report</a>` : ""}`;
+      ${report.file ? `<button class="btn small ghost" id="fullReport">Full report</button>` : ""}`;
+    const fr = $("#fullReport");
+    if (fr) fr.onclick = async () => {
+      const f = await readFile(`data/reports/${report.file}`).catch(() => null);
+      if (!f) return toast("The full report isn't saved yet.", true);
+      await ask(`Weekly report ${report.start} to ${report.end}`, "", `<pre style="white-space:pre-wrap;max-height:60vh;overflow:auto;font:13px/1.5 inherit">${esc(f.text)}</pre>`, true);
+    };
   }
   renderGoal();
 }

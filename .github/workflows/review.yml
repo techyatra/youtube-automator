@@ -11,17 +11,31 @@ name: Video commands (/approve, /reject, /feedback, /redo, /date, /remove)
 on:
   issue_comment:
     types: [created]
+  # The board's buttons start it directly, so no issue comment (and no email) is needed.
+  workflow_dispatch:
+    inputs:
+      command:
+        type: choice
+        options: [approve, reject, date, remove, redo, feedback]
+      target:
+        description: 'Queue id or YouTube video id'
+        required: true
+      note:
+        required: false
+        default: ''
 
 jobs:
   act:
     # Everything except /redo is quick and needs no browser.
     if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.command != 'redo') || (
+      github.event_name == 'issue_comment' &&
       !github.event.issue.pull_request &&
       (contains(github.event.issue.labels.*.name, 'short-review') || contains(github.event.issue.labels.*.name, 'short-queue')) &&
       github.event.comment.author_association == 'OWNER' &&
       (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject') ||
        startsWith(github.event.comment.body, '/feedback') || startsWith(github.event.comment.body, '/date') ||
-       startsWith(github.event.comment.body, '/remove'))
+       startsWith(github.event.comment.body, '/remove')))
     concurrency:
       group: shorts-state
       cancel-in-progress: false
@@ -52,7 +66,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number }}
           COMMENT_BODY: ${{ github.event.comment.body }}
-        run: python main.py comment --issue "$ISSUE"
+          CMD: ${{ inputs.command }}
+          TARGET: ${{ inputs.target }}
+          NOTE: ${{ inputs.note }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            python main.py board --cmd "$CMD" --target "$TARGET" --note "$NOTE"
+          else
+            python main.py comment --issue "$ISSUE"
+          fi
       - name: Save state and feedback
         if: always()
         env:
@@ -63,7 +85,7 @@ jobs:
           git add data/state.json
           if [ -f data/feedback.json ]; then git add data/feedback.json; fi
           git diff --staged --quiet && exit 0
-          git commit -m "chore: video command on issue #$ISSUE"
+          git commit -m "chore: video command ${ISSUE:+on issue #$ISSUE}"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
           exit 1
 
@@ -71,12 +93,14 @@ jobs:
     # /redo draws a new video, so it needs ffmpeg and a browser. It has its own
     # lane so a long remake never holds up the daily upload.
     if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.command == 'redo') || (
+      github.event_name == 'issue_comment' &&
       !github.event.issue.pull_request &&
       (contains(github.event.issue.labels.*.name, 'short-review') || contains(github.event.issue.labels.*.name, 'short-queue')) &&
       github.event.comment.author_association == 'OWNER' &&
-      startsWith(github.event.comment.body, '/redo')
+      startsWith(github.event.comment.body, '/redo'))
     concurrency:
-      group: video-redo-${{ github.event.issue.number }}
+      group: video-redo-${{ github.event.issue.number || inputs.target }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -97,6 +121,7 @@ jobs:
           pip install -r requirements.txt
           playwright install --with-deps chromium
       - name: Say it started
+        if: github.event_name == 'issue_comment'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number }}
@@ -111,9 +136,17 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number }}
           COMMENT_BODY: ${{ github.event.comment.body }}
-        run: python main.py comment --issue "$ISSUE"
+          CMD: ${{ inputs.command }}
+          TARGET: ${{ inputs.target }}
+          NOTE: ${{ inputs.note }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            python main.py board --cmd "$CMD" --target "$TARGET" --note "$NOTE"
+          else
+            python main.py comment --issue "$ISSUE"
+          fi
       - name: Say it failed
-        if: failure()
+        if: failure() && github.event_name == 'issue_comment'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number }}
@@ -129,6 +162,6 @@ jobs:
           git add data/state.json
           if [ -f data/feedback.json ]; then git add data/feedback.json; fi
           git diff --staged --quiet && exit 0
-          git commit -m "chore: /redo on issue #$ISSUE"
+          git commit -m "chore: remake ${ISSUE:+on issue #$ISSUE}"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
           exit 1

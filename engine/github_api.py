@@ -39,7 +39,16 @@ def _check(resp: requests.Response, what: str) -> requests.Response:
     return resp
 
 
+# GitHub emails the owner about every issue and comment the pipeline writes.
+# With ISSUES_ON False (settings "github_issues": false, the default) the
+# pipeline writes none: the board shows everything instead, and messages that
+# would have been comments are printed to the run log.
+ISSUES_ON = False
+
+
 def ensure_label(name: str, color: str, description: str) -> None:
+    if not ISSUES_ON:
+        return
     resp = requests.get(_repo_url(f"/labels/{name}"), headers=_headers(), timeout=30)
     if resp.status_code == 404:
         _check(
@@ -53,7 +62,9 @@ def ensure_label(name: str, color: str, description: str) -> None:
         )
 
 
-def create_issue(*, title: str, body: str, labels: list[str]) -> int:
+def create_issue(*, title: str, body: str, labels: list[str]) -> int | None:
+    if not ISSUES_ON:
+        return None
     resp = _check(
         requests.post(
             _repo_url("/issues"),
@@ -66,7 +77,10 @@ def create_issue(*, title: str, body: str, labels: list[str]) -> int:
     return int(resp.json()["number"])
 
 
-def comment(issue: int, body: str) -> None:
+def comment(issue: int | None, body: str) -> None:
+    if not ISSUES_ON or not issue:
+        print(f"[note] {body}")
+        return
     _check(
         requests.post(
             _repo_url(f"/issues/{issue}/comments"), headers=_headers(), json={"body": body}, timeout=30
@@ -75,7 +89,9 @@ def comment(issue: int, body: str) -> None:
     )
 
 
-def close_issue(issue: int, reason: str = "completed") -> None:
+def close_issue(issue: int | None, reason: str = "completed") -> None:
+    if not ISSUES_ON or not issue:
+        return
     _check(
         requests.patch(
             _repo_url(f"/issues/{issue}"),
@@ -118,6 +134,8 @@ def download_artifact_file(*, artifact_name: str, file_name: str, dest_dir: Path
 
 def update_issue(issue: int, *, title: str | None = None, body: str | None = None,
                  labels: list[str] | None = None) -> None:
+    if not ISSUES_ON or not issue:
+        return
     data = {k: v for k, v in {"title": title and title[:250], "body": body, "labels": labels}.items() if v is not None}
     _check(requests.patch(_repo_url(f"/issues/{issue}"), headers=_headers(), json=data, timeout=30), "update issue")
 
