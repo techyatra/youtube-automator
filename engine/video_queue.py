@@ -70,7 +70,9 @@ def _body(meta: dict) -> str:
 
 
 def _meta(release: dict) -> dict | None:
-    if not release.get("draft") or not str(release.get("tag_name", "")).startswith(TAG_PREFIX):
+    # GitHub lists a draft whose tag doesn't exist yet as "untagged-...", so a
+    # queued video is any draft release carrying the conceptreel-queue block.
+    if not release.get("draft"):
         return None
     m = _META_RE.search(release.get("body") or "")
     if not m:
