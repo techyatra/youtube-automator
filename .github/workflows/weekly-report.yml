@@ -1,10 +1,9 @@
 name: Weekly channel report (read-only)
 
 on:
-  # OFF until the YouTube secrets in README "Setup" are added. 04:30 UTC on
-  # Sunday = 10:00 AM IST. Remove the # marks to switch on.
-  # schedule:
-  #   - cron: '30 4 * * 0'
+  # 04:30 UTC on Sunday = 10:00 AM IST.
+  schedule:
+    - cron: '30 4 * * 0'
   workflow_dispatch:
     inputs:
       sample:
@@ -58,7 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/reports data/channel.json 2>/dev/null || true
+          git add data/reports data/channel.json data/suggestions.json 2>/dev/null || true
           git diff --staged --quiet && exit 0
           git commit -m "chore: weekly channel report $(date -u +%Y-%m-%d)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done

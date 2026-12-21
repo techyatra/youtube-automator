@@ -96,7 +96,87 @@
   .bar { height: 6px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
   .bar i { display: block; height: 100%; background: var(--green); } .bar i.low { background: #f0a800; }
   .tips li { margin-bottom: 8px; }
+  .sub3 { font-size: 13px; color: var(--muted); margin: 18px 0 8px; font-weight: 600; }
+  .spark svg { width: 100%; height: 70px; display: block; }
+  .hbar { display: grid; grid-template-columns: 140px 1fr 48px; gap: 10px; align-items: center; margin: 7px 0; font-size: 14px; }
+  .hbar .tr { height: 10px; background: var(--panel2); border-radius: 99px; overflow: hidden; } .hbar .tr i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+  .hbar b { text-align: right; font-weight: 600; } @media (max-width: 480px) { .hbar { grid-template-columns: 100px 1fr 44px; } }
+  table.mini { width: 100%; border-collapse: collapse; font-size: 14px; } table.mini th, table.mini td { padding: 7px 6px; border-top: 1px solid var(--line); text-align: right; } table.mini th:first-child, table.mini td:first-child { text-align: left; } table.mini th { color: var(--muted); font-weight: 600; border-top: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips span { background: var(--panel2); border-radius: 99px; padding: 4px 10px; font-size: 13px; } .chips b { font-weight: 700; margin-left: 4px; color: var(--muted); }
+  .prog { height: 14px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin-top: 16px; } .prog i { display: block; height: 100%; background: linear-gradient(90deg, #ffc83d, #ff8a3d); border-radius: 99px; width: 0; }
+  .review { background: var(--panel2); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 14px; } .review b.up { color: var(--green); } .review b.down { color: var(--red); }
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.idea{background:#fff;border:1px solid #e1e6ef;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.idea h3{margin:0;font-size:16px;line-height:1.3}
+.idea .why{color:#4a5568;font-size:14px;margin:0}
+.idea .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.heat{letter-spacing:1px;color:#e8590c;font-size:13px}
+.area{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:#eef2ff;color:#3b4cca}
+.chips.filt span{cursor:pointer}.chips.filt span.on{background:#3b4cca;color:#fff}
+.pick{display:grid;gap:10px;margin-top:6px}.pick label{display:flex;gap:10px;align-items:flex-start;border:1px solid #e1e6ef;border-radius:10px;padding:10px;cursor:pointer}
+.pick label.off{opacity:.55;cursor:not-allowed}.pick small{display:block;color:#667085}
+.sugg{background:#fff;border:1px solid #e1e6ef;border-left:4px solid #3b4cca;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.sugg h3{margin:0;font-size:16px;line-height:1.3}.sugg .why{color:#4a5568;font-size:14px;margin:0}
+.sugg .eff{margin:0;font-size:13px;color:#15935d}.sugg .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
+  /* ---------- design options (?theme=studio|vivid|command) ---------- */
+  /* Studio: bold coloured header band, white cards, big numbers, coral accent */
+  body.t-studio { --bg: #f3f4f8; --yellow: #ff4d4d; --accent: #ff4d4d; }
+  body.t-studio header { background: linear-gradient(120deg, #1f2a6b, #5b2bbf 55%, #ff4d6d); color: #fff; border: 0; }
+  body.t-studio header .sub { color: rgba(255,255,255,.8); }
+  body.t-studio header .pill { background: rgba(255,255,255,.16); color: #fff; border-color: rgba(255,255,255,.3); }
+  body.t-studio nav { background: #fff; padding-top: 8px; }
+  body.t-studio nav button.on { color: #ff4d4d; border-bottom-color: #ff4d4d; }
+  body.t-studio .btn { background: #ff4d4d; color: #fff; }
+  body.t-studio .btn.ghost { background: #fff; color: #1f2a6b; }
+  body.t-studio .card { border: 0; box-shadow: 0 6px 24px rgba(31,42,107,.08); border-radius: 18px; }
+  body.t-studio .kpis div { background: #fff; border: 1px solid #eceef5; border-top: 4px solid #5b2bbf; }
+  body.t-studio .kpis div:nth-child(2n) { border-top-color: #ff4d6d; } body.t-studio .kpis div:nth-child(3n) { border-top-color: #12b886; }
+  body.t-studio .kpis b { font-size: 30px; color: #1f2a6b; } body.t-studio .kpis div.hl { background: #fff0f2; }
+  body.t-studio .seg button.on { background: #fff0f2; border-color: #ff4d4d; color: #c92a2a; }
+  body.t-studio .hbar i, body.t-studio .prog i { background: linear-gradient(90deg, #5b2bbf, #ff4d6d) !important; }
+
+  /* Vivid: each number on its own colour tile, rounded and playful */
+  body.t-vivid { --bg: #fbf7ff; --yellow: #7c3aed; --accent: #7c3aed; }
+  body.t-vivid header, body.t-vivid nav { background: #fbf7ff; border: 0; }
+  body.t-vivid nav { gap: 8px; padding-bottom: 8px; }
+  body.t-vivid nav button { border: 0; border-radius: 99px; padding: 8px 16px; }
+  body.t-vivid nav button.on { background: #7c3aed; color: #fff; }
+  body.t-vivid nav button.on .count { background: rgba(255,255,255,.25); }
+  body.t-vivid .btn { background: #7c3aed; color: #fff; border-radius: 99px; }
+  body.t-vivid .btn.ghost { background: #fff; color: #5b21b6; border-color: #e4d7fb; }
+  body.t-vivid .card { border: 0; border-radius: 24px; box-shadow: 0 8px 30px rgba(124,58,237,.08); }
+  body.t-vivid .kpis div { color: #fff; border-radius: 18px; padding: 16px; background: linear-gradient(135deg, #7c3aed, #a855f7); }
+  body.t-vivid .kpis div:nth-child(6n+2) { background: linear-gradient(135deg, #2563eb, #38bdf8); }
+  body.t-vivid .kpis div:nth-child(6n+3) { background: linear-gradient(135deg, #059669, #34d399); }
+  body.t-vivid .kpis div:nth-child(6n+4) { background: linear-gradient(135deg, #ea580c, #fbbf24); }
+  body.t-vivid .kpis div:nth-child(6n+5) { background: linear-gradient(135deg, #db2777, #f472b6); }
+  body.t-vivid .kpis div:nth-child(6n) { background: linear-gradient(135deg, #0f766e, #2dd4bf); }
+  body.t-vivid .kpis b { font-size: 32px; } body.t-vivid .kpis span, body.t-vivid .kpis small { color: rgba(255,255,255,.9); }
+  body.t-vivid .seg button.on { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+  body.t-vivid .hbar i, body.t-vivid .prog i { background: linear-gradient(90deg, #7c3aed, #ec4899) !important; }
+
+  /* Command: menu down the left side, one huge headline number, calm green accent */
+  body.t-command { --bg: #f6f8f7; --yellow: #10b981; --accent: #0f9d6e; }
+  @media (min-width: 900px) {
+    body.t-command { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: start; }
+    body.t-command > * { grid-column: 1 / -1; }
+    body.t-command > nav { grid-column: 1; position: sticky; top: 80px; flex-direction: column; padding: 16px 10px; border: 0; background: transparent; }
+    body.t-command > main { grid-column: 2; max-width: 1080px; margin: 0; }
+    body.t-command nav button { text-align: left; border: 0; border-radius: 10px; }
+    body.t-command nav button.on { background: #e7f8f1; color: #0f7a56; }
+  }
+  body.t-command .btn { background: #10b981; color: #fff; }
+  body.t-command .btn.ghost { background: #fff; color: #0f7a56; border-color: #cdeee0; }
+  body.t-command .card { border-radius: 12px; }
+  body.t-command #chTotals { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  body.t-command #chTotals div:first-child { background: #0f9d6e; color: #fff; }
+  body.t-command #chTotals div:first-child b { font-size: 48px; } body.t-command #chTotals div:first-child span { color: #d1fae5; }
+  body.t-command .kpis b { font-size: 26px; }
+  body.t-command .kpis div.hl:not(:first-child) { background: #e7f8f1; }
+  body.t-command .seg button.on { background: #e7f8f1; border-color: #10b981; color: #0f7a56; }
+  body.t-command .hbar i, body.t-command .prog i { background: #10b981 !important; }
 </style>
+
 </head>
 <body>
 <div id="demoBar" class="demo" hidden>Demo mode: sample data, nothing is sent to GitHub</div>
@@ -107,6 +187,9 @@
 </header>
 <nav>
   <button data-tab="channel" class="on">Channel</button>
+  <button data-tab="goal">Goal</button>
+  <button data-tab="ideas">Ideas</button>
+  <button data-tab="suggestions">Suggestions<span class="count" id="sCount" hidden>0</span></button>
   <button data-tab="create">New videos</button>
   <button data-tab="queue">Queue<span class="count" id="qCount">0</span></button>
   <button data-tab="activity">In progress<span class="count" id="aCount">0</span></button>
@@ -122,20 +205,87 @@
         <div class="grow"><h2 id="chTitle">Your channel</h2><div class="meta" id="chMeta">Connect your key in Settings to see your channel.</div></div>
         <div class="actions" style="margin:0"><a class="btn small ghost" id="chLink" target="_blank" rel="noopener" hidden>Open on YouTube</a><button class="btn small" id="chRefresh">Refresh numbers</button></div>
       </div>
+      <div class="kpis" id="chTotals"></div>
+    </div>
+    <div class="card">
+      <div class="chHead" style="margin-bottom:4px">
+        <div class="grow"><h2>How the channel is doing</h2><p class="hint" id="perHint" style="margin:0">YouTube's numbers run about 3 days behind.</p></div>
+        <div class="seg" id="perSeg"><button data-p="7">7 days</button><button data-p="28" class="on">28 days</button><button data-p="90">90 days</button></div>
+      </div>
       <div class="kpis" id="chKpis"></div>
-      <p class="meta" id="chNote" style="margin:10px 0 0"></p>
+      <h3 class="sub3">New subscribers each day (last 90 days)</h3>
+      <div id="chSpark" class="spark"></div>
+      <p class="meta" id="chNote" style="margin:8px 0 0"></p>
     </div>
     <div class="grid2">
       <div class="card">
-        <h2>Latest videos</h2>
-        <p class="hint">Your 12 newest uploads. The bar is the average share of each video people watched; under 60% means many swiped away early.</p>
-        <div class="vgrid" id="chVideos"><div class="empty">Nothing loaded yet.</div></div>
+        <h2>Shorts or long videos</h2>
+        <p class="hint">Last 28 days. Which kind brings views and subscribers.</p>
+        <div id="chTypes"><div class="empty">No numbers yet.</div></div>
+        <h2 style="margin-top:18px">How people find you</h2>
+        <p class="hint">Last 28 days, share of views.</p>
+        <div id="chTraffic"><div class="empty">No numbers yet.</div></div>
       </div>
       <div class="card">
-        <h2>Try next week</h2>
-        <p class="hint" id="tipHint">From the latest weekly report.</p>
-        <div id="chTips"><div class="empty">No weekly report yet.</div></div>
+        <h2>What people search to find you</h2>
+        <p class="hint">Top YouTube searches that led to your videos, last 28 days.</p>
+        <div id="chSearch"><div class="empty">No numbers yet.</div></div>
+        <h2 style="margin-top:18px">Who watches</h2>
+        <p class="hint">Age and gender over 90 days; countries over 28.</p>
+        <div id="chAudience"><div class="empty">No numbers yet.</div></div>
       </div>
+    </div>
+    <div class="card">
+      <h2>Suggestions from the weekly report</h2>
+      <p class="hint" id="tipHint">Each week the report reads your numbers and suggests two or three changes to try in the coming week. They show here once the weekly report has run.</p>
+      <div id="chTips"><div class="empty">No weekly report yet.</div></div>
+    </div>
+  </section>
+
+  <section id="goal">
+    <div class="card">
+      <div class="chHead">
+        <div class="grow"><h2 id="goalTitle">Subscriber goal</h2><div class="meta" id="goalMeta">Set a goal below.</div></div>
+        <button class="btn small ghost" id="goalEdit">Change goal</button>
+      </div>
+      <div class="prog"><i id="goalBar"></i></div>
+      <div class="kpis" id="goalKpis"></div>
+      <p id="goalVerdict" style="margin:14px 0 0"></p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>The plan</h2>
+        <p class="hint">What moves subscribers on this channel, from the analysis of your numbers.</p>
+        <ol class="tips" id="goalPlan"></ol>
+      </div>
+      <div class="card">
+        <h2>Pace</h2>
+        <p class="hint">Net new subscribers per day.</p>
+        <div id="goalPace"><div class="empty">No numbers yet.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ideas">
+    <div class="card">
+      <div class="chHead">
+        <div class="grow"><h2>Video ideas</h2><div class="meta" id="ideaMeta">Trending in technology this week, picked for your channel.</div></div>
+        <button class="btn small ghost" id="ideaRefresh">Refresh ideas</button>
+      </div>
+      <div class="chips filt" id="ideaAreas"></div>
+    </div>
+    <div class="ideas" id="ideaList"><div class="empty">No ideas yet. Press Refresh ideas.</div></div>
+  </section>
+
+  <section id="suggestions">
+    <div class="card">
+      <h2>Suggestions waiting for you</h2>
+      <p class="hint">From the weekly report and the check after each upload. Nothing changes until you press Approve.</p>
+    </div>
+    <div class="ideas" id="suggList"><div class="empty">Loading.</div></div>
+    <div class="card" style="margin-top:14px">
+      <h2>Decided</h2>
+      <ul class="tips" id="suggDone"></ul>
     </div>
   </section>
 
@@ -242,6 +392,8 @@
         <input id="token" type="password" placeholder="github_pat_…" autocomplete="off">
         <div class="actions"><button class="btn" id="saveKey">Save and connect</button><button class="btn ghost" id="forgetKey">Forget key</button></div>
         <p id="connMsg" class="meta"></p>
+        <label for="themePick">Design</label>
+        <select id="themePick"><option value="command">Side menu</option><option value="studio">Studio</option><option value="vivid">Vivid</option></select>
       </div>
       <div class="card">
         <h2>Making the key (once)</h2>
@@ -272,6 +424,8 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const DEMO = new URLSearchParams(location.search).has("demo");
+const THEME = new URLSearchParams(location.search).get("theme") || localStorage.getItem("cr_theme") || "command";
+if (THEME) document.body.classList.add("t-" + THEME);
 const API = "https://api.github.com";
 const META_RE = /<!-- conceptreel-queue\s*(\{[\s\S]*?\})\s*-->/;
 
@@ -320,7 +474,15 @@ async function gh(path, opts = {}) {
   const type = res.headers.get("content-type") || "";
   return type.includes("json") ? res.json() : res.text();
 }
-const comment = (issue, body) => gh(`/repos/{repo}/issues/${issue}/comments`, { method: "POST", body: { body } });
+// Buttons start the "Video command" run directly, so nothing is posted on GitHub issues and no email goes out.
+const boardCmd = (command, target, note = "") => gh(`/repos/{repo}/actions/workflows/review.yml/dispatches`, { method: "POST", body: { ref: "main", inputs: { command, target: String(target), note } } });
+async function addFeedback(text, title) {
+  const f = await readFile("data/feedback.json");
+  const notes = f ? JSON.parse(f.text).notes || [] : [];
+  notes.push({ text: text.slice(0, 500), issue: null, video: title || null, at: new Date().toISOString().replace(/\.\d+Z$/, "Z") });
+  await putFile("data/feedback.json", JSON.stringify({ notes }, null, 2) + "\n", "add feedback from the board");
+  renderNotes(notes);
+}
 function b64encode(text) { const bytes = new TextEncoder().encode(text); let s = ""; bytes.forEach((b) => (s += String.fromCharCode(b))); return btoa(s); }
 function b64decode(b64) { const bin = atob(b64.replace(/\n/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); }
 async function readFile(path) {
@@ -345,7 +507,7 @@ function ago(iso) {
 }
 
 // ---------------------------------------------------------------- queue
-function orderKey(m) { return m.date ? `0${m.date}${m.created_at || ""}` : `1${m.created_at || ""}`; }
+function orderKey(m) { const f = m.priority ? 0 : 1; return m.date ? `0${m.date}${f}${m.created_at || ""}` : `1${f}${m.created_at || ""}`; }
 async function loadQueue() {
   const releases = await gh(`/repos/{repo}/releases?per_page=100`);
   const items = [];
@@ -360,6 +522,13 @@ function addDays(iso, n) { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(
 // The day of the next daily run: today if it's before 6:00 AM in India, else tomorrow.
 function firstRunDay() { const h = new Date(Date.now() + 5.5 * 3600e3).getUTCHours(); return h < 6 ? todayIST() : addDays(todayIST(), 1); }
 // Plays the daily run forward, one video a day, to show the real posting order.
+const MIN_WAIT_H = 12;
+function waitLine(m) {
+  const made = Date.parse(m.updated_at || m.created_at || "");
+  if (!made) return "";
+  const left = MIN_WAIT_H - (Date.now() - made) / 36e5;
+  return left > 0 ? `On the board ${Math.max(0, Math.floor((Date.now() - made) / 36e5))} h. It can go up in about ${Math.ceil(left)} h, so there is time to watch it.` : "It has waited long enough and can go up on its date.";
+}
 function postingPlan(items) {
   const rest = items.slice(), out = []; let day = firstRunDay();
   for (let guard = 0; rest.length && guard < 800; guard++, day = addDays(day, 1)) {
@@ -388,8 +557,10 @@ function renderQueue(raw) {
         <h3>${esc(m.title)}</h3>
         <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag ${esc(m.length)}">${esc(m.length || "short")}</span><span class="tag">${esc(m.language || "english")}</span>${esc(m.topic || "")}</div>
         ${m.redo_note ? `<div class="meta">Remade with: ${esc(m.redo_note)}</div>` : ""}
+        <div class="meta">${m.priority ? "<b>Priority:</b> skips the wait and goes up at the next daily run." : esc(waitLine(m))}</div>
         <div class="actions">
           <button class="btn small ghost" data-act="watch" data-i="${i}">Watch</button>
+          ${m.priority ? "" : `<button class="btn small" data-act="priority" data-i="${i}">Post next</button>`}
           <button class="btn small ghost" data-act="date" data-i="${i}">Change date</button>
           <button class="btn small ghost" data-act="redo" data-i="${i}">Remake</button>
           <button class="btn small ghost" data-act="feedback" data-i="${i}">Feedback</button>
@@ -401,23 +572,25 @@ function renderQueue(raw) {
 }
 async function queueAction(act, m) {
   if (act === "watch") return watch(m);
-  if (!m.issue) return toast("This video has no issue to send commands to.", true);
-  let body = null;
+  let cmd = null, note = "";
   if (act === "date") {
     const v = await ask("Change the posting date", "Pick a day, or clear it to post on the next free day.", `<input type="date" id="dlgIn" min="${todayIST()}" value="${esc(m.date || "")}">`);
-    if (v === null) return; body = `/date ${v || "none"}`;
+    if (v === null) return; cmd = "date"; note = v || "none";
   } else if (act === "redo") {
     const v = await ask("Remake this video", "Say what to change. The date stays the same.", `<textarea id="dlgIn" placeholder="e.g. slower, bigger code, add a real example"></textarea>`);
-    if (v === null) return; body = `/redo ${v}`;
+    if (v === null) return; cmd = "redo"; note = v;
   } else if (act === "feedback") {
     const v = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn" placeholder="What did you like or not like?"></textarea>`);
-    if (!v) return; body = `/feedback ${v}`;
+    if (!v) return; try { await addFeedback(v, m.title); toast("Saved. Every new video follows it."); } catch (e) { toast(e.message, true); } return;
+  } else if (act === "priority") {
+    const v = await ask("Post this next?", `"${m.title}" skips the wait and goes up at the next daily run, ahead of the others.`, "");
+    if (v === null) return; cmd = "priority";
   } else if (act === "remove") {
     const v = await ask("Remove from the queue?", `"${m.title}" won't be uploaded. This can't be undone.`, "");
-    if (v === null) return; body = "/remove";
+    if (v === null) return; cmd = "remove";
   }
   try {
-    await comment(m.issue, body);
+    await boardCmd(cmd, m.id, note);
     toast(act === "redo" ? "Remaking it now. It shows in In progress and takes 15 to 40 minutes." : "Sent. The queue updates in about a minute.");
     setTimeout(refreshAll, 60000);
   } catch (e) { toast(e.message, true); }
@@ -442,7 +615,7 @@ async function watch(m) {
 }
 
 // ---------------------------------------------------------------- runs
-const RUN_NAMES = { "make-videos.yml": "Make videos", "daily-short.yml": "Daily upload", "review.yml": "Video command", "sweep.yml": "Stats and cross-posting", "preview-render.yml": "Test render", "weekly-report.yml": "Weekly channel report", "channel-stats.yml": "Channel numbers" };
+const RUN_NAMES = { "make-videos.yml": "Make videos", "daily-short.yml": "Daily upload", "review.yml": "Video command", "sweep.yml": "Stats and cross-posting", "preview-render.yml": "Test render", "weekly-report.yml": "Weekly channel report", "channel-stats.yml": "Channel numbers", "ideas.yml": "Video ideas" };
 async function loadRuns() {
   const r = await gh(`/repos/{repo}/actions/runs?per_page=20`);
   return r.workflow_runs || [];
@@ -472,88 +645,178 @@ function renderUploaded(videos) {
   if (!videos.length) { $("#upList").innerHTML = `<div class="empty">Nothing uploaded yet. Uploads start once YouTube is connected and the daily run is on.</div>`; return; }
   $("#upList").innerHTML = videos.slice(0, 30).map((v, i) => {
     const status = v.rejected ? "Kept private" : v.privacy_status === "public" ? "Public" : v.publish_mode === "held" ? "Held for your check" : v.publish_at ? "Goes public " + new Date(v.publish_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "Private";
-    const open = v.issue && !v.rejected && v.privacy_status !== "public";
+    const open = v.video_id && !v.dry_run && !v.rejected && v.privacy_status !== "public";
     const views = v.stats ? ` · ${v.stats.views} views, ${v.stats.likes} likes` : "";
     return `<div class="item"><div class="date"><b>${esc(fmtDay((v.created_at || "").slice(0, 10)).big)}</b><span>${esc(fmtDay((v.created_at || "").slice(0, 10)).small)}</span></div><div>
       <h3>${esc(v.title)}</h3><div class="meta"><span class="tag ${esc(v.format)}">${esc(v.format || "")}</span>${esc(status)}${esc(views)}</div>
+      ${reviewHtml(v.review)}
       <div class="actions">
         ${v.video_id ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://youtu.be/${esc(v.video_id)}">YouTube</a>` : ""}
         ${open ? `<button class="btn small" data-up="approve" data-i="${i}">Publish now</button><button class="btn small ghost" data-up="reject" data-i="${i}">Keep private</button><button class="btn small ghost" data-up="redo" data-i="${i}">Remake</button>` : ""}
-        ${v.issue ? `<button class="btn small ghost" data-up="feedback" data-i="${i}">Feedback</button>` : ""}
+        <button class="btn small ghost" data-up="feedback" data-i="${i}">Feedback</button>
       </div></div></div>`;
   }).join("");
   $$("#upList [data-up]").forEach((b) => (b.onclick = () => uploadedAction(b.dataset.up, videos[+b.dataset.i])));
 }
+function reviewHtml(r) {
+  if (!r) return "";
+  const st = r.day3 || r.day1; if (!st) return "";
+  const word = { higher: ["up", "More reach than usual"], lower: ["down", "Less reach than usual"], usual: ["", "About usual reach"], first: ["", "First Short checked"] }[st.verdict] || ["", ""];
+  const facts = r.day3 ? `${num(st.views)} views in 3 days · ${st.avg_pct}% watched · ${st.subs} new subscribers` : `${num(st.views)} views in the first day · ${st.likes} likes`;
+  return `<div class="review"><b class="${word[0]}">${esc(word[1])}</b> · ${esc(facts)}${st.why ? `<br>${esc(st.why)}` : ""}${st.try_next ? `<br><b>Try next:</b> ${esc(st.try_next)}` : ""}</div>`;
+}
 async function uploadedAction(act, v) {
-  let body;
-  if (act === "approve") { if ((await ask("Publish now?", `"${v.title}" goes public on YouTube right away and is cross-posted.`, "")) === null) return; body = "/approve"; }
-  else if (act === "reject") { if ((await ask("Keep it private?", `"${v.title}" won't be published.`, "")) === null) return; body = "/reject"; }
-  else if (act === "redo") { const t = await ask("Remake this video", "This upload stays private and the remake goes first in the queue.", `<textarea id="dlgIn"></textarea>`); if (t === null) return; body = `/redo ${t}`; }
-  else { const t = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn"></textarea>`); if (!t) return; body = `/feedback ${t}`; }
-  try { await comment(v.issue, body); toast("Sent. It takes about a minute to show here."); setTimeout(refreshAll, 60000); }
+  let cmd, note = "";
+  if (act === "approve") { if ((await ask("Publish now?", `"${v.title}" goes public on YouTube right away and is cross-posted.`, "")) === null) return; cmd = "approve"; }
+  else if (act === "reject") { if ((await ask("Keep it private?", `"${v.title}" won't be published.`, "")) === null) return; cmd = "reject"; }
+  else if (act === "redo") { const t = await ask("Remake this video", "This upload stays private and the remake goes into the queue for you to watch first.", `<textarea id="dlgIn"></textarea>`); if (t === null) return; cmd = "redo"; note = t; }
+  else { const t = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn"></textarea>`); if (!t) return; try { await addFeedback(t, v.title); toast("Saved. Every new video follows it."); } catch (e) { toast(e.message, true); } return; }
+  try { await boardCmd(cmd, v.video_id, note); toast("Started. It takes about a minute to show here."); setTimeout(refreshAll, 60000); }
   catch (e) { toast(e.message, true); }
 }
 
 // ---------------------------------------------------------------- channel
 const num = (n) => n == null ? "–" : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e4 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : Number(n).toLocaleString("en-IN");
-function dur(iso) {
-  const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || ""); if (!m) return "";
-  const h = +m[1] || 0, mi = +m[2] || 0, se = +m[3] || 0;
-  return (h ? h + ":" + String(mi).padStart(2, "0") : mi) + ":" + String(se).padStart(2, "0");
-}
+const secs = (s) => s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`;
+const COUNTRY = { IN: "India", US: "United States", PK: "Pakistan", BD: "Bangladesh", NP: "Nepal", GB: "United Kingdom", AE: "UAE", CA: "Canada", LK: "Sri Lanka", SA: "Saudi Arabia" };
+let CH = null, PERIOD = "28";
 async function loadChannel() {
   const [c, r] = await Promise.all([readFile("data/channel.json"), readFile("data/reports/latest.json")]);
   return { channel: c ? JSON.parse(c.text) : null, report: r ? JSON.parse(r.text) : null };
 }
+const hbars = (rows, label, val, fmt = (v) => v + "%") => {
+  const max = Math.max(1, ...rows.map(val));
+  return rows.map((r) => `<div class="hbar"><span>${esc(label(r))}</span><span class="tr"><i style="width:${(val(r) / max) * 100}%"></i></span><b>${esc(fmt(val(r)))}</b></div>`).join("");
+};
+function spark(days) {
+  if (!days || !days.length) return `<div class="empty">No numbers yet.</div>`;
+  const w = 600, h = 70, max = Math.max(1, ...days.map((d) => Math.abs(d.net))), bw = w / days.length;
+  const bars = days.map((d, i) => {
+    const bh = Math.max(1, (Math.abs(d.net) / max) * (h / 2 - 4));
+    const y = d.net >= 0 ? h / 2 - bh : h / 2;
+    return `<rect x="${(i * bw).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${bh.toFixed(1)}" fill="${d.net >= 0 ? "#15935d" : "#d64545"}"><title>${esc(d.day)}: ${d.net >= 0 ? "+" : ""}${d.net}</title></rect>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}" stroke="#e1e6ef"/>${bars}</svg>`;
+}
+function renderPeriod() {
+  const per = CH && CH.periods && CH.periods[PERIOD];
+  $$("#perSeg button").forEach((b) => b.classList.toggle("on", b.dataset.p === PERIOD));
+  if (!per) { $("#chKpis").innerHTML = `<div style="grid-column:1/-1" class="empty">No numbers yet. Press Refresh numbers.</div>`; return; }
+  $("#perHint").textContent = `${per.start} to ${per.end}. YouTube's numbers run about 3 days behind.`;
+  const net = per.subs_gained - per.subs_lost;
+  const k = [
+    [num(per.views), "Views"], [num(per.watch_hours), "Watch hours"],
+    [(net >= 0 ? "+" : "") + net, "New subscribers", `${per.subs_gained} gained, ${per.subs_lost} lost`, "hl"],
+    [per.avg_pct + "%", "Average watched", "share of each video"], [secs(per.avg_view_seconds), "Average view", "time per view"],
+    [num(per.likes), "Likes", `${num(per.shares)} shares, ${num(per.comments)} comments`],
+  ];
+  $("#chKpis").innerHTML = k.map(([b, s, sm, cls]) => `<div class="${cls || ""}"><b>${esc(b)}</b><span>${esc(s)}</span>${sm ? `<small>${esc(sm)}</small>` : ""}</div>`).join("");
+}
+$$("#perSeg button").forEach((b) => (b.onclick = () => { PERIOD = b.dataset.p; renderPeriod(); }));
 function renderChannel({ channel, report }) {
+  CH = channel;
   if (!channel) {
     $("#chTitle").textContent = "Your channel";
     $("#chMeta").textContent = "No channel numbers saved yet. Press Refresh numbers to read them from YouTube.";
-    $("#chKpis").innerHTML = ""; $("#chVideos").innerHTML = `<div class="empty">Nothing loaded yet.</div>`;
-  } else {
-    const c = channel.channel, d = channel.last_28_days;
-    $("#chTitle").textContent = c.title || "Your channel";
-    $("#chMeta").textContent = `${c.handle ? c.handle + " · " : ""}numbers from ${ago(channel.updated_at)}`;
-    if (c.thumbnail) { $("#chImg").src = c.thumbnail; $("#chImg").hidden = false; $("#logo").innerHTML = `<img src="${esc(c.thumbnail)}" alt="">`; }
-    $("#appTitle").textContent = (c.title || "Tech Yatra") + " · ConceptReel";
-    const link = $("#chLink"); link.href = c.handle ? `https://www.youtube.com/${encodeURIComponent(c.handle)}` : `https://www.youtube.com/channel/${encodeURIComponent(c.id)}`; link.hidden = false;
-    const k = [
-      [num(c.subscribers), "Subscribers", "", "hl"], [num(c.views), "Total views", ""], [num(c.videos), "Videos", ""],
-      [d ? num(d.views) : "–", "Views", "last 28 days"], [d ? num(d.watch_hours) : "–", "Watch hours", "last 28 days"],
-      [d ? (d.subscribers >= 0 ? "+" : "") + d.subscribers : "–", "New subscribers", "last 28 days"],
-    ];
-    $("#chKpis").innerHTML = k.map(([b, s, sm, cls]) => `<div class="${cls || ""}"><b>${esc(b)}</b><span>${esc(s)}</span>${sm ? `<small>${esc(sm)}</small>` : ""}</div>`).join("");
-    $("#chNote").textContent = channel.analytics_note || (d ? `YouTube's numbers run about 3 days behind; the 28 days end ${d.end}.` : "");
-    const vids = channel.recent || [];
-    $("#chVideos").innerHTML = vids.length ? vids.map((v) => {
-      const pct = v.avg_pct;
-      return `<a class="vcard" href="https://youtu.be/${esc(v.id)}" target="_blank" rel="noopener">
-        <div class="th" style="background-image:url('${esc(v.thumbnail || "")}')">${v.duration ? `<em>${esc(dur(v.duration))}</em>` : ""}</div>
-        <div class="bd"><h3>${esc(v.title)}</h3>
-          <div class="meta">${esc(num(v.views))} views · ${esc(num(v.likes))} likes${v.privacy && v.privacy !== "public" ? " · " + esc(v.privacy) : ""}</div>
-          <div class="meta">${esc(v.published_at ? ago(v.published_at) : "")}${pct != null ? ` · ${pct.toFixed(0)}% watched` : ""}</div>
-          ${pct != null ? `<div class="bar"><i class="${pct < 60 ? "low" : ""}" style="width:${Math.min(100, pct)}%"></i></div>` : ""}
-        </div></a>`;
-    }).join("") : `<div class="empty">No uploads yet.</div>`;
+    $("#chTotals").innerHTML = ""; renderPeriod(); renderGoal(); return;
   }
+  const c = channel.channel;
+  $("#chTitle").textContent = c.title || "Your channel";
+  $("#chMeta").textContent = `${c.handle ? c.handle + " · " : ""}numbers from ${ago(channel.updated_at)}`;
+  if (c.thumbnail) { $("#chImg").src = c.thumbnail; $("#chImg").hidden = false; $("#logo").innerHTML = `<img src="${esc(c.thumbnail)}" alt="">`; }
+  $("#appTitle").textContent = (c.title || "Tech Yatra") + " · ConceptReel";
+  const link = $("#chLink"); link.href = c.handle ? `https://www.youtube.com/${encodeURIComponent(c.handle)}` : `https://www.youtube.com/channel/${encodeURIComponent(c.id)}`; link.hidden = false;
+  const p90 = (channel.periods || {})["90"];
+  const pace = p90 ? (p90.subs_gained - p90.subs_lost) / 90 : null;
+  $("#chTotals").innerHTML = [
+    [num(c.subscribers), "Subscribers", "", "hl"], [num(c.views), "Total views", "all time"], [num(c.videos), "Videos", "all time"],
+    [pace == null ? "–" : (pace >= 0 ? "+" : "") + pace.toFixed(1), "Subscribers a day", "average, last 90 days"],
+  ].map(([b, s, sm, cls]) => `<div class="${cls || ""}"><b>${esc(b)}</b><span>${esc(s)}</span>${sm ? `<small>${esc(sm)}</small>` : ""}</div>`).join("");
+  renderPeriod();
+  $("#chSpark").innerHTML = spark(channel.subs_daily_90);
+  $("#chNote").textContent = channel.analytics_note || "";
+  const types = channel.by_type_28 || [];
+  $("#chTypes").innerHTML = types.length ? `<table class="mini"><tr><th></th><th>Views</th><th>Subscribers</th><th>Watched</th></tr>${types.map((t) => `<tr><td>${esc(t.type)}</td><td>${esc(num(t.views))}</td><td>${esc(t.subs)}</td><td>${esc(t.avg_pct)}%</td></tr>`).join("")}</table>` : `<div class="empty">No numbers yet.</div>`;
+  $("#chTraffic").innerHTML = (channel.traffic_28 || []).length ? hbars(channel.traffic_28, (t) => t.source, (t) => t.share) : `<div class="empty">No numbers yet.</div>`;
+  $("#chSearch").innerHTML = (channel.search_28 || []).length ? `<div class="chips">${channel.search_28.map((t) => `<span>${esc(t.term)}<b>${esc(t.views)}</b></span>`).join("")}</div>` : `<div class="empty">No search numbers yet.</div>`;
+  const aud = channel.audience_90 || [], ctry = channel.countries_28 || [];
+  $("#chAudience").innerHTML = (aud.length ? hbars(aud, (a) => a.group, (a) => a.share) : "") +
+    (ctry.length ? `<p class="meta" style="margin:10px 0 0">Countries: ${ctry.map((x) => `${esc(COUNTRY[x.country] || x.country)} ${esc(num(x.views))}`).join(", ")}</p>` : "") || `<div class="empty">No numbers yet.</div>`;
   if (report && (report.changes || []).length) {
-    $("#tipHint").textContent = `Week ${report.start} to ${report.end}.`;
+    $("#tipHint").textContent = `From the weekly report for ${report.start} to ${report.end}: two or three changes to try in the coming week.`;
     $("#chTips").innerHTML = `${report.summary ? `<p style="margin-top:0">${esc(report.summary)}</p>` : ""}
-      <ol class="tips">${report.changes.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>
-      ${(report.traffic || []).length ? `<p class="meta">Found you through: ${report.traffic.map((t) => esc(t.source) + " " + esc(t.share) + "%").join(", ")}</p>` : ""}
-      ${report.issue ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://github.com/${esc(store.repo)}/issues/${esc(report.issue)}">Full report</a>` : ""}`;
+      <ol class="tips">${report.changes.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+      ${report.file ? `<button class="btn small ghost" id="fullReport">Full report</button>` : ""}`;
+    const fr = $("#fullReport");
+    if (fr) fr.onclick = async () => {
+      const f = await readFile(`data/reports/${report.file}`).catch(() => null);
+      if (!f) return toast("The full report isn't saved yet.", true);
+      await ask(`Weekly report ${report.start} to ${report.end}`, "", `<pre style="white-space:pre-wrap;max-height:60vh;overflow:auto;font:13px/1.5 inherit">${esc(f.text)}</pre>`, true);
+    };
   }
+  renderGoal();
 }
 $("#chRefresh").onclick = async () => {
   try {
     await gh(`/repos/{repo}/actions/workflows/channel-stats.yml/dispatches`, { method: "POST", body: { ref: "main" } });
-    toast("Reading your channel now. The numbers update here in about a minute.");
-    setTimeout(() => loadChannel().then(renderChannel).catch(() => {}), 75000);
+    toast("Reading your channel now. The numbers update here in about two minutes.");
+    setTimeout(() => loadChannel().then(renderChannel).catch(() => {}), 120000);
     setTimeout(refreshRuns, 5000);
   } catch (e) { toast(e.message, true); }
 };
 
+// ---------------------------------------------------------------- goal
+let GOAL = null, goalFile = null;
+async function loadGoal() { goalFile = await readFile("data/goal.json"); GOAL = goalFile ? JSON.parse(goalFile.text) : null; renderGoal(); }
+function renderGoal() {
+  if (!GOAL) { $("#goalMeta").textContent = "No goal set yet. Press Change goal."; return; }
+  const subs = CH && CH.channel ? CH.channel.subscribers : null;
+  const by = new Date(GOAL.by + "T00:00:00+05:30");
+  const daysLeft = Math.max(0, Math.ceil((by - Date.now()) / 864e5));
+  $("#goalTitle").textContent = `${num(GOAL.target)} subscribers by ${by.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}`;
+  $("#goalPlan").innerHTML = (GOAL.plan || []).map((x) => `<li>${esc(x)}</li>`).join("") || `<li>No plan saved yet.</li>`;
+  if (subs == null) { $("#goalMeta").textContent = "Press Refresh numbers on the Channel tab to see progress."; return; }
+  const start = GOAL.start_subscribers ?? subs;
+  const done = Math.max(0, Math.min(100, ((subs - start) / Math.max(1, GOAL.target - start)) * 100));
+  $("#goalBar").style.width = Math.max(1, (subs / GOAL.target) * 100) + "%";
+  const left = Math.max(0, GOAL.target - subs);
+  const need = daysLeft ? left / daysLeft : left;
+  const per = CH.periods || {};
+  const rate = (d) => per[d] ? (per[d].subs_gained - per[d].subs_lost) / +d : null;
+  const r28 = rate("28"), r90 = rate("90");
+  const reach = r28 != null ? subs + r28 * daysLeft : null;
+  $("#goalMeta").textContent = `${num(subs)} now · ${num(left)} to go · ${daysLeft} days left · ${Math.round((subs / GOAL.target) * 100)}% of the way`;
+  $("#goalKpis").innerHTML = [
+    [num(subs), "Subscribers now", "", "hl"], [num(left), "Still needed"], [daysLeft, "Days left"],
+    [need.toFixed(1), "Needed a day"], [r28 == null ? "–" : r28.toFixed(1), "Getting a day", "last 28 days"],
+    [reach == null ? "–" : num(Math.round(reach)), "On track for", "at the current pace"],
+  ].map(([b, s, sm, cls]) => `<div class="${cls || ""}"><b>${esc(b)}</b><span>${esc(s)}</span>${sm ? `<small>${esc(sm)}</small>` : ""}</div>`).join("");
+  const times = r28 > 0 ? need / r28 : null;
+  $("#goalVerdict").textContent = left === 0 ? "Goal reached." :
+    times == null ? `At the current pace the channel isn't adding subscribers, so it needs ${need.toFixed(0)} a day from now on.` :
+    times <= 1.1 ? "You're on track at the current pace." :
+    `To get there you need about ${times.toFixed(0)} times the current pace (${need.toFixed(0)} a day against ${r28.toFixed(1)}).`;
+  $("#goalPace").innerHTML = hbars([
+    { l: "Needed", v: need }, { l: "Last 28 days", v: Math.max(0, r28 || 0) }, { l: "Last 90 days", v: Math.max(0, r90 || 0) },
+  ], (x) => x.l, (x) => x.v, (v) => v.toFixed(1));
+}
+$("#goalEdit").onclick = async () => {
+  const cur = GOAL || { target: 10000, by: "", plan: [] };
+  const html = `<label>Subscribers</label><input type="text" id="gT" value="${esc(cur.target)}"><label>By</label><input type="date" id="gB" value="${esc(cur.by)}">`;
+  const ok = await ask("Change goal", "Saved to the repo, so it shows on every device.", html);
+  if (ok === null) return;
+  const target = parseInt($("#gT").value.replace(/[^0-9]/g, ""), 10), by = $("#gB").value;
+  if (!target || !by) { toast("Enter a number and a date.", true); return; }
+  const next = { ...cur, target, by, set_on: todayIST(), start_subscribers: CH && CH.channel ? CH.channel.subscribers : cur.start_subscribers };
+  try {
+    const latest = await readFile("data/goal.json");
+    await gh(`/repos/{repo}/contents/data/goal.json`, { method: "PUT", body: { message: "chore: change subscriber goal (board)", content: b64encode(JSON.stringify(next, null, 2) + "\n"), branch: "main", ...(latest ? { sha: latest.sha } : {}) } });
+    GOAL = next; renderGoal(); toast("Goal saved.");
+  } catch (e) { toast(e.message, true); }
+};
+
 // ---------------------------------------------------------------- feedback notes
+
 let notesFile = null;
 async function loadNotes() { notesFile = await readFile("data/feedback.json"); return notesFile ? JSON.parse(notesFile.text).notes || [] : []; }
 function renderNotes(notes) {
@@ -576,6 +839,112 @@ $("#noteBtn").onclick = async () => {
   notes.push({ text, issue: null, video: null, at: new Date().toISOString().slice(0, 19) + "Z" });
   await saveNotes(notes, "Add a feedback note"); $("#noteText").value = "";
 };
+
+// ---------------------------------------------------------------- ideas
+const AREA_SUBJECT = { "AI and LLMs": "ai", "AI agents and tools": "ai", "Cloud": "cloud", "DevOps": "devops", "Programming": "programming" };
+let IDEAS = null, IDEA_AREA = "";
+async function loadIdeas() { const f = await readFile("data/ideas.json"); IDEAS = f ? JSON.parse(f.text) : null; renderIdeas(); }
+function renderIdeas() {
+  if (!IDEAS || !(IDEAS.ideas || []).length) { $("#ideaAreas").innerHTML = ""; return; }
+  $("#ideaMeta").textContent = `Trending in technology this week, picked for your channel. Updated ${ago(IDEAS.updated_at)}.`;
+  const areas = [...new Set(IDEAS.ideas.map((i) => i.area).filter(Boolean))];
+  $("#ideaAreas").innerHTML = ["", ...areas].map((a) => `<span data-a="${esc(a)}" class="${a === IDEA_AREA ? "on" : ""}">${esc(a || "All")}</span>`).join("");
+  $$("#ideaAreas span").forEach((x) => (x.onclick = () => { IDEA_AREA = x.dataset.a; renderIdeas(); }));
+  const list = IDEAS.ideas.filter((i) => !IDEA_AREA || i.area === IDEA_AREA);
+  const dots = (h) => "\u25CF".repeat(h) + "\u25CB".repeat(5 - h);
+  $("#ideaList").innerHTML = list.map((i) => `<div class="idea">
+      <div class="row" style="margin:0"><span class="area">${esc(i.area || "Tech")}</span><span class="heat" title="How hot this topic is">${dots(i.heat || 3)}</span></div>
+      <h3>${esc(i.title)}</h3>
+      <p class="why">${esc(i.why || "")}</p>
+      ${i.search_term ? `<div class="meta">People search: ${esc(i.search_term)}</div>` : ""}
+      <div class="row"><button class="btn small" data-id="${esc(i.id)}">Make this</button><span class="meta">Best as a ${i.best_as === "long" ? "long video" : "Short"}</span></div>
+    </div>`).join("");
+  $$("#ideaList button[data-id]").forEach((b) => (b.onclick = () => makeIdea(IDEAS.ideas.find((i) => i.id === b.dataset.id))));
+}
+async function makeIdea(i) {
+  if (!i) return;
+  const html = `<div class="pick">
+      <label><input type="radio" name="fmt" value="short" checked><span><b>Short</b><small>About 45 to 60 seconds, upright, with voice. Goes into the Queue.</small></span></label>
+      <label class="off"><input type="radio" name="fmt" value="long" disabled><span><b>Long video</b><small>8 to 12 minutes in chapters. Coming soon.</small></span></label>
+    </div>`;
+  const ok = await ask(i.title, "Which kind of video should I make?", html);
+  if (ok === null) return;
+  const picked = $("input[name=fmt]:checked");
+  const fmt = picked ? picked.value : "short";
+  if (fmt !== "short") { toast("Long videos aren't ready yet.", true); return; }
+  const inputs = { topic: i.title, subject: AREA_SUBJECT[i.area] || "", format: "", language: "english", voice: "true", count: "1", length: "", queue: "true", first_date: "" };
+  try {
+    await gh(`/repos/{repo}/actions/workflows/make-videos.yml/dispatches`, { method: "POST", body: { ref: "main", inputs } });
+    toast("Making the Short now. Follow it in In progress.");
+    setTimeout(refreshRuns, 6000); show("activity");
+  } catch (e) { toast(e.message, true); }
+}
+$("#ideaRefresh").onclick = async () => {
+  try {
+    await gh(`/repos/{repo}/actions/workflows/ideas.yml/dispatches`, { method: "POST", body: { ref: "main" } });
+    toast("Looking for new ideas. They show here in about three minutes.");
+    setTimeout(() => loadIdeas().catch(() => {}), 180000); setTimeout(refreshRuns, 5000);
+  } catch (e) { toast(e.message, true); }
+};
+
+// ---------------------------------------------------------------- suggestions
+const SETTING_NAMES = { publish_hours_ist: "Go-public times", length: "Video length", video_length_seconds_target: "Short length in seconds", formats: "Mix of video styles", subjects: "Mix of subjects" };
+const showVal = (k, v) => v == null ? "not set" : k === "publish_hours_ist" ? v.map((h) => (h % 12 || 12) + (h < 12 ? " AM" : " PM")).join(", ") : typeof v === "object" ? Object.entries(v).map(([a, b]) => `${a} ${b}`).join(", ") : String(v);
+let SUGG = [];
+async function loadSugg() { const f = await readFile("data/suggestions.json"); SUGG = f ? JSON.parse(f.text).items || [] : []; renderSugg(); }
+async function putFile(path, text, message) {
+  const latest = await readFile(path);
+  await gh(`/repos/{repo}/contents/${path}`, { method: "PUT", body: { message: `chore: ${message} (board)`, content: b64encode(text), branch: "main", ...(latest ? { sha: latest.sha } : {}) } });
+}
+function suggEffect(s) {
+  if (s.kind === "setting") return `Changes ${SETTING_NAMES[s.key] || s.key}: ${showVal(s.key, s.was)} to ${showVal(s.key, s.value)}. Applies from the next video.`;
+  if (s.kind === "code") return "Needs a change to the program. Approving opens a change request that becomes a pull request for you to merge.";
+  return "Every new video's script will follow this.";
+}
+function renderSugg() {
+  const open = SUGG.filter((s) => s.status === "open").reverse();
+  const done = SUGG.filter((s) => s.status !== "open").reverse().slice(0, 15);
+  $("#sCount").textContent = open.length; $("#sCount").hidden = !open.length;
+  const kindWord = { setting: "Setting", note: "Script rule", code: "Program change" };
+  $("#suggList").innerHTML = open.length ? open.map((s) => `<div class="sugg">
+      <div class="row" style="margin:0"><span class="area">${esc(kindWord[s.kind] || "Rule")}</span><span class="meta">${esc(s.source || "")} · ${esc(ago(s.at))}</span></div>
+      <h3>${esc(s.title)}</h3>
+      ${s.text && s.text !== s.title ? `<p class="why">${esc(s.text)}</p>` : ""}
+      <p class="eff">${esc(suggEffect(s))}</p>
+      <div class="row"><button class="btn small" data-ok="${esc(s.id)}">Approve</button><button class="btn small ghost" data-no="${esc(s.id)}">Skip</button></div>
+    </div>`).join("") : `<div class="empty">Nothing waiting. New suggestions come from the weekly report and from the check a day and three days after each upload.</div>`;
+  $("#suggDone").innerHTML = done.map((s) => `<li><b>${s.status === "approved" ? "Approved" : "Skipped"}:</b> ${esc(s.title)} <span class="meta">${esc(ago(s.decided_at || s.at))}</span></li>`).join("") || `<li class="meta">None yet.</li>`;
+  $$("#suggList [data-ok]").forEach((b) => (b.onclick = () => decide(b.dataset.ok, true, b)));
+  $$("#suggList [data-no]").forEach((b) => (b.onclick = () => decide(b.dataset.no, false, b)));
+}
+async function decide(id, approve, btn) {
+  const s = SUGG.find((x) => x.id === id); if (!s) return;
+  btn.disabled = true;
+  try {
+    if (approve && s.kind === "setting") {
+      const f = await readFile("data/overrides.json");
+      const o = f ? JSON.parse(f.text) : {};
+      o[s.key] = s.value;
+      await putFile("data/overrides.json", JSON.stringify(o, null, 2) + "\n", `apply suggestion: ${s.key}`);
+    } else if (approve && s.kind === "code") {
+      const issue = await gh(`/repos/{repo}/issues`, { method: "POST", body: { title: `Change request: ${s.title}`.slice(0, 120), body: `${s.text}\n\nFrom: ${s.source || "a suggestion"}. Approved on the board.`, labels: ["change-request"] } });
+      s.request_issue = issue.number;
+    } else if (approve) {
+      const f = await readFile("data/feedback.json");
+      const notes = f ? JSON.parse(f.text).notes || [] : [];
+      notes.push({ text: s.text || s.title, issue: null, video: null, at: new Date().toISOString().replace(/\.\d+Z$/, "Z") });
+      await putFile("data/feedback.json", JSON.stringify({ notes }, null, 2) + "\n", "add an approved suggestion to feedback");
+    }
+    const f = await readFile("data/suggestions.json");
+    const items = f ? JSON.parse(f.text).items || [] : SUGG;
+    const it = items.find((x) => x.id === id) || s;
+    Object.assign(it, { status: approve ? "approved" : "skipped", decided_at: new Date().toISOString().replace(/\.\d+Z$/, "Z") }, s.request_issue ? { request_issue: s.request_issue } : {});
+    await putFile("data/suggestions.json", JSON.stringify({ items }, null, 2) + "\n", `${approve ? "approve" : "skip"} a suggestion`);
+    SUGG = items; renderSugg();
+    toast(approve ? (s.kind === "code" ? "Change request opened." : "Approved. The next video uses it.") : "Skipped.");
+    if (approve && s.kind === "note") loadNotes().then(renderNotes).catch(() => {});
+  } catch (e) { toast(e.message, true); btn.disabled = false; }
+}
 
 // ---------------------------------------------------------------- make videos
 $$("#lengthSeg button").forEach((b) => (b.onclick = () => { $$("#lengthSeg button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); }));
@@ -626,6 +995,8 @@ function show(tab) {
 }
 $$("nav button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
 $("#repo").value = store.repo;
+$("#themePick").value = THEME;
+$("#themePick").onchange = () => { localStorage.setItem("cr_theme", $("#themePick").value); location.reload(); };
 $("#saveKey").onclick = async () => {
   localStorage.setItem("cr_repo", $("#repo").value.trim() || defaultRepo());
   if ($("#token").value.trim()) localStorage.setItem("cr_token", $("#token").value.trim());
@@ -656,6 +1027,9 @@ async function refreshAll() {
     loadUploaded().then(renderUploaded).catch((e) => ($("#upList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadNotes().then(renderNotes).catch((e) => ($("#noteList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadChannel().then(renderChannel).catch((e) => ($("#chMeta").textContent = e.message)),
+    loadGoal().catch(() => {}),
+    loadIdeas().catch(() => {}),
+    loadSugg().catch((e) => ($("#suggList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
   ];
   await Promise.all(jobs);
 }
@@ -677,7 +1051,7 @@ function demoApi(path, opts) {
     { name: "Make videos (no upload)", path: ".github/workflows/make-videos.yml", status: "completed", conclusion: "success", run_started_at: new Date(Date.now() - 3 * 36e5).toISOString(), html_url: "#" },
   ] });
   if (/state\.json/.test(path)) return Promise.resolve({ sha: "s", content: b64encode(JSON.stringify({ videos: [
-    { title: "Stack vs Heap in C#", format: "story", video_id: "abc", privacy_status: "public", created_at: day(-2) + "T00:30:00Z", stats: { views: 1840, likes: 96 }, issue: 9 },
+    { title: "Stack vs Heap in C#", format: "story", video_id: "abc", privacy_status: "public", created_at: day(-4) + "T00:30:00Z", stats: { views: 1840, likes: 96 }, issue: 9, review: { day3: { verdict: "higher", views: 1840, avg_pct: 71.2, subs: 6, why: "It answered a common interview question and 62% of views came from search, so people kept finding it after the first day.", try_next: "Pick another interview question people search for, like abstract class vs interface." } } },
     { title: "SQL execution order", format: "spotlight", video_id: "def", privacy_status: "private", publish_at: day(0) + "T12:30:00Z", created_at: day(0) + "T00:30:00Z", issue: 11 },
   ] })) });
   if (/feedback\.json/.test(path)) return Promise.resolve({ sha: "f", content: b64encode(JSON.stringify({ notes: [
@@ -685,16 +1059,34 @@ function demoApi(path, opts) {
     { text: "Code text was too small on the last one", video: "Stack vs Heap in C#", at: new Date(Date.now() - 36e5).toISOString() },
   ] })) });
   if (/daily-short/.test(path)) return Promise.resolve({ sha: "d", content: b64encode("on:\n  # schedule:\n") });
-  if (/channel\.json/.test(path)) return Promise.resolve({ sha: "c", content: b64encode(JSON.stringify({
-    updated_at: new Date(Date.now() - 2 * 36e5).toISOString(),
-    channel: { id: "UC0", title: "Tech Yatra", handle: "@techyatra", thumbnail: "", subscribers: 1284, views: 40210, videos: 87 },
-    last_28_days: { start: day(-30), end: day(-3), views: 2950, watch_hours: 41.2, subscribers: 23 },
-    recent: [
-      { id: "abc", title: "Stack vs Heap in C#: what really happens", published_at: new Date(Date.now() - 2 * 864e5).toISOString(), duration: "PT48S", views: 1840, likes: 96, avg_pct: 74.2, privacy: "public" },
-      { id: "def", title: "SQL query execution order", published_at: new Date(Date.now() - 4 * 864e5).toISOString(), duration: "PT32S", views: 960, likes: 41, avg_pct: 52.8, privacy: "public" },
-      { id: "ghi", title: "How RAG works in 60 seconds", published_at: new Date(Date.now() - 6 * 864e5).toISOString(), duration: "PT58S", views: 2310, likes: 120, avg_pct: 78.9, privacy: "public" },
-    ],
-  })) });
+  if (/channel\.json/.test(path)) {
+    const daily = Array.from({ length: 90 }, (_, i) => ({ day: day(i - 92), net: [0, 0, 1, 0, -1, 0, 2, 0, 0, 1][i % 10], views: 120 + (i % 7) * 9 }));
+    const per = (n, v, g, l) => ({ start: day(-n - 2), end: day(-3), views: v, watch_hours: Math.round(v / 40), subs_gained: g, subs_lost: l, avg_view_seconds: 132, avg_pct: 24.6, likes: Math.round(v / 60), shares: Math.round(v / 300), comments: Math.round(v / 500) });
+    return Promise.resolve({ sha: "c", content: b64encode(JSON.stringify({
+      updated_at: new Date(Date.now() - 2 * 36e5).toISOString(),
+      channel: { id: "UC0", title: "Tech Yatra", handle: "@techyatra", thumbnail: "", subscribers: 3810, views: 288039, videos: 232 },
+      periods: { 7: per(7, 706, 6, 2), 28: per(28, 3119, 18, 8), 90: per(90, 12771, 57, 27) },
+      subs_daily_90: daily,
+      by_type_28: [{ type: "Long videos", views: 2900, subs: 16, avg_pct: 16.9 }, { type: "Shorts", views: 219, subs: 1, avg_pct: 54.2 }],
+      traffic_28: [{ source: "YouTube search", share: 64 }, { source: "Subscriptions", share: 10 }, { source: "Suggested videos", share: 8 }, { source: "Playlists", share: 7 }],
+      search_28: [{ term: "linq", views: 41 }, { term: "events in c#", views: 22 }, { term: "solid principles interview questions", views: 14 }, { term: "async await c#", views: 11 }],
+      audience_90: [{ group: "25-34 male", share: 97.4 }, { group: "25-34 female", share: 2.6 }],
+      countries_28: [{ country: "IN", views: 2950 }],
+    })) });
+  }
+  if (/ideas\.json/.test(path)) return Promise.resolve({ sha: "i", content: b64encode(JSON.stringify({ updated_at: new Date(Date.now() - 5 * 36e5).toISOString(), ideas: [
+    { id: "d1", title: "MCP servers explained: give Claude your own tools", area: "AI agents and tools", why: "Several MCP tutorials passed 40K views a day this week and developers on Hacker News keep asking how it works.", best_as: "long", search_term: "mcp server tutorial", heat: 5 },
+    { id: "d2", title: "Which AI model should developers use this month?", area: "AI and LLMs", why: "New model launches this week drew over 100K views a day on comparison videos.", best_as: "short", search_term: "best ai model for coding", heat: 4 },
+    { id: "d3", title: "GitHub Actions in 60 seconds", area: "DevOps", why: "CI and CD basics are searched daily and short explainers keep getting steady views.", best_as: "short", search_term: "github actions tutorial", heat: 3 },
+    { id: "d4", title: "C# 14 features you will actually use", area: "Programming", why: "Your audience already finds you for C#, and .NET 10 videos are rising.", best_as: "long", search_term: "c# 14 new features", heat: 4 },
+  ] })) });
+  if (/suggestions\.json/.test(path)) return Promise.resolve({ sha: "s", content: b64encode(JSON.stringify({ items: [
+    { id: "s1", at: new Date(Date.now() - 864e5).toISOString(), source: "Weekly report Dec 12 to Dec 18", status: "open", kind: "setting", title: "Go public at 7 PM, when most of your viewers watch", text: "Your views peak around 7 PM.", key: "publish_hours_ist", value: [19], was: [18, 20, 22] },
+    { id: "s2", at: new Date(Date.now() - 2 * 864e5).toISOString(), source: "After \"Stack vs Heap in C#\" (day3)", status: "open", kind: "note", title: "Open with the interview question in the first two seconds", text: "Start every Short with the exact interview question on screen and in the voice." },
+    { id: "s3", at: new Date(Date.now() - 3 * 864e5).toISOString(), source: "Weekly report Dec 12 to Dec 18", status: "open", kind: "code", title: "Add a pinned comment linking to the full video", text: "Post a pinned comment on each Short that links to the matching long video." },
+    { id: "s4", at: new Date(Date.now() - 6 * 864e5).toISOString(), source: "Weekly report Dec 5 to Dec 11", status: "approved", decided_at: new Date(Date.now() - 5 * 864e5).toISOString(), kind: "note", title: "Use one real code example per Short" },
+  ] })) });
+  if (/goal\.json/.test(path)) return Promise.resolve({ sha: "g", content: b64encode(JSON.stringify({ target: 10000, by: "2027-02-01", start_subscribers: 3810, plan: ["Two long tutorials a week on topics people search for", "Remake the best old .NET 7 videos for .NET 10 and 11", "One Short a day that links to the matching long video", "Chapters, end screens and a playlist on every long video"] })) });
   if (/latest\.json/.test(path)) return Promise.resolve({ sha: "l", content: b64encode(JSON.stringify({
     start: day(-10), end: day(-3), issue: 8, summary: "Views rose 12% and How RAG works led the week.",
     changes: ["Open with the error message people search for, like 'NullReferenceException', in the first 2 seconds.", "Make two more AI explainers; they were watched longest.", "Keep Shorts under 50 seconds; the 58-second one lost viewers at the end."],

@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output" / "_smoke_frames"
-TABS = ["channel", "create", "queue", "activity", "uploaded", "feedback", "settings"]
+TABS = ["channel", "goal", "ideas", "suggestions", "create", "queue", "activity", "uploaded", "feedback", "settings"]
 SIZES = {"desk": (1280, 900), "phone": (390, 844)}
 
 
@@ -24,6 +24,12 @@ def main() -> None:
                 page.goto(f"{page_url}?demo=1&tab={tab}")
                 page.wait_for_timeout(700)
                 page.screenshot(path=str(OUT / f"board_{tab}_{size}.png"), full_page=True)
+            if size == "desk":
+                for theme in ("studio", "vivid", "command"):
+                    for tab in ("channel", "goal", "ideas"):
+                        page.goto(f"{page_url}?demo=1&tab={tab}&theme={theme}")
+                        page.wait_for_timeout(700)
+                        page.screenshot(path=str(OUT / f"design_{theme}_{tab}.png"), full_page=True)
             if errors:
                 raise SystemExit("Board page errors: " + "; ".join(errors))
             page.close()
