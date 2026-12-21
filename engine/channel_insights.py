@@ -44,7 +44,9 @@ def fetch(youtube: Any = None, analytics: Any = None, today: date | None = None)
             out["notes"].append(f"{name}: {str(exc)[:200]}")
             return []
 
-    out["by_month"] = q("by_month", startDate=(end.replace(day=1) - timedelta(days=330)).replace(day=1).isoformat(),
+    month_end = end.replace(day=1) - timedelta(days=1)  # the month dimension needs whole months
+    out["by_month"] = q("by_month", startDate=(month_end.replace(day=1) - timedelta(days=330)).replace(day=1).isoformat(),
+                        endDate=month_end.isoformat(),
                         metrics="views,estimatedMinutesWatched,subscribersGained,subscribersLost", dimensions="month", sort="month")
     out["by_day_90"] = q("by_day_90", startDate=d90, metrics="views,subscribersGained,subscribersLost", dimensions="day", sort="day")
     out["by_type_90"] = q("by_type_90", startDate=d90, dimensions="creatorContentType",

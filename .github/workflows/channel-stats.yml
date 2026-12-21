@@ -31,17 +31,6 @@ jobs:
         run: |
           python main.py channel
           python main.py insights | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Test ideas (temporary)
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -o pipefail
-          python main.py suggest-latest | tee -a "$GITHUB_STEP_SUMMARY"
-          git add data/suggestions.json data/reports/latest.json
       - name: Save it
         run: |
           git config user.name "github-actions[bot]"
