@@ -37,7 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from engine import cheatsheet_writer, content_safety_check, feedback, github_api, script_writer, social  # noqa: E402
-from engine import channel_insights, channel_report, channel_snapshot, video_queue  # noqa: E402
+from engine import channel_insights, channel_report, channel_snapshot, video_queue, video_review  # noqa: E402
 from engine.cheatsheet_renderer import render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
@@ -358,6 +358,36 @@ def cmd_sweep(state: dict, settings: dict) -> None:
         cmd_channel()
     except Exception as exc:  # noqa: BLE001
         print(f"[sweep] channel snapshot skipped: {exc}")
+    try:
+        review_videos(state, settings, details)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[sweep] video reviews skipped: {exc}")
+
+
+def review_videos(state: dict, settings: dict, details: dict) -> None:
+    """Checks each public Short a day and three days after it went public."""
+    now = now_utc()
+    channel_path = DATA_DIR / "channel.json"
+    channel = json.loads(channel_path.read_text(encoding="utf-8")) if channel_path.exists() else None
+    analytics = None
+    name = settings.get("channel_name", "Tech Yatra")
+    for record in state["videos"]:
+        for stage in video_review.due(record, now):
+            if stage == "day1":
+                numbers = video_review.day1(record, state["videos"], details.get(record["video_id"]) or record.get("stats") or {})
+            else:
+                analytics = analytics or channel_report.analytics_client()
+                try:
+                    numbers = video_review.day3(record, state["videos"], analytics, channel)
+                except channel_report.MissingPermission as exc:
+                    print(f"[review] day-3 check needs YouTube Analytics: {exc}")
+                    continue
+            words = video_review.explain(record, stage, numbers, name)  # falls back to a plain line without Gemini
+            record.setdefault("review", {})[stage] = {"at": iso(now), **numbers, **words}
+            print(f"[review] {record.get('title')}: {stage} {numbers.get('verdict')}")
+            if record.get("issue"):
+                gh(github_api.comment, record["issue"], video_review.to_comment(stage, numbers, words))
+            save_state(state)
 
 
 def cmd_create(

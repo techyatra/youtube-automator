@@ -89,30 +89,82 @@ def fetch(youtube: Any = None, analytics: Any = None) -> dict:
     try:
         analytics = analytics or channel_report.analytics_client()
         end = date.today() - timedelta(days=channel_report.LAG_DAYS)
-        start = end - timedelta(days=27)
-        rows = channel_report._query(
-            analytics, startDate=start.isoformat(), endDate=end.isoformat(),
-            metrics="views,estimatedMinutesWatched,subscribersGained,subscribersLost",
-        )
-        if rows:
-            r = rows[0]
-            out["last_28_days"] = {
-                "start": start.isoformat(), "end": end.isoformat(),
+        e = end.isoformat()
+
+        def q(**kw: Any) -> list[dict]:
+            return channel_report._query(analytics, endDate=e, **kw)
+
+        periods = {}
+        for days in (7, 28, 90):
+            start = (end - timedelta(days=days - 1)).isoformat()
+            rows = q(startDate=start, metrics="views,estimatedMinutesWatched,subscribersGained,subscribersLost,"
+                     "averageViewDuration,averageViewPercentage,likes,shares,comments")
+            r = rows[0] if rows else {}
+            periods[str(days)] = {
+                "start": start, "end": e,
                 "views": _int(r.get("views")) or 0,
                 "watch_hours": round(float(r.get("estimatedMinutesWatched") or 0) / 60, 1),
-                "subscribers": (_int(r.get("subscribersGained")) or 0) - (_int(r.get("subscribersLost")) or 0),
+                "subs_gained": _int(r.get("subscribersGained")) or 0,
+                "subs_lost": _int(r.get("subscribersLost")) or 0,
+                "avg_view_seconds": _int(r.get("averageViewDuration")) or 0,
+                "avg_pct": round(float(r.get("averageViewPercentage") or 0), 1),
+                "likes": _int(r.get("likes")) or 0, "shares": _int(r.get("shares")) or 0, "comments": _int(r.get("comments")) or 0,
             }
+        out["periods"] = periods
+        p28 = periods["28"]
+        out["last_28_days"] = {"start": p28["start"], "end": e, "views": p28["views"], "watch_hours": p28["watch_hours"],
+                               "subscribers": p28["subs_gained"] - p28["subs_lost"]}
+        s28 = (end - timedelta(days=27)).isoformat()
+        s90 = (end - timedelta(days=89)).isoformat()
+
+        def soft(fn):
+            try:
+                return fn()
+            except Exception as exc:  # noqa: BLE001
+                out.setdefault("analytics_parts_missing", []).append(str(exc)[:120])
+                return []
+
+        names = {"shorts": "Shorts", "videoOnDemand": "Long videos", "liveStream": "Live", "story": "Stories"}
+        out["by_type_28"] = [
+            {"type": names.get(r["creatorContentType"], r["creatorContentType"]), "views": _int(r.get("views")) or 0,
+             "subs": _int(r.get("subscribersGained")) or 0, "avg_pct": round(float(r.get("averageViewPercentage") or 0), 1)}
+            for r in soft(lambda: q(startDate=s28, dimensions="creatorContentType",
+                                    metrics="views,subscribersGained,averageViewPercentage"))
+            if r.get("creatorContentType") in names
+        ]
+        traffic = soft(lambda: q(startDate=s28, dimensions="insightTrafficSourceType", metrics="views", sort="-views"))
+        total = sum(_int(t.get("views")) or 0 for t in traffic) or 1
+        out["traffic_28"] = [
+            {"source": channel_report.TRAFFIC_NAMES.get(t["insightTrafficSourceType"], t["insightTrafficSourceType"].replace("_", " ").title()),
+             "share": round((_int(t.get("views")) or 0) / total * 100)}
+            for t in traffic[:6]
+        ]
+        out["search_28"] = [
+            {"term": t["insightTrafficSourceDetail"], "views": _int(t.get("views")) or 0}
+            for t in soft(lambda: q(startDate=s28, dimensions="insightTrafficSourceDetail",
+                                    filters="insightTrafficSourceType==YT_SEARCH", metrics="views", sort="-views", maxResults=10))
+        ]
+        out["countries_28"] = [
+            {"country": c["country"], "views": _int(c.get("views")) or 0}
+            for c in soft(lambda: q(startDate=s28, dimensions="country", metrics="views", sort="-views", maxResults=5))
+        ]
+        out["audience_90"] = sorted(
+            [{"group": f'{a["ageGroup"].replace("age", "")} {a["gender"].lower()}', "share": round(float(a["viewerPercentage"]), 1)}
+             for a in soft(lambda: q(startDate=s90, dimensions="ageGroup,gender", metrics="viewerPercentage"))],
+            key=lambda x: x["share"], reverse=True,
+        )[:6]
+        out["subs_daily_90"] = [
+            {"day": r["day"], "net": (_int(r.get("subscribersGained")) or 0) - (_int(r.get("subscribersLost")) or 0), "views": _int(r.get("views")) or 0}
+            for r in soft(lambda: q(startDate=s90, dimensions="day", metrics="views,subscribersGained,subscribersLost", sort="day"))
+        ]
         if ids:
-            per = channel_report._query(
-                analytics, startDate="2020-01-01", endDate=end.isoformat(),
-                metrics="averageViewPercentage", dimensions="video",
-                filters="video==" + ",".join(ids), maxResults=50, sort="-averageViewPercentage",
-            )
+            per = soft(lambda: q(startDate="2020-01-01", metrics="averageViewPercentage", dimensions="video",
+                                 filters="video==" + ",".join(ids), maxResults=50, sort="-averageViewPercentage"))
             pct = {row["video"]: round(float(row["averageViewPercentage"]), 1) for row in per}
             for v in out["recent"]:
                 v["avg_pct"] = pct.get(v["id"])
-    except channel_report.MissingPermission:
-        out["analytics_note"] = "YouTube Analytics isn't available to this key, so watch time and % watched are missing."
+    except channel_report.MissingPermission as exc:
+        out["analytics_note"] = f"YouTube Analytics isn't available to this key: {exc}"[:200]
     except Exception as exc:  # noqa: BLE001
         out["analytics_note"] = f"YouTube Analytics didn't answer: {str(exc)[:160]}"
     return out

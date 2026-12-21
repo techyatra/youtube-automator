@@ -1,0 +1,12 @@
+{
+  "target": 10000,
+  "by": "2027-02-01",
+  "set_on": "2026-12-21",
+  "start_subscribers": 3810,
+  "plan": [
+    "Two long tutorials a week, 10 to 20 minutes, on topics people already search for (LINQ, async/await, SOLID interview questions, JWT, repository pattern)",
+    "Remake the best old .NET 7 videos for .NET 10 and 11 (JWT, API versioning, LINQ)",
+    "One Short a day, each an interview question that links to the matching long video",
+    "Chapters, end screens and a playlist on every long video"
+  ]
+}
