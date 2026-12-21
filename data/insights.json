@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T17:31:10+00:00",
+  "generated_at": "2026-12-21T17:53:42+00:00",
   "end": "2026-12-18",
   "notes": [
     "by_month: <HttpError 400 when requesting https://youtubeanalytics.googleapis.com/v2/reports?ids=channel%3D%3DMINE&endDate=2026-12-18&startDate=2026-01-01&metrics=views%2CestimatedMinutesWatched%2CsubscribersGai"
@@ -793,7 +793,7 @@
     }
   ],
   "channel_stats": {
-    "viewCount": "288039",
+    "viewCount": "288073",
     "subscriberCount": "3810",
     "hiddenSubscriberCount": false,
     "videoCount": "232"
@@ -1541,7 +1541,7 @@
       "published": "2024-10-14",
       "seconds": 49,
       "privacy": "public",
-      "views": 3452,
+      "views": 3453,
       "lang": "en-US",
       "id": "tQvYLDjyNNs"
     },
@@ -1640,7 +1640,7 @@
       "published": "2024-01-07",
       "seconds": 937,
       "privacy": "public",
-      "views": 725,
+      "views": 726,
       "lang": "en-US",
       "id": "utFahU7oNNA"
     },
