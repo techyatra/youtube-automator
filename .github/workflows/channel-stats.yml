@@ -40,8 +40,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -o pipefail
-          python main.py ideas | tee -a "$GITHUB_STEP_SUMMARY"
-          git add data/ideas.json
+          python main.py suggest-latest | tee -a "$GITHUB_STEP_SUMMARY"
+          git add data/suggestions.json
       - name: Save it
         run: |
           git config user.name "github-actions[bot]"
