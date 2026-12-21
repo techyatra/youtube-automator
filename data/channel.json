@@ -1,0 +1,166 @@
+{
+  "updated_at": "2026-12-21T17:14:52Z",
+  "channel": {
+    "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
+    "title": "Tech Yatra(Nishant Gupta)",
+    "handle": "@tech_yatra",
+    "thumbnail": "https://yt3.ggpht.com/QbiQ9GGs9IzbHNudxqnjGE246qvpMkdUNSZ7DP_ZZ5TEyDTk4Gr7CS3sKKZ3odgxFFGRS4msdr0=s240-c-k-c0x00ffffff-no-rj",
+    "subscribers": 3810,
+    "views": 288039,
+    "videos": 232
+  },
+  "recent": [
+    {
+      "id": "ZLq5VMcPnys",
+      "title": "Visual Studio 2026 🔥 3 Big Updates Every .NET Developer Should Know! #Shorts",
+      "published_at": "2026-10-15T18:03:17Z",
+      "thumbnail": "https://i.ytimg.com/vi/ZLq5VMcPnys/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT46S",
+      "views": 66,
+      "likes": 3,
+      "comments": 1,
+      "avg_pct": 64.3
+    },
+    {
+      "id": "kOLbKhJaPDs",
+      "title": "Tech Yatra(Nishant Gupta) is live",
+      "published_at": "2025-10-20T16:54:59Z",
+      "thumbnail": "https://i.ytimg.com/vi/kOLbKhJaPDs/mqdefault.jpg",
+      "privacy": "unlisted",
+      "duration": "P0D",
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_pct": null
+    },
+    {
+      "id": "lHXvhcoqXXw",
+      "title": "A Day in Life as a Software Engineer: Daily Routine & Coding",
+      "published_at": "2025-08-16T10:49:10Z",
+      "thumbnail": "https://i.ytimg.com/vi/lHXvhcoqXXw/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT1M17S",
+      "views": 259,
+      "likes": 5,
+      "comments": 3,
+      "avg_pct": 44.0
+    },
+    {
+      "id": "GsLPoIFbZTk",
+      "title": "Learn .NET in Hindi - Tech Yatra Best Tutorial Channel",
+      "published_at": "2025-07-17T17:15:12Z",
+      "thumbnail": "https://i.ytimg.com/vi/GsLPoIFbZTk/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT9S",
+      "views": 200,
+      "likes": 8,
+      "comments": 2,
+      "avg_pct": 83.4
+    },
+    {
+      "id": "GY6IKqCpjEI",
+      "title": "Big O Notation in C# LINQ: Time Complexity Optimization",
+      "published_at": "2025-05-06T13:00:35Z",
+      "thumbnail": "https://i.ytimg.com/vi/GY6IKqCpjEI/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT14M30S",
+      "views": 145,
+      "likes": 10,
+      "comments": 4,
+      "avg_pct": 9.5
+    },
+    {
+      "id": "N5PR_1kVDCI",
+      "title": "Big O Notation in C# .NET: Master Algorithm Complexity",
+      "published_at": "2025-04-29T11:30:15Z",
+      "thumbnail": "https://i.ytimg.com/vi/N5PR_1kVDCI/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT19M22S",
+      "views": 261,
+      "likes": 19,
+      "comments": 4,
+      "avg_pct": 9.0
+    },
+    {
+      "id": "zVOLGnVBGb0",
+      "title": "C# Garbage Collector: Memory Management in .NET 8",
+      "published_at": "2024-10-17T03:05:44Z",
+      "thumbnail": "https://i.ytimg.com/vi/zVOLGnVBGb0/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT56S",
+      "views": 388,
+      "likes": 14,
+      "comments": 2,
+      "avg_pct": 53.1
+    },
+    {
+      "id": "tQvYLDjyNNs",
+      "title": "Abstract Class vs Interface in C# - Complete Guide",
+      "published_at": "2024-10-14T16:21:11Z",
+      "thumbnail": "https://i.ytimg.com/vi/tQvYLDjyNNs/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT49S",
+      "views": 3453,
+      "likes": 79,
+      "comments": 4,
+      "avg_pct": 68.1
+    },
+    {
+      "id": "V0vHLcMIisk",
+      "title": ".NET Aspire in .NET 8: Simplify Web Development Tutorial",
+      "published_at": "2024-10-09T13:18:22Z",
+      "thumbnail": "https://i.ytimg.com/vi/V0vHLcMIisk/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT1M",
+      "views": 1181,
+      "likes": 47,
+      "comments": 2,
+      "avg_pct": 49.2
+    },
+    {
+      "id": "dp08MIPYBEg",
+      "title": ".NET Aspire Tutorial: Build Cloud-Native Apps with .NET 8",
+      "published_at": "2024-09-30T14:30:27Z",
+      "thumbnail": "https://i.ytimg.com/vi/dp08MIPYBEg/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT40M13S",
+      "views": 1773,
+      "likes": 34,
+      "comments": 8,
+      "avg_pct": 13.4
+    },
+    {
+      "id": "6Bw1gKNAAW8",
+      "title": "ASP.NET Core Identity Authentication Authorization .NET 8",
+      "published_at": "2024-09-17T13:30:07Z",
+      "thumbnail": "https://i.ytimg.com/vi/6Bw1gKNAAW8/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT42M23S",
+      "views": 637,
+      "likes": 24,
+      "comments": 13,
+      "avg_pct": 7.7
+    },
+    {
+      "id": "idfzpiXP4UQ",
+      "title": "YouTube Shorts Thumbnail Design Tutorial for Engineers",
+      "published_at": "2024-09-15T15:55:00Z",
+      "thumbnail": "https://i.ytimg.com/vi/idfzpiXP4UQ/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT1M1S",
+      "views": 171,
+      "likes": 20,
+      "comments": 7,
+      "avg_pct": 33.3
+    }
+  ],
+  "last_28_days": {
+    "start": "2026-11-21",
+    "end": "2026-12-18",
+    "views": 3119,
+    "watch_hours": 78.0,
+    "subscribers": 10
+  },
+  "analytics_note": null
+}
