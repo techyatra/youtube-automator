@@ -43,6 +43,15 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
         try:
             response = client.models.generate_content(model=_model(model), contents=prompt)
             return response.text
+        except genai_errors.ClientError as exc:
+            # 429 means today's free quota for this model is used up. Waiting
+            # won't help (it resets at midnight Pacific), so go straight to the
+            # fallback model, which has its own quota.
+            if getattr(exc, "code", None) != 429:
+                raise
+            last_exc = exc
+            print(f"[gemini] {_model(model)} is out of today's quota")
+            break
         except genai_errors.ServerError as exc:
             last_exc = exc
             if attempt < MAX_ATTEMPTS - 1:
@@ -51,7 +60,7 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
                 time.sleep(wait)
     fallback = os.environ.get(FALLBACK_ENV)
     if fallback and fallback != _model(model):
-        print(f"[gemini] {_model(model)} stayed busy; trying {fallback}")
+        print(f"[gemini] {_model(model)} unavailable; trying {fallback}")
         try:
             return client.models.generate_content(model=fallback, contents=prompt).text
         except genai_errors.APIError as exc:
