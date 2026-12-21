@@ -25,11 +25,19 @@ def main() -> None:
                 page.wait_for_timeout(700)
                 page.screenshot(path=str(OUT / f"board_{tab}_{size}.png"), full_page=True)
             if size == "desk":
-                for theme in ("studio", "vivid", "command"):
-                    for tab in ("channel", "goal", "ideas"):
-                        page.goto(f"{page_url}?demo=1&tab={tab}&theme={theme}")
+                for pal in ("indigo", "orange", "blue"):
+                    for tab in ("channel", "queue", "activity"):
+                        page.goto(f"{page_url}?demo=1&tab={tab}&palette={pal}")
                         page.wait_for_timeout(700)
-                        page.screenshot(path=str(OUT / f"design_{theme}_{tab}.png"), full_page=True)
+                        page.screenshot(path=str(OUT / f"look_{pal}_{tab}.png"), full_page=tab != "channel")
+            if size == "phone":
+                for pal in ("indigo", "orange", "blue"):
+                    page.goto(f"{page_url}?demo=1&tab=channel&palette={pal}")
+                    page.wait_for_timeout(500)
+                    page.screenshot(path=str(OUT / f"look_{pal}_phone.png"))
+                    page.click("#menuBtn")
+                    page.wait_for_timeout(400)
+                    page.screenshot(path=str(OUT / f"look_{pal}_phone_menu.png"))
             if errors:
                 raise SystemExit("Board page errors: " + "; ".join(errors))
             page.close()
