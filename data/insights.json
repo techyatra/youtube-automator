@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T17:53:42+00:00",
+  "generated_at": "2026-12-21T17:58:24+00:00",
   "end": "2026-12-18",
   "notes": [
     "by_month: <HttpError 400 when requesting https://youtubeanalytics.googleapis.com/v2/reports?ids=channel%3D%3DMINE&endDate=2026-12-18&startDate=2026-01-01&metrics=views%2CestimatedMinutesWatched%2CsubscribersGai"

@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "id": "537d74cebd",
+      "at": "2026-12-21T18:00:09Z",
+      "source": "Weekly report 2026-12-12 to 2026-12-18",
+      "link": null,
+      "status": "open",
+      "advice": "Since YouTube search accounts for 64% of traffic, optimize the first 2 seconds with clear on-screen text matching specific DevOps or programming error queries to retain searchers instantly.",
+      "kind": "note",
+      "title": "Hook search viewers with error queries in on-screen text within 2 seconds",
+      "text": "Display the exact DevOps or programming error query as on-screen text in the first two seconds."
+    },
+    {
+      "id": "43c0ec4fa7",
+      "at": "2026-12-21T18:00:09Z",
+      "source": "Weekly report 2026-12-12 to 2026-12-18",
+      "link": null,
+      "status": "open",
+      "advice": "Tailor topic picks toward workplace-ready cloud and AI skills rather than introductory student material to directly cater to your 100.0% 25-34 male demographic.",
+      "kind": "note",
+      "title": "Target workplace-ready cloud and AI topics instead of student tutorials",
+      "text": "Focus topics on workplace-ready cloud and AI skills rather than introductory student material."
+    },
+    {
+      "id": "6bd0b98644",
+      "at": "2026-12-21T18:00:09Z",
+      "source": "Weekly report 2026-12-12 to 2026-12-18",
+      "link": null,
+      "status": "open",
+      "advice": "Add a targeted end-screen call to action to boost channel conversion beyond the 4 net subscribers gained from 706 views.",
+      "kind": "code",
+      "title": "Add an end-screen call to action overlay to Shorts",
+      "text": "Implement a targeted end-screen call-to-action visual element to drive channel subscriptions."
+    }
+  ]
+}
