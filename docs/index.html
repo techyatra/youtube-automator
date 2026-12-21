@@ -156,7 +156,7 @@
   body.t-vivid .hbar i, body.t-vivid .prog i { background: linear-gradient(90deg, #7c3aed, #ec4899) !important; }
 
   /* Command: menu down the left side, one huge headline number, calm green accent */
-  body.t-command { --bg: #f6f8f7; --yellow: #10b981; --accent: #0f9d6e; }
+  body.t-command { --bg: #f6f8f7; --yellow: #047857; --accent: #047857; --green: #047857; }
   @media (min-width: 900px) {
     body.t-command { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: start; }
     body.t-command > * { grid-column: 1 / -1; }
@@ -165,18 +165,40 @@
     body.t-command nav button { text-align: left; border: 0; border-radius: 10px; }
     body.t-command nav button.on { background: #e7f8f1; color: #0f7a56; }
   }
-  body.t-command .btn { background: #10b981; color: #fff; }
+  body.t-command .btn { background: #047857; color: #fff; }
+  body.t-command .btn.danger { background: #fdecec; color: #b42318; border: 1px solid #f3c2c2; }
   body.t-command .btn.ghost { background: #fff; color: #0f7a56; border-color: #cdeee0; }
   body.t-command .card { border-radius: 12px; }
-  body.t-command #chTotals { grid-template-columns: 2fr 1fr 1fr 1fr; }
-  body.t-command #chTotals div:first-child { background: #0f9d6e; color: #fff; }
-  body.t-command #chTotals div:first-child b { font-size: 48px; } body.t-command #chTotals div:first-child span { color: #d1fae5; }
+  @media (min-width: 820px) { body.t-command #chTotals { grid-template-columns: 2fr 1fr 1fr 1fr; } }
+  @media (max-width: 819px) { body.t-command #chTotals div:first-child { grid-column: 1 / -1; } }
+  body.t-command #chTotals div:first-child { background: #047857; color: #fff; }
+  body.t-command #chTotals div:first-child b { font-size: 48px; } body.t-command #chTotals div:first-child span { color: #ffffff; }
   body.t-command .kpis b { font-size: 26px; }
   body.t-command .kpis div.hl:not(:first-child) { background: #e7f8f1; }
   body.t-command .seg button.on { background: #e7f8f1; border-color: #10b981; color: #0f7a56; }
-  body.t-command .hbar i, body.t-command .prog i { background: #10b981 !important; }
+  body.t-command .hbar i, body.t-command .prog i { background: #059669 !important; }
   .pill.switch { cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
   .pill.switch::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
+
+  /* QA fixes: readable sizes, contrast, tap targets, phone layout */
+  .tag.medium { color: #1d4ed8; }
+  .sugg .eff, b.up { color: #047857; }
+  .kpis small, .tag, .stat span, .meta small { font-size: 12px; }
+  .date span { font-size: 12px !important; }
+  .sub3 { font-size: 15px; color: var(--text); }
+  .item { align-items: start; }
+  main { max-width: 1280px; }
+  @media (max-width: 899px) {
+    nav { flex-wrap: wrap; overflow: visible; gap: 6px; padding: 10px 12px; }
+    nav button { border: 1px solid var(--line) !important; border-radius: 99px; padding: 8px 14px; min-height: 44px; }
+    nav button.on { background: #e7f8f1; color: #065f46; border-color: #047857 !important; }
+    header { padding: 12px 14px; }
+  }
+  @media (max-width: 560px), (pointer: coarse) {
+    .btn, .btn.small, .seg button, .pill.switch, .chips.filt span { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    input[type=checkbox] { width: 22px; height: 22px; }
+    .actions { gap: 10px; }
+  }
 </style>
 
 </head>
@@ -377,7 +399,7 @@
       <div class="card">
         <h2>Add a note</h2>
         <p class="hint">About content: topics, examples, steps, wording. Voice speed or colours are settings, so ask Claude for those.</p>
-        <textarea id="noteText" placeholder="e.g. Use real project examples, not foo and bar"></textarea>
+        <textarea id="noteText" aria-label="Feedback note" placeholder="e.g. Use real project examples, not foo and bar"></textarea>
         <div class="actions"><button class="btn" id="noteBtn">Save note</button></div>
       </div>
     </div>
@@ -589,7 +611,7 @@ async function queueAction(act, m) {
     const ist = new Date(Date.now() + 5.5 * 36e5 + 5 * 6e4).toISOString().slice(0, 16);
     const html = `<label>Goes public on YouTube at (India time)</label><input type="datetime-local" id="dlgIn" value="${ist}">
       <p class="meta" style="margin-top:8px">It uploads as private first and goes public at this time. A time that has already passed makes it public as soon as it's up.</p>`;
-    const v = await ask(`Upload "${m.title}" now?`, "This posts it publicly on your YouTube channel at the time you pick.", html);
+    const v = await ask(`Upload "${m.title}" now?`, "This posts it publicly on your YouTube channel at the time you pick.", html, false, "Upload");
     if (v === null) return;
     try {
       await gh(`/repos/{repo}/actions/workflows/daily-short.yml/dispatches`, { method: "POST", body: { ref: "main", inputs: { queue_id: m.id, go_public_at: v || "" } } });
@@ -601,7 +623,7 @@ async function queueAction(act, m) {
     const v = await ask("Post this next?", `"${m.title}" skips the wait and goes up at the next daily run, ahead of the others.`, "");
     if (v === null) return; cmd = "priority";
   } else if (act === "remove") {
-    const v = await ask("Remove from the queue?", `"${m.title}" won't be uploaded. This can't be undone.`, "");
+    const v = await ask("Remove from the queue?", `"${m.title}" won't be uploaded. This can't be undone.`, "", false, "Remove");
     if (v === null) return; cmd = "remove";
   }
   try {
@@ -1005,10 +1027,10 @@ async function toggleDaily() {
 }
 
 // ---------------------------------------------------------------- dialog
-function ask(title, text, html, infoOnly = false) {
+function ask(title, text, html, infoOnly = false, okLabel = "OK") {
   return new Promise((resolve) => {
     const d = $("#dlg"); $("#dlgTitle").textContent = title; $("#dlgText").textContent = text; $("#dlgBody").innerHTML = html;
-    $("#dlgOk").textContent = infoOnly ? "Close" : "OK";
+    $("#dlgOk").textContent = infoOnly ? "Close" : okLabel;
     $("[value=cancel]", d).hidden = infoOnly;
     d.onclose = () => { const inp = $("#dlgIn"); resolve(d.returnValue === "ok" ? (inp ? inp.value.trim() : "") : null); };
     d.returnValue = ""; d.showModal(); const inp = $("#dlgIn"); if (inp) inp.focus();
