@@ -1,10 +1,9 @@
 name: Weekly channel report (read-only)
 
 on:
-  # OFF until the YouTube secrets in README "Setup" are added. 04:30 UTC on
-  # Sunday = 10:00 AM IST. Remove the # marks to switch on.
-  # schedule:
-  #   - cron: '30 4 * * 0'
+  # 04:30 UTC on Sunday = 10:00 AM IST.
+  schedule:
+    - cron: '30 4 * * 0'
   workflow_dispatch:
     inputs:
       sample:

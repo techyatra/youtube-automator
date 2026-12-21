@@ -96,7 +96,8 @@ def items() -> list[dict]:
 
 def _order_key(m: dict):
     d = m.get("date")
-    return (0, d, m.get("created_at", "")) if d else (1, "", m.get("created_at", ""))
+    first = 0 if m.get("priority") else 1
+    return (0, d, first, m.get("created_at", "")) if d else (1, "", first, m.get("created_at", ""))
 
 
 def next_due(today: date | None = None, min_age_hours: float = 0) -> dict | None:
@@ -108,7 +109,7 @@ def next_due(today: date | None = None, min_age_hours: float = 0) -> dict | None
         if m.get("date") and date.fromisoformat(m["date"]) > today:
             continue
         made = m.get("updated_at") or m.get("created_at")
-        if min_age_hours and made:
+        if min_age_hours and made and not m.get("priority"):
             try:
                 age = (now - datetime.fromisoformat(made.replace("Z", "+00:00"))).total_seconds() / 3600
             except ValueError:

@@ -882,6 +882,13 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
         others = [m for m in video_queue.items() if m.get("date") == queued["date"] and m["id"] != queued["id"]]
         clash = f" Another queued video ({others[0].get('title')}) also has that date; they'll go on consecutive days." if queued["date"] and others else ""
         github_api.comment(issue, f"This video will now post on {queued['date'] or 'the next free day'}.{clash}")
+    elif word == "/priority":
+        if not queued:
+            github_api.comment(issue, "Only a video waiting in the queue can be moved up.")
+            return word
+        queued.update(priority=True, date=video_queue.today_ist().isoformat())
+        video_queue.save(queued)
+        github_api.comment(issue, "Moved to the front. It skips the wait and goes up at the next daily run.")
     elif word == "/remove":
         if not queued:
             github_api.comment(issue, "This video isn't in the queue any more.")
@@ -958,7 +965,7 @@ def main() -> None:
     sub.add_parser("insights", help="save the deeper channel analysis (data/insights.json)")
     sub.add_parser("ideas", help="save trending video ideas for the board (data/ideas.json)")
     board = sub.add_parser("board", help="run a command from the board's buttons")
-    board.add_argument("--cmd", required=True, choices=["approve", "reject", "feedback", "redo", "date", "remove"])
+    board.add_argument("--cmd", required=True, choices=["approve", "reject", "feedback", "redo", "date", "remove", "priority"])
     board.add_argument("--target", required=True, help="queue id or YouTube video id")
     board.add_argument("--note", default="")
     sub.add_parser("suggest-latest", help="turn the latest weekly report's advice into suggestions on the board")

@@ -392,6 +392,8 @@
         <input id="token" type="password" placeholder="github_pat_…" autocomplete="off">
         <div class="actions"><button class="btn" id="saveKey">Save and connect</button><button class="btn ghost" id="forgetKey">Forget key</button></div>
         <p id="connMsg" class="meta"></p>
+        <label for="themePick">Design</label>
+        <select id="themePick"><option value="command">Side menu</option><option value="studio">Studio</option><option value="vivid">Vivid</option></select>
       </div>
       <div class="card">
         <h2>Making the key (once)</h2>
@@ -422,7 +424,7 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const DEMO = new URLSearchParams(location.search).has("demo");
-const THEME = new URLSearchParams(location.search).get("theme") || localStorage.getItem("cr_theme") || "";
+const THEME = new URLSearchParams(location.search).get("theme") || localStorage.getItem("cr_theme") || "command";
 if (THEME) document.body.classList.add("t-" + THEME);
 const API = "https://api.github.com";
 const META_RE = /<!-- conceptreel-queue\s*(\{[\s\S]*?\})\s*-->/;
@@ -505,7 +507,7 @@ function ago(iso) {
 }
 
 // ---------------------------------------------------------------- queue
-function orderKey(m) { return m.date ? `0${m.date}${m.created_at || ""}` : `1${m.created_at || ""}`; }
+function orderKey(m) { const f = m.priority ? 0 : 1; return m.date ? `0${m.date}${f}${m.created_at || ""}` : `1${f}${m.created_at || ""}`; }
 async function loadQueue() {
   const releases = await gh(`/repos/{repo}/releases?per_page=100`);
   const items = [];
@@ -520,6 +522,13 @@ function addDays(iso, n) { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(
 // The day of the next daily run: today if it's before 6:00 AM in India, else tomorrow.
 function firstRunDay() { const h = new Date(Date.now() + 5.5 * 3600e3).getUTCHours(); return h < 6 ? todayIST() : addDays(todayIST(), 1); }
 // Plays the daily run forward, one video a day, to show the real posting order.
+const MIN_WAIT_H = 12;
+function waitLine(m) {
+  const made = Date.parse(m.updated_at || m.created_at || "");
+  if (!made) return "";
+  const left = MIN_WAIT_H - (Date.now() - made) / 36e5;
+  return left > 0 ? `On the board ${Math.max(0, Math.floor((Date.now() - made) / 36e5))} h. It can go up in about ${Math.ceil(left)} h, so there is time to watch it.` : "It has waited long enough and can go up on its date.";
+}
 function postingPlan(items) {
   const rest = items.slice(), out = []; let day = firstRunDay();
   for (let guard = 0; rest.length && guard < 800; guard++, day = addDays(day, 1)) {
@@ -548,8 +557,10 @@ function renderQueue(raw) {
         <h3>${esc(m.title)}</h3>
         <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag ${esc(m.length)}">${esc(m.length || "short")}</span><span class="tag">${esc(m.language || "english")}</span>${esc(m.topic || "")}</div>
         ${m.redo_note ? `<div class="meta">Remade with: ${esc(m.redo_note)}</div>` : ""}
+        <div class="meta">${m.priority ? "<b>Priority:</b> skips the wait and goes up at the next daily run." : esc(waitLine(m))}</div>
         <div class="actions">
           <button class="btn small ghost" data-act="watch" data-i="${i}">Watch</button>
+          ${m.priority ? "" : `<button class="btn small" data-act="priority" data-i="${i}">Post next</button>`}
           <button class="btn small ghost" data-act="date" data-i="${i}">Change date</button>
           <button class="btn small ghost" data-act="redo" data-i="${i}">Remake</button>
           <button class="btn small ghost" data-act="feedback" data-i="${i}">Feedback</button>
@@ -571,6 +582,9 @@ async function queueAction(act, m) {
   } else if (act === "feedback") {
     const v = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn" placeholder="What did you like or not like?"></textarea>`);
     if (!v) return; try { await addFeedback(v, m.title); toast("Saved. Every new video follows it."); } catch (e) { toast(e.message, true); } return;
+  } else if (act === "priority") {
+    const v = await ask("Post this next?", `"${m.title}" skips the wait and goes up at the next daily run, ahead of the others.`, "");
+    if (v === null) return; cmd = "priority";
   } else if (act === "remove") {
     const v = await ask("Remove from the queue?", `"${m.title}" won't be uploaded. This can't be undone.`, "");
     if (v === null) return; cmd = "remove";
@@ -981,6 +995,8 @@ function show(tab) {
 }
 $$("nav button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
 $("#repo").value = store.repo;
+$("#themePick").value = THEME;
+$("#themePick").onchange = () => { localStorage.setItem("cr_theme", $("#themePick").value); location.reload(); };
 $("#saveKey").onclick = async () => {
   localStorage.setItem("cr_repo", $("#repo").value.trim() || defaultRepo());
   if ($("#token").value.trim()) localStorage.setItem("cr_token", $("#token").value.trim());

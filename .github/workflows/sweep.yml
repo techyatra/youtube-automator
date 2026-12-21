@@ -1,10 +1,10 @@
 name: Sweep (stats + cross-post published Shorts)
 
 on:
-  # OFF until the secrets in README "Setup" are added. 13:15 UTC = 6:45 PM IST,
-  # just after the day's Short goes public. Remove the # marks to switch on.
-  # schedule:
-  #   - cron: '15 13 * * *'
+  # 13:15 UTC = 6:45 PM IST, just after the day's Short goes public: stats,
+  # the check a day and three days after each upload, and the board's numbers.
+  schedule:
+    - cron: '15 13 * * *'
   workflow_dispatch:
 
 concurrency:

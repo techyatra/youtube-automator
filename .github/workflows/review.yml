@@ -16,7 +16,7 @@ on:
     inputs:
       command:
         type: choice
-        options: [approve, reject, date, remove, redo, feedback]
+        options: [approve, reject, date, remove, redo, feedback, priority]
       target:
         description: 'Queue id or YouTube video id'
         required: true

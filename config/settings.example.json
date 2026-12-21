@@ -44,9 +44,9 @@
   "review_window_hours": 12,
   "publish_hours_ist": [18, 20, 22],
   "crosspost": {
-    "linkedin": true,
-    "facebook": true,
-    "instagram": true
+    "linkedin": false,
+    "facebook": false,
+    "instagram": false
   },
   "analytics_lookback_videos": 30
 }

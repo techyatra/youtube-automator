@@ -5,9 +5,8 @@ name: Video ideas for the board (read-only)
 # starts it. Read-only everywhere; uploads and posts nothing.
 on:
   workflow_dispatch:
-  # A daily run can be switched on here later:
-  # schedule:
-  #   - cron: '30 0 * * *'   # 6:00 AM IST
+  schedule:
+    - cron: '30 0 * * *'   # 6:00 AM IST
 
 concurrency:
   group: shorts-state
