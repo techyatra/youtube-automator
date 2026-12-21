@@ -1,0 +1,99 @@
+{
+  "title": "Top 5 MCP Servers Every Developer Should Use",
+  "description": "Model Context Protocol connects AI assistants like Claude and Cursor to real-world developer tools. Here are the top five MCP servers every developer needs to build powerful AI workflows.\n\n#Shorts #TechYatra #coding #AI #ChatGPT #machinelearning",
+  "tags": [
+    "MCP",
+    "ModelContextProtocol",
+    "ClaudeAI",
+    "CursorAI",
+    "AIAgents",
+    "DeveloperTools",
+    "Coding",
+    "Programming"
+  ],
+  "title_top": "TOP 5 MCP",
+  "title_bottom": "AI SERVERS",
+  "subtitle": "Supercharge Cursor & Claude Desktop",
+  "cta": "Save this list for your AI setup!",
+  "hook": "Want your AI assistant to actually write code and query databases?",
+  "outro": "Follow Tech Yatra to build modern AI developer workflows today.",
+  "rows": [
+    {
+      "label": "Filesystem MCP",
+      "meaning": "Let AI safely read, write, and search local files",
+      "code": "read_file('src/app.js')\nwrite_file('test.js', code)",
+      "say": "Filesystem server lets Claude directly read your code and write edits without manual copy pasting.",
+      "anim": "flow",
+      "params": {
+        "from": "Claude",
+        "to": "LocalFS",
+        "variant": "round_trip"
+      }
+    },
+    {
+      "label": "Git MCP",
+      "meaning": "Inspect git commits, history, and branch diffs",
+      "code": "git_diff(repo, 'HEAD~1')\ngit_log(repo, max_count=5)",
+      "say": "Git server lets your AI assistant analyze commit history and explain git diffs instantly.",
+      "anim": "git",
+      "params": {
+        "variant": "branch"
+      }
+    },
+    {
+      "label": "Postgres MCP",
+      "meaning": "Run read queries and inspect schemas automatically",
+      "code": "SELECT * FROM orders\nWHERE status = 'pending';",
+      "say": "Connect your database so AI can write queries, inspect schemas, and debug live SQL.",
+      "anim": "take",
+      "params": {
+        "n": 3
+      }
+    },
+    {
+      "label": "Fetch MCP",
+      "meaning": "Scrape and convert live web pages into markdown",
+      "code": "fetch_page(url)\n// converts HTML to markdown",
+      "say": "Fetch server pulls the latest online documentation and articles right into your AI context.",
+      "anim": "flow",
+      "params": {
+        "from": "Web",
+        "to": "LLM",
+        "variant": "one_way"
+      }
+    },
+    {
+      "label": "GitHub MCP",
+      "meaning": "Manage pull requests, issues, and code reviews",
+      "code": "create_pull_request()\nsearch_issues('bug in auth')",
+      "say": "GitHub server empowers AI agents to search remote repos, create issues, and review pull requests.",
+      "anim": "cloud",
+      "params": {
+        "variant": "download",
+        "text": "Issues",
+        "from": "GH"
+      }
+    }
+  ],
+  "seconds_per_row": 3,
+  "format": "spotlight",
+  "language": "english",
+  "subject": "ai",
+  "brand": "Tech Yatra",
+  "topic": "Top 5 MCP servers every developer should use",
+  "look": {
+    "name": "plum",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 72% 46% at 50% 46%, #4a2a6b 0%, #2a1740 55%, #12091d 100%)",
+    "ink": "#fbf7ff",
+    "accent": "#f0abfc",
+    "accent2": "#a78bfa",
+    "panel": "rgba(20,10,32,.80)",
+    "panel_ink": "#f3e8ff",
+    "card": "linear-gradient(160deg, #3b2257, #1a0f2a)",
+    "disc": "#2e1c45",
+    "ground": "#1d1030",
+    "rim": "#c4b5fd",
+    "beam": true
+  }
+}
