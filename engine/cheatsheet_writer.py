@@ -184,6 +184,22 @@ Stage vocabulary (use only these):
 - An id must be added before it is used, and never used after it is removed.
 - At most 6 items in one zone at a time.
 
+Pick the stage that fits this kind of topic, so the picture explains it:
+- A comparison (X vs Y): two zones side by side, one for X and one for Y, and run the
+  same action on both so the difference shows.
+- A process, lifecycle or pipeline: a row, with one item moving along it step by step.
+- A request or architecture flow: client, server, database and cloud zones, with send
+  for each request and response.
+- A data structure: its real shape (stack, row, pool, box).
+- Memory, references or dependencies: link arrows between the items.
+
+Teach in this order across the steps:
+1. the problem or question, in a real situation a developer meets,
+2. the core idea,
+3. a concrete example with a real code line or a real system,
+4. the common mistake, and how to avoid it,
+5. the last step: a one-line takeaway to remember.
+
 Rules:
 - {step_rule} Each step: caption (<= 34 characters, {lang_name}, the idea of this
   step), code (one real, correct line, <= 32 characters, or "" if none fits),

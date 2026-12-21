@@ -36,7 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from engine import cheatsheet_writer, content_safety_check, feedback, github_api, script_writer, social  # noqa: E402
+from engine import cheatsheet_writer, content_safety_check, feedback, github_api, looks, script_writer, social  # noqa: E402
 from engine import channel_insights, channel_report, channel_snapshot, video_queue, video_review  # noqa: E402
 from engine.cheatsheet_renderer import render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_generator  # noqa: E402
@@ -357,6 +357,29 @@ def latest_report() -> dict:
     return latest
 
 
+def format_for_topic(topic: str) -> str:
+    """The video style that explains this kind of topic best."""
+    import re
+
+    low = topic.lower()
+    if re.search(r"\b(top|best)\s+\d+|\b\d+\s+(tips|tools|ways|mistakes|commands|features|things|reasons|algorithms|patterns|principles)\b", low):
+        return "spotlight"
+    if re.search(r"cheat ?sheet|commands|shortcuts|at a glance|in one screen", low):
+        return "grid"
+    return "story"
+
+
+def recent_looks(state: dict) -> list[str]:
+    """Looks of the newest uploaded and queued videos, so a new video never repeats them."""
+    queued: list[dict] = []
+    if github_api.has_github():
+        try:
+            queued = video_queue.items()
+        except Exception as exc:  # noqa: BLE001
+            print(f"[look] couldn't read the queue: {exc}")
+    return looks.recent_looks(state, queued)
+
+
 def cmd_ideas() -> None:
     """Trending video ideas for the board's Ideas tab (data/ideas.json)."""
     from engine import trend_ideas
@@ -545,6 +568,8 @@ def cmd_create(
             channel_name=channel, language=settings.get("language", "english"),
             length=settings.get("length", "short"), owner_notes=notes,
         )
+        spec["look"] = looks.pick(subject, recent_looks(state))
+        print(f"[look] {spec['look']['name']}")
         script = {
             "title": spec["title"],
             "description": spec["description"],
@@ -639,6 +664,7 @@ def cmd_create(
         "pool": topic.get("pool"),
         "subject": subject,
         "format": fmt,
+        "look": ((spec if fmt in ("grid", "spotlight", "story") or queued else {}) or {}).get("look", {}).get("name"),
         "title": script["title"],
         "video_id": video_id,
         "publish_mode": mode if safety["safe"] else "held",
@@ -745,6 +771,7 @@ def cmd_make(
     language = cheatsheet_writer.normalize_language(language or settings.get("language"))
     made: list[Path] = []
     recent = [v["topic"] for v in state["videos"][-20:]]
+    look_recent = recent_looks(state)
     fake_state = {"videos": list(state["videos"])}
     notes = owner_notes(settings)
     length = cheatsheet_writer.normalize_length(length) if length else "auto"
@@ -767,7 +794,7 @@ def cmd_make(
                 spec.setdefault("seconds_per_row", 3)
             title = spec.get("title") or f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}"
         else:
-            this_fmt = fmt or choose_format(fake_state, {**settings, "formats": {
+            this_fmt = fmt or (format_for_topic(topic) if topic else None) or choose_format(fake_state, {**settings, "formats": {
                 k: v for k, v in settings.get("formats", {}).items() if k in ("grid", "spotlight", "story")} or {"story": 1}}, None)
             this_subject = choose_subject(fake_state, settings, niche, subject)
             if topic:
@@ -787,6 +814,11 @@ def cmd_make(
             title = spec["title"]
             recent.append(t["topic"])
             fake_state["videos"].append({"topic": t["topic"], "format": this_fmt, "subject": this_subject})
+        if not spec.get("look"):
+            spec["look"] = looks.pick(spec.get("subject") or this_subject if not spec_path else spec.get("subject"),
+                                      look_recent, seed=len(state["videos"]) + i)
+        look_recent.append(spec["look"]["name"])
+        print(f"[look] {spec['look']['name']}")
         out_dir = OUTPUT_DIR / "made" / f"{now_utc().strftime('%Y%m%d_%H%M%S')}_{i + 1}_{_slug(title)}"
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -827,7 +859,8 @@ def cmd_queue() -> None:
 
 
 def remake(settings: dict, *, topic: str, fmt: str, subject: str | None, length: str | None,
-           language: str | None, note: str, out_dir: Path, seed: int) -> dict:
+           language: str | None, note: str, out_dir: Path, seed: int, old_look: str | None = None,
+           look_recent: list[str] | None = None) -> dict:
     """Makes a video again from the same topic, following the owner's note."""
     niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
     spec = cheatsheet_writer.write_cheatsheet(
@@ -837,6 +870,7 @@ def remake(settings: dict, *, topic: str, fmt: str, subject: str | None, length:
         redo_note=note,
     )
     spec["topic"] = topic
+    spec["look"] = looks.pick(subject, look_recent, avoid=old_look, seed=seed)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
     render_cheatsheet(
@@ -918,9 +952,11 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
         if queued:
             spec = remake(settings, topic=queued.get("topic") or queued["title"], fmt=queued.get("format") or "story",
                           subject=queued.get("subject"), length=queued.get("length"), language=queued.get("language"),
-                          note=note, out_dir=out_dir, seed=queued.get("redo_count", 0) + 7)
+                          note=note, out_dir=out_dir, seed=queued.get("redo_count", 0) + 7,
+                          old_look=queued.get("look"), look_recent=recent_looks(state))
             video_queue.replace_files(queued, out_dir)
             queued.update(title=spec["title"], redo_note=note, redo_count=queued.get("redo_count", 0) + 1,
+                          look=spec["look"]["name"],
                           updated_at=iso(now_utc()))
             video_queue.save(queued)
             github_api.comment(issue, f"Remade with your note: {note}\n\nThe new video replaced the old one in the "
@@ -933,7 +969,8 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
                 return word
             spec = remake(settings, topic=record["topic"], fmt=record.get("format") or "story", subject=record.get("subject"),
                           length=settings.get("length", "short"), language=settings.get("language"), note=note,
-                          out_dir=out_dir, seed=len(state["videos"]) + 7)
+                          out_dir=out_dir, seed=len(state["videos"]) + 7,
+                          old_look=record.get("look"), look_recent=recent_looks(state))
             item = video_queue.add(out_dir, spec=spec, topic=record["topic"], subject=record.get("subject"),
                                    post_date=video_queue.today_ist().isoformat(), made_at=iso(now_utc()))
             item["redo_note"] = note

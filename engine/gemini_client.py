@@ -18,8 +18,11 @@ DEFAULT_MODEL = "gemini-3.8-flash"
 # The SDK already retries transient errors internally. This is a second,
 # longer-patience layer: free-tier demand spikes usually clear within a
 # minute, and the alternative is waiting for tomorrow's scheduled run.
-MAX_ATTEMPTS = 4
-RETRY_BACKOFF_SECONDS = (10, 30, 60)
+MAX_ATTEMPTS = 6
+RETRY_BACKOFF_SECONDS = (10, 30, 60, 90, 120)
+# Optional second model to try when the main one stays busy (for example a
+# lighter Flash model). Set GEMINI_FALLBACK_MODEL as a repository variable.
+FALLBACK_ENV = "GEMINI_FALLBACK_MODEL"
 
 
 def _model(model: str | None) -> str:
@@ -40,12 +43,28 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
         try:
             response = client.models.generate_content(model=_model(model), contents=prompt)
             return response.text
+        except genai_errors.ClientError as exc:
+            # 429 means today's free quota for this model is used up. Waiting
+            # won't help (it resets at midnight Pacific), so go straight to the
+            # fallback model, which has its own quota.
+            if getattr(exc, "code", None) != 429:
+                raise
+            last_exc = exc
+            print(f"[gemini] {_model(model)} is out of today's quota")
+            break
         except genai_errors.ServerError as exc:
             last_exc = exc
             if attempt < MAX_ATTEMPTS - 1:
                 wait = RETRY_BACKOFF_SECONDS[attempt]
                 print(f"[gemini] {exc} - retrying in {wait}s ({attempt + 1}/{MAX_ATTEMPTS})")
                 time.sleep(wait)
+    fallback = os.environ.get(FALLBACK_ENV)
+    if fallback and fallback != _model(model):
+        print(f"[gemini] {_model(model)} unavailable; trying {fallback}")
+        try:
+            return client.models.generate_content(model=fallback, contents=prompt).text
+        except genai_errors.APIError as exc:
+            print(f"[gemini] {fallback} failed too: {exc}")
     raise last_exc  # type: ignore[misc]
 
 
