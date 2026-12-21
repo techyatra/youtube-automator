@@ -30,6 +30,14 @@ on:
         required: false
         default: ''
         options: ['', programming, ai, devops, cloud]
+      queue_id:
+        description: 'Upload this queued video now (the board fills this in)'
+        required: false
+        default: ''
+      go_public_at:
+        description: 'When it goes public, YYYY-MM-DDTHH:MM in IST (empty = the usual time)'
+        required: false
+        default: ''
       dry_run:
         description: 'Dry run: render everything but do not upload or post'
         type: boolean
@@ -82,12 +90,16 @@ jobs:
           INPUT_FORMAT: ${{ inputs.format }}
           INPUT_SUBJECT: ${{ inputs.subject }}
           INPUT_LANGUAGE: ${{ inputs.language }}
+          INPUT_QUEUE_ID: ${{ inputs.queue_id }}
+          INPUT_GO_PUBLIC_AT: ${{ inputs.go_public_at }}
         run: |
           args=(create)
           if [ -n "$INPUT_TOPIC" ]; then args+=(--topic "$INPUT_TOPIC"); fi
           if [ -n "$INPUT_FORMAT" ]; then args+=(--format "$INPUT_FORMAT"); fi
           if [ -n "$INPUT_SUBJECT" ]; then args+=(--subject "$INPUT_SUBJECT"); fi
           if [ -n "$INPUT_LANGUAGE" ]; then args+=(--language "$INPUT_LANGUAGE"); fi
+          if [ -n "$INPUT_QUEUE_ID" ]; then args+=(--queue-id "$INPUT_QUEUE_ID"); fi
+          if [ -n "$INPUT_GO_PUBLIC_AT" ]; then args+=(--go-public-at "$INPUT_GO_PUBLIC_AT"); fi
           if [ "$INPUT_DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           python main.py "${args[@]}"
 

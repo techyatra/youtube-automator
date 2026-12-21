@@ -454,7 +454,11 @@ def cmd_create(
     manual_topic: str | None,
     forced_format: str | None = None,
     forced_subject: str | None = None,
+    queue_id: str | None = None,
+    go_public_at: str | None = None,
 ) -> dict:
+    """queue_id: upload this queued video now (the owner picked it on the board, so it skips the wait).
+    go_public_at: when it goes public, as YYYY-MM-DDTHH:MM in IST; a time already past means right away."""
     niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
     channel = settings.get("channel_name", "Tech Yatra")
     mode = settings.get("publish_mode", "window")
@@ -462,7 +466,11 @@ def cmd_create(
         cmd_sweep(state, settings)
 
     queued = None
-    if not (manual_topic or forced_format or forced_subject) and github_api.has_github():
+    if queue_id:
+        queued = next((m for m in video_queue.items() if m.get("id") == queue_id), None)
+        if not queued:
+            raise SystemExit(f"No queued video has the id {queue_id!r}.")
+    elif not (manual_topic or forced_format or forced_subject) and github_api.has_github():
         try:
             queued = video_queue.next_due(min_age_hours=float(settings.get("min_preview_hours", 12)))
         except Exception as exc:  # noqa: BLE001
@@ -602,6 +610,14 @@ def cmd_create(
         privacy = "public"
     elif safety["safe"] and mode == "window":
         publish_at = iso(publish_time(now_utc(), settings, len(state["videos"])))
+    if safety["safe"] and go_public_at:
+        ist = timezone(timedelta(hours=5, minutes=30))
+        when = datetime.fromisoformat(go_public_at).replace(tzinfo=ist).astimezone(timezone.utc)
+        if when <= now_utc() + timedelta(minutes=2):
+            privacy, publish_at = "public", None
+        else:
+            privacy, publish_at = "private", iso(when)
+        print(f"[6/8] Go-public time chosen on the board: {go_public_at} IST")
     video_id = yt.upload_video(
         video_path=final_mp4,
         thumbnail_path=thumbnail,
@@ -945,6 +961,8 @@ def main() -> None:
     create.add_argument("--format", choices=["story", "grid", "spotlight", "explainer"], default=None)
     create.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
     create.add_argument("--language", choices=["english", "hinglish"], default=None)
+    create.add_argument("--queue-id", default=None, help="upload this queued video now")
+    create.add_argument("--go-public-at", default=None, help="YYYY-MM-DDTHH:MM in IST")
     make = sub.add_parser("make", help="make videos only: no upload, no posting")
     make.add_argument("--topic", default=None)
     make.add_argument("--format", choices=["story", "grid", "spotlight"], default=None)
@@ -989,6 +1007,7 @@ def main() -> None:
         record = cmd_create(
             state, settings, dry_run=args.dry_run, manual_topic=args.topic,
             forced_format=getattr(args, "format", None), forced_subject=getattr(args, "subject", None),
+            queue_id=getattr(args, "queue_id", None), go_public_at=getattr(args, "go_public_at", None),
         )
         print(json.dumps({k: v for k, v in record.items() if k != "captions"}, indent=2, ensure_ascii=False))
     elif command == "make":
