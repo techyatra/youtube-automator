@@ -331,6 +331,30 @@ def cmd_insights() -> None:
     print(channel_insights.to_markdown(data))
 
 
+def latest_report() -> dict:
+    """data/reports/latest.json, rebuilt from the newest saved report when it's missing."""
+    import re
+
+    path = DATA_DIR / "reports" / "latest.json"
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    files = sorted(f for f in (DATA_DIR / "reports").glob("*.md") if not f.stem.endswith("-sample"))
+    if not files:
+        raise SystemExit("No weekly report saved yet.")
+    text = files[-1].read_text(encoding="utf-8")
+    week = re.search(r"Week (\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})", text)
+    tips = text.split("**Try next week:**", 1)[1].split("###", 1)[0] if "**Try next week:**" in text else ""
+    changes = [re.sub(r"^\d+\.\s*", "", ln).strip() for ln in tips.splitlines() if re.match(r"^\d+\.", ln.strip())]
+    paras = [p.strip() for p in text.split("\n\n") if p.strip()]
+    latest = {
+        "start": week.group(1) if week else files[-1].stem, "end": week.group(2) if week else files[-1].stem,
+        "file": files[-1].name, "summary": paras[1] if len(paras) > 1 and not paras[1].startswith("**") else None,
+        "changes": changes, "traffic": None, "best_hour": None, "issue": None,
+    }
+    path.write_text(json.dumps(latest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return latest
+
+
 def cmd_ideas() -> None:
     """Trending video ideas for the board's Ideas tab (data/ideas.json)."""
     from engine import trend_ideas
@@ -947,7 +971,7 @@ def main() -> None:
     elif command == "suggest-latest":
         from engine import suggestions
 
-        latest = json.loads((DATA_DIR / "reports" / "latest.json").read_text(encoding="utf-8"))
+        latest = latest_report()
         added = suggestions.add(latest.get("changes") or [], source=f"Weekly report {latest['start']} to {latest['end']}",
                                 settings=load_settings(), link=f"#{latest['issue']}" if latest.get("issue") else None)
         for a in added:

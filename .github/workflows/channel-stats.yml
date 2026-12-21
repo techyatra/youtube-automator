@@ -41,7 +41,7 @@ jobs:
         run: |
           set -o pipefail
           python main.py suggest-latest | tee -a "$GITHUB_STEP_SUMMARY"
-          git add data/suggestions.json
+          git add data/suggestions.json data/reports/latest.json
       - name: Save it
         run: |
           git config user.name "github-actions[bot]"
