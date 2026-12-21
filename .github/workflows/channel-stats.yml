@@ -28,12 +28,14 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: python main.py channel
+        run: |
+          python main.py channel
+          python main.py insights | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save it
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/channel.json
+          git add data/channel.json data/insights.json 2>/dev/null || true
           git diff --staged --quiet && exit 0
           git commit -m "chore: channel stats $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done

@@ -37,7 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from engine import cheatsheet_writer, content_safety_check, feedback, github_api, script_writer, social  # noqa: E402
-from engine import channel_report, channel_snapshot, video_queue  # noqa: E402
+from engine import channel_insights, channel_report, channel_snapshot, video_queue  # noqa: E402
 from engine.cheatsheet_renderer import render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
@@ -308,6 +308,16 @@ def cmd_report(state: dict, settings: dict, *, sample: bool = False) -> str:
         (DATA_DIR / "reports" / "latest.json").write_text(json.dumps(latest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(body)
     return body
+
+
+def cmd_insights() -> None:
+    """Saves data/insights.json, the deeper analysis behind the growth plan."""
+    if not yt.has_credentials():
+        print("[insights] YouTube secrets not set; skipping")
+        return
+    data = channel_insights.fetch()
+    channel_snapshot.write(DATA_DIR / "insights.json", data)
+    print(channel_insights.to_markdown(data))
 
 
 def cmd_channel() -> None:
@@ -832,6 +842,7 @@ def main() -> None:
     rep = sub.add_parser("report", help="weekly channel report from YouTube Analytics")
     rep.add_argument("--sample", action="store_true", help="made-up numbers, no keys needed, nothing posted")
     sub.add_parser("channel", help="save channel numbers and recent uploads for the board")
+    sub.add_parser("insights", help="save the deeper channel analysis (data/insights.json)")
     sub.add_parser("queue", help="list the upload queue")
     com = sub.add_parser("comment", help="act on an issue comment; the text comes from COMMENT_BODY")
     com.add_argument("--issue", type=int, required=True)
@@ -867,6 +878,8 @@ def main() -> None:
         cmd_report(state, settings, sample=args.sample)
     elif command == "channel":
         cmd_channel()
+    elif command == "insights":
+        cmd_insights()
     elif command == "queue":
         cmd_queue()
     elif command == "comment":
