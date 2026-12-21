@@ -146,8 +146,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/state.json
+          # The run also refreshes the board's numbers (channel.json, suggestions), so save all of data/.
+          git add -A data
           git diff --staged --quiet && exit 0
           git commit -m "chore: record Short run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done
           exit 1

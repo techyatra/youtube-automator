@@ -42,5 +42,5 @@ jobs:
           git add data/ideas.json
           git diff --staged --quiet && exit 0
           git commit -m "chore: video ideas $(date -u +%Y-%m-%d)"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done
           exit 1
