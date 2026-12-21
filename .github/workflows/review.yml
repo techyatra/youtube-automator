@@ -86,7 +86,7 @@ jobs:
           if [ -f data/feedback.json ]; then git add data/feedback.json; fi
           git diff --staged --quiet && exit 0
           git commit -m "chore: video command ${ISSUE:+on issue #$ISSUE}"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done
           exit 1
 
   redo:
@@ -163,5 +163,5 @@ jobs:
           if [ -f data/feedback.json ]; then git add data/feedback.json; fi
           git diff --staged --quiet && exit 0
           git commit -m "chore: remake ${ISSUE:+on issue #$ISSUE}"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done
           exit 1
