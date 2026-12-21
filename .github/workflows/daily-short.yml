@@ -1,11 +1,11 @@
 name: Daily Short (create, upload, schedule)
 
 on:
-  # OFF until the secrets in README "Setup" are added. To switch on, remove
-  # the two # marks below. 00:30 UTC = 6:00 AM IST; with the default 12-hour
-  # window each Short goes public at about 6:00 PM IST.
-  # schedule:
-  #   - cron: '30 0 * * *'
+  # 00:30 UTC = 6:00 AM IST. The scheduled run only uploads when the board's
+  # "Daily upload" switch is on (data/schedule.json); each Short goes public at
+  # 6:00 PM IST. Upload now on the board starts this run by hand at any time.
+  schedule:
+    - cron: '30 0 * * *'
   workflow_dispatch:
     inputs:
       topic:
@@ -49,7 +49,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  switch:
+    # The board's on/off switch. A run started by hand (Upload now) always goes ahead.
+    runs-on: ubuntu-latest
+    outputs:
+      on: ${{ steps.read.outputs.on }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: data/schedule.json
+          sparse-checkout-cone-mode: false
+      - id: read
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ]; then echo "on=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          on=$(python3 -c "import json;print(str(json.load(open('data/schedule.json')).get('daily_upload', False)).lower())" 2>/dev/null || echo false)
+          echo "Daily upload switch: $on"
+          echo "on=$on" >> "$GITHUB_OUTPUT"
+
   create:
+    needs: switch
+    if: needs.switch.outputs.on == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
