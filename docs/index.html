@@ -560,7 +560,8 @@ function renderQueue(raw) {
         <div class="meta">${m.priority ? "<b>Priority:</b> skips the wait and goes up at the next daily run." : esc(waitLine(m))}</div>
         <div class="actions">
           <button class="btn small ghost" data-act="watch" data-i="${i}">Watch</button>
-          ${m.priority ? "" : `<button class="btn small" data-act="priority" data-i="${i}">Post next</button>`}
+          <button class="btn small" data-act="upload" data-i="${i}">Upload now</button>
+          ${m.priority ? "" : `<button class="btn small ghost" data-act="priority" data-i="${i}">Post next</button>`}
           <button class="btn small ghost" data-act="date" data-i="${i}">Change date</button>
           <button class="btn small ghost" data-act="redo" data-i="${i}">Remake</button>
           <button class="btn small ghost" data-act="feedback" data-i="${i}">Feedback</button>
@@ -582,6 +583,18 @@ async function queueAction(act, m) {
   } else if (act === "feedback") {
     const v = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn" placeholder="What did you like or not like?"></textarea>`);
     if (!v) return; try { await addFeedback(v, m.title); toast("Saved. Every new video follows it."); } catch (e) { toast(e.message, true); } return;
+  } else if (act === "upload") {
+    const ist = new Date(Date.now() + 5.5 * 36e5 + 5 * 6e4).toISOString().slice(0, 16);
+    const html = `<label>Goes public on YouTube at (India time)</label><input type="datetime-local" id="dlgIn" value="${ist}">
+      <p class="meta" style="margin-top:8px">It uploads as private first and goes public at this time. A time that has already passed makes it public as soon as it's up.</p>`;
+    const v = await ask(`Upload "${m.title}" now?`, "This posts it publicly on your YouTube channel at the time you pick.", html);
+    if (v === null) return;
+    try {
+      await gh(`/repos/{repo}/actions/workflows/daily-short.yml/dispatches`, { method: "POST", body: { ref: "main", inputs: { queue_id: m.id, go_public_at: v || "" } } });
+      toast("Uploading now. Follow it in In progress; it takes a few minutes.");
+      setTimeout(refreshRuns, 6000); show("activity");
+    } catch (e) { toast(e.message, true); }
+    return;
   } else if (act === "priority") {
     const v = await ask("Post this next?", `"${m.title}" skips the wait and goes up at the next daily run, ahead of the others.`, "");
     if (v === null) return; cmd = "priority";
