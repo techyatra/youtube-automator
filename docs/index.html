@@ -306,7 +306,7 @@ async function loadQueue() {
   const releases = await gh(`/repos/{repo}/releases?per_page=100`);
   const items = [];
   for (const r of releases) {
-    if (!r.draft || !String(r.tag_name).startsWith("queue-")) continue;
+    if (!r.draft) continue; // drafts show as "untagged-…" until published, so the queue block in the body decides
     const m = META_RE.exec(r.body || ""); if (!m) continue;
     try { items.push({ ...JSON.parse(m[1]), release: r }); } catch (_) {}
   }
