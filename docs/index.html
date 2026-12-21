@@ -175,6 +175,8 @@
   body.t-command .kpis div.hl:not(:first-child) { background: #e7f8f1; }
   body.t-command .seg button.on { background: #e7f8f1; border-color: #10b981; color: #0f7a56; }
   body.t-command .hbar i, body.t-command .prog i { background: #10b981 !important; }
+  .pill.switch { cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
+  .pill.switch::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
 </style>
 
 </head>
@@ -183,7 +185,7 @@
 <header>
   <div class="logo" id="logo">CR</div>
   <div><h1 id="appTitle">ConceptReel board</h1><div class="sub" id="appSub">Make, schedule and improve Tech Yatra videos</div></div>
-  <div class="right"><span id="dailyPill" class="pill">Daily upload: …</span><span id="connPill" class="pill">Not connected</span></div>
+  <div class="right"><button id="dailyPill" class="pill switch" type="button">Daily upload: …</button><span id="connPill" class="pill">Not connected</span></div>
 </header>
 <nav>
   <button data-tab="channel" class="on">Channel</button>
@@ -545,7 +547,7 @@ function renderQueue(raw) {
   const due = items[0];
   const when = (m) => new Date(m.expected + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
   $("#nextUp").innerHTML = due
-    ? `<h3 style="margin:6px 0 2px">${esc(due.title)}</h3><div class="meta">${DAILY_ON ? "Posts " + esc(when(due)) + " at 6:00 AM" : "Posts at the first daily run, once the daily upload is on"} · ${esc(due.length || "short")} ${esc(due.format || "")}</div>`
+    ? `<h3 style="margin:6px 0 2px">${esc(due.title)}</h3><div class="meta">${DAILY_ON ? "Uploads " + esc(when(due)) + " at 6:00 AM, public at 6:00 PM" : "Posts at the first daily run, once the daily upload is on"} · ${esc(due.length || "short")} ${esc(due.format || "")}</div>`
     : `<div class="meta">The queue is empty, so the daily run will make a fresh video.</div>`;
   if (!items.length) { $("#queueList").innerHTML = `<div class="empty">The queue is empty. Make videos with "Add to the upload queue" ticked.</div>`; return; }
   const note = DAILY_ON ? "" : `<p class="meta" style="margin:0 0 6px">The daily upload is off, so these dates are when each video would go out once it's on.</p>`;
@@ -981,13 +983,25 @@ $("#makeBtn").onclick = async () => {
 
 // ---------------------------------------------------------------- daily status
 async function loadDaily() {
-  const f = await readFile(".github/workflows/daily-short.yml");
-  const on = f && /^\s{2}schedule:/m.test(f.text);
+  const f = await readFile("data/schedule.json");
+  const on = !!(f && JSON.parse(f.text).daily_upload);
   const pill = $("#dailyPill");
-  DAILY_ON = !!on;
-  pill.textContent = on ? "Daily upload: on, 6:00 AM" : "Daily upload: off";
-  pill.className = "pill " + (on ? "ok" : "off");
-  pill.title = on ? "The daily run uploads one video every morning." : "Turns on after the YouTube setup in the README.";
+  DAILY_ON = on;
+  pill.textContent = on ? "Daily upload: on" : "Daily upload: off";
+  pill.className = "pill switch " + (on ? "ok" : "off");
+  pill.title = on ? "Uploads the next video at 6:00 AM; it goes public at 6:00 PM. Click to switch off." : "Click to switch on: uploads the next video at 6:00 AM, public at 6:00 PM.";
+}
+async function toggleDaily() {
+  const next = !DAILY_ON;
+  const ok = await ask(next ? "Switch on the daily upload?" : "Switch off the daily upload?",
+    next ? "Every day at 6:00 AM the next video in the Queue that has waited 12 hours, or one you pressed Post next on, uploads as private and goes public on YouTube at 6:00 PM. Upload now still works any time."
+         : "Nothing uploads by itself. Videos stay in the Queue, and Upload now still works.", "");
+  if (ok === null) return;
+  try {
+    await putFile("data/schedule.json", JSON.stringify({ daily_upload: next }, null, 2) + "\n", `switch the daily upload ${next ? "on" : "off"}`);
+    await loadDaily(); toast(next ? "Daily upload is on." : "Daily upload is off.");
+    loadQueue().then(renderQueue).catch(() => {});
+  } catch (e) { toast(e.message, true); }
 }
 
 // ---------------------------------------------------------------- dialog
@@ -1008,6 +1022,7 @@ function show(tab) {
 }
 $$("nav button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
 $("#repo").value = store.repo;
+$("#dailyPill").onclick = toggleDaily;
 $("#themePick").value = THEME;
 $("#themePick").onchange = () => { localStorage.setItem("cr_theme", $("#themePick").value); location.reload(); };
 $("#saveKey").onclick = async () => {
@@ -1099,6 +1114,7 @@ function demoApi(path, opts) {
     { id: "s3", at: new Date(Date.now() - 3 * 864e5).toISOString(), source: "Weekly report Dec 12 to Dec 18", status: "open", kind: "code", title: "Add a pinned comment linking to the full video", text: "Post a pinned comment on each Short that links to the matching long video." },
     { id: "s4", at: new Date(Date.now() - 6 * 864e5).toISOString(), source: "Weekly report Dec 5 to Dec 11", status: "approved", decided_at: new Date(Date.now() - 5 * 864e5).toISOString(), kind: "note", title: "Use one real code example per Short" },
   ] })) });
+  if (/schedule\.json/.test(path)) return Promise.resolve({ sha: "d", content: b64encode(JSON.stringify({ daily_upload: false })) });
   if (/goal\.json/.test(path)) return Promise.resolve({ sha: "g", content: b64encode(JSON.stringify({ target: 10000, by: "2027-02-01", start_subscribers: 3810, plan: ["Two long tutorials a week on topics people search for", "Remake the best old .NET 7 videos for .NET 10 and 11", "One Short a day that links to the matching long video", "Chapters, end screens and a playlist on every long video"] })) });
   if (/latest\.json/.test(path)) return Promise.resolve({ sha: "l", content: b64encode(JSON.stringify({
     start: day(-10), end: day(-3), issue: 8, summary: "Views rose 12% and How RAG works led the week.",
