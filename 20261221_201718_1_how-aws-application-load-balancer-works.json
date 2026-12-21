@@ -1,0 +1,185 @@
+{
+  "title": "How AWS Application Load Balancer Works",
+  "description": "Learn how an AWS Load Balancer spreads traffic across EC2 instances and handles failed servers. Master cloud fundamentals for your next tech interview.\n\n#Shorts #TechYatra #coding #cloud #Azure #AWS",
+  "tags": [
+    "AWS",
+    "LoadBalancer",
+    "CloudComputing",
+    "DevOps",
+    "TechYatra",
+    "EC2",
+    "SystemDesign"
+  ],
+  "title_top": "AWS LOAD BALANCER",
+  "title_bottom": "EXPLAINED",
+  "cta": "Save this before your next interview",
+  "hook": "How does AWS handle millions of web requests?",
+  "outro": "Follow Tech Yatra for clear cloud concepts.",
+  "zones": [
+    {
+      "id": "cli",
+      "kind": "client",
+      "label": "Users"
+    },
+    {
+      "id": "alb",
+      "kind": "cloud",
+      "label": "AWS ALB"
+    },
+    {
+      "id": "srv",
+      "kind": "server",
+      "label": "EC2 Fleet"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Traffic floods a single server",
+      "code": "fetch('https://api.app.com')",
+      "say": "Thousands of users hit your app. A single server gets overwhelmed and crashes under heavy traffic.",
+      "actions": [
+        {
+          "do": "add",
+          "id": "req1",
+          "zone": "cli",
+          "label": "Traffic",
+          "shape": "ball",
+          "color": "blue"
+        },
+        {
+          "do": "add",
+          "id": "ec2a",
+          "zone": "srv",
+          "label": "EC2-A",
+          "shape": "block",
+          "color": "teal"
+        },
+        {
+          "do": "send",
+          "from": "cli",
+          "to": "alb",
+          "label": "GET /"
+        }
+      ]
+    },
+    {
+      "caption": "ALB acts as reverse proxy",
+      "code": "aws elbv2 create-load-balancer",
+      "say": "An AWS Application Load Balancer sits in front with a single entry point to receive requests.",
+      "actions": [
+        {
+          "do": "add",
+          "id": "ec2b",
+          "zone": "srv",
+          "label": "EC2-B",
+          "shape": "block",
+          "color": "teal"
+        },
+        {
+          "do": "add",
+          "id": "router",
+          "zone": "alb",
+          "label": "Listener",
+          "shape": "chip",
+          "color": "orange"
+        },
+        {
+          "do": "link",
+          "from": "router",
+          "to": "srv"
+        }
+      ]
+    },
+    {
+      "caption": "Requests spread by round robin",
+      "code": "TargetType: instance",
+      "say": "ALB routes request one to instance A and request two to instance B using round robin.",
+      "actions": [
+        {
+          "do": "send",
+          "from": "alb",
+          "to": "ec2a",
+          "label": "Req 1"
+        },
+        {
+          "do": "send",
+          "from": "alb",
+          "to": "ec2b",
+          "label": "Req 2"
+        }
+      ]
+    },
+    {
+      "caption": "Health check drops dead nodes",
+      "code": "HealthCheckPath: /healthz",
+      "say": "When server B fails its health check, ALB immediately stops routing new traffic there.",
+      "actions": [
+        {
+          "do": "label",
+          "id": "ec2b",
+          "label": "EC2-B Dead"
+        },
+        {
+          "do": "highlight",
+          "id": "ec2b"
+        },
+        {
+          "do": "send",
+          "from": "alb",
+          "to": "ec2a",
+          "label": "Req 3"
+        }
+      ]
+    },
+    {
+      "caption": "Enable sticky sessions if needed",
+      "code": "stickiness.enabled=true",
+      "say": "Without sticky sessions, stateful logins break when consecutive requests jump across different servers.",
+      "actions": [
+        {
+          "do": "label",
+          "id": "ec2b",
+          "label": "EC2-B OK"
+        },
+        {
+          "do": "link",
+          "from": "router",
+          "to": "ec2a"
+        }
+      ]
+    },
+    {
+      "caption": "Reliable high availability",
+      "code": "aws elbv2 register-targets",
+      "say": "Load balancers guarantee high availability by balancing load and isolating failed servers automatically.",
+      "actions": [
+        {
+          "do": "highlight",
+          "id": "router"
+        }
+      ]
+    }
+  ],
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "english",
+  "subject": "cloud",
+  "brand": "Tech Yatra",
+  "topic": "How a load balancer spreads requests across servers in AWS",
+  "look": {
+    "name": "sky",
+    "dark": false,
+    "bg": "radial-gradient(ellipse 75% 50% at 50% 42%, #f0f9ff 0%, #d6ecfb 55%, #b8dbf5 100%)",
+    "ink": "#0c2a43",
+    "accent": "#0369a1",
+    "accent2": "#0ea5e9",
+    "panel": "rgba(255,255,255,.93)",
+    "panel_ink": "#0c2a43",
+    "card": "linear-gradient(160deg, #ffffff, #e0f2fe)",
+    "disc": "#cfe6f6",
+    "ground": "#9cc6e4",
+    "rim": "#ffffff",
+    "beam": false
+  }
+}
