@@ -115,6 +115,9 @@
 .chips.filt span{cursor:pointer}.chips.filt span.on{background:#3b4cca;color:#fff}
 .pick{display:grid;gap:10px;margin-top:6px}.pick label{display:flex;gap:10px;align-items:flex-start;border:1px solid #e1e6ef;border-radius:10px;padding:10px;cursor:pointer}
 .pick label.off{opacity:.55;cursor:not-allowed}.pick small{display:block;color:#667085}
+.sugg{background:#fff;border:1px solid #e1e6ef;border-left:4px solid #3b4cca;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.sugg h3{margin:0;font-size:16px;line-height:1.3}.sugg .why{color:#4a5568;font-size:14px;margin:0}
+.sugg .eff{margin:0;font-size:13px;color:#15935d}.sugg .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
 </style>
 </head>
 <body>
@@ -128,6 +131,7 @@
   <button data-tab="channel" class="on">Channel</button>
   <button data-tab="goal">Goal</button>
   <button data-tab="ideas">Ideas</button>
+  <button data-tab="suggestions">Suggestions<span class="count" id="sCount" hidden>0</span></button>
   <button data-tab="create">New videos</button>
   <button data-tab="queue">Queue<span class="count" id="qCount">0</span></button>
   <button data-tab="activity">In progress<span class="count" id="aCount">0</span></button>
@@ -213,6 +217,18 @@
       <div class="chips filt" id="ideaAreas"></div>
     </div>
     <div class="ideas" id="ideaList"><div class="empty">No ideas yet. Press Refresh ideas.</div></div>
+  </section>
+
+  <section id="suggestions">
+    <div class="card">
+      <h2>Suggestions waiting for you</h2>
+      <p class="hint">From the weekly report and the check after each upload. Nothing changes until you press Approve.</p>
+    </div>
+    <div class="ideas" id="suggList"><div class="empty">Loading.</div></div>
+    <div class="card" style="margin-top:14px">
+      <h2>Decided</h2>
+      <ul class="tips" id="suggDone"></ul>
+    </div>
   </section>
 
   <section id="create">
@@ -784,6 +800,65 @@ $("#ideaRefresh").onclick = async () => {
   } catch (e) { toast(e.message, true); }
 };
 
+// ---------------------------------------------------------------- suggestions
+const SETTING_NAMES = { publish_hours_ist: "Go-public times", length: "Video length", video_length_seconds_target: "Short length in seconds", formats: "Mix of video styles", subjects: "Mix of subjects" };
+const showVal = (k, v) => v == null ? "not set" : k === "publish_hours_ist" ? v.map((h) => (h % 12 || 12) + (h < 12 ? " AM" : " PM")).join(", ") : typeof v === "object" ? Object.entries(v).map(([a, b]) => `${a} ${b}`).join(", ") : String(v);
+let SUGG = [];
+async function loadSugg() { const f = await readFile("data/suggestions.json"); SUGG = f ? JSON.parse(f.text).items || [] : []; renderSugg(); }
+async function putFile(path, text, message) {
+  const latest = await readFile(path);
+  await gh(`/repos/{repo}/contents/${path}`, { method: "PUT", body: { message: `chore: ${message} (board)`, content: b64encode(text), branch: "main", ...(latest ? { sha: latest.sha } : {}) } });
+}
+function suggEffect(s) {
+  if (s.kind === "setting") return `Changes ${SETTING_NAMES[s.key] || s.key}: ${showVal(s.key, s.was)} to ${showVal(s.key, s.value)}. Applies from the next video.`;
+  if (s.kind === "code") return "Needs a change to the program. Approving opens a change request that becomes a pull request for you to merge.";
+  return "Every new video's script will follow this.";
+}
+function renderSugg() {
+  const open = SUGG.filter((s) => s.status === "open").reverse();
+  const done = SUGG.filter((s) => s.status !== "open").reverse().slice(0, 15);
+  $("#sCount").textContent = open.length; $("#sCount").hidden = !open.length;
+  const kindWord = { setting: "Setting", note: "Script rule", code: "Program change" };
+  $("#suggList").innerHTML = open.length ? open.map((s) => `<div class="sugg">
+      <div class="row" style="margin:0"><span class="area">${esc(kindWord[s.kind] || "Rule")}</span><span class="meta">${esc(s.source || "")} · ${esc(ago(s.at))}</span></div>
+      <h3>${esc(s.title)}</h3>
+      ${s.text && s.text !== s.title ? `<p class="why">${esc(s.text)}</p>` : ""}
+      <p class="eff">${esc(suggEffect(s))}</p>
+      <div class="row"><button class="btn small" data-ok="${esc(s.id)}">Approve</button><button class="btn small ghost" data-no="${esc(s.id)}">Skip</button></div>
+    </div>`).join("") : `<div class="empty">Nothing waiting. New suggestions come from the weekly report and from the check a day and three days after each upload.</div>`;
+  $("#suggDone").innerHTML = done.map((s) => `<li><b>${s.status === "approved" ? "Approved" : "Skipped"}:</b> ${esc(s.title)} <span class="meta">${esc(ago(s.decided_at || s.at))}</span></li>`).join("") || `<li class="meta">None yet.</li>`;
+  $$("#suggList [data-ok]").forEach((b) => (b.onclick = () => decide(b.dataset.ok, true, b)));
+  $$("#suggList [data-no]").forEach((b) => (b.onclick = () => decide(b.dataset.no, false, b)));
+}
+async function decide(id, approve, btn) {
+  const s = SUGG.find((x) => x.id === id); if (!s) return;
+  btn.disabled = true;
+  try {
+    if (approve && s.kind === "setting") {
+      const f = await readFile("data/overrides.json");
+      const o = f ? JSON.parse(f.text) : {};
+      o[s.key] = s.value;
+      await putFile("data/overrides.json", JSON.stringify(o, null, 2) + "\n", `apply suggestion: ${s.key}`);
+    } else if (approve && s.kind === "code") {
+      const issue = await gh(`/repos/{repo}/issues`, { method: "POST", body: { title: `Change request: ${s.title}`.slice(0, 120), body: `${s.text}\n\nFrom: ${s.source || "a suggestion"}. Approved on the board.`, labels: ["change-request"] } });
+      s.request_issue = issue.number;
+    } else if (approve) {
+      const f = await readFile("data/feedback.json");
+      const notes = f ? JSON.parse(f.text).notes || [] : [];
+      notes.push({ text: s.text || s.title, issue: null, video: null, at: new Date().toISOString().replace(/\.\d+Z$/, "Z") });
+      await putFile("data/feedback.json", JSON.stringify({ notes }, null, 2) + "\n", "add an approved suggestion to feedback");
+    }
+    const f = await readFile("data/suggestions.json");
+    const items = f ? JSON.parse(f.text).items || [] : SUGG;
+    const it = items.find((x) => x.id === id) || s;
+    Object.assign(it, { status: approve ? "approved" : "skipped", decided_at: new Date().toISOString().replace(/\.\d+Z$/, "Z") }, s.request_issue ? { request_issue: s.request_issue } : {});
+    await putFile("data/suggestions.json", JSON.stringify({ items }, null, 2) + "\n", `${approve ? "approve" : "skip"} a suggestion`);
+    SUGG = items; renderSugg();
+    toast(approve ? (s.kind === "code" ? "Change request opened." : "Approved. The next video uses it.") : "Skipped.");
+    if (approve && s.kind === "note") loadNotes().then(renderNotes).catch(() => {});
+  } catch (e) { toast(e.message, true); btn.disabled = false; }
+}
+
 // ---------------------------------------------------------------- make videos
 $$("#lengthSeg button").forEach((b) => (b.onclick = () => { $$("#lengthSeg button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); }));
 $("#firstDate").min = todayIST();
@@ -865,6 +940,7 @@ async function refreshAll() {
     loadChannel().then(renderChannel).catch((e) => ($("#chMeta").textContent = e.message)),
     loadGoal().catch(() => {}),
     loadIdeas().catch(() => {}),
+    loadSugg().catch((e) => ($("#suggList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
   ];
   await Promise.all(jobs);
 }
@@ -914,6 +990,12 @@ function demoApi(path, opts) {
     { id: "d2", title: "Which AI model should developers use this month?", area: "AI and LLMs", why: "New model launches this week drew over 100K views a day on comparison videos.", best_as: "short", search_term: "best ai model for coding", heat: 4 },
     { id: "d3", title: "GitHub Actions in 60 seconds", area: "DevOps", why: "CI and CD basics are searched daily and short explainers keep getting steady views.", best_as: "short", search_term: "github actions tutorial", heat: 3 },
     { id: "d4", title: "C# 14 features you will actually use", area: "Programming", why: "Your audience already finds you for C#, and .NET 10 videos are rising.", best_as: "long", search_term: "c# 14 new features", heat: 4 },
+  ] })) });
+  if (/suggestions\.json/.test(path)) return Promise.resolve({ sha: "s", content: b64encode(JSON.stringify({ items: [
+    { id: "s1", at: new Date(Date.now() - 864e5).toISOString(), source: "Weekly report Dec 12 to Dec 18", status: "open", kind: "setting", title: "Go public at 7 PM, when most of your viewers watch", text: "Your views peak around 7 PM.", key: "publish_hours_ist", value: [19], was: [18, 20, 22] },
+    { id: "s2", at: new Date(Date.now() - 2 * 864e5).toISOString(), source: "After \"Stack vs Heap in C#\" (day3)", status: "open", kind: "note", title: "Open with the interview question in the first two seconds", text: "Start every Short with the exact interview question on screen and in the voice." },
+    { id: "s3", at: new Date(Date.now() - 3 * 864e5).toISOString(), source: "Weekly report Dec 12 to Dec 18", status: "open", kind: "code", title: "Add a pinned comment linking to the full video", text: "Post a pinned comment on each Short that links to the matching long video." },
+    { id: "s4", at: new Date(Date.now() - 6 * 864e5).toISOString(), source: "Weekly report Dec 5 to Dec 11", status: "approved", decided_at: new Date(Date.now() - 5 * 864e5).toISOString(), kind: "note", title: "Use one real code example per Short" },
   ] })) });
   if (/goal\.json/.test(path)) return Promise.resolve({ sha: "g", content: b64encode(JSON.stringify({ target: 10000, by: "2027-02-01", start_subscribers: 3810, plan: ["Two long tutorials a week on topics people search for", "Remake the best old .NET 7 videos for .NET 10 and 11", "One Short a day that links to the matching long video", "Chapters, end screens and a playlist on every long video"] })) });
   if (/latest\.json/.test(path)) return Promise.resolve({ sha: "l", content: b64encode(JSON.stringify({

@@ -71,7 +71,9 @@ def load_settings() -> dict:
     path = CONFIG_DIR / "settings.json"
     if not path.is_file():
         path = CONFIG_DIR / "settings.example.json"
-    return json.loads(path.read_text(encoding="utf-8"))
+    from engine import suggestions
+
+    return suggestions.merge_settings(json.loads(path.read_text(encoding="utf-8")))
 
 
 def load_state() -> dict:
@@ -305,6 +307,15 @@ def cmd_report(state: dict, settings: dict, *, sample: bool = False) -> str:
         )
         print(f"[report] posted as issue #{number}" if number else "[report] GitHub not available; saved only")
         latest["issue"] = number
+        if latest["changes"]:
+            from engine import suggestions
+
+            try:
+                added = suggestions.add(latest["changes"], source=f"Weekly report {report['start']} to {report['end']}",
+                                        settings=settings, link=f"#{number}" if number else None)
+                print(f"[report] {len(added)} suggestions waiting for your approval on the board")
+            except Exception as exc:  # noqa: BLE001
+                print(f"[report] suggestions skipped: {exc}")
         (DATA_DIR / "reports" / "latest.json").write_text(json.dumps(latest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(body)
     return body
@@ -398,6 +409,14 @@ def review_videos(state: dict, settings: dict, details: dict) -> None:
             print(f"[review] {record.get('title')}: {stage} {numbers.get('verdict')}")
             if record.get("issue"):
                 gh(github_api.comment, record["issue"], video_review.to_comment(stage, numbers, words))
+            if words.get("try_next"):
+                from engine import suggestions
+
+                try:
+                    suggestions.add([words["try_next"]], source=f"After \"{record.get('title')}\" ({stage})",
+                                    settings=settings, link=f"#{record['issue']}" if record.get("issue") else None)
+                except Exception as exc:  # noqa: BLE001
+                    print(f"[review] suggestion skipped: {exc}")
             save_state(state)
 
 
@@ -885,6 +904,7 @@ def main() -> None:
     sub.add_parser("channel", help="save channel numbers and recent uploads for the board")
     sub.add_parser("insights", help="save the deeper channel analysis (data/insights.json)")
     sub.add_parser("ideas", help="save trending video ideas for the board (data/ideas.json)")
+    sub.add_parser("suggest-latest", help="turn the latest weekly report's advice into suggestions on the board")
     sub.add_parser("queue", help="list the upload queue")
     com = sub.add_parser("comment", help="act on an issue comment; the text comes from COMMENT_BODY")
     com.add_argument("--issue", type=int, required=True)
@@ -924,6 +944,14 @@ def main() -> None:
         cmd_insights()
     elif command == "ideas":
         cmd_ideas()
+    elif command == "suggest-latest":
+        from engine import suggestions
+
+        latest = json.loads((DATA_DIR / "reports" / "latest.json").read_text(encoding="utf-8"))
+        added = suggestions.add(latest.get("changes") or [], source=f"Weekly report {latest['start']} to {latest['end']}",
+                                settings=load_settings(), link=f"#{latest['issue']}" if latest.get("issue") else None)
+        for a in added:
+            print(f"- [{a['kind']}] {a['title']}")
     elif command == "queue":
         cmd_queue()
     elif command == "comment":
