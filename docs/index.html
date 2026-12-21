@@ -155,30 +155,60 @@
   body.t-vivid .seg button.on { background: #7c3aed; color: #fff; border-color: #7c3aed; }
   body.t-vivid .hbar i, body.t-vivid .prog i { background: linear-gradient(90deg, #7c3aed, #ec4899) !important; }
 
-  /* Command: menu down the left side, one huge headline number, calm green accent */
-  body.t-command { --bg: #f6f8f7; --yellow: #047857; --accent: #047857; --green: #047857; }
+  /* Command: menu down the left side (a drawer on phones), calm colours */
+  body.t-command { --bg: #f7f8fa; --acc: #4338ca; --acc-hover: #3730a3; --acc-soft: #eef0ff; --acc-line: #c7cbf6; --acc-bar: #6366f1;
+    --yellow: var(--acc); --accent: var(--acc); --green: #047857; }
+  body.t-command.p-orange { --bg: #faf8f6; --acc: #c2410c; --acc-hover: #9a3412; --acc-soft: #fff1e8; --acc-line: #f6cfb6; --acc-bar: #f97316; }
+  body.t-command.p-blue { --bg: #f6f8fb; --acc: #1d4ed8; --acc-hover: #1e40af; --acc-soft: #eaf1ff; --acc-line: #bfd3fb; --acc-bar: #3b82f6; }
+  body.t-command header { background: #fff; }
   @media (min-width: 900px) {
     body.t-command { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: start; }
     body.t-command > * { grid-column: 1 / -1; }
     body.t-command > nav { grid-column: 1; position: sticky; top: 80px; flex-direction: column; padding: 16px 10px; border: 0; background: transparent; }
-    body.t-command > main { grid-column: 2; max-width: 1080px; margin: 0; }
-    body.t-command nav button { text-align: left; border: 0; border-radius: 10px; }
-    body.t-command nav button.on { background: #e7f8f1; color: #0f7a56; }
+    body.t-command > main { grid-column: 2; max-width: 1180px; margin: 0; }
+    #menuBtn, #navShade { display: none !important; }
   }
-  body.t-command .btn { background: #047857; color: #fff; }
-  body.t-command .btn.danger { background: #fdecec; color: #b42318; border: 1px solid #f3c2c2; }
-  body.t-command .btn.ghost { background: #fff; color: #0f7a56; border-color: #cdeee0; }
-  body.t-command .card { border-radius: 12px; }
-  @media (min-width: 820px) { body.t-command #chTotals { grid-template-columns: 2fr 1fr 1fr 1fr; } }
-  @media (max-width: 819px) { body.t-command #chTotals div:first-child { grid-column: 1 / -1; } }
-  body.t-command #chTotals div:first-child { background: #047857; color: #fff; }
-  body.t-command #chTotals div:first-child b { font-size: 48px; } body.t-command #chTotals div:first-child span { color: #ffffff; }
-  body.t-command .kpis b { font-size: 26px; }
-  body.t-command .kpis div.hl:not(:first-child) { background: #e7f8f1; }
-  body.t-command .seg button.on { background: #e7f8f1; border-color: #10b981; color: #0f7a56; }
-  body.t-command .hbar i, body.t-command .prog i { background: #059669 !important; }
+  body.t-command nav button { text-align: left; border: 0 !important; border-radius: 10px; color: #475467; }
+  body.t-command nav button.on { background: var(--acc-soft); color: var(--acc); }
+  body.t-command .btn { background: var(--acc); color: #fff; }
+  body.t-command .btn:hover { background: var(--acc-hover); }
+  body.t-command .btn.ghost { background: #fff; color: var(--acc); border: 1px solid var(--acc-line); }
+  body.t-command .btn.ghost:hover { background: var(--acc-soft); }
+  body.t-command .btn.danger { background: #fff; color: #b42318; border: 1px solid #f3c2c2; }
+  body.t-command .card { border-radius: 12px; border-color: #e6e8ec; box-shadow: none; }
+  /* number tiles: smaller and quiet; the subscriber count is the one that stands out */
+  body.t-command .kpis { gap: 8px; margin-top: 12px; }
+  body.t-command .kpis div { background: #f9fafb; border: 1px solid #eef0f3; padding: 10px 12px; border-radius: 10px; }
+  body.t-command .kpis b { font-size: 20px; font-weight: 700; }
+  body.t-command .kpis span { font-size: 12px; }
+  body.t-command .kpis div.hl { background: var(--acc-soft); border-color: var(--acc-line); }
+  body.t-command .kpis div.hl b { color: var(--acc); }
+  body.t-command #chTotals { grid-template-columns: repeat(4, 1fr); }
+  body.t-command #chTotals div:first-child b { font-size: 26px; }
+  @media (max-width: 819px) { body.t-command #chTotals { grid-template-columns: repeat(2, 1fr); } }
+  body.t-command .seg button.on { background: var(--acc-soft); border-color: var(--acc-line); color: var(--acc); }
+  body.t-command .hbar i, body.t-command .prog i { background: var(--acc-bar) !important; }
+  body.t-command .tag.long, body.t-command .seg button.on small { color: inherit; }
+  /* phones: the side menu slides in from the left */
+  #menuBtn { display: none; }
+  @media (max-width: 899px) {
+    body.t-command #menuBtn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid #e6e8ec; background: #fff; font-size: 20px; cursor: pointer; }
+    body.t-command nav { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; z-index: 30; background: #fff; flex-direction: column; flex-wrap: nowrap;
+      padding: 16px 10px; gap: 2px; border-right: 1px solid #e6e8ec; transform: translateX(-105%); transition: transform .2s ease; overflow-y: auto; }
+    body.t-command nav button { min-height: 44px; border-radius: 10px; }
+    body.t-command.nav-open nav { transform: none; box-shadow: 0 10px 40px rgba(16, 24, 40, .18); }
+    body.t-command.nav-open #navShade { display: block; }
+    #navShade { display: none; position: fixed; inset: 0; background: rgba(16, 24, 40, .35); z-index: 25; }
+    body.t-command #curTab { display: block; }
+  }
+  #curTab { display: none; font-size: 13px; color: var(--muted); }
   .pill.switch { cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
   .pill.switch::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
+  /* In progress: video runs, each opening to its steps */
+  .run { cursor: pointer; } .run .chev { color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .steps-list { margin: 0 0 10px 22px; padding: 8px 12px; background: #f9fafb; border-radius: 10px; font-size: 13px; }
+  .steps-list div { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+  .runs-toggle { margin-top: 8px; }
 
   /* QA fixes: readable sizes, contrast, tap targets, phone layout */
   .tag.medium { color: #1d4ed8; }
@@ -189,9 +219,9 @@
   .item { align-items: start; }
   main { max-width: 1280px; }
   @media (max-width: 899px) {
-    nav { flex-wrap: wrap; overflow: visible; gap: 6px; padding: 10px 12px; }
-    nav button { border: 1px solid var(--line) !important; border-radius: 99px; padding: 8px 14px; min-height: 44px; }
-    nav button.on { background: #e7f8f1; color: #065f46; border-color: #047857 !important; }
+    body:not(.t-command) nav { flex-wrap: wrap; overflow: visible; gap: 6px; padding: 10px 12px; }
+    body:not(.t-command) nav button { border: 1px solid var(--line) !important; border-radius: 99px; padding: 8px 14px; min-height: 44px; }
+    body:not(.t-command) nav button.on { background: #e7f8f1; color: #065f46; border-color: #047857 !important; }
     header { padding: 12px 14px; }
   }
   @media (max-width: 560px), (pointer: coarse) {
@@ -220,11 +250,13 @@
 <body>
 <div id="demoBar" class="demo" hidden>Demo mode: sample data, nothing is sent to GitHub</div>
 <header>
+  <button id="menuBtn" type="button" aria-label="Open the menu" aria-expanded="false">&#9776;</button>
   <div class="logo" id="logo">CR</div>
-  <div><h1 id="appTitle">ConceptReel board</h1><div class="sub" id="appSub">Make, schedule and improve Tech Yatra videos</div></div>
+  <div><h1 id="appTitle">ConceptReel board</h1><div class="sub" id="appSub">Make, schedule and improve Tech Yatra videos</div><div id="curTab">Channel</div></div>
   <div class="right"><button id="dailyPill" class="pill switch" type="button">Daily upload: …</button><span id="connPill" class="pill">Not connected</span></div>
 </header>
-<nav>
+<div id="navShade"></div>
+<nav aria-label="Board sections">
   <button data-tab="channel" class="on">Channel</button>
   <button data-tab="goal">Goal</button>
   <button data-tab="ideas">Ideas</button>
@@ -390,8 +422,8 @@
       <div><b id="sUploaded">0</b><span>Uploaded so far</span></div>
     </div>
     <div class="card">
-      <h2>Recent runs</h2>
-      <p class="hint">Updates by itself every 20 seconds. Finished Make videos runs have a download at the bottom of their GitHub page.</p>
+      <h2>Videos being made or uploaded</h2>
+      <p class="hint">Updates by itself every 20 seconds. Tap a row to see its steps.</p>
       <div id="runList"><div class="empty">Nothing loaded yet.</div></div>
     </div>
   </section>
@@ -433,6 +465,8 @@
         <p id="connMsg" class="meta"></p>
         <label for="themePick">Design</label>
         <select id="themePick"><option value="command">Side menu</option><option value="studio">Studio</option><option value="vivid">Vivid</option></select>
+        <label for="palettePick">Colours</label>
+        <select id="palettePick"><option value="indigo">Indigo</option><option value="orange">Warm orange</option><option value="blue">Blue</option></select>
       </div>
       <div class="card">
         <h2>Making the key (once)</h2>
@@ -465,6 +499,8 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const DEMO = new URLSearchParams(location.search).has("demo");
 const THEME = new URLSearchParams(location.search).get("theme") || localStorage.getItem("cr_theme") || "command";
 if (THEME) document.body.classList.add("t-" + THEME);
+const PALETTE = new URLSearchParams(location.search).get("palette") || localStorage.getItem("cr_palette") || "indigo";
+document.body.classList.add("p-" + PALETTE);
 const API = "https://api.github.com";
 const META_RE = /<!-- conceptreel-queue\s*(\{[\s\S]*?\})\s*-->/;
 
@@ -672,19 +708,48 @@ async function loadRuns() {
   const r = await gh(`/repos/{repo}/actions/runs?per_page=20`);
   return r.workflow_runs || [];
 }
-function renderRuns(runs) {
+const VIDEO_RUNS = new Set(["make-videos.yml", "daily-short.yml", "review.yml"]);
+let SHOW_ALL_RUNS = false, LAST_RUNS = [];
+const OPEN_RUNS = new Set();
+function renderRuns(allRuns) {
+  LAST_RUNS = allRuns;
+  const runs = SHOW_ALL_RUNS ? allRuns : allRuns.filter((r) => VIDEO_RUNS.has((r.path || "").split("/").pop()));
+  const hidden = allRuns.length - runs.length;
   const running = runs.filter((r) => r.status !== "completed");
   $("#aCount").textContent = running.length; $("#sRunning").textContent = running.length;
-  if (!runs.length) { $("#runList").innerHTML = `<div class="empty">No runs yet.</div>`; return; }
+  const toggle = `<button class="btn small ghost runs-toggle" id="runsToggle">${SHOW_ALL_RUNS ? "Show video runs only" : `Show all runs${hidden ? ` (${hidden} more)` : ""}`}</button>`;
+  if (!runs.length) { $("#runList").innerHTML = `<div class="empty">No video is being made or uploaded right now.</div>` + toggle; bindRuns(); return; }
   $("#runList").innerHTML = runs.map((r) => {
     const file = (r.path || "").split("/").pop();
     const state = r.status === "completed" ? r.conclusion : r.status;
     const label = { in_progress: "Running", queued: "Waiting to start", success: "Done", failure: "Failed", cancelled: "Stopped", skipped: "Skipped" }[state] || state;
-    return `<div class="run"><span class="dot ${esc(state)}"></span>
-      <div class="grow"><div class="t">${esc(RUN_NAMES[file] || r.name)}${r.display_title && r.display_title !== r.name ? ": " + esc(r.display_title) : ""}</div>
+    return `<div class="run" data-run="${esc(r.id)}" role="button" tabindex="0" aria-expanded="${OPEN_RUNS.has(String(r.id))}"><span class="dot ${esc(state)}"></span>
+      <div class="grow"><div class="t">${esc(RUN_NAMES[file] || r.name)}${r.display_title && r.display_title !== r.name ? ": " + esc(r.display_title) : ""}<span class="chev">${OPEN_RUNS.has(String(r.id)) ? "▲" : "▼"}</span></div>
       <div class="meta">${esc(label)} · started ${esc(ago(r.run_started_at || r.created_at))}</div></div>
-      <a class="btn small ghost" href="${esc(r.html_url)}" target="_blank" rel="noopener">${state === "success" && file === "make-videos.yml" ? "Download" : "Open"}</a></div>`;
-  }).join("");
+      <a class="btn small ghost" href="${esc(r.html_url)}" target="_blank" rel="noopener">${state === "success" && file === "make-videos.yml" ? "Download" : "Open"}</a></div>
+      <div class="steps-list" id="steps-${esc(r.id)}" ${OPEN_RUNS.has(String(r.id)) ? "" : "hidden"}>Loading steps…</div>`;
+  }).join("") + toggle;
+  bindRuns();
+  OPEN_RUNS.forEach((id) => loadSteps(id));
+}
+function bindRuns() {
+  const t = $("#runsToggle"); if (t) t.onclick = () => { SHOW_ALL_RUNS = !SHOW_ALL_RUNS; renderRuns(LAST_RUNS); };
+  $$("#runList .run").forEach((row) => {
+    const open = () => { const id = row.dataset.run; if (OPEN_RUNS.has(id)) OPEN_RUNS.delete(id); else OPEN_RUNS.add(id); renderRuns(LAST_RUNS); };
+    row.onclick = (e) => { if (e.target.closest("a")) return; open(); };
+    row.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+  });
+}
+const STEP_SKIP = /^(Set up job|Complete job|Post |Run actions\/)/;
+async function loadSteps(id) {
+  const box = $("#steps-" + id); if (!box) return;
+  try {
+    const r = DEMO ? { jobs: [{ steps: [{ name: "Install dependencies", status: "completed", conclusion: "success" }, { name: "Create today's Short", status: "in_progress" }, { name: "Save state", status: "queued" }] }] }
+                   : await gh(`/repos/{repo}/actions/runs/${id}/jobs`);
+    const steps = (r.jobs || []).flatMap((j) => j.steps || []).filter((st) => !STEP_SKIP.test(st.name));
+    box.innerHTML = steps.length ? steps.map((st) => { const sc = st.status === "completed" ? st.conclusion : st.status;
+      return `<div><span class="dot ${esc(sc)}"></span>${esc(st.name)}</div>`; }).join("") : "No steps yet.";
+  } catch (e) { box.textContent = e.message; }
 }
 
 // ---------------------------------------------------------------- uploaded
@@ -1055,12 +1120,20 @@ function ask(title, text, html, infoOnly = false, okLabel = "OK") {
 // ---------------------------------------------------------------- settings & tabs
 function show(tab) {
   $$("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  const cur = $(`nav button[data-tab="${tab}"]`); if (cur) $("#curTab").textContent = cur.firstChild.textContent.trim();
+  document.body.classList.remove("nav-open");
   $$("section").forEach((s) => s.classList.toggle("on", s.id === tab));
 }
 $$("nav button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
 $("#repo").value = store.repo;
 $("#dailyPill").onclick = toggleDaily;
 $("#themePick").value = THEME;
+$("#palettePick").value = PALETTE;
+$("#palettePick").onchange = () => { localStorage.setItem("cr_palette", $("#palettePick").value); location.reload(); };
+const setNav = (open) => { document.body.classList.toggle("nav-open", open); $("#menuBtn").setAttribute("aria-expanded", String(open)); };
+$("#menuBtn").onclick = () => setNav(!document.body.classList.contains("nav-open"));
+$("#navShade").onclick = () => setNav(false);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setNav(false); });
 $("#themePick").onchange = () => { localStorage.setItem("cr_theme", $("#themePick").value); location.reload(); };
 $("#saveKey").onclick = async () => {
   localStorage.setItem("cr_repo", $("#repo").value.trim() || defaultRepo());
