@@ -77,17 +77,37 @@
   .steps li { margin-bottom: 6px; }
   code { background: var(--panel2); padding: 1px 6px; border-radius: 5px; }
   .demo { background: #fff6dc; color: #7a5200; text-align: center; padding: 6px; font-size: 13px; font-weight: 600; }
+  .logo img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; display: block; }
+  .chHead { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .chHead img { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #fff6dc; object-fit: cover; }
+  .chHead h2 { font-size: 20px; margin: 0; } .chHead .grow { flex: 1; min-width: 180px; }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 16px; }
+  .kpis div { background: var(--panel2); border-radius: 12px; padding: 12px; }
+  .kpis b { display: block; font-size: 22px; line-height: 1.2; } .kpis span { color: var(--muted); font-size: 12px; }
+  .kpis div.hl { background: #fff6dc; } .kpis small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  @media (max-width: 820px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 480px) { .kpis { grid-template-columns: repeat(2, 1fr); } .kpis b { font-size: 18px; } }
+  .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .vcard { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); text-decoration: none; color: inherit; display: flex; flex-direction: column; }
+  .vcard:hover { border-color: var(--accent); }
+  .vcard .th { aspect-ratio: 16 / 9; background: var(--panel2) center / cover no-repeat; position: relative; }
+  .vcard .th em { position: absolute; right: 6px; bottom: 6px; background: rgba(20,30,50,.8); color: #fff; font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 5px; }
+  .vcard .bd { padding: 10px 12px 12px; } .vcard h3 { font-size: 14px; margin: 0 0 6px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bar { height: 6px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; background: var(--green); } .bar i.low { background: #f0a800; }
+  .tips li { margin-bottom: 8px; }
 </style>
 </head>
 <body>
 <div id="demoBar" class="demo" hidden>Demo mode: sample data, nothing is sent to GitHub</div>
 <header>
-  <div class="logo">CR</div>
-  <div><h1>ConceptReel board</h1><div class="sub">Make, schedule and improve Tech Yatra videos</div></div>
+  <div class="logo" id="logo">CR</div>
+  <div><h1 id="appTitle">ConceptReel board</h1><div class="sub" id="appSub">Make, schedule and improve Tech Yatra videos</div></div>
   <div class="right"><span id="dailyPill" class="pill">Daily upload: …</span><span id="connPill" class="pill">Not connected</span></div>
 </header>
 <nav>
-  <button data-tab="create" class="on">New videos</button>
+  <button data-tab="channel" class="on">Channel</button>
+  <button data-tab="create">New videos</button>
   <button data-tab="queue">Queue<span class="count" id="qCount">0</span></button>
   <button data-tab="activity">In progress<span class="count" id="aCount">0</span></button>
   <button data-tab="uploaded">Uploaded</button>
@@ -95,7 +115,31 @@
   <button data-tab="settings">Settings</button>
 </nav>
 <main>
-  <section id="create" class="on">
+  <section id="channel" class="on">
+    <div class="card">
+      <div class="chHead">
+        <img id="chImg" alt="" hidden>
+        <div class="grow"><h2 id="chTitle">Your channel</h2><div class="meta" id="chMeta">Connect your key in Settings to see your channel.</div></div>
+        <div class="actions" style="margin:0"><a class="btn small ghost" id="chLink" target="_blank" rel="noopener" hidden>Open on YouTube</a><button class="btn small" id="chRefresh">Refresh numbers</button></div>
+      </div>
+      <div class="kpis" id="chKpis"></div>
+      <p class="meta" id="chNote" style="margin:10px 0 0"></p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Latest videos</h2>
+        <p class="hint">Your 12 newest uploads. The bar is the average share of each video people watched; under 60% means many swiped away early.</p>
+        <div class="vgrid" id="chVideos"><div class="empty">Nothing loaded yet.</div></div>
+      </div>
+      <div class="card">
+        <h2>Try next week</h2>
+        <p class="hint" id="tipHint">From the latest weekly report.</p>
+        <div id="chTips"><div class="empty">No weekly report yet.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="create">
     <div class="grid2">
       <div class="card">
         <h2>Make new videos</h2>
@@ -398,7 +442,7 @@ async function watch(m) {
 }
 
 // ---------------------------------------------------------------- runs
-const RUN_NAMES = { "make-videos.yml": "Make videos", "daily-short.yml": "Daily upload", "review.yml": "Video command", "sweep.yml": "Stats and cross-posting", "preview-render.yml": "Test render" };
+const RUN_NAMES = { "make-videos.yml": "Make videos", "daily-short.yml": "Daily upload", "review.yml": "Video command", "sweep.yml": "Stats and cross-posting", "preview-render.yml": "Test render", "weekly-report.yml": "Weekly channel report", "channel-stats.yml": "Channel numbers" };
 async function loadRuns() {
   const r = await gh(`/repos/{repo}/actions/runs?per_page=20`);
   return r.workflow_runs || [];
@@ -449,6 +493,65 @@ async function uploadedAction(act, v) {
   try { await comment(v.issue, body); toast("Sent. It takes about a minute to show here."); setTimeout(refreshAll, 60000); }
   catch (e) { toast(e.message, true); }
 }
+
+// ---------------------------------------------------------------- channel
+const num = (n) => n == null ? "–" : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e4 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : Number(n).toLocaleString("en-IN");
+function dur(iso) {
+  const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || ""); if (!m) return "";
+  const h = +m[1] || 0, mi = +m[2] || 0, se = +m[3] || 0;
+  return (h ? h + ":" + String(mi).padStart(2, "0") : mi) + ":" + String(se).padStart(2, "0");
+}
+async function loadChannel() {
+  const [c, r] = await Promise.all([readFile("data/channel.json"), readFile("data/reports/latest.json")]);
+  return { channel: c ? JSON.parse(c.text) : null, report: r ? JSON.parse(r.text) : null };
+}
+function renderChannel({ channel, report }) {
+  if (!channel) {
+    $("#chTitle").textContent = "Your channel";
+    $("#chMeta").textContent = "No channel numbers saved yet. Press Refresh numbers to read them from YouTube.";
+    $("#chKpis").innerHTML = ""; $("#chVideos").innerHTML = `<div class="empty">Nothing loaded yet.</div>`;
+  } else {
+    const c = channel.channel, d = channel.last_28_days;
+    $("#chTitle").textContent = c.title || "Your channel";
+    $("#chMeta").textContent = `${c.handle ? c.handle + " · " : ""}numbers from ${ago(channel.updated_at)}`;
+    if (c.thumbnail) { $("#chImg").src = c.thumbnail; $("#chImg").hidden = false; $("#logo").innerHTML = `<img src="${esc(c.thumbnail)}" alt="">`; }
+    $("#appTitle").textContent = (c.title || "Tech Yatra") + " · ConceptReel";
+    const link = $("#chLink"); link.href = c.handle ? `https://www.youtube.com/${encodeURIComponent(c.handle)}` : `https://www.youtube.com/channel/${encodeURIComponent(c.id)}`; link.hidden = false;
+    const k = [
+      [num(c.subscribers), "Subscribers", "", "hl"], [num(c.views), "Total views", ""], [num(c.videos), "Videos", ""],
+      [d ? num(d.views) : "–", "Views", "last 28 days"], [d ? num(d.watch_hours) : "–", "Watch hours", "last 28 days"],
+      [d ? (d.subscribers >= 0 ? "+" : "") + d.subscribers : "–", "New subscribers", "last 28 days"],
+    ];
+    $("#chKpis").innerHTML = k.map(([b, s, sm, cls]) => `<div class="${cls || ""}"><b>${esc(b)}</b><span>${esc(s)}</span>${sm ? `<small>${esc(sm)}</small>` : ""}</div>`).join("");
+    $("#chNote").textContent = channel.analytics_note || (d ? `YouTube's numbers run about 3 days behind; the 28 days end ${d.end}.` : "");
+    const vids = channel.recent || [];
+    $("#chVideos").innerHTML = vids.length ? vids.map((v) => {
+      const pct = v.avg_pct;
+      return `<a class="vcard" href="https://youtu.be/${esc(v.id)}" target="_blank" rel="noopener">
+        <div class="th" style="background-image:url('${esc(v.thumbnail || "")}')">${v.duration ? `<em>${esc(dur(v.duration))}</em>` : ""}</div>
+        <div class="bd"><h3>${esc(v.title)}</h3>
+          <div class="meta">${esc(num(v.views))} views · ${esc(num(v.likes))} likes${v.privacy && v.privacy !== "public" ? " · " + esc(v.privacy) : ""}</div>
+          <div class="meta">${esc(v.published_at ? ago(v.published_at) : "")}${pct != null ? ` · ${pct.toFixed(0)}% watched` : ""}</div>
+          ${pct != null ? `<div class="bar"><i class="${pct < 60 ? "low" : ""}" style="width:${Math.min(100, pct)}%"></i></div>` : ""}
+        </div></a>`;
+    }).join("") : `<div class="empty">No uploads yet.</div>`;
+  }
+  if (report && (report.changes || []).length) {
+    $("#tipHint").textContent = `Week ${report.start} to ${report.end}.`;
+    $("#chTips").innerHTML = `${report.summary ? `<p style="margin-top:0">${esc(report.summary)}</p>` : ""}
+      <ol class="tips">${report.changes.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>
+      ${(report.traffic || []).length ? `<p class="meta">Found you through: ${report.traffic.map((t) => esc(t.source) + " " + esc(t.share) + "%").join(", ")}</p>` : ""}
+      ${report.issue ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://github.com/${esc(store.repo)}/issues/${esc(report.issue)}">Full report</a>` : ""}`;
+  }
+}
+$("#chRefresh").onclick = async () => {
+  try {
+    await gh(`/repos/{repo}/actions/workflows/channel-stats.yml/dispatches`, { method: "POST", body: { ref: "main" } });
+    toast("Reading your channel now. The numbers update here in about a minute.");
+    setTimeout(() => loadChannel().then(renderChannel).catch(() => {}), 75000);
+    setTimeout(refreshRuns, 5000);
+  } catch (e) { toast(e.message, true); }
+};
 
 // ---------------------------------------------------------------- feedback notes
 let notesFile = null;
@@ -552,6 +655,7 @@ async function refreshAll() {
     refreshRuns(),
     loadUploaded().then(renderUploaded).catch((e) => ($("#upList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadNotes().then(renderNotes).catch((e) => ($("#noteList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
+    loadChannel().then(renderChannel).catch((e) => ($("#chMeta").textContent = e.message)),
   ];
   await Promise.all(jobs);
 }
@@ -581,6 +685,21 @@ function demoApi(path, opts) {
     { text: "Code text was too small on the last one", video: "Stack vs Heap in C#", at: new Date(Date.now() - 36e5).toISOString() },
   ] })) });
   if (/daily-short/.test(path)) return Promise.resolve({ sha: "d", content: b64encode("on:\n  # schedule:\n") });
+  if (/channel\.json/.test(path)) return Promise.resolve({ sha: "c", content: b64encode(JSON.stringify({
+    updated_at: new Date(Date.now() - 2 * 36e5).toISOString(),
+    channel: { id: "UC0", title: "Tech Yatra", handle: "@techyatra", thumbnail: "", subscribers: 1284, views: 40210, videos: 87 },
+    last_28_days: { start: day(-30), end: day(-3), views: 2950, watch_hours: 41.2, subscribers: 23 },
+    recent: [
+      { id: "abc", title: "Stack vs Heap in C#: what really happens", published_at: new Date(Date.now() - 2 * 864e5).toISOString(), duration: "PT48S", views: 1840, likes: 96, avg_pct: 74.2, privacy: "public" },
+      { id: "def", title: "SQL query execution order", published_at: new Date(Date.now() - 4 * 864e5).toISOString(), duration: "PT32S", views: 960, likes: 41, avg_pct: 52.8, privacy: "public" },
+      { id: "ghi", title: "How RAG works in 60 seconds", published_at: new Date(Date.now() - 6 * 864e5).toISOString(), duration: "PT58S", views: 2310, likes: 120, avg_pct: 78.9, privacy: "public" },
+    ],
+  })) });
+  if (/latest\.json/.test(path)) return Promise.resolve({ sha: "l", content: b64encode(JSON.stringify({
+    start: day(-10), end: day(-3), issue: 8, summary: "Views rose 12% and How RAG works led the week.",
+    changes: ["Open with the error message people search for, like 'NullReferenceException', in the first 2 seconds.", "Make two more AI explainers; they were watched longest.", "Keep Shorts under 50 seconds; the 58-second one lost viewers at the end."],
+    traffic: [{ source: "YouTube search", share: 64 }, { source: "Shorts feed", share: 21 }],
+  })) });
   return Promise.resolve({ full_name: "techyatra/youtube-automator", permissions: { push: true } });
 }
 

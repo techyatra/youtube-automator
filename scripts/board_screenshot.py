@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output" / "_smoke_frames"
-TABS = ["create", "queue", "activity", "uploaded", "feedback", "settings"]
+TABS = ["channel", "create", "queue", "activity", "uploaded", "feedback", "settings"]
 SIZES = {"desk": (1280, 900), "phone": (390, 844)}
 
 
