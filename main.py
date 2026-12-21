@@ -37,7 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from engine import cheatsheet_writer, content_safety_check, feedback, github_api, script_writer, social  # noqa: E402
-from engine import channel_report, video_queue  # noqa: E402
+from engine import channel_report, channel_snapshot, video_queue  # noqa: E402
 from engine.cheatsheet_renderer import render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
@@ -269,7 +269,10 @@ def cmd_report(state: dict, settings: dict, *, sample: bool = False) -> str:
         ids = [v["video_id"] for v in records if v.get("video_id") and not v.get("dry_run")]
         try:
             data = channel_report.fetch(ids)
-        except channel_report.MissingPermission:
+        except channel_report.MissingPermission as exc:
+            if "turned off" in str(exc):
+                print(f"[report] {exc}")
+                raise SystemExit(1)
             text = (
                 "The weekly report needs YouTube's read-only analytics permission, which the current "
                 "YouTube key doesn't have. Run `python scripts/youtube_oauth_setup.py` again (it now asks "
@@ -288,6 +291,11 @@ def cmd_report(state: dict, settings: dict, *, sample: bool = False) -> str:
     out = DATA_DIR / "reports" / f"{report['end']}{'-sample' if sample else ''}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(body + "\n", encoding="utf-8")
+    latest = {
+        "start": report["start"], "end": report["end"], "file": out.name,
+        "summary": (advice or {}).get("summary"), "changes": (advice or {}).get("changes") or [],
+        "traffic": report["traffic"], "best_hour": report["best_hour"], "issue": None,
+    }
     if not sample:
         gh(github_api.ensure_label, "weekly-report", "0e8a16", "Weekly channel report")
         number = gh(
@@ -296,8 +304,23 @@ def cmd_report(state: dict, settings: dict, *, sample: bool = False) -> str:
             body=body, labels=["weekly-report"],
         )
         print(f"[report] posted as issue #{number}" if number else "[report] GitHub not available; saved only")
+        latest["issue"] = number
+        (DATA_DIR / "reports" / "latest.json").write_text(json.dumps(latest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(body)
     return body
+
+
+def cmd_channel() -> None:
+    """Saves data/channel.json (channel numbers and recent uploads) for the board."""
+    if not yt.has_credentials():
+        print("[channel] YouTube secrets not set; skipping")
+        return
+    data = channel_snapshot.fetch()
+    channel_snapshot.write(DATA_DIR / "channel.json", data)
+    c = data["channel"]
+    print(f"[channel] {c['title']}: {c['subscribers']} subscribers, {c['views']} views, {len(data['recent'])} recent uploads")
+    if data.get("analytics_note"):
+        print(f"[channel] {data['analytics_note']}")
 
 
 def cmd_sweep(state: dict, settings: dict) -> None:
@@ -321,6 +344,10 @@ def cmd_sweep(state: dict, settings: dict) -> None:
             if not record.get("crossposted_at") or (failed and record.get("crosspost_attempts", 0) < 3):
                 crosspost_record(record, settings, video_path=None)
     save_state(state)
+    try:
+        cmd_channel()
+    except Exception as exc:  # noqa: BLE001
+        print(f"[sweep] channel snapshot skipped: {exc}")
 
 
 def cmd_create(
@@ -804,6 +831,7 @@ def main() -> None:
     sub.add_parser("sweep")
     rep = sub.add_parser("report", help="weekly channel report from YouTube Analytics")
     rep.add_argument("--sample", action="store_true", help="made-up numbers, no keys needed, nothing posted")
+    sub.add_parser("channel", help="save channel numbers and recent uploads for the board")
     sub.add_parser("queue", help="list the upload queue")
     com = sub.add_parser("comment", help="act on an issue comment; the text comes from COMMENT_BODY")
     com.add_argument("--issue", type=int, required=True)
@@ -837,6 +865,8 @@ def main() -> None:
         cmd_sweep(state, settings)
     elif command == "report":
         cmd_report(state, settings, sample=args.sample)
+    elif command == "channel":
+        cmd_channel()
     elif command == "queue":
         cmd_queue()
     elif command == "comment":

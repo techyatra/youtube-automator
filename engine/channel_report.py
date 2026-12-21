@@ -78,6 +78,11 @@ def _query(client: Any, **kw: Any) -> list[dict]:
     except HttpError as exc:
         status = getattr(exc.resp, "status", None)
         text = str(exc)
+        if status == 403 and "accessNotConfigured" in text:
+            raise MissingPermission(
+                "YouTube Analytics API is turned off in the Google Cloud project. "
+                "Enable it under APIs & Services > Library, wait a few minutes and run again."
+            ) from exc
         if status in (401, 403) and ("scope" in text.lower() or "insufficient" in text.lower() or "forbidden" in text.lower()):
             raise MissingPermission(text) from exc
         raise

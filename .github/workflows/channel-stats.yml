@@ -1,0 +1,40 @@
+name: Channel stats for the board (read-only)
+
+# Saves data/channel.json: channel numbers and the newest uploads. The board's
+# Refresh button starts it; the evening sweep and the weekly report refresh it
+# too once their schedules are on. Read-only on YouTube.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: shorts-state
+  cancel-in-progress: false
+
+jobs:
+  channel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Read the channel
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python main.py channel
+      - name: Save it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/channel.json
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: channel stats $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
