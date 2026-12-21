@@ -193,8 +193,8 @@
   #menuBtn { display: none; }
   @media (max-width: 899px) {
     body.t-command #menuBtn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid #e6e8ec; background: #fff; font-size: 20px; cursor: pointer; }
-    body.t-command nav { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; z-index: 30; background: #fff; flex-direction: column; flex-wrap: nowrap;
-      padding: 16px 10px; gap: 2px; border-right: 1px solid #e6e8ec; transform: translateX(-105%); transition: transform .2s ease; overflow-y: auto; }
+    body.t-command nav { position: fixed; top: 0; left: 0; bottom: 0; width: min(190px, 55vw); z-index: 30; background: #fff; flex-direction: column; flex-wrap: nowrap;
+      padding: 12px 8px; gap: 2px; border-right: 1px solid #e6e8ec; transform: translateX(-105%); transition: transform .2s ease; overflow-y: auto; }
     body.t-command nav button { min-height: 44px; border-radius: 10px; }
     body.t-command.nav-open nav { transform: none; box-shadow: 0 10px 40px rgba(16, 24, 40, .18); }
     body.t-command.nav-open #navShade { display: block; }
@@ -466,7 +466,7 @@
         <label for="themePick">Design</label>
         <select id="themePick"><option value="command">Side menu</option><option value="studio">Studio</option><option value="vivid">Vivid</option></select>
         <label for="palettePick">Colours</label>
-        <select id="palettePick"><option value="indigo">Indigo</option><option value="orange">Warm orange</option><option value="blue">Blue</option></select>
+        <select id="palettePick"><option value="blue">Blue</option><option value="indigo">Indigo</option><option value="orange">Warm orange</option></select>
       </div>
       <div class="card">
         <h2>Making the key (once)</h2>
@@ -499,7 +499,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const DEMO = new URLSearchParams(location.search).has("demo");
 const THEME = new URLSearchParams(location.search).get("theme") || localStorage.getItem("cr_theme") || "command";
 if (THEME) document.body.classList.add("t-" + THEME);
-const PALETTE = new URLSearchParams(location.search).get("palette") || localStorage.getItem("cr_palette") || "indigo";
+const PALETTE = new URLSearchParams(location.search).get("palette") || localStorage.getItem("cr_palette") || "blue";
 document.body.classList.add("p-" + PALETTE);
 const API = "https://api.github.com";
 const META_RE = /<!-- conceptreel-queue\s*(\{[\s\S]*?\})\s*-->/;
