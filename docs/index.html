@@ -199,6 +199,21 @@
     input[type=checkbox] { width: 22px; height: 22px; }
     .actions { gap: 10px; }
   }
+  .grid2 > *, .kpis > * { min-width: 0; }
+  .heat { color: #c2410c; }
+  .seg small { font-size: 12px; }
+  select { min-height: 44px; }
+  .chips.filt span { min-width: 44px; }
+  @media (max-width: 560px) {
+    .item { grid-template-columns: 1fr; gap: 8px; }
+    .item .date { display: flex; gap: 8px; align-items: baseline; text-align: left; padding: 8px 12px; }
+    .item .date b { font-size: 18px; }
+  }
+  @media (max-width: 360px) {
+    .hbar { grid-template-columns: 88px 1fr 44px; font-size: 13px; }
+    table.mini { font-size: 13px; } table.mini th, table.mini td { padding: 6px 3px; }
+    .card { padding: 14px; }
+  }
 </style>
 
 </head>
