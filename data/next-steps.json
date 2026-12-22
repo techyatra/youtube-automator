@@ -1,0 +1,13 @@
+{
+  "items": [
+    { "id": "gemini-key", "who": "you", "text": "Change the Gemini API key, since the old one was shared in chat", "done": false },
+    { "id": "google-secret", "who": "you", "text": "Change the Google client secret, since the old one was shared in chat", "done": false },
+    { "id": "fallback-model", "who": "you", "text": "Set GEMINI_FALLBACK_MODEL in the repository settings", "done": false },
+    { "id": "groq-key", "who": "you", "text": "Optional: add a free GROQ_API_KEY as a backup", "done": false },
+    { "id": "sample-branches", "who": "you", "text": "Delete the two claude/samples branches", "done": false },
+    { "id": "daily-upload", "who": "you", "text": "Switch Daily upload on when you want one Short a day", "done": false },
+    { "id": "long-hinglish", "who": "claude", "text": "Make long videos in Hinglish (once you say go)", "done": false },
+    { "id": "hook-rules", "who": "claude", "text": "Use the hook and title rules from claude-youtube (once you say go)", "done": false },
+    { "id": "search-shorts", "who": "claude", "text": "Make Shorts on searched .NET topics, each pointing to a long video (once you say go)", "done": false }
+  ]
+}
