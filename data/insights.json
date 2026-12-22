@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T07:20:35+00:00",
+  "generated_at": "2026-12-22T18:14:16+00:00",
   "end": "2026-12-19",
   "notes": [
     "by_month: <HttpError 400 when requesting https://youtubeanalytics.googleapis.com/v2/reports?ids=channel%3D%3DMINE&endDate=2026-11-30&startDate=2025-12-01&metrics=views%2CestimatedMinutesWatched%2CsubscribersGai"
@@ -794,7 +794,7 @@
   ],
   "channel_stats": {
     "viewCount": "288162",
-    "subscriberCount": "3810",
+    "subscriberCount": "3820",
     "hiddenSubscriberCount": false,
     "videoCount": "233"
   },
@@ -1491,7 +1491,7 @@
       "published": "2026-12-21",
       "seconds": 50,
       "privacy": "public",
-      "views": 17,
+      "views": 38,
       "lang": "en",
       "id": "Uxv7hAWi7hg"
     },
@@ -1500,7 +1500,7 @@
       "published": "2026-10-15",
       "seconds": 46,
       "privacy": "public",
-      "views": 69,
+      "views": 71,
       "lang": "hi",
       "id": "ZLq5VMcPnys"
     },
@@ -1509,7 +1509,7 @@
       "published": "2025-08-16",
       "seconds": 77,
       "privacy": "public",
-      "views": 260,
+      "views": 262,
       "lang": "en-US",
       "id": "lHXvhcoqXXw"
     },
@@ -1545,7 +1545,7 @@
       "published": "2024-10-17",
       "seconds": 56,
       "privacy": "public",
-      "views": 388,
+      "views": 390,
       "lang": "en-US",
       "id": "zVOLGnVBGb0"
     },
@@ -1554,7 +1554,7 @@
       "published": "2024-10-14",
       "seconds": 49,
       "privacy": "public",
-      "views": 3454,
+      "views": 3455,
       "lang": "en-US",
       "id": "tQvYLDjyNNs"
     },
@@ -1563,7 +1563,7 @@
       "published": "2024-10-09",
       "seconds": 60,
       "privacy": "public",
-      "views": 1181,
+      "views": 1182,
       "lang": "en-US",
       "id": "V0vHLcMIisk"
     },
@@ -1572,7 +1572,7 @@
       "published": "2024-09-30",
       "seconds": 2413,
       "privacy": "public",
-      "views": 1775,
+      "views": 1776,
       "lang": "en-US",
       "id": "dp08MIPYBEg"
     },
@@ -1590,7 +1590,7 @@
       "published": "2024-09-15",
       "seconds": 61,
       "privacy": "public",
-      "views": 171,
+      "views": 172,
       "lang": "en-US",
       "id": "idfzpiXP4UQ"
     },
@@ -1617,7 +1617,7 @@
       "published": "2024-09-05",
       "seconds": 1143,
       "privacy": "public",
-      "views": 405,
+      "views": 406,
       "lang": "en-US",
       "id": "1aqmywdx00s"
     },
@@ -1626,7 +1626,7 @@
       "published": "2024-02-27",
       "seconds": 126,
       "privacy": "public",
-      "views": 42,
+      "views": 44,
       "lang": "en-US",
       "id": "0jbkLDWIYRI"
     },
@@ -1662,7 +1662,7 @@
       "published": "2024-01-01",
       "seconds": 967,
       "privacy": "public",
-      "views": 1492,
+      "views": 1494,
       "lang": "en-US",
       "id": "m0nFh5FqHk0"
     }
