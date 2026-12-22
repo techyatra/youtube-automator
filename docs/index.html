@@ -244,6 +244,16 @@
     table.mini { font-size: 13px; } table.mini th, table.mini td { padding: 6px 3px; }
     .card { padding: 14px; }
   }
+.nums { margin-top: 4px; font-size: 14px; }
+table.mini { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+table.mini th, table.mini td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line, #e5e7eb); }
+.qa details { border-bottom: 1px solid var(--line, #e5e7eb); padding: 10px 0; }
+.qa summary { cursor: pointer; font-weight: 600; font-size: 15px; min-height: 28px; list-style-position: outside; }
+.qa details > div { margin-top: 8px; font-size: 15px; line-height: 1.55; }
+.qa details > div p { margin: 0 0 8px; }
+.qa details > div ul, .qa details > div ol { margin: 0 0 8px 20px; padding: 0; }
+.qa h3.qgroup { margin: 18px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #555); }
+.qa svg { max-width: 100%; height: auto; }
 </style>
 
 </head>
@@ -253,7 +263,7 @@
   <button id="menuBtn" type="button" aria-label="Open the menu" aria-expanded="false">&#9776;</button>
   <div class="logo" id="logo">CR</div>
   <div><h1 id="appTitle">ConceptReel board</h1><div class="sub" id="appSub">Make, schedule and improve Tech Yatra videos</div><div id="curTab">Channel</div></div>
-  <div class="right"><button id="dailyPill" class="pill switch" type="button">Daily upload: …</button><span id="connPill" class="pill">Not connected</span></div>
+  <div class="right"><button id="aiPill" class="pill switch" type="button" title="Gemini requests used today">Gemini: …</button><button id="dailyPill" class="pill switch" type="button">Daily upload: …</button><span id="connPill" class="pill">Not connected</span></div>
 </header>
 <div id="navShade"></div>
 <nav aria-label="Board sections">
@@ -267,6 +277,7 @@
   <button data-tab="uploaded">Uploaded</button>
   <button data-tab="feedback">Feedback</button>
   <button data-tab="settings">Settings</button>
+  <button data-tab="questions">Questions</button>
 </nav>
 <main>
   <section id="channel" class="on">
@@ -350,8 +361,9 @@
 
   <section id="suggestions">
     <div class="card">
-      <h2>Suggestions waiting for you</h2>
-      <p class="hint">From the weekly report and the check after each upload. Nothing changes until you press Approve.</p>
+      <div class="chHead"><div class="grow"><h2>Suggestions waiting for you</h2>
+      <p class="hint">New ones come every Sunday at 10 AM from the weekly report, and three days after each upload. Nothing changes until you press Approve.</p></div>
+      <button class="btn small ghost" id="suggRefresh">Ask for new suggestions</button></div>
     </div>
     <div class="ideas" id="suggList"><div class="empty">Loading.</div></div>
     <div class="card" style="margin-top:14px">
@@ -382,7 +394,7 @@
         </div>
         <div class="row3">
           <div><label for="count">How many</label><select id="count"><option>1</option><option>2</option><option>3</option><option>5</option></select></div>
-          <div><label for="language">Language</label><select id="language"><option value="english">English</option><option value="hinglish">Hinglish</option></select></div>
+          <div><label for="language">Language</label><select id="language"><option value="hinglish" selected>Hinglish</option><option value="english">English</option></select></div>
           <div><label for="firstDate">Post from</label><input id="firstDate" type="date"></div>
         </div>
         <label class="check"><input id="voice" type="checkbox" checked> Voice-over</label>
@@ -430,8 +442,9 @@
 
   <section id="uploaded">
     <div class="card">
-      <h2>Uploaded to YouTube</h2>
-      <p class="hint">Newest first. A private one can still be published now, kept private, or remade.</p>
+      <div class="chHead"><div class="grow"><h2>Uploaded to YouTube</h2>
+      <p class="hint">Newest first, with views and likes from YouTube. A private one can still be published now, kept private, or remade.</p></div>
+      <button class="btn small ghost" id="upRefresh">Refresh numbers</button></div>
       <div id="upList"><div class="empty">Nothing loaded yet.</div></div>
     </div>
   </section>
@@ -449,6 +462,137 @@
         <textarea id="noteText" aria-label="Feedback note" placeholder="e.g. Use real project examples, not foo and bar"></textarea>
         <div class="actions"><button class="btn" id="noteBtn">Save note</button></div>
       </div>
+    </div>
+  </section>
+
+  <section id="questions">
+    <div class="card">
+      <h2>Questions and answers</h2>
+      <p class="hint">How this app works, in plain words. Tap a question to open it.</p>
+      <div class="qa" id="qaList"><h3 class="qgroup">The app</h3>
+<details><summary>What is this app?</summary><div><p>It is your own video factory for Tech Yatra. It makes short tech explainer videos with a 3D animation and a voice, keeps them in a queue for you to watch, uploads them to YouTube when you say, and reads your channel numbers to suggest what to make next.</p>
+<p>It runs for free on GitHub. The board (this page) is the control panel. Nothing runs on your laptop.</p></div></details>
+<details><summary>How does it work?</summary><div><p>Three parts work together:</p>
+<ol><li><b>The board</b> in your browser. Its buttons tell GitHub what to do. Your GitHub key stays in your browser.</li>
+<li><b>Your GitHub repository.</b> It holds the program, the data files (ideas, notes, numbers, upload records) and the queue of finished videos. GitHub Actions gives free computers that run the jobs, either on a timer or when you press a button.</li>
+<li><b>Outside services</b> the jobs use: Gemini writes the words, Microsoft Edge's free voice speaks them, YouTube's API uploads and returns views and analytics, and YouTube, Hacker News and GitHub show what's trending.</li></ol>
+<figure><svg viewBox="0 0 760 330" role="img" aria-label="Architecture: the board in your browser talks only to GitHub. GitHub holds the code, the data files and the queue, and runs the jobs. The jobs talk to Gemini, the free voice, YouTube and the trend sources." font-family="inherit" font-size="13">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<rect x="10" y="120" width="150" height="90" rx="12"/>
+<rect x="230" y="20" width="250" height="290" rx="14" stroke-dasharray="5 4"/>
+<rect x="250" y="56" width="210" height="60" rx="10"/><rect x="250" y="134" width="210" height="60" rx="10"/><rect x="250" y="212" width="210" height="80" rx="10"/>
+<rect x="560" y="20" width="190" height="52" rx="10"/><rect x="560" y="88" width="190" height="52" rx="10"/><rect x="560" y="156" width="190" height="52" rx="10"/><rect x="560" y="224" width="190" height="52" rx="10"/>
+<path d="M160 150H248" marker-end="url(#ah2)"/><path d="M248 175H162" marker-end="url(#ah2)"/>
+<path d="M460 250C510 250 510 46 558 46" marker-end="url(#ah2)"/><path d="M460 252C515 252 515 114 558 114" marker-end="url(#ah2)"/>
+<path d="M460 254C520 254 520 182 558 182" marker-end="url(#ah2)"/><path d="M460 256H558" marker-end="url(#ah2)"/>
+<path d="M355 212V196" marker-end="url(#ah2)"/><path d="M355 134V118" marker-end="url(#ah2)"/>
+</g>
+<g fill="currentColor" text-anchor="middle">
+<text x="85" y="152" font-weight="700">Board</text><text x="85" y="170">in your browser</text><text x="85" y="188" font-size="11">GitHub Pages, your key</text>
+<text x="355" y="40" font-weight="700">Your GitHub repository</text>
+<text x="355" y="82" font-weight="700">Data files</text><text x="355" y="100" font-size="12">ideas, notes, state, numbers</text>
+<text x="355" y="160" font-weight="700">Queue</text><text x="355" y="178" font-size="12">draft releases with videos</text>
+<text x="355" y="240" font-weight="700">GitHub Actions</text><text x="355" y="258" font-size="12">free computers run the jobs</text><text x="355" y="276" font-size="12">on a timer or a button</text>
+<text x="655" y="44" font-weight="700">Gemini</text><text x="655" y="61" font-size="12">scripts, ideas, advice</text>
+<text x="655" y="112" font-weight="700">Edge voice</text><text x="655" y="129" font-size="12">free text to speech</text>
+<text x="655" y="180" font-weight="700">YouTube APIs</text><text x="655" y="197" font-size="12">upload, views, analytics</text>
+<text x="655" y="248" font-weight="700">Trend sources</text><text x="655" y="265" font-size="12">YouTube, Hacker News, GitHub</text>
+<text x="204" y="142" font-size="11">buttons</text><text x="204" y="194" font-size="11">reads</text>
+</g></svg></figure>
+<figure><svg viewBox="0 0 760 150" role="img" aria-label="A day on the timer, in India time: ideas at 6 AM, Gemini quota resets about 1:30 PM, numbers and upload checks at 6:45 PM; weekly report Sunday 10 AM" font-family="inherit" font-size="13">
+<g stroke="currentColor" stroke-width="1.5" fill="none"><path d="M30 70H730"/>
+<path d="M30 62V78M205 62V78M380 62V78M555 62V78M730 62V78" /></g>
+<g fill="currentColor" text-anchor="middle" font-size="11"><text x="30" y="96">12 AM</text><text x="205" y="96">6 AM</text><text x="380" y="96">12 PM</text><text x="555" y="96">6 PM</text><text x="730" y="96">12 AM</text></g>
+<g fill="currentColor"><circle cx="205" cy="70" r="7"/><circle cx="419" cy="70" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="577" cy="70" r="7"/><circle cx="497" cy="70" r="5" opacity=".5"/></g>
+<g fill="currentColor" text-anchor="middle"><text x="205" y="40" font-weight="700">6:00 AM</text><text x="205" y="56" font-size="12">new ideas, daily upload if on</text>
+<text x="419" y="128" font-weight="700">about 1:30 PM</text><text x="419" y="144" font-size="12">Gemini count starts again</text>
+<text x="600" y="40" font-weight="700">6:45 PM</text><text x="600" y="56" font-size="12">numbers + checks after uploads</text>
+<text x="497" y="128" font-size="12">Sunday 10 AM: weekly report</text></g></svg></figure></div></details>
+<details><summary>What happens in the background when I press Make video?</summary><div><figure><svg viewBox="0 0 760 300" role="img" aria-label="How one Short is made: you press a button on the board, GitHub starts a free computer, Gemini writes the script, a voice is added, Chrome draws the animation, FFmpeg joins it, and the video waits in the queue until you upload it to YouTube" font-family="inherit" font-size="13">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<rect x="10" y="20" width="130" height="54" rx="10"/><rect x="200" y="20" width="150" height="54" rx="10"/><rect x="410" y="20" width="150" height="54" rx="10"/><rect x="610" y="20" width="140" height="54" rx="10"/>
+<rect x="610" y="130" width="140" height="54" rx="10"/><rect x="410" y="130" width="150" height="54" rx="10"/><rect x="200" y="130" width="150" height="54" rx="10"/><rect x="10" y="130" width="130" height="54" rx="10"/>
+<rect x="10" y="232" width="130" height="54" rx="10"/><rect x="200" y="232" width="150" height="54" rx="10"/>
+<path d="M140 47H198" marker-end="url(#ah)"/><path d="M350 47H408" marker-end="url(#ah)"/><path d="M560 47H608" marker-end="url(#ah)"/>
+<path d="M680 74V128" marker-end="url(#ah)"/><path d="M610 157H562" marker-end="url(#ah)"/><path d="M410 157H352" marker-end="url(#ah)"/><path d="M200 157H142" marker-end="url(#ah)"/>
+<path d="M75 184V230" marker-end="url(#ah)"/><path d="M140 259H198" marker-end="url(#ah)"/><path d="M275 232V186" stroke-dasharray="4 4" marker-end="url(#ah)"/>
+</g>
+<g fill="currentColor" text-anchor="middle">
+<text x="75" y="44" font-weight="700">You press</text><text x="75" y="62">Make video</text>
+<text x="275" y="44" font-weight="700">GitHub Actions</text><text x="275" y="62">starts a free computer</text>
+<text x="485" y="44" font-weight="700">Gemini</text><text x="485" y="62">writes script as JSON</text>
+<text x="680" y="44" font-weight="700">Check</text><text x="680" y="62">safety and facts</text>
+<text x="680" y="154" font-weight="700">Voice</text><text x="680" y="172">free Edge voice</text>
+<text x="485" y="154" font-weight="700">Chrome draws</text><text x="485" y="172">3D animation, frame by frame</text>
+<text x="275" y="154" font-weight="700">FFmpeg joins</text><text x="275" y="172">video, voice, music</text>
+<text x="75" y="154" font-weight="700">Queue</text><text x="75" y="172">waits for you</text>
+<text x="75" y="256" font-weight="700">Upload now</text><text x="75" y="274">or daily switch</text>
+<text x="275" y="256" font-weight="700">YouTube</text><text x="275" y="274">numbers come back</text>
+<text x="165" y="68" font-size="11">start</text><text x="380" y="68" font-size="11">topic + your notes</text>
+</g></svg></figure>
+<ol><li>The board asks GitHub to start the <i>Make videos</i> job. A fresh Ubuntu computer starts and installs Python and the tools.</li>
+<li>It picks the style from the topic: a list topic becomes a spotlight list, a cheat sheet becomes a grid, everything else a 3D story. It also picks a colour look that fits the subject and wasn't used in the last 5 videos.</li>
+<li>Gemini writes the script as data: title, steps, code lines, the voice line for each step, tags and description. Your feedback notes go into this request.</li>
+<li>Gemini checks the script for safety and wrong facts.</li>
+<li>The free Edge voice reads each line, in Hinglish or English.</li>
+<li>A headless Chrome plays the HTML animation (three.js 3D) frame by frame at 1080 x 1920. FFmpeg joins the frames, the voice and soft music into an MP4, and saves a poster frame for the thumbnail.</li>
+<li>The video, poster and script go into the Queue (a draft release in GitHub). It takes about 8 to 12 minutes in all.</li>
+<li>You watch it on the board and press Upload now, or let the daily switch upload one each morning.</li></ol></div></details>
+<h3 class="qgroup">Ideas, suggestions and feedback</h3>
+<details><summary>Where do the ideas come from, and when do new ones come?</summary><div><p>Every morning at 6:00 AM the <i>Ideas</i> job reads three places: the tech videos getting the most views on YouTube in the last 7 days, the top stories on Hacker News and the GitHub projects gaining stars. Gemini turns that into about 12 ideas that fit your channel and skips topics you already covered.</p>
+<p>Each new list replaces the old one. Press <b>Refresh ideas</b> to get a new list any time. <b>Make this</b> makes a Short in Hinglish unless you pick English.</p></div></details>
+<details><summary>How do suggestions work, and when do I get new ones?</summary><div><p>Suggestions come from two places:</p>
+<ul><li>The <b>weekly report</b>, every Sunday at 10:00 AM. It reads your last 7 and 28 days on YouTube and suggests up to 3 changes.</li>
+<li>The <b>three-day check</b> after each upload, which can add one.</li></ul>
+<p>A suggestion can be a setting (like the go-public time), a script rule (added to your notes), or a program change. Nothing changes until you press Approve. Approved and skipped ones move to Decided. Press <b>Ask for new suggestions</b> to run the report now.</p></div></details>
+<details><summary>If I add feedback, how does it become instructions?</summary><div><p>Notes are saved in the file <code>data/feedback.json</code>. Your newest 15 notes go into every topic pick and every script request to Gemini as rules it must follow. So the next video follows them, with no other step. Remove a note to stop it.</p>
+<p>Notes are for content: topics, examples, wording, steps. Things like voice speed or colours are settings in the program, so ask Claude for those.</p></div></details>
+<h3 class="qgroup">Numbers and growth</h3>
+<details><summary>How does the analysis work, and how will it get better?</summary><div><p>Today the app reads YouTube every evening at 6:45 PM: views, watch time, subscribers, traffic sources, search terms and the latest uploads. After each upload it checks the video after one day (views and likes against your other Shorts) and after three days (watch percentage, new subscribers, where views came from), and Gemini writes why and what to try next.</p>
+<p>New in this update: the Uploaded tab shows each video's live views, likes, comments and watch percentage, and a Refresh numbers button.</p>
+<p>Some Shorts numbers, like how many people swiped away, are only in YouTube Studio and not in the API, so the app can't read them.</p></div></details>
+<details><summary>Why did the Claude Short get only 12 to 14 views?</summary><div><ul><li><b>It went up at 1:11 AM</b>, when your viewers sleep. YouTube tests a Short with a small group first, and few were awake.</li>
+<li><b>The topic and language don't match your viewers.</b> Your viewers are Indian .NET developers who find you by searching C# topics like LINQ and Web API. A general English AI topic is a new audience for YouTube to find.</li>
+<li><b>Shorts aren't where your channel grows.</b> In the last 28 days long videos brought 2,877 views and Shorts 242; 64% of all views came from search.</li>
+<li><b>Two months without uploads</b> before it, so YouTube had little recent data.</li></ul>
+<p>What to do: Hinglish, .NET topics people search for, go public at 6 PM, and Shorts that point to a matching long video.</p></div></details>
+<details><summary>How can this help me reach 10,000 subscribers by 1 February?</summary><div><p>Honest numbers first: the channel has 3,810 subscribers and gained 10 (net) in the last 28 days. Reaching 10,000 by 1 February means about 6,190 more in 41 days, about 150 a day. No tool makes that jump from today's pace, so I suggest setting the goal to a number you can reach and keep the habit going.</p>
+<p>What moves your channel most, from your own numbers:</p>
+<ol><li>Long Hinglish tutorials on .NET topics people search for (LINQ, Web API, JWT, interview questions). Two a week.</li>
+<li>One Short a day on the same topic, pointing to the long video.</li>
+<li>Remake your best videos, like Abstract class vs Interface (3,452 views), for .NET 10.</li>
+<li>Playlists, chapters and end screens on every long video.</li></ol>
+<p>The app helps by making the Shorts, finding searched topics, and showing what works each week. Long videos are the next thing to build.</p></div></details>
+<h3 class="qgroup">Costs, AI keys and Claude</h3>
+<details><summary>What does it cost to run?</summary><div><p>Nothing today. GitHub Actions is free for a public repository, Gemini has a free daily allowance, and the Edge voice is free.</p>
+<p>The catch: Gemini's free key gives about 20 requests a day per model. A Short uses 2 to 4. The <b>Gemini</b> pill at the top shows what's left today. It starts again at about 1:30 PM India time (midnight in California).</p></div></details>
+<details><summary>What if I don't have Claude Duet credits, but I have a Claude Code subscription?</summary><div><p>Nothing changes for the app. It doesn't use Claude when it runs: it uses GitHub, Gemini and the free voice. Claude is only how new features and fixes get built. With Claude Code you open the same repository and ask for changes the same way.</p></div></details>
+<details><summary>What if I have neither?</summary><div><p>The app keeps running exactly as it is: the timers, the board, the uploads. Only new changes would need someone to write code, for example you in Cursor.</p></div></details>
+<details><summary>Can I make Gemini keys on two more accounts and use them?</summary><div><p>I suggest not. Google's API terms say you must not try to get around their usage limits, and spreading the work over extra accounts' free keys is that. Google can turn off the keys or the accounts.</p>
+<p>Allowed ways to get more:</p>
+<ul><li><b>A second Gemini model.</b> Each model has its own daily limit. Set the repository variable <code>GEMINI_FALLBACK_MODEL</code> to a lighter model your key offers (AI Studio lists them). The app switches when the main one is used up.</li>
+<li><b>Groq</b>, a different company with its own free tier. Add your key as the secret <code>GROQ_API_KEY</code>; the app uses it last.</li>
+<li><b>Paid Gemini</b> on your one key, pay for what you use. Check Google's price page first.</li></ul></div></details>
+<details><summary>What other free AI services could do Gemini's work?</summary><div><ul><li><b>Gemini Flash-Lite</b> and other Gemini models: their own daily limit on your same key.</li>
+<li><b>Groq</b>: open models like GPT-OSS 120B, about 100 requests a day free (as of 19 December 2026). Supported now through <code>GROQ_API_KEY</code>.</li>
+<li><b>OpenRouter</b> free models: about 50 requests a day.</li>
+<li><b>Cloudflare Workers AI</b>: a free daily allowance.</li></ul>
+<p>Mistral has no free API calls now, and GitHub Models closed in July 2026. Free limits change often. On Gemini's free tier Google may use what you send to improve its models.</p></div></details>
+<h3 class="qgroup">Bigger plans</h3>
+<details><summary>How could other people sign in and use this?</summary><div><p>Two ways:</p>
+<ol><li><b>Template (simplest).</b> Others press "Use this template" on GitHub, add their own YouTube and Gemini keys, and open their own board. No server, nothing to pay, each person on their own free limits. It needs a setup page and a niche setting.</li>
+<li><b>A website with sign-in.</b> A server, a database, a job queue with video-rendering machines, and payments. Uploading to other people's channels needs Google to review and approve the app. Much more work and money.</li></ol>
+<p>I suggest the template first.</p></div></details>
+<details><summary>Can I manage several channels with different niches?</summary><div><p>Yes. The simplest is one copy of this repository per channel, each with its own YouTube login, settings, queue and board. Later the board could switch between channels.</p>
+<p>Each niche needs its own kind of video:</p>
+<ul><li><b>3D concept explainers:</b> what this app already makes.</li>
+<li><b>Cricket analysis:</b> live match data from a cricket data service, and a template for charts and scorecards.</li>
+<li><b>Anime characters and kids' animation:</b> image or video generation that keeps characters the same across scenes, mostly paid. YouTube's rules for content made for kids also apply: no comments and no personalised ads.</li></ul></div></details>
+<details><summary>When will long videos come, and what do they need?</summary><div><p>Long videos need: a wide 16:9 version of the animation, a script in chapters (8 to 12 minutes) with a voice for each chapter, chapter times in the description, a proper thumbnail, and uploading as a regular video with its own queue. It is a bigger build than the new looks, and I'll send a sample before anything goes live.</p></div></details>
+<details><summary>Do Shorts have thumbnails?</summary><div><p>Yes. Each upload sets its poster frame as the thumbnail; it worked on the Claude Short. The Shorts feed plays the video itself, so the thumbnail shows on your channel page, in search and in suggested videos.</p></div></details>
+<details><summary>Is my data public?</summary><div><p>The repository is public, so the files in <code>data</code> (channel numbers, ideas, notes) can be seen by anyone. Your keys are GitHub secrets and nobody can see those. A private repository would hide the files, but then the board on GitHub Pages and the free Actions minutes have limits.</p></div></details></div>
     </div>
   </section>
 
@@ -529,6 +673,7 @@ async function gh(path, opts = {}) {
   if (!store.token) throw new Error("Add your GitHub key in Settings first.");
   const res = await fetch(API + path.replace("{repo}", store.repo), {
     method: opts.method || "GET",
+    cache: "no-store",
     headers: {
       Authorization: `Bearer ${store.token}`,
       Accept: opts.accept || "application/vnd.github+json",
@@ -552,11 +697,11 @@ async function gh(path, opts = {}) {
 // Buttons start the "Video command" run directly, so nothing is posted on GitHub issues and no email goes out.
 const boardCmd = (command, target, note = "") => gh(`/repos/{repo}/actions/workflows/review.yml/dispatches`, { method: "POST", body: { ref: "main", inputs: { command, target: String(target), note } } });
 async function addFeedback(text, title) {
-  const f = await readFile("data/feedback.json");
-  const notes = f ? JSON.parse(f.text).notes || [] : [];
-  notes.push({ text: text.slice(0, 500), issue: null, video: title || null, at: new Date().toISOString().replace(/\.\d+Z$/, "Z") });
-  await putFile("data/feedback.json", JSON.stringify({ notes }, null, 2) + "\n", "add feedback from the board");
-  renderNotes(notes);
+  const saved = await editFile("data/feedback.json", jsonEdit({ notes: [] }, (d) => {
+    d.notes = d.notes || [];
+    d.notes.push({ text: text.slice(0, 500), issue: null, video: title || null, at: new Date().toISOString().replace(/\.\d+Z$/, "Z") });
+  }), "add feedback from the board");
+  renderNotes(JSON.parse(saved).notes);
 }
 function b64encode(text) { const bytes = new TextEncoder().encode(text); let s = ""; bytes.forEach((b) => (s += String.fromCharCode(b))); return btoa(s); }
 function b64decode(b64) { const bin = atob(b64.replace(/\n/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); }
@@ -753,9 +898,25 @@ async function loadSteps(id) {
 }
 
 // ---------------------------------------------------------------- uploaded
+let UPLOADED = [];
 async function loadUploaded() {
   const f = await readFile("data/state.json");
-  return f ? (JSON.parse(f.text).videos || []).slice().reverse() : [];
+  UPLOADED = f ? (JSON.parse(f.text).videos || []).slice().reverse() : [];
+  return UPLOADED;
+}
+const istDay = (iso) => iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) : "";
+const istTime = (ms) => new Date(ms).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+function liveNumbers(v) {
+  const r = CH && (CH.recent || []).find((x) => x.id === v.video_id);
+  if (r) return `${num(r.views)} views · ${num(r.likes)} likes · ${num(r.comments)} comments${r.avg_pct != null ? ` · ${r.avg_pct}% watched` : ""} <span class="meta">(YouTube, ${esc(ago(CH.updated_at))})</span>`;
+  if (v.stats) return `${num(v.stats.views)} views · ${num(v.stats.likes)} likes`;
+  return "";
+}
+function nextChecks(v) {
+  if (v.privacy_status !== "public" || !v.published_at) return "";
+  const done = v.review || {}; const t = new Date(v.published_at).getTime();
+  const next = !done.day1 ? ["first-day check", t + 864e5] : !done.day3 ? ["three-day check with watch time", t + 3 * 864e5] : null;
+  return next ? `<div class="meta">Next: the ${next[0]} after ${esc(istTime(next[1]))} (runs with the 6:45 PM refresh).</div>` : "";
 }
 function renderUploaded(videos) {
   $("#sUploaded").textContent = videos.filter((v) => v.video_id && !v.dry_run).length;
@@ -763,10 +924,11 @@ function renderUploaded(videos) {
   $("#upList").innerHTML = videos.slice(0, 30).map((v, i) => {
     const status = v.rejected ? "Kept private" : v.privacy_status === "public" ? "Public" : v.publish_mode === "held" ? "Held for your check" : v.publish_at ? "Goes public " + new Date(v.publish_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "Private";
     const open = v.video_id && !v.dry_run && !v.rejected && v.privacy_status !== "public";
-    const views = v.stats ? ` · ${v.stats.views} views, ${v.stats.likes} likes` : "";
-    return `<div class="item"><div class="date"><b>${esc(fmtDay((v.created_at || "").slice(0, 10)).big)}</b><span>${esc(fmtDay((v.created_at || "").slice(0, 10)).small)}</span></div><div>
-      <h3>${esc(v.title)}</h3><div class="meta"><span class="tag ${esc(v.format)}">${esc(v.format || "")}</span>${esc(status)}${esc(views)}</div>
-      ${reviewHtml(v.review)}
+    const day = istDay(v.published_at || v.created_at); const nums = liveNumbers(v);
+    return `<div class="item"><div class="date"><b>${esc(fmtDay(day).big)}</b><span>${esc(fmtDay(day).small)}</span></div><div>
+      <h3>${esc(v.title)}</h3><div class="meta"><span class="tag ${esc(v.format)}">${esc(v.format || "")}</span>${esc(status)}${v.language ? " · " + esc(v.language === "hinglish" ? "Hinglish" : "English") : ""}</div>
+      ${nums ? `<div class="nums">${nums}</div>` : ""}
+      ${reviewHtml(v.review)}${nextChecks(v)}
       <div class="actions">
         ${v.video_id ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://youtu.be/${esc(v.video_id)}">YouTube</a>` : ""}
         ${open ? `<button class="btn small" data-up="approve" data-i="${i}">Publish now</button><button class="btn small ghost" data-up="reject" data-i="${i}">Keep private</button><button class="btn small ghost" data-up="redo" data-i="${i}">Remake</button>` : ""}
@@ -791,6 +953,14 @@ async function uploadedAction(act, v) {
   try { await boardCmd(cmd, v.video_id, note); toast("Started. It takes about a minute to show here."); setTimeout(refreshAll, 60000); }
   catch (e) { toast(e.message, true); }
 }
+
+$("#upRefresh").onclick = async () => {
+  try {
+    await gh(`/repos/{repo}/actions/workflows/channel-stats.yml/dispatches`, { method: "POST", body: { ref: "main" } });
+    toast("Reading YouTube now. New numbers show in about a minute.");
+    setTimeout(() => loadChannel().then((c) => { renderChannel(c); renderUploaded(UPLOADED); }).catch(() => {}), 75000);
+  } catch (e) { toast(e.message, true); }
+};
 
 // ---------------------------------------------------------------- channel
 const num = (n) => n == null ? "–" : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e4 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : Number(n).toLocaleString("en-IN");
@@ -926,8 +1096,7 @@ $("#goalEdit").onclick = async () => {
   if (!target || !by) { toast("Enter a number and a date.", true); return; }
   const next = { ...cur, target, by, set_on: todayIST(), start_subscribers: CH && CH.channel ? CH.channel.subscribers : cur.start_subscribers };
   try {
-    const latest = await readFile("data/goal.json");
-    await gh(`/repos/{repo}/contents/data/goal.json`, { method: "PUT", body: { message: "chore: change subscriber goal (board)", content: b64encode(JSON.stringify(next, null, 2) + "\n"), branch: "main", ...(latest ? { sha: latest.sha } : {}) } });
+    await putFile("data/goal.json", JSON.stringify(next, null, 2) + "\n", "change subscriber goal");
     GOAL = next; renderGoal(); toast("Goal saved.");
   } catch (e) { toast(e.message, true); }
 };
@@ -939,22 +1108,18 @@ async function loadNotes() { notesFile = await readFile("data/feedback.json"); r
 function renderNotes(notes) {
   if (!notes.length) { $("#noteList").innerHTML = `<div class="empty">No notes yet.</div>`; return; }
   $("#noteList").innerHTML = notes.map((n, i) => `<div class="note"><p>${esc(n.text)}<br><span class="meta">${esc(n.video ? "On " + n.video + " · " : "")}${esc(ago(n.at))}</span></p><button class="btn small ghost" data-del="${i}">Remove</button></div>`).reverse().join("");
-  $$("#noteList [data-del]").forEach((b) => (b.onclick = () => saveNotes(notes.filter((_, i) => i !== +b.dataset.del), "Remove a feedback note")));
+  $$("#noteList [data-del]").forEach((b) => (b.onclick = () => { const gone = notes[+b.dataset.del]; saveNotes((list) => list.filter((n) => !(n.text === gone.text && n.at === gone.at)), "Remove a feedback note"); }));
 }
-async function saveNotes(notes, message) {
+async function saveNotes(change, message) {
   try {
-    const latest = await readFile("data/feedback.json");
-    await gh(`/repos/{repo}/contents/data/feedback.json`, { method: "PUT", body: {
-      message: `chore: ${message} (board)`, content: b64encode(JSON.stringify({ notes }, null, 2) + "\n"), branch: "main", ...(latest ? { sha: latest.sha } : {}),
-    } });
-    toast("Saved."); renderNotes(notes);
-  } catch (e) { toast(e.message, true); }
+    const saved = await editFile("data/feedback.json", jsonEdit({ notes: [] }, (d) => { d.notes = change(d.notes || []); }), message);
+    toast("Saved."); renderNotes(JSON.parse(saved).notes); return true;
+  } catch (e) { toast(e.message, true); return false; }
 }
 $("#noteBtn").onclick = async () => {
   const text = $("#noteText").value.trim(); if (!text) return;
-  const notes = await loadNotes().catch(() => []);
-  notes.push({ text, issue: null, video: null, at: new Date().toISOString().slice(0, 19) + "Z" });
-  await saveNotes(notes, "Add a feedback note"); $("#noteText").value = "";
+  const ok = await saveNotes((list) => [...list, { text, issue: null, video: null, at: new Date().toISOString().slice(0, 19) + "Z" }], "Add a feedback note");
+  if (ok) $("#noteText").value = "";
 };
 
 // ---------------------------------------------------------------- ideas
@@ -983,16 +1148,22 @@ async function makeIdea(i) {
   const html = `<div class="pick">
       <label><input type="radio" name="fmt" value="short" checked><span><b>Short</b><small>About 45 to 60 seconds, upright, with voice. Goes into the Queue.</small></span></label>
       <label class="off"><input type="radio" name="fmt" value="long" disabled><span><b>Long video</b><small>8 to 12 minutes in chapters. Coming soon.</small></span></label>
+    </div>
+    <div class="pick" style="margin-top:10px">
+      <label><input type="radio" name="lang" value="hinglish" checked><span><b>Hinglish</b><small>Hindi voice with English tech words, like your channel.</small></span></label>
+      <label><input type="radio" name="lang" value="english"><span><b>English</b><small>English text and voice.</small></span></label>
     </div>`;
   const ok = await ask(i.title, "Which kind of video should I make?", html);
   if (ok === null) return;
   const picked = $("input[name=fmt]:checked");
   const fmt = picked ? picked.value : "short";
+  const langPick = $("input[name=lang]:checked");
+  const lang = langPick ? langPick.value : "hinglish";
   if (fmt !== "short") { toast("Long videos aren't ready yet.", true); return; }
-  const inputs = { topic: i.title, subject: AREA_SUBJECT[i.area] || "", format: "", language: "english", voice: "true", count: "1", length: "", queue: "true", first_date: "" };
+  const inputs = { topic: i.title, subject: AREA_SUBJECT[i.area] || "", format: "", language: lang, voice: "true", count: "1", length: "", queue: "true", first_date: "" };
   try {
     await gh(`/repos/{repo}/actions/workflows/make-videos.yml/dispatches`, { method: "POST", body: { ref: "main", inputs } });
-    toast("Making the Short now. Follow it in In progress.");
+    toast(`Making the ${lang === "hinglish" ? "Hinglish" : "English"} Short now. Follow it in In progress.`);
     setTimeout(refreshRuns, 6000); show("activity");
   } catch (e) { toast(e.message, true); }
 }
@@ -1009,10 +1180,23 @@ const SETTING_NAMES = { publish_hours_ist: "Go-public times", length: "Video len
 const showVal = (k, v) => v == null ? "not set" : k === "publish_hours_ist" ? v.map((h) => (h % 12 || 12) + (h < 12 ? " AM" : " PM")).join(", ") : typeof v === "object" ? Object.entries(v).map(([a, b]) => `${a} ${b}`).join(", ") : String(v);
 let SUGG = [];
 async function loadSugg() { const f = await readFile("data/suggestions.json"); SUGG = f ? JSON.parse(f.text).items || [] : []; renderSugg(); }
-async function putFile(path, text, message) {
-  const latest = await readFile(path);
-  await gh(`/repos/{repo}/contents/${path}`, { method: "PUT", body: { message: `chore: ${message} (board)`, content: b64encode(text), branch: "main", ...(latest ? { sha: latest.sha } : {}) } });
+// Reads the newest copy, applies the change and saves. If the file changed in
+// between (another save, a run), GitHub refuses the save; read again and retry.
+async function editFile(path, change, message) {
+  for (let i = 0; ; i++) {
+    const latest = await readFile(path);
+    const text = change(latest ? latest.text : null);
+    try {
+      await gh(`/repos/{repo}/contents/${path}`, { method: "PUT", body: { message: `chore: ${message} (board)`, content: b64encode(text), branch: "main", ...(latest ? { sha: latest.sha } : {}) } });
+      return text;
+    } catch (e) {
+      if (i < 3 && /does not match|conflict|409/i.test(e.message)) { await new Promise((r) => setTimeout(r, 1200)); continue; }
+      throw e;
+    }
+  }
 }
+const putFile = (path, text, message) => editFile(path, () => text, message);
+const jsonEdit = (fallback, fn) => (text) => { const d = text ? JSON.parse(text) : fallback; fn(d); return JSON.stringify(d, null, 2) + "\n"; };
 function suggEffect(s) {
   if (s.kind === "setting") return `Changes ${SETTING_NAMES[s.key] || s.key}: ${showVal(s.key, s.was)} to ${showVal(s.key, s.value)}. Applies from the next video.`;
   if (s.kind === "code") return "Needs a change to the program. Approving opens a change request that becomes a pull request for you to merge.";
@@ -1039,29 +1223,36 @@ async function decide(id, approve, btn) {
   btn.disabled = true;
   try {
     if (approve && s.kind === "setting") {
-      const f = await readFile("data/overrides.json");
-      const o = f ? JSON.parse(f.text) : {};
-      o[s.key] = s.value;
-      await putFile("data/overrides.json", JSON.stringify(o, null, 2) + "\n", `apply suggestion: ${s.key}`);
+      await editFile("data/overrides.json", jsonEdit({}, (o) => { o[s.key] = s.value; }), `apply suggestion: ${s.key}`);
     } else if (approve && s.kind === "code") {
       const issue = await gh(`/repos/{repo}/issues`, { method: "POST", body: { title: `Change request: ${s.title}`.slice(0, 120), body: `${s.text}\n\nFrom: ${s.source || "a suggestion"}. Approved on the board.`, labels: ["change-request"] } });
       s.request_issue = issue.number;
     } else if (approve) {
-      const f = await readFile("data/feedback.json");
-      const notes = f ? JSON.parse(f.text).notes || [] : [];
-      notes.push({ text: s.text || s.title, issue: null, video: null, at: new Date().toISOString().replace(/\.\d+Z$/, "Z") });
-      await putFile("data/feedback.json", JSON.stringify({ notes }, null, 2) + "\n", "add an approved suggestion to feedback");
+      await editFile("data/feedback.json", jsonEdit({ notes: [] }, (d) => {
+        d.notes = d.notes || [];
+        if (!d.notes.some((n) => n.text === (s.text || s.title))) d.notes.push({ text: s.text || s.title, issue: null, video: null, at: new Date().toISOString().replace(/\.\d+Z$/, "Z") });
+      }), "add an approved suggestion to feedback");
     }
-    const f = await readFile("data/suggestions.json");
-    const items = f ? JSON.parse(f.text).items || [] : SUGG;
-    const it = items.find((x) => x.id === id) || s;
-    Object.assign(it, { status: approve ? "approved" : "skipped", decided_at: new Date().toISOString().replace(/\.\d+Z$/, "Z") }, s.request_issue ? { request_issue: s.request_issue } : {});
-    await putFile("data/suggestions.json", JSON.stringify({ items }, null, 2) + "\n", `${approve ? "approve" : "skip"} a suggestion`);
-    SUGG = items; renderSugg();
+    const saved = await editFile("data/suggestions.json", jsonEdit({ items: [] }, (d) => {
+      d.items = d.items || [];
+      let it = d.items.find((x) => x.id === id); if (!it) { it = { ...s }; d.items.push(it); }
+      Object.assign(it, { status: approve ? "approved" : "skipped", decided_at: new Date().toISOString().replace(/\.\d+Z$/, "Z") }, s.request_issue ? { request_issue: s.request_issue } : {});
+    }), `${approve ? "approve" : "skip"} a suggestion`);
+    SUGG = JSON.parse(saved).items; renderSugg();
     toast(approve ? (s.kind === "code" ? "Change request opened." : "Approved. The next video uses it.") : "Skipped.");
     if (approve && s.kind === "note") loadNotes().then(renderNotes).catch(() => {});
   } catch (e) { toast(e.message, true); btn.disabled = false; }
 }
+
+$("#suggRefresh").onclick = async () => {
+  const ok = await ask("Ask for new suggestions now?", "This runs the weekly report now: it reads your last 7 and 28 days on YouTube and suggests up to 3 changes. It uses 1 Gemini request. New ones show here in about 3 minutes.", "", false, "Run it");
+  if (ok === null) return;
+  try {
+    await gh(`/repos/{repo}/actions/workflows/weekly-report.yml/dispatches`, { method: "POST", body: { ref: "main" } });
+    toast("Running the report. Suggestions show in about 3 minutes.");
+    setTimeout(() => loadSugg().catch(() => {}), 180000); setTimeout(refreshRuns, 5000);
+  } catch (e) { toast(e.message, true); }
+};
 
 // ---------------------------------------------------------------- make videos
 $$("#lengthSeg button").forEach((b) => (b.onclick = () => { $$("#lengthSeg button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); }));
@@ -1081,6 +1272,54 @@ $("#makeBtn").onclick = async () => {
     show("activity");
   } catch (e) { toast(e.message, true); }
   finally { $("#makeBtn").disabled = false; }
+};
+
+// ---------------------------------------------------------------- AI use today
+// Each run writes data/usage/<Pacific day>_<run>.json. Gemini's free quota is per
+// model per day and resets at midnight Pacific time, so "today" is the Pacific day.
+const FREE_LIMIT = 20; // what Google reported for gemini-3.8-flash on this key on 21 Dec 2026
+const pacificDay = (d = new Date()) => d.toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+function nextReset() {
+  const today = pacificDay(); let t = Date.now();
+  for (let i = 0; i < 26 * 4; i++) { t += 15 * 60e3; if (pacificDay(new Date(t)) !== today) break; }
+  const d = new Date(t); d.setMinutes(Math.floor(d.getMinutes() / 30) * 30, 0, 0);
+  return d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", day: "numeric", month: "short" });
+}
+let USAGE = null;
+async function loadUsage() {
+  const today = pacificDay();
+  const list = await gh(`/repos/{repo}/contents/data/usage?ref=main`, { allow404: true }) || [];
+  const files = (Array.isArray(list) ? list : []).filter((f) => f.name.startsWith(today + "_"));
+  const models = {}; const runs = [];
+  for (const f of files) {
+    const r = await readFile("data/usage/" + f.name).catch(() => null); if (!r) continue;
+    const d = JSON.parse(r.text); runs.push(d);
+    for (const [m, c] of Object.entries(d.models || {})) {
+      const t = models[m] || (models[m] = { ok: 0, failed: 0, limit: null, hit: false });
+      t.ok += c.ok || 0; t.failed += c.failed || 0;
+      if (c.daily_limit) { t.limit = c.daily_limit; t.hit = true; }
+    }
+  }
+  USAGE = { today, models, runs };
+  renderUsage();
+}
+function renderUsage() {
+  const p = $("#aiPill"); if (!USAGE) return;
+  const main = USAGE.models["gemini-3.8-flash"] || Object.values(USAGE.models)[0] || { ok: 0, limit: null, hit: false };
+  const limit = main.limit || FREE_LIMIT;
+  const left = main.hit ? 0 : Math.max(0, limit - main.ok);
+  p.textContent = `Gemini: ${left} of ${limit} left`;
+  p.className = "pill switch " + (left === 0 ? "bad" : left <= 5 ? "off" : "ok");
+}
+$("#aiPill").onclick = async () => {
+  if (!USAGE) { try { await loadUsage(); } catch (e) { toast(e.message, true); return; } }
+  const rows = Object.entries(USAGE.models).map(([m, c]) => `<tr><td>${esc(m)}</td><td>${c.ok}</td><td>${c.failed}</td><td>${c.hit ? "Used up" : esc(String(c.limit || (m.startsWith("groq:") ? "–" : FREE_LIMIT)))}</td></tr>`).join("")
+    || `<tr><td colspan="4">No AI requests yet today.</td></tr>`;
+  const byRun = USAGE.runs.map((r) => `<li>${esc(r.workflow || "Run")}: ${Object.values(r.models || {}).reduce((a, c) => a + (c.ok || 0), 0)} answered</li>`).join("");
+  ask("Gemini use today", `Google gives this free key about ${FREE_LIMIT} requests a day for each model. The count starts again at ${nextReset()} (midnight in California).`,
+    `<table class="mini"><tr><th>Model</th><th>Answered</th><th>Failed</th><th>Daily limit</th></tr>${rows}</table>
+     ${byRun ? `<ul class="tips">${byRun}</ul>` : ""}
+     <p class="meta">A Short takes about 2 to 4 requests (script, check, sometimes a retry). The daily ideas take 1, each upload check takes 1, and the weekly report 1. Google doesn't share the exact number left, so this counts what the runs asked for.</p>`, true);
 };
 
 // ---------------------------------------------------------------- daily status
@@ -1168,8 +1407,10 @@ async function refreshAll() {
     loadGoal().catch(() => {}),
     loadIdeas().catch(() => {}),
     loadSugg().catch((e) => ($("#suggList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
+    loadUsage().catch(() => { $("#aiPill").textContent = "Gemini: –"; }),
   ];
   await Promise.all(jobs);
+  renderUploaded(UPLOADED);
 }
 setInterval(() => { if (DEMO || store.token) refreshRuns(); }, 20000);
 
@@ -1190,6 +1431,7 @@ function demoApi(path, opts) {
   ] });
   if (/state\.json/.test(path)) return Promise.resolve({ sha: "s", content: b64encode(JSON.stringify({ videos: [
     { title: "Stack vs Heap in C#", format: "story", video_id: "abc", privacy_status: "public", created_at: day(-4) + "T00:30:00Z", stats: { views: 1840, likes: 96 }, issue: 9, review: { day3: { verdict: "higher", views: 1840, avg_pct: 71.2, subs: 6, why: "It answered a common interview question and 62% of views came from search, so people kept finding it after the first day.", try_next: "Pick another interview question people search for, like abstract class vs interface." } } },
+    { title: "How Claude and LLMs Work Under the Hood", format: "story", language: "english", video_id: "Uxv7hAWi7hg", privacy_status: "public", created_at: new Date(Date.now() - 7 * 36e5).toISOString(), published_at: new Date(Date.now() - 7 * 36e5).toISOString() },
     { title: "SQL execution order", format: "spotlight", video_id: "def", privacy_status: "private", publish_at: day(0) + "T12:30:00Z", created_at: day(0) + "T00:30:00Z", issue: 11 },
   ] })) });
   if (/feedback\.json/.test(path)) return Promise.resolve({ sha: "f", content: b64encode(JSON.stringify({ notes: [
@@ -1203,6 +1445,7 @@ function demoApi(path, opts) {
     return Promise.resolve({ sha: "c", content: b64encode(JSON.stringify({
       updated_at: new Date(Date.now() - 2 * 36e5).toISOString(),
       channel: { id: "UC0", title: "Tech Yatra", handle: "@techyatra", thumbnail: "", subscribers: 3810, views: 288039, videos: 232 },
+      recent: [{ id: "Uxv7hAWi7hg", views: 14, likes: 1, comments: 0, avg_pct: 38.5 }, { id: "abc", views: 1840, likes: 96, comments: 7, avg_pct: 71.2 }],
       periods: { 7: per(7, 706, 6, 2), 28: per(28, 3119, 18, 8), 90: per(90, 12771, 57, 27) },
       subs_daily_90: daily,
       by_type_28: [{ type: "Long videos", views: 2900, subs: 16, avg_pct: 16.9 }, { type: "Shorts", views: 219, subs: 1, avg_pct: 54.2 }],
@@ -1224,6 +1467,9 @@ function demoApi(path, opts) {
     { id: "s3", at: new Date(Date.now() - 3 * 864e5).toISOString(), source: "Weekly report Dec 12 to Dec 18", status: "open", kind: "code", title: "Add a pinned comment linking to the full video", text: "Post a pinned comment on each Short that links to the matching long video." },
     { id: "s4", at: new Date(Date.now() - 6 * 864e5).toISOString(), source: "Weekly report Dec 5 to Dec 11", status: "approved", decided_at: new Date(Date.now() - 5 * 864e5).toISOString(), kind: "note", title: "Use one real code example per Short" },
   ] })) });
+  if (/contents\/data\/usage\?/.test(path)) return Promise.resolve([{ name: pacificDay() + "_1.json" }, { name: pacificDay() + "_2.json" }]);
+  if (/data\/usage\/.+_1\.json/.test(path)) return Promise.resolve({ sha: "u1", content: b64encode(JSON.stringify({ workflow: "Ideas for the board", models: { "gemini-3.8-flash": { ok: 1, failed: 0 } } })) });
+  if (/data\/usage\/.+_2\.json/.test(path)) return Promise.resolve({ sha: "u2", content: b64encode(JSON.stringify({ workflow: "Make videos (no upload)", models: { "gemini-3.8-flash": { ok: 3, failed: 1 } } })) });
   if (/schedule\.json/.test(path)) return Promise.resolve({ sha: "d", content: b64encode(JSON.stringify({ daily_upload: false })) });
   if (/goal\.json/.test(path)) return Promise.resolve({ sha: "g", content: b64encode(JSON.stringify({ target: 10000, by: "2027-02-01", start_subscribers: 3810, plan: ["Two long tutorials a week on topics people search for", "Remake the best old .NET 7 videos for .NET 10 and 11", "One Short a day that links to the matching long video", "Chapters, end screens and a playlist on every long video"] })) });
   if (/latest\.json/.test(path)) return Promise.resolve({ sha: "l", content: b64encode(JSON.stringify({

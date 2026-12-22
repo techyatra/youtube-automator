@@ -28,8 +28,8 @@ on:
         description: 'Language of the text and voice-over'
         type: choice
         required: false
-        default: english
-        options: [english, hinglish]
+        default: hinglish
+        options: [hinglish, english]
       voice:
         description: 'Add a voice-over (free Microsoft Edge voice)'
         type: boolean
@@ -80,6 +80,8 @@ jobs:
       - name: Make the videos
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL }}
           INPUT_TOPIC: ${{ inputs.topic }}
@@ -93,7 +95,7 @@ jobs:
           INPUT_FIRST_DATE: ${{ inputs.first_date }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          args=(make --count "${INPUT_COUNT:-1}" --language "${INPUT_LANGUAGE:-english}")
+          args=(make --count "${INPUT_COUNT:-1}" --language "${INPUT_LANGUAGE:-hinglish}")
           if [ "$INPUT_VOICE" = "false" ]; then args+=(--no-voice); fi
           if [ -n "$INPUT_LENGTH" ]; then args+=(--length "$INPUT_LENGTH"); fi
           if [ "$INPUT_QUEUE" != "false" ]; then args+=(--queue); fi
@@ -129,6 +131,16 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add . && git commit -q -m "Samples from run ${GITHUB_RUN_ID}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" samples:claude/samples-${GITHUB_RUN_ID}
+      - name: Save how many AI requests this run made (for the board)
+        if: always() && github.ref_name == 'main'
+        run: |
+          [ -d data/usage ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/usage
+          git diff --cached --quiet && exit 0
+          git commit -q -m "chore: AI usage for run ${GITHUB_RUN_ID} [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done
       - name: Show the upload queue
         if: always() && inputs.queue
         env:
