@@ -12,7 +12,7 @@ on:
         default: false
 
 concurrency:
-  group: shorts-state
+  group: weekly-report
   cancel-in-progress: false
 
 jobs:

@@ -1207,14 +1207,37 @@ async function makeIdea(i) {
   try {
     await gh(`/repos/{repo}/actions/workflows/make-videos.yml/dispatches`, { method: "POST", body: { ref: "main", inputs } });
     toast(`Making the ${lang === "hinglish" ? "Hinglish" : "English"} Short now. Follow it in In progress.`);
+    IDEAS.ideas = IDEAS.ideas.filter((x) => x.id !== i.id); renderIdeas();
+    editFile("data/ideas.json", jsonEdit({ ideas: [] }, (d) => {
+      d.ideas = (d.ideas || []).filter((x) => x.id !== i.id);
+      d.made = [...(d.made || []), { id: i.id, title: i.title, at: new Date().toISOString().replace(/\.\d+Z$/, "Z") }].slice(-50);
+    }), "remove an idea that now has a video").catch(() => {});
     setTimeout(refreshRuns, 6000); show("activity");
   } catch (e) { toast(e.message, true); }
 }
+// Waits for the run that a button started and calls back when it ends.
+async function watchRun(file, startedMs, onEnd) {
+  for (let i = 0; i < 40; i++) {
+    await new Promise((r) => setTimeout(r, 15000));
+    try {
+      const r = await gh(`/repos/{repo}/actions/workflows/${file}/runs?per_page=3&event=workflow_dispatch`);
+      const run = (r.workflow_runs || []).find((x) => new Date(x.created_at).getTime() >= startedMs - 60000);
+      if (run && run.status === "completed") { onEnd(run.conclusion); return; }
+    } catch (_) {}
+  }
+  onEnd("timeout");
+}
 $("#ideaRefresh").onclick = async () => {
   try {
+    const t0 = Date.now(); $("#ideaRefresh").disabled = true; $("#ideaRefresh").textContent = "Looking for ideas…";
     await gh(`/repos/{repo}/actions/workflows/ideas.yml/dispatches`, { method: "POST", body: { ref: "main" } });
-    toast("Looking for new ideas. They show here in about three minutes.");
-    setTimeout(() => loadIdeas().catch(() => {}), 180000); setTimeout(refreshRuns, 5000);
+    toast("Looking for new ideas. The list updates here by itself in about two minutes.");
+    setTimeout(refreshRuns, 5000);
+    watchRun("ideas.yml", t0, async (c) => {
+      $("#ideaRefresh").disabled = false; $("#ideaRefresh").textContent = "Refresh ideas";
+      await loadIdeas().catch(() => {});
+      toast(c === "success" ? "New ideas are in." : "The ideas run didn't finish. Gemini may be out of today's requests.", c !== "success");
+    });
   } catch (e) { toast(e.message, true); }
 };
 
@@ -1330,9 +1353,16 @@ $("#suggRefresh").onclick = async () => {
   const ok = await ask("Ask for new suggestions now?", "This runs the weekly report now: it reads your last 7 and 28 days on YouTube and suggests up to 3 changes. It uses 1 Gemini request. New ones show here in about 3 minutes.", "", false, "Run it");
   if (ok === null) return;
   try {
+    const t0 = Date.now(); $("#suggRefresh").disabled = true; $("#suggRefresh").textContent = "Running the report…";
     await gh(`/repos/{repo}/actions/workflows/weekly-report.yml/dispatches`, { method: "POST", body: { ref: "main" } });
-    toast("Running the report. Suggestions show in about 3 minutes.");
-    setTimeout(() => loadSugg().catch(() => {}), 180000); setTimeout(refreshRuns, 5000);
+    toast("Running the report. New suggestions show here by themselves when it ends.");
+    setTimeout(refreshRuns, 5000);
+    watchRun("weekly-report.yml", t0, async (c) => {
+      $("#suggRefresh").disabled = false; $("#suggRefresh").textContent = "Ask for new suggestions";
+      await loadSugg().catch(() => {});
+      const open = SUGG.filter((x) => x.status === "open").length;
+      toast(c === "success" ? (open ? `${open} suggestion${open === 1 ? "" : "s"} waiting.` : "The report found nothing new to suggest.") : "The report didn't finish. Gemini may be out of today's requests.", c !== "success");
+    });
   } catch (e) { toast(e.message, true); }
 };
 

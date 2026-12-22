@@ -99,8 +99,15 @@ Rules:
 - title_bottom: 1-3 words, the hook (e.g. {title_bottom_ex}).
 - subtitle: one short line in {lang_name} (<= 40 characters).
 - cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
-- title: YouTube title in {lang_name}, <= 70 characters.
-- description: 2 sentences in {lang_name}, a blank line, then these hashtags: {hashtags}
+- title: the YouTube title, <= 60 characters. Start with the exact English phrase a
+  developer types into YouTube search for this topic (e.g. "C# Stack vs Heap",
+  "LINQ GroupBy", "Docker vs VM"), then a short hook in {lang_name}. No clickbait the
+  video doesn't deliver, no ALL CAPS words, at most one emoji.
+- description: first line repeats the search phrase naturally in {lang_name} and says
+  what the viewer learns; second line adds 2-3 related phrases people also search
+  (English tech words); a blank line, then these hashtags only: {hashtags}
+- tags: 6-10 search phrases: the main phrase, its common variants and misspellings, the
+  same in Hinglish word order, and "<topic> interview question" when it fits.
 Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or code):
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
@@ -134,8 +141,15 @@ Rules:
 {animations}
 - title_top (1-3 words, English subject), title_bottom (1-3 word hook),
   subtitle (<= 40 chars, {lang_name}), cta (<= 45 chars save prompt, {lang_name}).
-- title: YouTube title in {lang_name}, <= 70 characters.
-- description: 2 sentences in {lang_name}, a blank line, then these hashtags: {hashtags}
+- title: the YouTube title, <= 60 characters. Start with the exact English phrase a
+  developer types into YouTube search for this topic (e.g. "C# Stack vs Heap",
+  "LINQ GroupBy", "Docker vs VM"), then a short hook in {lang_name}. No clickbait the
+  video doesn't deliver, no ALL CAPS words, at most one emoji.
+- description: first line repeats the search phrase naturally in {lang_name} and says
+  what the viewer learns; second line adds 2-3 related phrases people also search
+  (English tech words); a blank line, then these hashtags only: {hashtags}
+- tags: 6-10 search phrases: the main phrase, its common variants and misspellings, the
+  same in Hinglish word order, and "<topic> interview question" when it fits.
 Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or code):
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
@@ -211,8 +225,15 @@ Rules:
 - title_top: 1-3 words, the concept (e.g. "STACK vs HEAP"); title_bottom: 1-3 words
   (e.g. "IN C#", "EXPLAINED", "IN 30 SECONDS").
 - cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
-- title: YouTube title in {lang_name}, <= 70 characters.
-- description: 2 sentences in {lang_name}, a blank line, then these hashtags: {hashtags}
+- title: the YouTube title, <= 60 characters. Start with the exact English phrase a
+  developer types into YouTube search for this topic (e.g. "C# Stack vs Heap",
+  "LINQ GroupBy", "Docker vs VM"), then a short hook in {lang_name}. No clickbait the
+  video doesn't deliver, no ALL CAPS words, at most one emoji.
+- description: first line repeats the search phrase naturally in {lang_name} and says
+  what the viewer learns; second line adds 2-3 related phrases people also search
+  (English tech words); a blank line, then these hashtags only: {hashtags}
+- tags: 6-10 search phrases: the main phrase, its common variants and misspellings, the
+  same in Hinglish word order, and "<topic> interview question" when it fits.
 - Every statement must be technically correct.
 {owner_notes}
 Respond with ONLY a JSON object, no markdown fences:

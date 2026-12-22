@@ -9,7 +9,7 @@ on:
     - cron: '30 0 * * *'   # 6:00 AM IST
 
 concurrency:
-  group: shorts-state
+  group: ideas
   cancel-in-progress: false
 
 jobs:

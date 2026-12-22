@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: shorts-state
+  group: channel-stats
   cancel-in-progress: false
 
 jobs:

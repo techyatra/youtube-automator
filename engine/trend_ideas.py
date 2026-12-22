@@ -103,10 +103,14 @@ def github_rising(limit: int = 20) -> list[dict]:
             for it in r.json().get("items", [])]
 
 
-PROMPT = """You plan videos for the YouTube channel "Tech Yatra" (English, for Indian developers
+PROMPT = """You plan videos for the YouTube channel "Tech Yatra" (Hinglish, for Indian developers
 aged 25 to 34, mostly found through YouTube search). It already ranks for C#, .NET, LINQ,
-Web API and interview topics. The owner wants ideas across all of technology: AI, LLMs,
-agents, models, plugins, skills, cloud, DevOps and programming, not only .NET.
+Web API and interview topics, and those bring most of its views. The owner wants ideas
+across technology: AI, LLMs, agents, cloud, DevOps and programming, with at least 4 of the
+12 on C#, .NET, SQL or interview questions that developers search for every day.
+At least 7 of the 12 must work as a 45 to 60 second Short: one clear question or
+comparison that a developer can understand in under a minute. Skip rumours, names you
+can't confirm from the signals, and news that will be old in a week.
 
 This week's signals:
 
@@ -147,7 +151,18 @@ def _covered(root: Path) -> list[str]:
         return []
     vids = state.get("videos") if isinstance(state, dict) else None
     items = vids.values() if isinstance(vids, dict) else (vids or [])
-    return [str(v.get("topic") or v.get("title")) for v in items if isinstance(v, dict)][-40:]
+    done = [str(v.get("title") or v.get("topic")) for v in items if isinstance(v, dict)][-40:]
+    try:  # videos already made and waiting in the queue count as covered too
+        from engine import video_queue
+
+        done += [str(q.get("title") or q.get("topic")) for q in video_queue.items()]
+    except Exception as exc:  # noqa: BLE001
+        print(f"[ideas] could not read the queue: {exc}")
+    try:
+        done += [str(m.get("title")) for m in json.loads((root / "data" / "ideas.json").read_text()).get("made", [])]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return done
 
 
 def build(signals: dict, root: Path) -> list[dict]:
@@ -196,9 +211,15 @@ def fetch_and_build(root: Path, youtube: Any = None) -> dict:
             i["heat"] = max(1, min(5, int(i.get("heat", 3))))
         except (TypeError, ValueError):
             i["heat"] = 3
+    made = []
+    try:  # ideas the owner already made a video from (the board records them)
+        made = json.loads((root / "data" / "ideas.json").read_text()).get("made", [])[-50:]
+    except (OSError, ValueError):
+        pass
     return {
         "updated_at": _now().isoformat(timespec="seconds").replace("+00:00", "Z"),
         "ideas": ideas,
+        "made": made,
         "top_youtube": [{k: v[k] for k in ("title", "channel", "views_per_day", "area", "id")} for v in signals["youtube"][:10]],
         "sources_missing": missing,
     }
