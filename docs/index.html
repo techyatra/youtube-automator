@@ -213,6 +213,15 @@
   /* QA fixes: readable sizes, contrast, tap targets, phone layout */
   .tag.medium { color: #1d4ed8; }
   .sugg .eff, b.up { color: #047857; }
+  /* Next steps checklist */
+  .nextGroup { margin: 10px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .nextItem { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .nextItem input { margin-top: 2px; flex: none; width: 20px; height: 20px; }
+  .nextItem span { flex: 1; line-height: 1.4; } .nextItem.done span { color: var(--muted); text-decoration: line-through; }
+  .nextItem .x { flex: none; background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; padding: 0 4px; }
+  .nextAdd { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .nextAdd input { flex: 1; min-width: 160px; }
+  .nextAdd select, .nextAdd input { padding: 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--panel); color: var(--text); }
   .kpis small, .tag, .stat span, .meta small { font-size: 12px; }
   .date span { font-size: 12px !important; }
   .sub3 { font-size: 15px; color: var(--text); }
@@ -269,6 +278,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 <div id="navShade"></div>
 <nav aria-label="Board sections">
   <button data-tab="channel" class="on">Channel</button>
+  <button data-tab="next">Next steps<span class="count" id="nCount" hidden>0</span></button>
   <button data-tab="goal">Goal</button>
   <button data-tab="ideas">Ideas</button>
   <button data-tab="suggestions">Suggestions<span class="count" id="sCount" hidden>0</span></button>
@@ -358,6 +368,23 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
       <div class="chips filt" id="ideaAreas"></div>
     </div>
     <div class="ideas" id="ideaList"><div class="empty">No ideas yet. Press Refresh ideas.</div></div>
+  </section>
+
+  <section id="next">
+    <div class="card">
+      <h2>Next steps</h2>
+      <p class="hint">Tick an item when it's done. It saves to <code>data/next-steps.json</code>.</p>
+      <div id="nextList"><div class="empty">Loading.</div></div>
+      <div class="nextAdd">
+        <select id="nextWho" aria-label="Who does it"><option value="you">You</option><option value="claude">Claude</option></select>
+        <input id="nextText" aria-label="New step" placeholder="Add a step">
+        <button class="btn small" id="nextAddBtn">Add</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Done</h2>
+      <div id="nextDone"></div>
+    </div>
   </section>
 
   <section id="suggestions">
@@ -1181,6 +1208,36 @@ $("#ideaRefresh").onclick = async () => {
 const SETTING_NAMES = { publish_hours_ist: "Go-public times", length: "Video length", video_length_seconds_target: "Short length in seconds", formats: "Mix of video styles", subjects: "Mix of subjects" };
 const showVal = (k, v) => v == null ? "not set" : k === "publish_hours_ist" ? v.map((h) => (h % 12 || 12) + (h < 12 ? " AM" : " PM")).join(", ") : typeof v === "object" ? Object.entries(v).map(([a, b]) => `${a} ${b}`).join(", ") : String(v);
 let SUGG = [];
+// ---------------------------------------------------------------- next steps
+let NEXT = [];
+const NEXT_FILE = "data/next-steps.json";
+async function loadNext() { const f = await readFile(NEXT_FILE); NEXT = f ? JSON.parse(f.text).items || [] : []; renderNext(); }
+function nextRow(i) {
+  return `<label class="nextItem${i.done ? " done" : ""}"><input type="checkbox" data-nid="${esc(i.id)}"${i.done ? " checked" : ""}><span>${esc(i.text)}</span><button class="x" data-ndel="${esc(i.id)}" title="Remove" aria-label="Remove">×</button></label>`;
+}
+function renderNext() {
+  const open = NEXT.filter((i) => !i.done), done = NEXT.filter((i) => i.done);
+  $("#nCount").textContent = open.length; $("#nCount").hidden = !open.length;
+  const group = (who, label) => { const l = open.filter((i) => (i.who || "you") === who); return l.length ? `<div class="nextGroup">${label}</div>` + l.map(nextRow).join("") : ""; };
+  $("#nextList").innerHTML = open.length ? group("you", "For you") + group("claude", "For Claude") : `<div class="empty">All done.</div>`;
+  $("#nextDone").innerHTML = done.length ? done.map(nextRow).join("") : `<div class="meta">None yet.</div>`;
+  $$("#next [data-nid]").forEach((c) => (c.onchange = () => saveNext((l) => { const it = l.find((x) => x.id === c.dataset.nid); if (it) { it.done = c.checked; it.done_at = c.checked ? new Date().toISOString() : null; } }, `${c.checked ? "tick" : "untick"} next step`)));
+  $$("#next [data-ndel]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); saveNext((l) => l.filter((x) => x.id !== b.dataset.ndel), "remove next step"); }));
+}
+async function saveNext(change, message) {
+  try {
+    const text = await editFile(NEXT_FILE, jsonEdit({ items: [] }, (d) => { const r = change(d.items || []); if (Array.isArray(r)) d.items = r; }), message);
+    if (DEMO) { const r = change(NEXT); if (Array.isArray(r)) NEXT = r; } else NEXT = JSON.parse(text).items || [];
+  } catch (e) { toast(e.message); }
+  renderNext();
+}
+$("#nextAddBtn").onclick = () => {
+  const t = $("#nextText").value.trim(); if (!t) return;
+  $("#nextText").value = "";
+  const who = $("#nextWho").value;
+  saveNext((l) => { l.push({ id: Date.now().toString(36), who, text: t, done: false }); }, "add next step");
+};
+$("#nextText").onkeydown = (e) => { if (e.key === "Enter") $("#nextAddBtn").click(); };
 async function loadSugg() { const f = await readFile("data/suggestions.json"); SUGG = f ? JSON.parse(f.text).items || [] : []; renderSugg(); }
 // Reads the newest copy, applies the change and saves. If the file changed in
 // between (another save, a run), GitHub refuses the save; read again and retry.
@@ -1409,6 +1466,7 @@ async function refreshAll() {
     loadGoal().catch(() => {}),
     loadIdeas().catch(() => {}),
     loadSugg().catch((e) => ($("#suggList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
+    loadNext().catch((e) => ($("#nextList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadUsage().catch(() => { $("#aiPill").textContent = "Gemini: –"; }),
   ];
   await Promise.all(jobs);
@@ -1435,6 +1493,12 @@ function demoApi(path, opts) {
     { title: "Stack vs Heap in C#", format: "story", video_id: "abc", privacy_status: "public", created_at: day(-4) + "T00:30:00Z", stats: { views: 1840, likes: 96 }, issue: 9, review: { day3: { verdict: "higher", views: 1840, avg_pct: 71.2, subs: 6, why: "It answered a common interview question and 62% of views came from search, so people kept finding it after the first day.", try_next: "Pick another interview question people search for, like abstract class vs interface." } } },
     { title: "How Claude and LLMs Work Under the Hood", format: "story", language: "english", video_id: "Uxv7hAWi7hg", privacy_status: "public", created_at: new Date(Date.now() - 7 * 36e5).toISOString(), published_at: new Date(Date.now() - 7 * 36e5).toISOString() },
     { title: "SQL execution order", format: "spotlight", video_id: "def", privacy_status: "private", publish_at: day(0) + "T12:30:00Z", created_at: day(0) + "T00:30:00Z", issue: 11 },
+  ] })) });
+  if (/next-steps\.json/.test(path)) return Promise.resolve({ sha: "n", content: b64encode(JSON.stringify({ items: [
+    { id: "a", who: "you", text: "Change the Gemini API key", done: false },
+    { id: "b", who: "you", text: "Switch Daily upload on", done: false },
+    { id: "c", who: "claude", text: "Make long videos in Hinglish (once you say go)", done: false },
+    { id: "d", who: "you", text: "Delete old sample branches", done: true },
   ] })) });
   if (/feedback\.json/.test(path)) return Promise.resolve({ sha: "f", content: b64encode(JSON.stringify({ notes: [
     { text: "Use real project examples, not foo and bar", at: new Date(Date.now() - 864e5).toISOString() },
