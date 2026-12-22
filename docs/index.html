@@ -245,8 +245,9 @@
     .card { padding: 14px; }
   }
 .nums { margin-top: 4px; font-size: 14px; }
-table.mini { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
-table.mini th, table.mini td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line, #e5e7eb); }
+#aiDlg table.mini th, #aiDlg table.mini td { text-align: left; }
+header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+@media (max-width: 600px) { header .right { gap: 6px; } #connPill.ok { display: none; } }
 .qa details { border-bottom: 1px solid var(--line, #e5e7eb); padding: 10px 0; }
 .qa summary { cursor: pointer; font-weight: 600; font-size: 15px; min-height: 28px; list-style-position: outside; }
 .qa details > div { margin-top: 8px; font-size: 15px; line-height: 1.55; }
@@ -908,8 +909,9 @@ const istDay = (iso) => iso ? new Date(iso).toLocaleDateString("en-CA", { timeZo
 const istTime = (ms) => new Date(ms).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 function liveNumbers(v) {
   const r = CH && (CH.recent || []).find((x) => x.id === v.video_id);
-  if (r) return `${num(r.views)} views · ${num(r.likes)} likes · ${num(r.comments)} comments${r.avg_pct != null ? ` · ${r.avg_pct}% watched` : ""} <span class="meta">(YouTube, ${esc(ago(CH.updated_at))})</span>`;
-  if (v.stats) return `${num(v.stats.views)} views · ${num(v.stats.likes)} likes`;
+  const pl = (n, w) => `${num(n)} ${w}${n === 1 ? "" : "s"}`;
+  if (r) return `${pl(r.views, "view")} · ${pl(r.likes, "like")} · ${pl(r.comments, "comment")}${r.avg_pct != null ? ` · ${r.avg_pct}% watched` : ""} <span class="meta">(YouTube, ${esc(ago(CH.updated_at))})</span>`;
+  if (v.stats) return `${pl(v.stats.views, "view")} · ${pl(v.stats.likes, "like")}`;
   return "";
 }
 function nextChecks(v) {
@@ -1308,7 +1310,7 @@ function renderUsage() {
   const main = USAGE.models["gemini-3.8-flash"] || Object.values(USAGE.models)[0] || { ok: 0, limit: null, hit: false };
   const limit = main.limit || FREE_LIMIT;
   const left = main.hit ? 0 : Math.max(0, limit - main.ok);
-  p.textContent = `Gemini: ${left} of ${limit} left`;
+  p.textContent = `Gemini ${left}/${limit} left`;
   p.className = "pill switch " + (left === 0 ? "bad" : left <= 5 ? "off" : "ok");
 }
 $("#aiPill").onclick = async () => {
@@ -1317,9 +1319,9 @@ $("#aiPill").onclick = async () => {
     || `<tr><td colspan="4">No AI requests yet today.</td></tr>`;
   const byRun = USAGE.runs.map((r) => `<li>${esc(r.workflow || "Run")}: ${Object.values(r.models || {}).reduce((a, c) => a + (c.ok || 0), 0)} answered</li>`).join("");
   ask("Gemini use today", `Google gives this free key about ${FREE_LIMIT} requests a day for each model. The count starts again at ${nextReset()} (midnight in California).`,
-    `<table class="mini"><tr><th>Model</th><th>Answered</th><th>Failed</th><th>Daily limit</th></tr>${rows}</table>
+    `<div id="aiDlg"><table class="mini"><tr><th>Model</th><th>Answered</th><th>Failed</th><th>Daily limit</th></tr>${rows}</table>
      ${byRun ? `<ul class="tips">${byRun}</ul>` : ""}
-     <p class="meta">A Short takes about 2 to 4 requests (script, check, sometimes a retry). The daily ideas take 1, each upload check takes 1, and the weekly report 1. Google doesn't share the exact number left, so this counts what the runs asked for.</p>`, true);
+     <p class="meta">A Short takes about 2 to 4 requests (script, check, sometimes a retry). The daily ideas take 1, each upload check takes 1, and the weekly report 1. Google doesn't share the exact number left, so this counts what the runs asked for.</p></div>`, true);
 };
 
 // ---------------------------------------------------------------- daily status
