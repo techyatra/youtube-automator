@@ -42,6 +42,18 @@
   body.clay #code div { background: rgba(255,255,255,.9); border-color: rgba(38,50,72,.12); color: #263248; box-shadow: 0 18px 40px rgba(80,60,30,.18); }
   .kw { color: #7cb7ff; } .ty { color: #5fe0b4; } .st { color: #ffcf7a; } .cm { color: #8a96ab; } .nu { color: #ff9f80; }
   body.clay .kw { color: #2f6fd6; } body.clay .ty { color: #13946a; } body.clay .st { color: #b86b00; } body.clay .cm { color: #8a8f99; } body.clay .nu { color: #d1495b; }
+  /* Spoken words as big captions, a few words at a time */
+  #subs { top: 1250px; padding: 0 70px; }
+  #subs span { display: inline-block; font-size: 72px; font-weight: 900; line-height: 1.12; color: #fff;
+    -webkit-text-stroke: 10px rgba(0,0,0,.85); paint-order: stroke fill; text-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  #subs span b { color: #ffd53d; font-weight: 900; }
+  body.clay #subs span { color: #111; -webkit-text-stroke: 10px rgba(255,255,255,.95); text-shadow: 0 6px 18px rgba(80,60,30,.25); }
+  body.clay #subs span b { color: #c2410c; }
+  /* Code as a real editor window */
+  #code div { position: relative; padding-top: 72px !important; }
+  #code div::before { content: ""; position: absolute; left: 30px; top: 26px; width: 92px; height: 22px;
+    background: radial-gradient(circle at 11px 11px, #ff5f57 10px, transparent 11px), radial-gradient(circle at 46px 11px, #febc2e 10px, transparent 11px), radial-gradient(circle at 81px 11px, #28c840 10px, transparent 11px); }
+  #code div::after { content: attr(data-file); position: absolute; left: 0; right: 0; top: 20px; text-align: center; font-size: 26px; font-weight: 700; opacity: .55; }
   #foot { top: 1730px; }
   #foot .brand { font-size: 46px; font-weight: 900; }
   #foot .brand b { color: #ff9a3d; }
@@ -72,6 +84,7 @@
 <canvas id="c" width="1080" height="1920"></canvas>
 <div id="title" class="ov"><div class="t1"></div><div class="t2"></div></div>
 <div id="step" class="ov"><div id="dots"></div><div id="caption"></div></div>
+<div id="subs" class="ov"><span></span></div>
 <div id="code" class="ov"><div></div></div>
 <div id="foot" class="ov"><div class="brand"></div><div class="cta"></div></div>
 <div id="tags"></div>
@@ -517,8 +530,27 @@ function renderFrame(t) {
   const n = Math.floor(ct.length * clamp((t - (st ? st.t : 0)) / 0.9));
   const shown = ct.slice(0, n);
   if (code.dataset.k !== shown) { code.dataset.k = shown; code.innerHTML = highlight(shown) || "&nbsp;"; }
+  code.dataset.file = SPEC.code_file || (/(class|var|public|=>|async)/.test(ct) ? "Program.cs" : /select|from|where/i.test(ct) ? "query.sql" : "main");
   $("#code").style.opacity = (ct ? 1 : 0) * (1 - outroA) * (st ? 1 : 0);
   $("#step").style.opacity = 1 - hookA;
+  // Captions: the narrator's words, three or four at a time, the key word in colour.
+  const subs = $("#subs span");
+  let line = "", pop = 0;
+  if (st && SPEC.captions !== false && st.say) {
+    const words = String(st.say).split(/\s+/).filter(Boolean);
+    const size = words.length > 18 ? 4 : 3;
+    const chunks = []; for (let i = 0; i < words.length; i += size) chunks.push(words.slice(i, i + size));
+    const span = Math.max(0.5, (st.end - st.t) * 0.94), each = span / chunks.length;
+    const k = Math.max(0, Math.min(chunks.length - 1, Math.floor((t - st.t) / each)));
+    const ch = chunks[k] || [];
+    const len = (w) => w.replace(/[^\w]/g, "").length;
+    const keyIdx = ch.reduce((b, w, i) => (len(w) > len(ch[b] || "") ? i : b), 0);
+    line = ch.map((w, i) => (i === keyIdx ? `<b>${esc(w)}</b>` : esc(w))).join(" ");
+    pop = 1 - clamp((t - (st.t + k * each)) / 0.15);
+  }
+  if (subs.dataset.k !== line) { subs.dataset.k = line; subs.innerHTML = line; }
+  subs.style.transform = `scale(${1 + 0.08 * pop})`;
+  $("#subs").style.opacity = (1 - outroA) * (1 - hookA) * (line ? 1 : 0);
   renderer.render(scene, camera);
 }
 
