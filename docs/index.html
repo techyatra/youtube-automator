@@ -213,6 +213,11 @@
   /* QA fixes: readable sizes, contrast, tap targets, phone layout */
   .tag.medium { color: #1d4ed8; }
   .sugg .eff, b.up { color: #047857; }
+  /* My other projects */
+  .projGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .projLink { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); text-decoration: none; }
+  .projLink:hover { border-color: var(--accent); }
+  .projLink b { display: block; font-size: 15px; } .projLink small { color: var(--muted); font-size: 12px; word-break: break-all; }
   /* Next steps checklist */
   .nextGroup { margin: 10px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .nextItem { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
@@ -279,6 +284,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 <nav aria-label="Board sections">
   <button data-tab="channel" class="on">Channel</button>
   <button data-tab="next">Next steps<span class="count" id="nCount" hidden>0</span></button>
+  <button data-tab="projects">My other projects</button>
   <button data-tab="goal">Goal</button>
   <button data-tab="ideas">Ideas</button>
   <button data-tab="suggestions">Suggestions<span class="count" id="sCount" hidden>0</span></button>
@@ -384,6 +390,14 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
     <div class="card" style="margin-top:14px">
       <h2>Done</h2>
       <div id="nextDone"></div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="card">
+      <h2>My other projects</h2>
+      <p class="hint">Quick links. Edit <code>data/my-projects.json</code> to change them.</p>
+      <div id="projList"><div class="empty">Loading.</div></div>
     </div>
   </section>
 
@@ -1209,6 +1223,15 @@ const SETTING_NAMES = { publish_hours_ist: "Go-public times", length: "Video len
 const showVal = (k, v) => v == null ? "not set" : k === "publish_hours_ist" ? v.map((h) => (h % 12 || 12) + (h < 12 ? " AM" : " PM")).join(", ") : typeof v === "object" ? Object.entries(v).map(([a, b]) => `${a} ${b}`).join(", ") : String(v);
 let SUGG = [];
 // ---------------------------------------------------------------- next steps
+async function loadProjects() {
+  const f = await readFile("data/my-projects.json");
+  const links = f ? JSON.parse(f.text).links || [] : [];
+  const groups = [...new Set(links.map((l) => l.group || "Links"))];
+  const safe = (u) => (/^https:\/\//.test(u) ? u : "#");
+  $("#projList").innerHTML = links.length ? groups.map((g) => `<div class="nextGroup">${esc(g)}</div><div class="projGrid">` +
+    links.filter((l) => (l.group || "Links") === g).map((l) => `<a class="projLink" href="${esc(safe(l.url))}" target="_blank" rel="noopener"><b>${esc(l.name)}</b><small>${esc(l.url.replace(/^https:\/\//, ""))}</small></a>`).join("") + `</div>`).join("")
+    : `<div class="empty">No links yet.</div>`;
+}
 let NEXT = [];
 const NEXT_FILE = "data/next-steps.json";
 async function loadNext() { const f = await readFile(NEXT_FILE); NEXT = f ? JSON.parse(f.text).items || [] : []; renderNext(); }
@@ -1466,6 +1489,7 @@ async function refreshAll() {
     loadGoal().catch(() => {}),
     loadIdeas().catch(() => {}),
     loadSugg().catch((e) => ($("#suggList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
+    loadProjects().catch((e) => ($("#projList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadNext().catch((e) => ($("#nextList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadUsage().catch(() => { $("#aiPill").textContent = "Gemini: –"; }),
   ];
@@ -1493,6 +1517,10 @@ function demoApi(path, opts) {
     { title: "Stack vs Heap in C#", format: "story", video_id: "abc", privacy_status: "public", created_at: day(-4) + "T00:30:00Z", stats: { views: 1840, likes: 96 }, issue: 9, review: { day3: { verdict: "higher", views: 1840, avg_pct: 71.2, subs: 6, why: "It answered a common interview question and 62% of views came from search, so people kept finding it after the first day.", try_next: "Pick another interview question people search for, like abstract class vs interface." } } },
     { title: "How Claude and LLMs Work Under the Hood", format: "story", language: "english", video_id: "Uxv7hAWi7hg", privacy_status: "public", created_at: new Date(Date.now() - 7 * 36e5).toISOString(), published_at: new Date(Date.now() - 7 * 36e5).toISOString() },
     { title: "SQL execution order", format: "spotlight", video_id: "def", privacy_status: "private", publish_at: day(0) + "T12:30:00Z", created_at: day(0) + "T00:30:00Z", issue: 11 },
+  ] })) });
+  if (/my-projects\.json/.test(path)) return Promise.resolve({ sha: "p", content: b64encode(JSON.stringify({ links: [
+    { group: "Apps", name: "Sample app", url: "https://example.com/" },
+    { group: "Me online", name: "My blog", url: "https://example.com/blog" },
   ] })) });
   if (/next-steps\.json/.test(path)) return Promise.resolve({ sha: "n", content: b64encode(JSON.stringify({ items: [
     { id: "a", who: "you", text: "Change the Gemini API key", done: false },
