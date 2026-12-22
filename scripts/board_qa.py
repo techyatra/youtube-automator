@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output" / "_qa"
-TABS = ["channel", "goal", "ideas", "suggestions", "create", "queue", "activity", "uploaded", "feedback", "settings"]
+TABS = ["channel", "goal", "ideas", "suggestions", "create", "queue", "activity", "uploaded", "feedback", "settings", "questions"]
 WIDTHS = {320: 640, 375: 812, 414: 896, 768: 1024, 1024: 768, 1440: 900, 1920: 1080}
 PHONE = {320, 375, 414}
 
