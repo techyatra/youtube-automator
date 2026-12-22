@@ -1,0 +1,13 @@
+{
+  "links": [
+    { "group": "VyaparTrack", "name": "VyaparTrack dev", "url": "https://vyapar-track.pages.dev/login" },
+    { "group": "VyaparTrack", "name": "VyaparTrack prod", "url": "https://app.vyapartrack.com/login" },
+    { "group": "VyaparTrack", "name": "VyaparTrack website", "url": "https://vyapartrack.com/" },
+    { "group": "Apps", "name": "LinkedIn Automator", "url": "https://techyatra-linkedin-automator.azurewebsites.net/" },
+    { "group": "Apps", "name": "Shri Balaji rate list", "url": "https://techyatra.github.io/shri-balaji-rate-list/" },
+    { "group": "Apps", "name": "My work dashboard", "url": "https://claude.ai/artifact/J66shcQ56WekL6Si4Cc1wN" },
+    { "group": "Me online", "name": "My portfolio", "url": "https://techyatra.github.io/" },
+    { "group": "Me online", "name": "My blogs", "url": "https://techyatra.hashnode.dev/" },
+    { "group": "Me online", "name": "My YouTube channel", "url": "https://www.youtube.com/channel/UCOfIbZhaSSQhNWsoITf8cUQ" }
+  ]
+}
