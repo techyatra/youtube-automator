@@ -1,183 +1,183 @@
 {
-  "updated_at": "2026-12-21T20:02:05Z",
+  "updated_at": "2026-12-22T06:57:08Z",
   "ideas": [
     {
-      "title": "IRCTC Tatkal System Design: Handling 1M Users in 60s",
-      "area": "Programming",
-      "why": "System design content targeted at Indian developers is surging, with an IRCTC Tatkal architecture video pulling over 36K views per day this week.",
-      "best_as": "long",
-      "search_term": "irctc tatkal system design interview",
-      "heat": 5,
-      "id": "20261221-01"
-    },
-    {
-      "title": "Build Your Own OpenAI Skydive for Free (Open-Source)",
+      "title": "Build an Open-Source OpenAI SkyDive Clone",
       "area": "AI agents and tools",
-      "why": "Desktop voice/screen agents are exploding, with OpenAI Skydive videos driving 69K+ views per day and open-source alternatives like Freefall gaining 38K GitHub stars in days.",
+      "why": "SkyDive videos pulled over 110K views per day and its open-source alternative freefall gained 38K stars this week.",
       "best_as": "long",
-      "search_term": "open source openai skydive alternative",
+      "search_term": "openai skydive open source alternative",
       "heat": 5,
-      "id": "20261221-02"
+      "id": "20261222-01"
     },
     {
-      "title": "Top 5 MCP Servers Every Developer Should Use",
-      "area": "AI agents and tools",
-      "why": "Model Context Protocol tools are rapidly rising in search, with MCP videos hitting 14K daily views and MCP-based repositories surging on GitHub.",
-      "best_as": "long",
-      "search_term": "best mcp servers claude",
-      "heat": 4,
-      "id": "20261221-03"
-    },
-    {
-      "title": "Rate Limiting Explained: Token Bucket to Leaky Bucket",
+      "title": "Anthropic Rattle: Everything You Need to Know",
       "area": "Programming",
-      "why": "Backend interview prep is performing strongly with Indian engineers, as seen by a rate limiting interview video gaining nearly 38K views per day.",
+      "why": "A video on Rattle reached 466K views per day this week while the official GitHub repository gained over 30K stars.",
       "best_as": "long",
-      "search_term": "rate limiting system design interview",
-      "heat": 4,
-      "id": "20261221-04"
+      "search_term": "anthropic rattle programming language",
+      "heat": 5,
+      "id": "20261222-02"
     },
     {
-      "title": "Mistral 5 Flash & Nano: Run Fast Local AI on Your Mac",
+      "title": "Build Your First MCP Server in 15 Minutes",
+      "area": "AI agents and tools",
+      "why": "MCP server adoption is surging across multiple niche videos with over 30K daily views and new repos like DroidPod.",
+      "best_as": "long",
+      "search_term": "how to build mcp server",
+      "heat": 4,
+      "id": "20261222-03"
+    },
+    {
+      "title": "System Design: How IRCTC Handles Tatkal Booking",
+      "area": "Programming",
+      "why": "Indian developer audiences actively search ticketing system design questions, with a Tatkal design video hitting 33K views per day.",
+      "best_as": "long",
+      "search_term": "irctc tatkal system design",
+      "heat": 4,
+      "id": "20261222-04"
+    },
+    {
+      "title": "Mistral 5 Nano & Flash: Full Architecture Review",
       "area": "AI and LLMs",
-      "why": "Mistral 5 Nano and Flash hit top ranks on Hacker News with over 1.6K upvotes and developers are eager for practical local deployment guides.",
+      "why": "Mistral 5 reached nearly 1,700 upvotes on Hacker News and technical breakdown videos gathered over 7K views daily.",
       "best_as": "long",
-      "search_term": "mistral 5 nano local setup ollama",
+      "search_term": "mistral 5 nano explained",
       "heat": 4,
-      "id": "20261221-05"
+      "id": "20261222-05"
     },
     {
-      "title": "Run Uncensored AI Locally with Ollama (Zero API Costs)",
-      "area": "AI and LLMs",
-      "why": "Interest in local, unrestricted models spiked this week, highlighted by the all-uncensored-ai repo crossing 8.3K stars and multiple HN threads criticizing hosted model guardrails.",
-      "best_as": "long",
-      "search_term": "run uncensored llm locally ollama",
-      "heat": 4,
-      "id": "20261221-06"
-    },
-    {
-      "title": "DevOps Roadmap: The Skills You Actually Need",
-      "area": "DevOps",
-      "why": "Career roadmap content is dominating developer feeds right now, with AI and DevOps roadmaps pulling up to 216K views per day.",
-      "best_as": "long",
-      "search_term": "devops roadmap for developers",
-      "heat": 4,
-      "id": "20261221-07"
-    },
-    {
-      "title": "Build a Production GitHub Actions CI/CD Pipeline",
-      "area": "DevOps",
-      "why": "Hands-on CI/CD tutorials are seeing steady YouTube search demand from working developers transitioning to cloud/DevOps roles.",
-      "best_as": "long",
-      "search_term": "github actions cicd pipeline from scratch tutorial",
-      "heat": 3,
-      "id": "20261221-08"
-    },
-    {
-      "title": "Goodbye Electron? Build Ultra-Fast Desktop Apps with Rune",
+      "title": "4 Rate Limiting Algorithms for System Design",
       "area": "Programming",
-      "why": "Developers are seeking lightweight desktop UI runtimes, driving Rune to over 1,000 points on Hacker News this week.",
-      "best_as": "long",
-      "search_term": "rune desktop framework vs electron",
-      "heat": 3,
-      "id": "20261221-09"
+      "why": "Interview prep content on rate limiting attracted 36K daily views and matches high-intent search queries from 25 to 34 year old developers.",
+      "best_as": "short",
+      "search_term": "rate limiting algorithms system design",
+      "heat": 4,
+      "id": "20261222-06"
     },
     {
-      "title": "How to Build Autonomous AI Agents with Google Gemini",
-      "area": "AI agents and tools",
-      "why": "Google Gemini agent announcements and free access updates generated hundreds of thousands of daily views this week across tech channels.",
-      "best_as": "long",
-      "search_term": "build ai agent with gemini api",
-      "heat": 5,
-      "id": "20261221-10"
-    },
-    {
-      "title": "Quant Trading Math for Developers: 5 Core Algorithms",
-      "area": "Programming",
-      "why": "Developer interest in algorithmic trading is spiking, evidenced by trading bot math and Claude trading repos amassing over 8K combined GitHub stars this week.",
-      "best_as": "long",
-      "search_term": "quant trading algorithms python tutorial",
-      "heat": 3,
-      "id": "20261221-11"
-    },
-    {
-      "title": "AWS Serverless Crash Course: Lambda, DynamoDB & API GW",
+      "title": "Stop Paying for Claude: Best Free AI APIs",
       "area": "Cloud",
-      "why": "Cloud fundamentals tutorials maintain high evergreen search velocity among 25-34 backend engineers aiming for mid-to-senior cloud certifications and roles.",
+      "why": "Hacker News top threads showed heavy pushback on Claude API pricing while the awesome-free-ai-apis repo hit 3.3K stars.",
       "best_as": "long",
-      "search_term": "aws serverless tutorial lambda dynamodb",
+      "search_term": "best free ai api for developers",
+      "heat": 4,
+      "id": "20261222-07"
+    },
+    {
+      "title": "Run Uncensored Local LLMs with Ollama Fast",
+      "area": "AI and LLMs",
+      "why": "The all-uncensored-ai repo gained 8.3K stars and videos on running local models offline are averaging 8.5K views per day.",
+      "best_as": "long",
+      "search_term": "run uncensored ai ollama tutorial",
+      "heat": 4,
+      "id": "20261222-08"
+    },
+    {
+      "title": "Deploy an Open Source AI Coding Agent on a VPS",
+      "area": "AI agents and tools",
+      "why": "Developers are shifting away from paid hosted agents, driving over 8.4K daily views to self-hosted setup guides.",
+      "best_as": "long",
+      "search_term": "self host ai coding agent vps",
+      "heat": 4,
+      "id": "20261222-09"
+    },
+    {
+      "title": "Complete GitHub Actions CI/CD Pipeline Tutorial",
+      "area": "DevOps",
+      "why": "Practical CI implementation videos and 2027 DevOps roadmaps are consistently driving over 21K combined daily views.",
+      "best_as": "long",
+      "search_term": "github actions ci cd pipeline from scratch",
       "heat": 3,
-      "id": "20261221-12"
+      "id": "20261222-10"
+    },
+    {
+      "title": "AWS Architecture Patterns for Million-User APIs",
+      "area": "Cloud",
+      "why": "Search interest for comprehensive cloud architectures remains steady with AWS tutorials gaining 5K views per day.",
+      "best_as": "long",
+      "search_term": "aws architecture for high traffic api",
+      "heat": 3,
+      "id": "20261222-11"
+    },
+    {
+      "title": "Quant Trading Math & Algorithms for Interviews",
+      "area": "Programming",
+      "why": "The quant-trading-math repository attracted over 4.1K stars this week as developers look for algorithmic finance skills.",
+      "best_as": "short",
+      "search_term": "quant trading interview questions python",
+      "heat": 3,
+      "id": "20261222-12"
     }
   ],
   "top_youtube": [
     {
       "title": "interview prep in a smarter way lol Comment “app”for the link #interviewpilot #interviewpilotpartner",
       "channel": "Monika Saroj",
-      "views_per_day": 1561438,
+      "views_per_day": 1469258,
       "area": "Programming",
       "id": "naSuSMz__a8"
     },
     {
       "title": "No one sees how bad this is about to get",
       "channel": "Max Fisher",
-      "views_per_day": 969357,
+      "views_per_day": 924985,
       "area": "AI and LLMs",
       "id": "IH68Qi0nZb8"
     },
     {
-      "title": "ChatGPT just dropped a nuke..",
-      "channel": "Asmongold TV  ",
-      "views_per_day": 784133,
-      "area": "AI and LLMs",
-      "id": "HchyMFXqvus"
-    },
-    {
       "title": "Gemini can save your Life in an Apocalypse #gemini #google #ai #deepseek #claude #chatgpt",
       "channel": "Mayankshah",
-      "views_per_day": 677596,
+      "views_per_day": 632923,
       "area": "AI and LLMs",
       "id": "s-eBsbzHglg"
     },
     {
+      "title": "Anthropic now has its own coding language, called Rattle",
+      "channel": "Connor Davis | AI News",
+      "views_per_day": 466247,
+      "area": "AI agents and tools",
+      "id": "zCQHIT2mbyk"
+    },
+    {
       "title": "Build A Million-Dollar Business Using AI Agents &amp; Automations | Vaibhav Sisinty | FO602 Raj Shamani",
       "channel": "Raj Shamani",
-      "views_per_day": 440310,
+      "views_per_day": 411234,
       "area": "AI and LLMs",
       "id": "Vq4w8JAWjtE"
     },
     {
       "title": "Gemini Did Something TERRIFYING When Humans Disappeared! #ai  #gemini  #deepseek  #claude  #chatgpt",
       "channel": "Anubhav Pareek",
-      "views_per_day": 253897,
+      "views_per_day": 239524,
       "area": "AI and LLMs",
       "id": "X6yOMQqyxbE"
     },
     {
       "title": "AI Complete RoadMap for 2027 | basics to AI/ML Advanced",
       "channel": "Apna College",
-      "views_per_day": 216931,
+      "views_per_day": 188714,
       "area": "AI agents and tools",
       "id": "KuWj7_HO6i4"
     },
     {
       "title": "La IA socorrista: ¿salvar al niño o al criminal? 😳",
       "channel": "Raptor Gamesxd2",
-      "views_per_day": 196471,
+      "views_per_day": 188660,
       "area": "AI and LLMs",
       "id": "1BXFL1XaJNw"
     },
     {
       "title": "People Are Using GPT 6.3 Astra for Wild Things Now",
       "channel": "Dubibubi",
-      "views_per_day": 193161,
+      "views_per_day": 185552,
       "area": "AI and LLMs",
       "id": "C4vfiHGT9wY"
     },
     {
       "title": "How AI Actually Works (3D Animation)",
       "channel": "Exploded Works",
-      "views_per_day": 173911,
+      "views_per_day": 171655,
       "area": "AI and LLMs",
       "id": "OkzLRwFWHAQ"
     }
