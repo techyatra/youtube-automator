@@ -36,7 +36,25 @@
         }
       },
       "crossposted_at": "2026-12-21T19:41:18Z",
-      "crosspost_attempts": 1
+      "crosspost_attempts": 1,
+      "stats": {
+        "views": 38,
+        "likes": 6,
+        "comments": 0
+      },
+      "stats_at": "2026-12-22T19:55:01Z",
+      "review": {
+        "day1": {
+          "at": "2026-12-22T19:55:04Z",
+          "views": 38,
+          "likes": 6,
+          "comments": 0,
+          "baseline_views": null,
+          "verdict": "first",
+          "why": "As this is the channel's first Short with only 38 views and no baseline data, the numbers are too few to make a definitive reach comparison. However, publishing at 1:11 AM IST likely hurt early distribution among working developers in India who are asleep at that hour. Despite the low reach, 6 likes on 38 views indicates strong early resonance with those who did see it.",
+          "try_next": "Schedule your next Short to publish between 6:00 PM and 9:00 PM IST, when Indian tech professionals are active on their evening commute and after work."
+        }
+      }
     }
   ]
 }

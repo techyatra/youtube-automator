@@ -35,6 +35,27 @@
       "text": "Implement a targeted end-screen call-to-action visual element to drive channel subscriptions.",
       "decided_at": "2026-12-22T02:38:53Z",
       "request_issue": 16
+    },
+    {
+      "id": "da0aec2c27",
+      "at": "2026-12-22T19:56:39Z",
+      "source": "After \"How Claude and LLMs Work Under the Hood\" (day1)",
+      "link": null,
+      "status": "open",
+      "advice": "Schedule your next Short to publish between 6:00 PM and 9:00 PM IST, when Indian tech professionals are active on their evening commute and after work.",
+      "kind": "setting",
+      "title": "Set publish hours between 6:00 PM and 9:00 PM IST",
+      "text": "Schedule your next Short to publish between 6:00 PM and 9:00 PM IST, when Indian tech professionals are active on their evening commute and after work.",
+      "key": "publish_hours_ist",
+      "value": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "was": [
+        18
+      ]
     }
   ]
 }
