@@ -274,4 +274,6 @@ ALL = {
     "spot_cloud": SPOTLIGHT_CLOUD,
     "net11": SPOTLIGHT_NET11,
     "story_stack_heap": STORY_STACK_HEAP,
+    # A real Hinglish script written by Gemini, kept to check layout changes without using Gemini.
+    "story_linq_groupby": __import__("json").loads((__import__("pathlib").Path(__file__).parent / "samples" / "story_linq_groupby.json").read_text(encoding="utf-8")),
 }

@@ -1,0 +1,168 @@
+{
+  "title": "LINQ GroupBy in C#: Order count trick ⚡",
+  "description": "LINQ GroupBy in C# seekhein aur orders ko customer-wise count karna samjhein step by step.\nLearn C# LINQ grouping, LINQ interview questions, and dot net collections.\n\n#Shorts #TechYatra #coding #hindi #programming #dotnet #sql",
+  "tags": [
+    "LINQ GroupBy in C#",
+    "c# linq groupby",
+    "linq groupby count",
+    "c# linq interview questions",
+    "linq groupby in hindi",
+    "c sharp groupby example",
+    "dotnet linq tutorial"
+  ],
+  "title_top": "LINQ GROUPBY",
+  "title_bottom": "IN C#",
+  "cta": "Save karo, .NET interview mein zaroor aayega!",
+  "hook": "LINQ GroupBy se orders count kaise karein?",
+  "outro": "C sharp concepts ke liye Tech Yatra follow karein.",
+  "zones": [
+    {
+      "id": "orders",
+      "kind": "row",
+      "label": "Orders"
+    },
+    {
+      "id": "groups",
+      "kind": "box",
+      "label": "Groups"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Orders ko customer-wise count karo",
+      "code": "orders.GroupBy(o => o.Cust)",
+      "say": "Real project mein customer ke total orders nikalne ke liye LINQ GroupBy use karte hain.",
+      "actions": [
+        {
+          "do": "add",
+          "id": "o1",
+          "zone": "orders",
+          "label": "Amit #1",
+          "shape": "card",
+          "color": "blue"
+        },
+        {
+          "do": "add",
+          "id": "o2",
+          "zone": "orders",
+          "label": "Priya #1",
+          "shape": "card",
+          "color": "pink"
+        },
+        {
+          "do": "add",
+          "id": "o3",
+          "zone": "orders",
+          "label": "Amit #2",
+          "shape": "card",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "caption": "GroupBy banata hai Key buckets",
+      "code": "orders.GroupBy(o => o.Name)",
+      "say": "GroupBy function har distinct customer name ki ek separate bucket create karta hai.",
+      "actions": [
+        {
+          "do": "move",
+          "id": "o1",
+          "zone": "groups"
+        },
+        {
+          "do": "move",
+          "id": "o3",
+          "zone": "groups"
+        },
+        {
+          "do": "move",
+          "id": "o2",
+          "zone": "groups"
+        }
+      ]
+    },
+    {
+      "caption": "Select se count nikal lo",
+      "code": ".Select(g => (g.Key, g.Count()))",
+      "say": "Select ke andar Key customer ka naam deta hai aur Count uske total orders ginta hai.",
+      "actions": [
+        {
+          "do": "highlight",
+          "id": "o1"
+        },
+        {
+          "do": "highlight",
+          "id": "o3"
+        }
+      ]
+    },
+    {
+      "caption": "Galti: Direct Count lagana",
+      "code": "orders.GroupBy(...).Count()",
+      "say": "Direct Count lagane se total groups ka count milega, har customer ke orders ka nahi.",
+      "actions": [
+        {
+          "do": "highlight",
+          "id": "o2"
+        }
+      ]
+    },
+    {
+      "caption": "Result: Customer aur unka count",
+      "code": "// Amit: 2, Priya: 1",
+      "say": "GroupBy se buckets banti hain, aur Select se data transform hota hai.",
+      "actions": [
+        {
+          "do": "remove",
+          "id": "o1"
+        },
+        {
+          "do": "remove",
+          "id": "o2"
+        },
+        {
+          "do": "remove",
+          "id": "o3"
+        },
+        {
+          "do": "add",
+          "id": "r1",
+          "zone": "groups",
+          "label": "Amit: 2",
+          "shape": "block",
+          "color": "blue"
+        },
+        {
+          "do": "add",
+          "id": "r2",
+          "zone": "groups",
+          "label": "Priya: 1",
+          "shape": "block",
+          "color": "pink"
+        }
+      ]
+    }
+  ],
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "topic": "LINQ GroupBy in C#: group a list of orders by customer and count them",
+  "look": {
+    "name": "midnight",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 70% 45% at 50% 47%, #26324a 0%, #121826 55%, #07090f 100%)",
+    "ink": "#ffffff",
+    "accent": "#ffc83d",
+    "accent2": "#ff7a3d",
+    "panel": "rgba(8,12,20,.80)",
+    "panel_ink": "#e8edf6",
+    "card": "linear-gradient(160deg, #1d2740, #0c111c)",
+    "disc": "#1a2131",
+    "ground": "#1a2030",
+    "rim": "#8fb4ff",
+    "beam": true
+  }
+}
