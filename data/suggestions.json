@@ -5,11 +5,12 @@
       "at": "2026-12-21T18:00:09Z",
       "source": "Weekly report 2026-12-12 to 2026-12-18",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Since YouTube search accounts for 64% of traffic, optimize the first 2 seconds with clear on-screen text matching specific DevOps or programming error queries to retain searchers instantly.",
       "kind": "note",
       "title": "Hook search viewers with error queries in on-screen text within 2 seconds",
-      "text": "Display the exact DevOps or programming error query as on-screen text in the first two seconds."
+      "text": "Display the exact DevOps or programming error query as on-screen text in the first two seconds.",
+      "decided_at": "2026-12-22T03:41:01Z"
     },
     {
       "id": "43c0ec4fa7",
