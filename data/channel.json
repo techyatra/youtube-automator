@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T17:58:21Z",
+  "updated_at": "2026-12-22T03:31:50Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
@@ -7,9 +7,21 @@
     "thumbnail": "https://yt3.ggpht.com/QbiQ9GGs9IzbHNudxqnjGE246qvpMkdUNSZ7DP_ZZ5TEyDTk4Gr7CS3sKKZ3odgxFFGRS4msdr0=s240-c-k-c0x00ffffff-no-rj",
     "subscribers": 3810,
     "views": 288073,
-    "videos": 232
+    "videos": 233
   },
   "recent": [
+    {
+      "id": "Uxv7hAWi7hg",
+      "title": "How Claude and LLMs Work Under the Hood",
+      "published_at": "2026-12-21T19:41:32Z",
+      "thumbnail": "https://i.ytimg.com/vi/Uxv7hAWi7hg/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT50S",
+      "views": 14,
+      "likes": 0,
+      "comments": 0,
+      "avg_pct": null
+    },
     {
       "id": "ZLq5VMcPnys",
       "title": "Visual Studio 2026 🔥 3 Big Updates Every .NET Developer Should Know! #Shorts",
@@ -17,7 +29,7 @@
       "thumbnail": "https://i.ytimg.com/vi/ZLq5VMcPnys/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT46S",
-      "views": 66,
+      "views": 69,
       "likes": 3,
       "comments": 1,
       "avg_pct": 64.3
@@ -41,7 +53,7 @@
       "thumbnail": "https://i.ytimg.com/vi/lHXvhcoqXXw/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT1M17S",
-      "views": 259,
+      "views": 260,
       "likes": 5,
       "comments": 3,
       "avg_pct": 44.0
@@ -101,7 +113,7 @@
       "thumbnail": "https://i.ytimg.com/vi/tQvYLDjyNNs/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT49S",
-      "views": 3452,
+      "views": 3454,
       "likes": 79,
       "comments": 4,
       "avg_pct": 68.1
@@ -125,7 +137,7 @@
       "thumbnail": "https://i.ytimg.com/vi/dp08MIPYBEg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT40M13S",
-      "views": 1774,
+      "views": 1775,
       "likes": 34,
       "comments": 8,
       "avg_pct": 13.4
@@ -141,65 +153,53 @@
       "likes": 24,
       "comments": 13,
       "avg_pct": 7.7
-    },
-    {
-      "id": "idfzpiXP4UQ",
-      "title": "YouTube Shorts Thumbnail Design Tutorial for Engineers",
-      "published_at": "2024-09-15T15:55:00Z",
-      "thumbnail": "https://i.ytimg.com/vi/idfzpiXP4UQ/mqdefault.jpg",
-      "privacy": "public",
-      "duration": "PT1M1S",
-      "views": 171,
-      "likes": 20,
-      "comments": 7,
-      "avg_pct": 33.3
     }
   ],
   "last_28_days": {
-    "start": "2026-11-21",
-    "end": "2026-12-18",
-    "views": 3119,
-    "watch_hours": 78.0,
+    "start": "2026-11-22",
+    "end": "2026-12-19",
+    "views": 3111,
+    "watch_hours": 77.3,
     "subscribers": 10
   },
   "analytics_note": null,
   "periods": {
     "7": {
-      "start": "2026-12-12",
-      "end": "2026-12-18",
-      "views": 706,
-      "watch_hours": 17.0,
+      "start": "2026-12-13",
+      "end": "2026-12-19",
+      "views": 688,
+      "watch_hours": 16.4,
       "subs_gained": 7,
-      "subs_lost": 3,
-      "avg_view_seconds": 181,
+      "subs_lost": 1,
+      "avg_view_seconds": 180,
       "avg_pct": 17.6,
-      "likes": 5,
+      "likes": 4,
       "shares": 5,
       "comments": 0
     },
     "28": {
-      "start": "2026-11-21",
-      "end": "2026-12-18",
-      "views": 3119,
-      "watch_hours": 78.0,
+      "start": "2026-11-22",
+      "end": "2026-12-19",
+      "views": 3111,
+      "watch_hours": 77.3,
       "subs_gained": 21,
       "subs_lost": 11,
-      "avg_view_seconds": 188,
-      "avg_pct": 16.4,
+      "avg_view_seconds": 186,
+      "avg_pct": 16.1,
       "likes": 16,
       "shares": 30,
       "comments": 1
     },
     "90": {
-      "start": "2026-09-20",
-      "end": "2026-12-18",
-      "views": 12771,
-      "watch_hours": 321.4,
-      "subs_gained": 57,
+      "start": "2026-09-21",
+      "end": "2026-12-19",
+      "views": 12698,
+      "watch_hours": 318.3,
+      "subs_gained": 56,
       "subs_lost": 27,
-      "avg_view_seconds": 189,
+      "avg_view_seconds": 188,
       "avg_pct": 16.6,
-      "likes": 60,
+      "likes": 59,
       "shares": 72,
       "comments": 3
     }
@@ -207,21 +207,21 @@
   "by_type_28": [
     {
       "type": "Shorts",
-      "views": 242,
+      "views": 243,
       "subs": 1,
-      "avg_pct": 51.3
+      "avg_pct": 52.9
     },
     {
       "type": "Long videos",
-      "views": 2877,
+      "views": 2868,
       "subs": 8,
-      "avg_pct": 16.2
+      "avg_pct": 16.0
     }
   ],
   "traffic_28": [
     {
       "source": "YouTube search",
-      "share": 64
+      "share": 63
     },
     {
       "source": "Subscriptions",
@@ -247,15 +247,15 @@
   "search_28": [
     {
       "term": "linq",
-      "views": 28
-    },
-    {
-      "term": "asp.net core web api",
-      "views": 11
+      "views": 27
     },
     {
       "term": "linq c#",
-      "views": 10
+      "views": 9
+    },
+    {
+      "term": "asp.net core web api",
+      "views": 7
     },
     {
       "term": "events in c#",
@@ -289,7 +289,7 @@
   "countries_28": [
     {
       "country": "IN",
-      "views": 1635
+      "views": 1589
     }
   ],
   "audience_90": [
@@ -303,11 +303,6 @@
     }
   ],
   "subs_daily_90": [
-    {
-      "day": "2026-09-20",
-      "net": 1,
-      "views": 159
-    },
     {
       "day": "2026-09-21",
       "net": 0,
@@ -752,6 +747,11 @@
       "day": "2026-12-18",
       "net": 4,
       "views": 82
+    },
+    {
+      "day": "2026-12-19",
+      "net": 0,
+      "views": 86
     }
   ]
 }
