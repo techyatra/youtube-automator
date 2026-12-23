@@ -366,6 +366,11 @@ def format_for_topic(topic: str) -> str:
         return "spotlight"
     if re.search(r"cheat ?sheet|commands|shortcuts|at a glance|in one screen", low):
         return "grid"
+    if re.search(r"\bvs\.?\b|\bversus\b|\bor\b.+\bwhich\b|difference between", low):
+        return "versus"
+    if re.search(r"\b(linq|async|await|syntax|snippet|code|query|function|method|groupby|lambda|delegate|record|span|"
+                 r"dependency injection|middleware|extension method|regex|sql)\b|\bin (c#|python|javascript|sql)\b", low):
+        return "editor"
     return "story"
 
 
@@ -562,7 +567,7 @@ def cmd_create(
         else:
             thumbnail = None
         print(f"[2-5/8] Took the finished video from the queue: {final_mp4}")
-    elif fmt in ("grid", "spotlight", "story"):
+    elif fmt in ("grid", "spotlight", "story", "editor", "versus"):
         spec = cheatsheet_writer.write_cheatsheet(
             format=fmt, topic=topic["topic"], angle=topic["angle"], niche_config=niche, subject=subject,
             channel_name=channel, language=settings.get("language", "english"),
@@ -664,7 +669,7 @@ def cmd_create(
         "pool": topic.get("pool"),
         "subject": subject,
         "format": fmt,
-        "look": ((spec if fmt in ("grid", "spotlight", "story") or queued else {}) or {}).get("look", {}).get("name"),
+        "look": ((spec if fmt in ("grid", "spotlight", "story", "editor", "versus") or queued else {}) or {}).get("look", {}).get("name"),
         "title": script["title"],
         "video_id": video_id,
         "publish_mode": mode if safety["safe"] else "held",
@@ -795,7 +800,7 @@ def cmd_make(
             title = spec.get("title") or f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}"
         else:
             this_fmt = fmt or (format_for_topic(topic) if topic else None) or choose_format(fake_state, {**settings, "formats": {
-                k: v for k, v in settings.get("formats", {}).items() if k in ("grid", "spotlight", "story")} or {"story": 1}}, None)
+                k: v for k, v in settings.get("formats", {}).items() if k in ("grid", "spotlight", "story", "editor", "versus")} or {"story": 1}}, None)
             this_subject = choose_subject(fake_state, settings, niche, subject)
             if topic:
                 t = {"topic": topic, "angle": topic}
@@ -864,7 +869,7 @@ def remake(settings: dict, *, topic: str, fmt: str, subject: str | None, length:
     """Makes a video again from the same topic, following the owner's note."""
     niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
     spec = cheatsheet_writer.write_cheatsheet(
-        format=fmt if fmt in ("story", "grid", "spotlight") else "story", topic=topic, angle=topic,
+        format=fmt if fmt in ("story", "grid", "spotlight", "editor", "versus") else "story", topic=topic, angle=topic,
         niche_config=niche, subject=subject, channel_name=settings.get("channel_name", "Tech Yatra"),
         language=language or settings.get("language"), length=length, owner_notes=owner_notes(settings),
         redo_note=note,
@@ -995,14 +1000,14 @@ def main() -> None:
     create = sub.add_parser("create")
     create.add_argument("--dry-run", action="store_true")
     create.add_argument("--topic", default=None)
-    create.add_argument("--format", choices=["story", "grid", "spotlight", "explainer"], default=None)
+    create.add_argument("--format", choices=["story", "grid", "spotlight", "editor", "versus", "explainer"], default=None)
     create.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
     create.add_argument("--language", choices=["english", "hinglish"], default=None)
     create.add_argument("--queue-id", default=None, help="upload this queued video now")
     create.add_argument("--go-public-at", default=None, help="YYYY-MM-DDTHH:MM in IST")
     make = sub.add_parser("make", help="make videos only: no upload, no posting")
     make.add_argument("--topic", default=None)
-    make.add_argument("--format", choices=["story", "grid", "spotlight"], default=None)
+    make.add_argument("--format", choices=["story", "grid", "spotlight", "editor", "versus"], default=None)
     make.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
     make.add_argument("--count", type=int, default=1)
     make.add_argument("--spec", default=None, help="render this JSON spec as is (no Gemini needed)")

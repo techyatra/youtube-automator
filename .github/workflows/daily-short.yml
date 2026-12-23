@@ -17,7 +17,7 @@ on:
         type: choice
         required: false
         default: ''
-        options: ['', story, grid, spotlight, explainer]
+        options: ['', editor, versus, story, grid, spotlight, explainer]
       language:
         description: 'Language of the text and voice-over (leave empty for settings)'
         type: choice
