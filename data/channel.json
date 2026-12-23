@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T19:55:02Z",
+  "updated_at": "2026-12-23T03:57:57Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
@@ -17,7 +17,7 @@
       "thumbnail": "https://i.ytimg.com/vi/Uxv7hAWi7hg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT50S",
-      "views": 45,
+      "views": 47,
       "likes": 6,
       "comments": 0,
       "avg_pct": null
@@ -156,66 +156,66 @@
     }
   ],
   "last_28_days": {
-    "start": "2026-11-22",
-    "end": "2026-12-19",
-    "views": 3111,
-    "watch_hours": 77.3,
-    "subscribers": 10
+    "start": "2026-11-23",
+    "end": "2026-12-20",
+    "views": 3094,
+    "watch_hours": 75.4,
+    "subscribers": 9
   },
   "analytics_note": null,
   "periods": {
     "7": {
-      "start": "2026-12-13",
-      "end": "2026-12-19",
-      "views": 688,
-      "watch_hours": 16.4,
-      "subs_gained": 7,
+      "start": "2026-12-14",
+      "end": "2026-12-20",
+      "views": 690,
+      "watch_hours": 15.8,
+      "subs_gained": 6,
       "subs_lost": 1,
-      "avg_view_seconds": 180,
-      "avg_pct": 17.6,
+      "avg_view_seconds": 172,
+      "avg_pct": 17.2,
       "likes": 4,
       "shares": 5,
       "comments": 0
     },
     "28": {
-      "start": "2026-11-22",
-      "end": "2026-12-19",
-      "views": 3111,
-      "watch_hours": 77.3,
-      "subs_gained": 21,
+      "start": "2026-11-23",
+      "end": "2026-12-20",
+      "views": 3094,
+      "watch_hours": 75.4,
+      "subs_gained": 20,
       "subs_lost": 11,
-      "avg_view_seconds": 186,
-      "avg_pct": 16.1,
-      "likes": 16,
+      "avg_view_seconds": 184,
+      "avg_pct": 15.9,
+      "likes": 15,
       "shares": 30,
       "comments": 1
     },
     "90": {
-      "start": "2026-09-21",
-      "end": "2026-12-19",
-      "views": 12698,
-      "watch_hours": 318.3,
+      "start": "2026-09-22",
+      "end": "2026-12-20",
+      "views": 12593,
+      "watch_hours": 312.8,
       "subs_gained": 56,
       "subs_lost": 27,
-      "avg_view_seconds": 188,
-      "avg_pct": 16.6,
-      "likes": 59,
-      "shares": 72,
+      "avg_view_seconds": 187,
+      "avg_pct": 16.5,
+      "likes": 58,
+      "shares": 71,
       "comments": 3
     }
   },
   "by_type_28": [
     {
       "type": "Shorts",
-      "views": 243,
+      "views": 251,
       "subs": 1,
-      "avg_pct": 52.9
+      "avg_pct": 54.8
     },
     {
       "type": "Long videos",
-      "views": 2868,
+      "views": 2843,
       "subs": 8,
-      "avg_pct": 16.0
+      "avg_pct": 15.8
     }
   ],
   "traffic_28": [
@@ -266,16 +266,16 @@
       "views": 5
     },
     {
+      "term": "linq in c#",
+      "views": 5
+    },
+    {
       "term": "solid principles interview questions in c#",
       "views": 5
     },
     {
       "term": "visual studio 2026",
       "views": 5
-    },
-    {
-      "term": "linq in c#",
-      "views": 4
     },
     {
       "term": "abstraction in c#",
@@ -289,25 +289,20 @@
   "countries_28": [
     {
       "country": "IN",
-      "views": 1589
+      "views": 1578
     }
   ],
   "audience_90": [
     {
       "group": "25-34 male",
-      "share": 97.4
+      "share": 97.1
     },
     {
       "group": "25-34 female",
-      "share": 2.6
+      "share": 2.9
     }
   ],
   "subs_daily_90": [
-    {
-      "day": "2026-09-21",
-      "net": 0,
-      "views": 190
-    },
     {
       "day": "2026-09-22",
       "net": 1,
@@ -752,6 +747,11 @@
       "day": "2026-12-19",
       "net": 0,
       "views": 86
+    },
+    {
+      "day": "2026-12-20",
+      "net": 0,
+      "views": 85
     }
   ]
 }

@@ -38,11 +38,11 @@
       "crossposted_at": "2026-12-21T19:41:18Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 38,
+        "views": 47,
         "likes": 6,
         "comments": 0
       },
-      "stats_at": "2026-12-22T19:55:01Z",
+      "stats_at": "2026-12-23T03:57:57Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -55,6 +55,50 @@
           "try_next": "Schedule your next Short to publish between 6:00 PM and 9:00 PM IST, when Indian tech professionals are active on their evening commute and after work."
         }
       }
+    },
+    {
+      "run_id": "20261223_035800",
+      "topic": "Top 10 MCP Servers Every Developer Should Use",
+      "pool": "queue",
+      "subject": "ai",
+      "format": "grid",
+      "look": null,
+      "title": "Top 10 MCP Servers Every Developer Should Use",
+      "video_id": "VabJQAIhKHE",
+      "publish_mode": "window",
+      "privacy_status": "public",
+      "publish_at": null,
+      "safety": {
+        "safe": true,
+        "concerns": [],
+        "reasoning": "The content accurately lists ten standard Model Context Protocol servers and their functions with no policy violations or technical inaccuracies."
+      },
+      "captions": {
+        "linkedin": "Connecting AI agents directly to your actual tools, code, and databases is often a huge challenge.\nIn this video, discover the top 10 Model Context Protocol (MCP) servers to supercharge your AI coding agents—from GitHub and PostgreSQL to Docker.\nWatch the 50-second Short:\n#TechYatra #MCP #Developers #AI",
+        "instagram": "Apne AI coding agents ko direct apne tools, code aur databases se connect karna chahte ho? Ye top 10 Model Context Protocol (MCP) servers aapke workflow ko supercharge kar denge!\nFull channel: Tech Yatra on YouTube\n#TechYatra #MCP #ModelContextProtocol #Coding #DevelopersIndia #AIagents #PostgreSQL #Docker #Programming #LearnCoding #WebDev #TechTrends",
+        "facebook": "Model Context Protocol (MCP) ke saath aap AI agents ko directly apne code, tools aur databases se connect kar sakte hain.\nFilesystem se lekar Docker aur GitHub tak, ye top 10 servers aapke AI coding agents ko supercharge kar denge.\nAap apne project mein inme se kaunsa MCP server sabse pehle use karenge? Comment karke batayein!"
+      },
+      "artifact": "short-51242296468",
+      "queue_id": "0f75527d",
+      "dry_run": false,
+      "created_at": "2026-12-23T04:10:46Z",
+      "published_at": "2026-12-23T04:10:46Z",
+      "crosspost": {
+        "linkedin": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        },
+        "facebook": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        },
+        "instagram": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        }
+      },
+      "crossposted_at": "2026-12-23T04:10:46Z",
+      "crosspost_attempts": 1
     }
   ]
 }
