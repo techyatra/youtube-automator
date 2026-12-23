@@ -24,19 +24,19 @@
   #dots i.done { background: var(--acc); }
 
   /* Editor */
-  #editor { position: absolute; left: 50px; top: 360px; width: 980px; height: 1020px; border-radius: 30px; overflow: hidden;
+  #editor { position: absolute; left: 40px; top: 360px; width: 1000px; border-radius: 30px; overflow: hidden;
     background: var(--ed-bg); box-shadow: 0 40px 100px rgba(0,0,0,.45); border: 2px solid var(--ed-line); display: none; }
   #editor .bar { height: 76px; display: flex; align-items: center; gap: 14px; padding: 0 28px; background: var(--ed-bar); border-bottom: 2px solid var(--ed-line); }
   #editor .bar i { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
   #editor .tab { margin-left: 22px; padding: 10px 24px; border-radius: 14px 14px 0 0; background: var(--ed-bg); font-size: 28px; font-weight: 700; color: var(--ed-ink); opacity: .9; }
-  #editor .code { padding: 26px 0; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; font-size: 36px; line-height: 1.55; }
+  #editor .code { padding: 26px 0; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; font-size: 38px; line-height: 1.55; }
   #editor .ln { display: flex; padding: 0 30px 0 0; border-left: 8px solid transparent; transition: none; }
   #editor .ln .n { width: 80px; text-align: right; padding-right: 26px; color: var(--ed-num); flex: none; }
   #editor .ln .t { white-space: pre; color: var(--ed-ink); }
   #editor .ln.on { background: var(--hl); border-left-color: var(--acc); }
-  #callout { position: absolute; right: 70px; padding: 18px 28px; border-radius: 20px; max-width: 560px; font-size: 34px; font-weight: 800;
+  #callout { position: absolute; left: 50%; transform: translateX(-50%); padding: 20px 34px; border-radius: 22px; max-width: 900px; font-size: 40px; font-weight: 800; white-space: nowrap;
     background: var(--acc); color: var(--acc-ink); box-shadow: 0 16px 40px rgba(0,0,0,.35); display: none; text-align: left; }
-  #callout::before { content: ""; position: absolute; left: -18px; top: 50%; margin-top: -14px; border: 14px solid transparent; border-right-color: var(--acc); border-left: 0; width: 0; height: 0; }
+  #callout::before { content: ""; position: absolute; left: 50%; top: -16px; margin-left: -16px; border: 16px solid transparent; border-bottom-color: var(--acc); border-top: 0; width: 0; height: 0; }
 
   /* Versus */
   #versus { position: absolute; left: 40px; top: 360px; width: 1000px; height: 1030px; display: none; }
@@ -46,7 +46,7 @@
   #versus .head { padding: 30px 20px; font-size: 52px; font-weight: 900; text-align: center; color: #fff; }
   #versus .l .head { background: var(--acc); color: var(--acc-ink); } #versus .r .head { background: var(--acc2); color: var(--acc2-ink); }
   #versus .pts { padding: 24px 26px; }
-  #versus .pt { font-size: 36px; font-weight: 700; line-height: 1.25; padding: 18px 20px; margin-bottom: 18px; border-radius: 18px; background: var(--chip); color: var(--panel-ink); text-align: left; }
+  #versus .pt { font-size: 40px; font-weight: 700; line-height: 1.25; padding: 18px 20px; margin-bottom: 18px; border-radius: 18px; background: var(--chip); color: var(--panel-ink); text-align: left; }
   #versus .pt.now { outline: 5px solid var(--acc); }
   #versus .r .pt.now { outline-color: var(--acc2); }
   #vsbadge { position: absolute; left: 500px; top: 30px; transform: translateX(-50%); width: 120px; height: 120px; border-radius: 50%;
@@ -56,6 +56,8 @@
 
   /* Spoken words */
   #subs { top: 1440px; padding: 0 70px; }
+  body.editor #subs { top: 1580px; }
+  body.editor #foot { top: 1810px; }
   #subs span { display: inline-block; font-size: 70px; font-weight: 900; line-height: 1.12; color: #fff;
     -webkit-text-stroke: 10px rgba(0,0,0,.85); paint-order: stroke fill; text-shadow: 0 8px 24px rgba(0,0,0,.45); }
   #subs span b { color: #ffd53d; }
@@ -166,9 +168,9 @@ function setSpec(spec) {
     $("#versus .l .head").textContent = v.left || "A";
     $("#versus .r .head").textContent = v.right || "B";
   } else {
-    $("#editor").style.display = "block";
+    $("#editor").style.display = "block"; document.body.classList.add("editor");
     const ed = spec.editor || {};
-    LINES = (ed.lines || []).slice(0, 15);
+    LINES = (ed.lines || []).slice(0, 14);
     $("#editor .tab").textContent = ed.file || "Program.cs";
     $("#editor .code").innerHTML = LINES.map((l, i) => `<div class="ln"><span class="n">${i + 1}</span><span class="t"></span></div>`).join("");
   }
@@ -195,11 +197,13 @@ function renderEditor(t, si) {
   });
   const c = $("#callout");
   if (st && st.note && calloutRow) {
-    const box = calloutRow.getBoundingClientRect();
+    // The note sits just under the editor, so it never covers code.
+    const box = $("#editor").getBoundingClientRect();
     c.style.display = "block"; c.textContent = st.note;
-    c.style.top = `${Math.min(1250, box.bottom + 18)}px`;
-    c.style.opacity = ease((t - st.t - 0.5) / 0.3);
-    c.style.transform = `translateY(${(1 - ease((t - st.t - 0.5) / 0.3)) * 20}px)`;
+    c.style.top = `${box.bottom + 34}px`;
+    const a = ease((t - st.t - 0.4) / 0.3);
+    c.style.opacity = a;
+    c.style.transform = `translateX(-50%) translateY(${(1 - a) * 20}px)`;
   } else c.style.display = "none";
 }
 
