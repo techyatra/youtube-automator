@@ -114,7 +114,7 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
 - narration: 2-3 short spoken sentences that tie the grid together, <= 45 words.
 - outro: a closing line, <= 12 words, asking viewers to follow {channel} for more.
 
-{owner_notes}
+{voice_rule}{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
 {{"title": "...", "description": "...", "tags": ["6-10 tags"],
   "title_top": "...", "title_bottom": "...", "subtitle": "...", "cta": "...",
@@ -157,7 +157,7 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
   sentences, <= 22 words. Explain the idea simply; don't just repeat the label.
 - outro: a closing line, <= 12 words, asking viewers to follow {channel} for more.
 
-{owner_notes}
+{voice_rule}{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
 {{"title": "...", "description": "...", "tags": ["6-10 tags"],
   "title_top": "...", "title_bottom": "...", "subtitle": "...", "cta": "...",
@@ -235,7 +235,7 @@ Rules:
 - tags: 6-10 search phrases: the main phrase, its common variants and misspellings, the
   same in Hinglish word order, and "<topic> interview question" when it fits.
 - Every statement must be technically correct.
-{owner_notes}
+{voice_rule}{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
 {{"title": "...", "description": "...", "tags": ["6-10 tags"],
   "title_top": "...", "title_bottom": "...", "cta": "...", "hook": "...", "outro": "...",
@@ -320,7 +320,7 @@ def clean_story(spec: dict, max_steps: int = 6) -> dict:
             acts.append(a)
         if acts:
             steps.append({"caption": str(st.get("caption", ""))[:40], "code": str(st.get("code", "") or "")[:40],
-                          "say": str(st.get("say", "")), "actions": acts})
+                          "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or ""), "actions": acts})
     if len(steps) < 3:
         raise ValueError("Gemini returned fewer than 3 usable story steps")
     spec["zones"], spec["steps"] = zones, steps
@@ -336,6 +336,15 @@ def _clean_item(item: dict) -> dict:
     item["anim"] = anim or None
     item["params"] = params
     return item
+
+
+VOICE_RULE = """For the narrator's voice (Hinglish only): next to every spoken line (hook, each "say",
+narration, outro) add the same sentence written in Devanagari Hindi, keeping English tech
+words in English letters (e.g. "Copilot आपका code कैसे predict करता है?"). Put it in a field
+named "voice" (for steps and rows), "hook_voice", "narration_voice" and "outro_voice". The
+Hindi voice reads Devanagari naturally; Roman Hindi makes it sound foreign. Speak like a
+confident Indian developer teaching a friend: short sentences, no filler.
+"""
 
 
 def write_cheatsheet(
@@ -370,6 +379,7 @@ def write_cheatsheet(
         hashtags=" ".join(hashtags),
         step_rule=step_rule,
         owner_notes=owner_notes_block(owner_notes, redo_note),
+        voice_rule=VOICE_RULE if language == "hinglish" else "",
         **LANGUAGES[language],
     )
     if format == "story":
