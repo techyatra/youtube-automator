@@ -292,6 +292,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   <button data-tab="queue">Queue<span class="count" id="qCount">0</span></button>
   <button data-tab="activity">In progress<span class="count" id="aCount">0</span></button>
   <button data-tab="uploaded">Uploaded</button>
+  <button data-tab="learnings">Learnings</button>
   <button data-tab="feedback">Feedback</button>
   <button data-tab="settings">Settings</button>
   <button data-tab="questions">Questions</button>
@@ -479,6 +480,14 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
       <h2>Videos being made or uploaded</h2>
       <p class="hint">Updates by itself every 20 seconds. Tap a row to see its steps.</p>
       <div id="runList"><div class="empty">Nothing loaded yet.</div></div>
+    </div>
+  </section>
+
+  <section id="learnings">
+    <div class="card">
+      <h2>What each upload taught us</h2>
+      <p class="hint">A day and three days after each Short goes public, the app checks its numbers, says why, and what to try next. "Used in next videos" means it is one of your notes, so every new script follows it.</p>
+      <div id="learnList"><div class="empty">Nothing loaded yet.</div></div>
     </div>
   </section>
 
@@ -980,6 +989,34 @@ function renderUploaded(videos) {
   }).join("");
   $$("#upList [data-up]").forEach((b) => (b.onclick = () => uploadedAction(b.dataset.up, videos[+b.dataset.i])));
 }
+function renderLearnings() {
+  const notes = (window.NOTES_CACHE || []).map((n) => (n.text || "").toLowerCase());
+  const rows = [];
+  UPLOADED.filter((v) => v.review).forEach((v) => {
+    for (const [stage, label] of [["day3", "After 3 days"], ["day1", "After 1 day"]]) {
+      const r = v.review[stage]; if (!r) continue;
+      const key = (r.try_next || "").toLowerCase().slice(0, 40);
+      const used = key && notes.some((n) => n.includes(key));
+      const sugg = key && SUGG.find((x) => (x.text || x.title || "").toLowerCase().includes(key));
+      const state = used ? `<span class="pill ok">Used in next videos</span>`
+        : sugg && sugg.status === "open" ? `<span class="pill off">Waiting in Suggestions</span>`
+        : `<button class="btn small" data-learn="${esc(r.try_next || "")}">Use in next videos</button>`;
+      rows.push(`<div class="item"><div class="date"><b>${esc(fmtDay(istDay(r.at || v.published_at)).big)}</b><span>${esc(label)}</span></div><div>
+        <h3>${esc(v.title)}</h3>
+        <div class="meta">${esc(num(r.views))} views${r.likes != null ? ` · ${esc(num(r.likes))} likes` : ""}${r.avg_pct != null ? ` · ${esc(r.avg_pct)}% watched` : ""}</div>
+        ${r.why ? `<p style="margin:6px 0">${esc(r.why)}</p>` : ""}
+        ${r.try_next ? `<p style="margin:6px 0"><b>Try next:</b> ${esc(r.try_next)}</p><div class="actions">${state}</div>` : ""}
+      </div></div>`);
+      break;
+    }
+  });
+  $("#learnList").innerHTML = rows.join("") || `<div class="empty">No checks yet. The first one runs a day after a Short goes public, with the 6:45 PM refresh.</div>`;
+  $$("#learnList [data-learn]").forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    try { await addFeedback(b.dataset.learn, "Learning from an upload"); toast("Added to your notes. Every new video follows it."); renderLearnings(); }
+    catch (e) { toast(e.message, true); b.disabled = false; }
+  }));
+}
 function reviewHtml(r) {
   if (!r) return "";
   const st = r.day3 || r.day1; if (!st) return "";
@@ -1149,6 +1186,7 @@ $("#goalEdit").onclick = async () => {
 let notesFile = null;
 async function loadNotes() { notesFile = await readFile("data/feedback.json"); return notesFile ? JSON.parse(notesFile.text).notes || [] : []; }
 function renderNotes(notes) {
+  window.NOTES_CACHE = notes; if (typeof renderLearnings === "function" && UPLOADED.length) renderLearnings();
   if (!notes.length) { $("#noteList").innerHTML = `<div class="empty">No notes yet.</div>`; return; }
   $("#noteList").innerHTML = notes.map((n, i) => `<div class="note"><p>${esc(n.text)}<br><span class="meta">${esc(n.video ? "On " + n.video + " · " : "")}${esc(ago(n.at))}</span></p><button class="btn small ghost" data-del="${i}">Remove</button></div>`).reverse().join("");
   $$("#noteList [data-del]").forEach((b) => (b.onclick = () => { const gone = notes[+b.dataset.del]; saveNotes((list) => list.filter((n) => !(n.text === gone.text && n.at === gone.at)), "Remove a feedback note"); }));
@@ -1182,9 +1220,22 @@ function renderIdeas() {
       <h3>${esc(i.title)}</h3>
       <p class="why">${esc(i.why || "")}</p>
       ${i.search_term ? `<div class="meta">People search: ${esc(i.search_term)}</div>` : ""}
-      <div class="row"><button class="btn small" data-id="${esc(i.id)}">Make this</button><span class="meta">Best as a ${i.best_as === "long" ? "long video" : "Short"}</span></div>
+      <div class="row"><button class="btn small" data-id="${esc(i.id)}">Make this</button><button class="btn small ghost" data-drop="${esc(i.id)}">Not interested</button><span class="meta">Best as a ${i.best_as === "long" ? "long video" : "Short"}</span></div>
     </div>`).join("");
   $$("#ideaList button[data-id]").forEach((b) => (b.onclick = () => makeIdea(IDEAS.ideas.find((i) => i.id === b.dataset.id))));
+  $$("#ideaList button[data-drop]").forEach((b) => (b.onclick = () => dropIdea(IDEAS.ideas.find((i) => i.id === b.dataset.drop))));
+}
+// Hides an idea you don't want. New idea lists skip it too.
+async function dropIdea(i) {
+  if (!i) return;
+  IDEAS.ideas = IDEAS.ideas.filter((x) => x.id !== i.id); renderIdeas();
+  try {
+    await editFile("data/ideas.json", jsonEdit({ ideas: [] }, (d) => {
+      d.ideas = (d.ideas || []).filter((x) => x.id !== i.id);
+      d.made = [...(d.made || []), { id: i.id, title: i.title, at: new Date().toISOString().replace(/\.\d+Z$/, "Z"), skipped: true }].slice(-50);
+    }), "skip an idea");
+    toast("Hidden. New idea lists won't suggest it again.");
+  } catch (e) { toast(e.message, true); }
 }
 async function makeIdea(i) {
   if (!i) return;
@@ -1524,7 +1575,7 @@ async function refreshAll() {
     loadUsage().catch(() => { $("#aiPill").textContent = "Gemini: –"; }),
   ];
   await Promise.all(jobs);
-  renderUploaded(UPLOADED);
+  renderUploaded(UPLOADED); renderLearnings();
 }
 setInterval(() => { if (DEMO || store.token) refreshRuns(); }, 20000);
 
