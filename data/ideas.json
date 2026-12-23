@@ -99,18 +99,15 @@
       "search_term": "task run thread pool starvation c#",
       "heat": 4,
       "id": "20261223-11"
-    },
-    {
-      "title": "Run Uncensored AI Locally with 1 Command using Ollama",
-      "area": "AI and LLMs",
-      "why": "The all-uncensored-ai project earned 8.4K stars this week and local AI explainers are earning over 12K views per day.",
-      "best_as": "long",
-      "search_term": "run uncensored ai locally ollama",
-      "heat": 4,
-      "id": "20261223-12"
     }
   ],
-  "made": [],
+  "made": [
+    {
+      "id": "20261223-12",
+      "title": "Run Uncensored AI Locally with 1 Command using Ollama",
+      "at": "2026-12-23T18:40:44Z"
+    }
+  ],
   "top_youtube": [
     {
       "title": "The reason OpenAI just shut down its latest model | BBC News",
