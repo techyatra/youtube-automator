@@ -1,183 +1,184 @@
 {
-  "updated_at": "2026-12-22T18:13:23Z",
+  "updated_at": "2026-12-23T06:29:15Z",
   "ideas": [
     {
-      "title": "Anthropic Rattle: What Is It & Should You Learn It?",
+      "title": "IRCTC Tatkal System Design: How to Handle Concurrency?",
       "area": "Programming",
-      "why": "A video on Rattle reached nearly 400K views per day and its GitHub repo gained over 31K stars this week.",
-      "best_as": "long",
-      "search_term": "anthropic rattle programming language tutorial",
+      "why": "System design videos tackling Tatkal and ticket concurrency saw over 29K views per day this week.",
+      "best_as": "short",
+      "search_term": "irctc tatkal system design interview",
       "heat": 5,
-      "id": "20261222-01"
+      "id": "20261223-01"
     },
     {
-      "title": "OpenAI Skydive vs Open Source: Build Desktop AI Agents",
-      "area": "AI agents and tools",
-      "why": "Skydive launches drove viral views in India and open-source alternatives like Freefall and OpenSky gained over 47K combined GitHub stars.",
-      "best_as": "long",
-      "search_term": "openai skydive open source alternative",
-      "heat": 5,
-      "id": "20261222-02"
-    },
-    {
-      "title": "Top 10 MCP Servers Every Developer Needs in 2027",
-      "area": "AI agents and tools",
-      "why": "Multiple videos on MCP servers and Claude Code agents are trending with tens of thousands of daily views across YouTube.",
-      "best_as": "long",
-      "search_term": "best mcp servers claude code",
+      "title": "IEnumerable vs IQueryable in C#: The LINQ Interview Trap",
+      "area": "Programming",
+      "why": "This is an evergreen .NET interview search topic that directly reinforces the channel's strongest ranking domain.",
+      "best_as": "short",
+      "search_term": "ienumerable vs iqueryable c# interview question",
       "heat": 4,
-      "id": "20261222-03"
+      "id": "20261223-02"
     },
     {
-      "title": "Run Uncensored AI Locally with Ollama: Full Setup Guide",
+      "title": "Transient vs Scoped vs Singleton in .NET: Key Difference",
+      "area": "Programming",
+      "why": "Dependency injection lifetimes are searched daily by Indian .NET developers preparing for backend interviews.",
+      "best_as": "short",
+      "search_term": "transient vs scoped vs singleton net core",
+      "heat": 4,
+      "id": "20261223-03"
+    },
+    {
+      "title": "Clustered vs Non-Clustered Index: SQL Interview Question",
+      "area": "Programming",
+      "why": "SQL indexing is a core daily interview search query perfectly suited for a 45-second visual comparison.",
+      "best_as": "short",
+      "search_term": "clustered vs non clustered index in sql interview",
+      "heat": 4,
+      "id": "20261223-04"
+    },
+    {
+      "title": "Build a Voice & Screen PC Agent with Open-Source Freefall",
+      "area": "AI agents and tools",
+      "why": "The freefall repo gained over 40K GitHub stars this week as desktop agent videos generated over 40K views per day.",
+      "best_as": "long",
+      "search_term": "open source ai desktop agent freefall",
+      "heat": 5,
+      "id": "20261223-05"
+    },
+    {
+      "title": "Anthropic Rattle: What Is It & Why Is It Trending?",
+      "area": "Programming",
+      "why": "Anthropic's rattle repo gained over 31K GitHub stars and a breakdown video pulled 348K views per day this week.",
+      "best_as": "short",
+      "search_term": "anthropic rattle programming language",
+      "heat": 5,
+      "id": "20261223-06"
+    },
+    {
+      "title": "Mistral 5 Nano & Flash: How to Run Frontier AI Locally",
       "area": "AI and LLMs",
-      "why": "Videos explaining local AI are outperforming standard guides, and the all-uncensored-ai repo gained over 8.4K stars this week.",
+      "why": "Mistral 5 Nano and Flash hit 1,699 upvotes on Hacker News as developers search for fast, low-footprint local models.",
+      "best_as": "long",
+      "search_term": "mistral 5 nano flash local run",
+      "heat": 4,
+      "id": "20261223-07"
+    },
+    {
+      "title": "DevOps Roadmap 2027: Stop Learning Kubernetes First!",
+      "area": "DevOps",
+      "why": "DevOps roadmap Shorts pulled over 15K views per day this week showing high demand for clear skill sequencing.",
+      "best_as": "short",
+      "search_term": "devops roadmap for beginners",
+      "heat": 4,
+      "id": "20261223-08"
+    },
+    {
+      "title": "AWS Lambda vs ECS Fargate: Which One for Your Web API?",
+      "area": "Cloud",
+      "why": "Cloud architecture comparisons are consistent search drivers for mid-level backend developers building APIs.",
+      "best_as": "short",
+      "search_term": "aws lambda vs ecs fargate for api",
+      "heat": 3,
+      "id": "20261223-09"
+    },
+    {
+      "title": "Host AI Coding Agents on Your Own Server (Self-Hosted)",
+      "area": "AI agents and tools",
+      "why": "Self-hosted AI agent videos generated 8K views per day while Hacker News had over 1,300 upvotes seeking Claude Code alternatives.",
+      "best_as": "long",
+      "search_term": "self host ai coding agent vps",
+      "heat": 4,
+      "id": "20261223-10"
+    },
+    {
+      "title": "Why Task.Run Can Kill Your C# ASP.NET Core Web API",
+      "area": "Programming",
+      "why": "Thread pool starvation from Task.Run misuse is a common production bug and frequent senior C# interview question.",
+      "best_as": "short",
+      "search_term": "task run thread pool starvation c#",
+      "heat": 4,
+      "id": "20261223-11"
+    },
+    {
+      "title": "Run Uncensored AI Locally with 1 Command using Ollama",
+      "area": "AI and LLMs",
+      "why": "The all-uncensored-ai project earned 8.4K stars this week and local AI explainers are earning over 12K views per day.",
       "best_as": "long",
       "search_term": "run uncensored ai locally ollama",
       "heat": 4,
-      "id": "20261222-04"
-    },
-    {
-      "title": "Why Developers Are Canceling Claude & What to Use Instead",
-      "area": "AI and LLMs",
-      "why": "Over 7 top Hacker News posts and trending YouTube videos highlighted massive developer backlash and cancellations of Anthropic Claude.",
-      "best_as": "long",
-      "search_term": "why cancel claude best alternative",
-      "heat": 5,
-      "id": "20261222-05"
-    },
-    {
-      "title": "IRCTC Tatkal System Design: How to Handle Millions of Users",
-      "area": "Programming",
-      "why": "A Telugu tech video on Tatkal system design got over 31K views per day, proving high search demand among Indian software engineers.",
-      "best_as": "long",
-      "search_term": "irctc tatkal system design interview",
-      "heat": 4,
-      "id": "20261222-06"
-    },
-    {
-      "title": "Mistral 5 Nano & Flash: Tiny Models That Beat Giants",
-      "area": "AI and LLMs",
-      "why": "Mistral 5 reached the top of Hacker News with 1.6K points and multiple explanatory videos are gaining strong traction.",
-      "best_as": "long",
-      "search_term": "mistral 5 nano flash benchmark",
-      "heat": 3,
-      "id": "20261222-07"
-    },
-    {
-      "title": "Build a CI/CD Pipeline from Scratch with GitHub Actions",
-      "area": "DevOps",
-      "why": "Hands-on CI and DevOps roadmap tutorials are consistently racking up thousands of daily search views among early-career engineers.",
-      "best_as": "long",
-      "search_term": "github actions ci cd pipeline from scratch tutorial",
-      "heat": 3,
-      "id": "20261222-08"
-    },
-    {
-      "title": "Turn Any Android Phone into an AI Agent Using MCP",
-      "area": "AI agents and tools",
-      "why": "DroidPod and phone agent projects went viral on YouTube Shorts with over 10K daily views each.",
-      "best_as": "short",
-      "search_term": "droidpod mcp android ai agent",
-      "heat": 4,
-      "id": "20261222-09"
-    },
-    {
-      "title": "DevOps Roadmap 2027: Learn Cloud Before Kubernetes",
-      "area": "DevOps",
-      "why": "DevOps roadmap videos focusing on 2027 and modern cloud stacks are consistently trending in Indian developer search feeds.",
-      "best_as": "long",
-      "search_term": "devops roadmap 2027 for beginners",
-      "heat": 4,
-      "id": "20261222-10"
-    },
-    {
-      "title": "Get 200,000 Free AI API Requests: Complete Setup",
-      "area": "Cloud",
-      "why": "The awesome-free-ai-apis repository gained over 3.3K stars fast as developers actively hunt for free model inference tiers.",
-      "best_as": "long",
-      "search_term": "free ai api keys for developers",
-      "heat": 3,
-      "id": "20261222-11"
-    },
-    {
-      "title": "System Design Interviews: 10 Patterns You Must Know",
-      "area": "Programming",
-      "why": "System design preparation videos targeting 25-34 Indian engineers consistently perform well with strong search longevity.",
-      "best_as": "short",
-      "search_term": "system design interview signals cheat sheet",
-      "heat": 3,
-      "id": "20261222-12"
+      "id": "20261223-12"
     }
   ],
+  "made": [],
   "top_youtube": [
     {
       "title": "The reason OpenAI just shut down its latest model | BBC News",
       "channel": "BBC News",
-      "views_per_day": 2290915,
+      "views_per_day": 2203115,
       "area": "AI and LLMs",
       "id": "p6Dua-2c4XY"
     },
     {
       "title": "No one sees how bad this is about to get",
       "channel": "Max Fisher",
-      "views_per_day": 863380,
+      "views_per_day": 811125,
       "area": "AI and LLMs",
       "id": "IH68Qi0nZb8"
     },
     {
-      "title": "Anthropic now has its own coding language, called Rattle",
-      "channel": "Connor Davis | AI News",
-      "views_per_day": 399171,
-      "area": "AI agents and tools",
-      "id": "zCQHIT2mbyk"
-    },
-    {
       "title": "Build A Million-Dollar Business Using AI Agents &amp; Automations | Vaibhav Sisinty | FO602 Raj Shamani",
       "channel": "Raj Shamani",
-      "views_per_day": 399165,
+      "views_per_day": 376212,
       "area": "AI and LLMs",
       "id": "Vq4w8JAWjtE"
     },
     {
+      "title": "Anthropic now has its own coding language, called Rattle",
+      "channel": "Connor Davis | AI News",
+      "views_per_day": 348500,
+      "area": "AI agents and tools",
+      "id": "zCQHIT2mbyk"
+    },
+    {
       "title": "Gemini Did Something TERRIFYING When Humans Disappeared! #ai  #gemini  #deepseek  #claude  #chatgpt",
       "channel": "Anubhav Pareek",
-      "views_per_day": 237519,
+      "views_per_day": 225583,
       "area": "AI and LLMs",
       "id": "X6yOMQqyxbE"
     },
     {
-      "title": "AI Complete RoadMap for 2027 | basics to AI/ML Advanced",
-      "channel": "Apna College",
-      "views_per_day": 181632,
-      "area": "AI agents and tools",
-      "id": "KuWj7_HO6i4"
-    },
-    {
       "title": "La IA socorrista: ¿salvar al niño o al criminal? 😳",
       "channel": "Raptor Gamesxd2",
-      "views_per_day": 175295,
+      "views_per_day": 166613,
       "area": "AI and LLMs",
       "id": "1BXFL1XaJNw"
     },
     {
       "title": "People Are Using GPT 6.3 Astra for Wild Things Now",
       "channel": "Dubibubi",
-      "views_per_day": 175223,
+      "views_per_day": 165033,
       "area": "AI and LLMs",
       "id": "C4vfiHGT9wY"
     },
     {
+      "title": "AI Complete RoadMap for 2027 | basics to AI/ML Advanced",
+      "channel": "Apna College",
+      "views_per_day": 163211,
+      "area": "AI agents and tools",
+      "id": "KuWj7_HO6i4"
+    },
+    {
       "title": "Most Dangerous AI Model Ever Created.",
       "channel": "Bitinning",
-      "views_per_day": 137687,
+      "views_per_day": 127489,
       "area": "AI and LLMs",
       "id": "GNMcSy1op-A"
     },
     {
       "title": "Anthropic Just Shipped 8 MASSIVE Claude Features (Master them in 11 mins)",
       "channel": "Jay E | RoboNuggets",
-      "views_per_day": 116339,
+      "views_per_day": 106622,
       "area": "AI agents and tools",
       "id": "QQBEzI00z1U"
     }
