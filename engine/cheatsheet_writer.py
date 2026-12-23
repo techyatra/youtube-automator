@@ -114,7 +114,7 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
 - narration: 2-3 short spoken sentences that tie the grid together, <= 45 words.
 - outro: a closing line, <= 12 words, asking viewers to follow {channel} for more.
 
-{owner_notes}
+{voice_rule}{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
 {{"title": "...", "description": "...", "tags": ["6-10 tags"],
   "title_top": "...", "title_bottom": "...", "subtitle": "...", "cta": "...",
@@ -157,7 +157,7 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
   sentences, <= 22 words. Explain the idea simply; don't just repeat the label.
 - outro: a closing line, <= 12 words, asking viewers to follow {channel} for more.
 
-{owner_notes}
+{voice_rule}{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
 {{"title": "...", "description": "...", "tags": ["6-10 tags"],
   "title_top": "...", "title_bottom": "...", "subtitle": "...", "cta": "...",
@@ -235,7 +235,7 @@ Rules:
 - tags: 6-10 search phrases: the main phrase, its common variants and misspellings, the
   same in Hinglish word order, and "<topic> interview question" when it fits.
 - Every statement must be technically correct.
-{owner_notes}
+{voice_rule}{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
 {{"title": "...", "description": "...", "tags": ["6-10 tags"],
   "title_top": "...", "title_bottom": "...", "cta": "...", "hook": "...", "outro": "...",
@@ -320,7 +320,7 @@ def clean_story(spec: dict, max_steps: int = 6) -> dict:
             acts.append(a)
         if acts:
             steps.append({"caption": str(st.get("caption", ""))[:40], "code": str(st.get("code", "") or "")[:40],
-                          "say": str(st.get("say", "")), "actions": acts})
+                          "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or ""), "actions": acts})
     if len(steps) < 3:
         raise ValueError("Gemini returned fewer than 3 usable story steps")
     spec["zones"], spec["steps"] = zones, steps
@@ -336,6 +336,134 @@ def _clean_item(item: dict) -> dict:
     item["anim"] = anim or None
     item["params"] = params
     return item
+
+
+EDITOR_PROMPT = """You write a YouTube Short for "{channel}" ({audience}) that teaches ONE
+coding idea by walking through real code in an editor. The screen is a code editor: the
+snippet types in line by line, and each step lights up the lines it talks about with a
+short note beside them.
+
+Subject: {subject}
+Topic: {topic}
+Angle: {angle}
+Language for captions and voice: {lang_name}
+
+- editor.file: a realistic file name (e.g. "OrderService.cs", "query.sql", "app.py").
+- editor.lines: the snippet, 6 to 14 lines, each <= 34 characters, real working code a
+  developer would write at work (real names, not foo/bar). Include one line that shows
+  the common mistake as a comment when it fits.
+- steps: 4 or 5. Each step: caption, lines (1-based line numbers it explains, in
+  order through the snippet), note (<= 30 characters, what those lines do), say.
+  Teach in this order: the problem in a real situation, the core lines, a concrete
+  detail, the common mistake, a one-line takeaway.
+- title_top: 1-3 words in English, the subject (e.g. {title_top_ex}); title_bottom: 1-3 words.
+- cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
+- title: the YouTube title, <= 60 characters. Start with the exact English phrase a
+  developer types into YouTube search for this topic, then a short hook in {lang_name}.
+  No clickbait the video doesn't deliver, no ALL CAPS words, at most one emoji.
+- description: first line repeats the search phrase naturally in {lang_name} and says
+  what the viewer learns; second line adds 2-3 related phrases people also search
+  (English tech words); a blank line, then these hashtags only: {hashtags}
+- tags: 6-10 search phrases: the main phrase, its common variants, the same in
+  Hinglish word order, and "<topic> interview question" when it fits.
+- hook: first spoken line, <= 10 words, a question that makes a developer keep
+  watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
+- outro: <= 10 words, asking viewers to follow {channel}.
+- Each step's "say": what the narrator says, 1-2 short sentences, <= 22 words, {lang_name},
+  plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
+
+{voice_rule}{owner_notes}
+Respond with ONLY a JSON object, no markdown fences:
+{{"title": "...", "description": "...", "tags": ["6-10 tags"], "title_top": "...", "title_bottom": "...",
+  "cta": "...", "hook": "...", "outro": "...", "editor": {{"file": "...", "lines": ["..."]}},
+  "steps": [{{"caption": "...", "lines": [1, 2], "note": "...", "say": "..."}}]}}
+"""
+
+
+VERSUS_PROMPT = """You write a YouTube Short for "{channel}" ({audience}) that compares TWO things
+side by side. The screen is split into two cards, left and right, with a VS badge.
+Each step adds one point to both cards at the same time; the last step is the verdict
+across both.
+
+Subject: {subject}
+Topic: {topic}
+Angle: {angle}
+Language for captions and voice: {lang_name}
+
+- versus.left and versus.right: the two names, <= 16 characters each, in English.
+- steps: 4 or 5. Steps 1 to n-1: caption (the question being compared), left and right
+  (<= 28 characters each, the honest answer for each side, in {lang_name}), say.
+  Last step: caption, side "both", point (<= 60 characters, when to use which), say.
+  Compare what developers actually decide on: behaviour, speed, cost, when to use.
+- title_top: 1-3 words in English, the subject (e.g. {title_top_ex}); title_bottom: 1-3 words.
+- cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
+- title: the YouTube title, <= 60 characters. Start with the exact English phrase a
+  developer types into YouTube search for this topic, then a short hook in {lang_name}.
+  No clickbait the video doesn't deliver, no ALL CAPS words, at most one emoji.
+- description: first line repeats the search phrase naturally in {lang_name} and says
+  what the viewer learns; second line adds 2-3 related phrases people also search
+  (English tech words); a blank line, then these hashtags only: {hashtags}
+- tags: 6-10 search phrases: the main phrase, its common variants, the same in
+  Hinglish word order, and "<topic> interview question" when it fits.
+- hook: first spoken line, <= 10 words, a question that makes a developer keep
+  watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
+- outro: <= 10 words, asking viewers to follow {channel}.
+- Each step's "say": what the narrator says, 1-2 short sentences, <= 22 words, {lang_name},
+  plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
+
+{voice_rule}{owner_notes}
+Respond with ONLY a JSON object, no markdown fences:
+{{"title": "...", "description": "...", "tags": ["6-10 tags"], "title_top": "...", "title_bottom": "...",
+  "cta": "...", "hook": "...", "outro": "...", "versus": {{"left": "...", "right": "..."}},
+  "steps": [{{"caption": "...", "left": "...", "right": "...", "say": "..."}},
+            {{"caption": "...", "side": "both", "point": "...", "say": "..."}}]}}
+"""
+
+
+def clean_editor(spec: dict) -> dict:
+    ed = spec.get("editor") or {}
+    lines = [str(l)[:40] for l in (ed.get("lines") or [])][:15]
+    if len(lines) < 4:
+        raise ValueError("Gemini returned too little code for the editor layout")
+    steps = []
+    for st in (spec.get("steps") or [])[:6]:
+        nums = [int(n) for n in (st.get("lines") or []) if str(n).isdigit() and 1 <= int(n) <= len(lines)]
+        if not nums:
+            continue
+        steps.append({"caption": str(st.get("caption", ""))[:40], "lines": nums[:6], "note": str(st.get("note", ""))[:40],
+                      "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")})
+    if len(steps) < 3:
+        raise ValueError("Gemini returned fewer than 3 usable editor steps")
+    spec["editor"] = {"file": str(ed.get("file") or "Program.cs")[:28], "lines": lines}
+    spec["steps"] = steps
+    return spec
+
+
+def clean_versus(spec: dict) -> dict:
+    v = spec.get("versus") or {}
+    if not v.get("left") or not v.get("right"):
+        raise ValueError("Gemini didn't name the two sides")
+    steps = []
+    for st in (spec.get("steps") or [])[:6]:
+        base = {"caption": str(st.get("caption", ""))[:40], "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")}
+        if st.get("side") == "both":
+            steps.append({**base, "side": "both", "point": str(st.get("point", ""))[:70]})
+        elif st.get("left") or st.get("right"):
+            steps.append({**base, "left": str(st.get("left", ""))[:34], "right": str(st.get("right", ""))[:34]})
+    if len(steps) < 3:
+        raise ValueError("Gemini returned fewer than 3 usable comparison steps")
+    spec["versus"] = {"left": str(v["left"])[:18], "right": str(v["right"])[:18]}
+    spec["steps"] = steps
+    return spec
+
+
+VOICE_RULE = """For the narrator's voice (Hinglish only): next to every spoken line (hook, each "say",
+narration, outro) add the same sentence written in Devanagari Hindi, keeping English tech
+words in English letters (e.g. "Copilot आपका code कैसे predict करता है?"). Put it in a field
+named "voice" (for steps and rows), "hook_voice", "narration_voice" and "outro_voice". The
+Hindi voice reads Devanagari naturally; Roman Hindi makes it sound foreign. Speak like a
+confident Indian developer teaching a friend: short sentences, no filler.
+"""
 
 
 def write_cheatsheet(
@@ -370,9 +498,22 @@ def write_cheatsheet(
         hashtags=" ".join(hashtags),
         step_rule=step_rule,
         owner_notes=owner_notes_block(owner_notes, redo_note),
+        voice_rule=VOICE_RULE if language == "hinglish" else "",
         **LANGUAGES[language],
     )
-    if format == "story":
+    if format in ("editor", "versus"):
+        prompt = EDITOR_PROMPT if format == "editor" else VERSUS_PROMPT
+        spec = gemini_client.generate_json(
+            prompt.format(title_top_ex='"LINQ GROUPBY"' if format == "editor" else '"SQL vs NoSQL"', **common),
+            required_fields=("title", "description", "tags", "title_top", "steps"),
+            api_key=api_key,
+        )
+        spec = clean_editor(spec) if format == "editor" else clean_versus(spec)
+        spec["layout"] = format
+        spec["seconds_per_step"] = 4
+        spec["length"] = length
+        format = "story"  # same timing and voice plan as a story; the layout picks the template
+    elif format == "story":
         spec = gemini_client.generate_json(
             STORY_PROMPT.format(**common),
             required_fields=("title", "description", "tags", "title_top", "zones", "steps"),

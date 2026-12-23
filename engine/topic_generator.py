@@ -53,6 +53,16 @@ def _performance_summary(performance: dict[str, list[dict]] | None) -> str:
 
 
 FORMAT_RULES = {
+    "editor": (
+        "a 40-55 second walk through real code in an editor: pick ONE concrete coding "
+        "task developers search for (e.g. 'LINQ GroupBy count', 'async await deadlock', "
+        "'SQL window functions'), shown in 6-14 lines of real code."
+    ),
+    "versus": (
+        "a 40-55 second side-by-side comparison of TWO things developers choose between "
+        "(e.g. 'abstract class vs interface', 'IEnumerable vs IQueryable', 'SQL vs NoSQL'), "
+        "with 3-4 honest differences and a verdict."
+    ),
     "explainer": (
         "a 45-60 second narrated explainer. Pick ONE specific, narrow topic that is "
         "concrete and useful today (a trick, an interview question, a common mistake, "

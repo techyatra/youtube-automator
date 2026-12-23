@@ -1,0 +1,31 @@
+{
+  "format": "story",
+  "layout": "versus",
+  "language": "hinglish",
+  "title": "Abstract Class vs Interface in C#: kab kya use karein",
+  "title_top": "ABSTRACT CLASS",
+  "title_bottom": "VS INTERFACE",
+  "cta": "Save karo, interview mein zaroor poocha jaata hai!",
+  "hook": "Interview ka sabse common sawaal: abstract class ya interface?",
+  "hook_voice": "Interview का सबसे common सवाल: abstract class या interface?",
+  "outro": "Aise hi C# comparisons ke liye Tech Yatra follow karo.",
+  "outro_voice": "ऐसे ही C# comparisons के लिए Tech Yatra follow करो।",
+  "versus": {"left": "Abstract class", "right": "Interface"},
+  "steps": [
+    {"caption": "Code share karna", "left": "Common code likh sakte ho", "right": "Sirf contract, ya default method",
+     "say": "Abstract class mein common code likh sakte ho, interface sirf contract batata hai.",
+     "voice": "Abstract class में common code लिख सकते हो, interface सिर्फ contract बताता है।"},
+    {"caption": "Kitne inherit kar sakte ho", "left": "Sirf ek base class", "right": "Kitne bhi interfaces",
+     "say": "Class sirf ek abstract class le sakti hai, par interfaces kitne bhi.",
+     "voice": "Class सिर्फ एक abstract class ले सकती है, पर interfaces कितने भी।"},
+    {"caption": "State aur constructor", "left": "Fields aur constructor", "right": "Koi instance field nahi",
+     "say": "Abstract class mein fields aur constructor ho sakte hain, interface mein nahi.",
+     "voice": "Abstract class में fields और constructor हो सकते हैं, interface में नहीं।"},
+    {"caption": "Kab kya chuno", "left": "Ek family, shared logic", "right": "Alag classes, same ability",
+     "say": "Ek hi family ke liye abstract class, alag alag classes mein same ability ke liye interface.",
+     "voice": "एक ही family के लिए abstract class, अलग अलग classes में same ability के लिए interface।"},
+    {"caption": "Interview answer", "side": "both", "point": "Is-a ke liye abstract class, can-do ke liye interface",
+     "say": "Yaad rakho: is a ke liye abstract class, can do ke liye interface.",
+     "voice": "याद रखो: is a के लिए abstract class, can do के लिए interface।"}
+  ]
+}

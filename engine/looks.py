@@ -46,11 +46,22 @@ LOOKS: dict[str, dict[str, Any]] = {
                      card="linear-gradient(160deg, #ffffff, #f1e8fd)", disc="#e6dbf8", ground="#bda9e0", rim="#ffffff", beam=False),
 }
 
+# Each look also has its own backdrop, so two videos in a row never share the same
+# room: spotlight stage, blueprint grid, soft glow, dot paper, stripes or code lines.
+BACKDROPS = {
+    "midnight": "grid", "ocean": "glow", "plum": "spotlight", "graphite": "stripes", "crimson": "glow",
+    "clay": "dots", "paper": "lines", "sky": "glow", "sand": "stripes", "lavender": "dots",
+}
+for _n, _b in BACKDROPS.items():
+    LOOKS[_n]["backdrop"] = _b
+    if _b != "spotlight":
+        LOOKS[_n]["beam"] = False
+
 SUBJECT_LOOKS = {
     "ai": ["plum", "lavender", "midnight", "ocean", "paper"],
     "cloud": ["sky", "ocean", "paper", "midnight", "lavender"],
     "devops": ["graphite", "sand", "crimson", "midnight", "paper"],
-    "programming": ["midnight", "clay", "paper", "ocean", "graphite", "sand"],
+    "programming": ["paper", "midnight", "clay", "ocean", "sand", "graphite"],
 }
 RECENT = 5  # a look is not used again until this many other videos have gone by
 

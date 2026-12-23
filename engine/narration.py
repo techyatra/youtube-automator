@@ -24,11 +24,11 @@ from engine import voice_generator
 
 # Free Microsoft Edge voices. Override in settings.json -> "cheatsheet_voice".
 DEFAULT_VOICES = {
-    "english": {"name": "en-IN-PrabhatNeural", "rate": "+5%"},
-    "hinglish": {"name": "hi-IN-MadhurNeural", "rate": "+5%"},
+    "english": {"name": "en-IN-PrabhatNeural", "rate": "+15%"},
+    "hinglish": {"name": "hi-IN-MadhurNeural", "rate": "+22%"},
 }
 
-GAP = 0.35          # silence after each spoken line
+GAP = 0.18          # silence after each spoken line
 ROW_MIN = 2.2       # a row stays lit at least this long
 LEAD_IN = 0.25      # before the hook starts
 TAIL = 0.8          # after the last word
@@ -61,7 +61,7 @@ def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] 
     try:
         hook_end = t
         if spec.get("hook"):
-            d = _say(spec["hook"], voice, audio / "hook.mp3", synth)
+            d = _say(spec.get("hook_voice") or spec["hook"], voice, audio / "hook.mp3", synth)
             clips.append({"path": audio / "hook.mp3", "start": t})
             t += d + GAP
             hook_end = t
@@ -75,10 +75,10 @@ def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] 
             for i, row in enumerate(spec.get(key, [])):
                 starts.append(round(t, 3))
                 # A story step needs time for its actions to play out.
-                least = max(3.0, 1.2 + 0.22 * len(row.get("actions", []))) if story else ROW_MIN
+                least = max(2.4, 1.0 + 0.2 * len(row.get("actions", []))) if story else ROW_MIN
                 if row.get("say"):
                     out = audio / f"{key}_{i:02d}.mp3"
-                    d = _say(row["say"], voice, out, synth)
+                    d = _say(row.get("voice") or row["say"], voice, out, synth)
                     clips.append({"path": out, "start": t})
                     t += max(least, d + GAP)
                 else:
@@ -87,7 +87,7 @@ def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] 
             timing[key + "_end"] = round(t, 3)
         else:
             if spec.get("narration"):
-                d = _say(spec["narration"], voice, audio / "narration.mp3", synth)
+                d = _say(spec.get("narration_voice") or spec["narration"], voice, audio / "narration.mp3", synth)
                 clips.append({"path": audio / "narration.mp3", "start": t})
                 t += d + GAP
             # Give the grid's animations time to be seen even with a short script.
@@ -95,7 +95,7 @@ def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] 
 
         timing["outro_start"] = round(t, 3)
         if spec.get("outro"):
-            d = _say(spec["outro"], voice, audio / "outro.mp3", synth)
+            d = _say(spec.get("outro_voice") or spec["outro"], voice, audio / "outro.mp3", synth)
             clips.append({"path": audio / "outro.mp3", "start": t})
             t += d
         timing["end"] = round(t + TAIL, 3)

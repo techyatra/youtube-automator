@@ -2,7 +2,9 @@
   "niche": "hinglish_dev",
   "channel_name": "Tech Yatra",
   "formats": {
-    "story": 3,
+    "editor": 3,
+    "versus": 2,
+    "story": 2,
     "grid": 1,
     "spotlight": 1,
     "explainer": 0
@@ -19,8 +21,8 @@
   "feedback_notes_used": 15,
   "cheatsheet_voiceover": true,
   "cheatsheet_voice": {
-    "english": {"name": "en-IN-PrabhatNeural", "rate": "+5%"},
-    "hinglish": {"name": "hi-IN-MadhurNeural", "rate": "+5%"}
+    "english": {"name": "en-IN-PrabhatNeural", "rate": "+15%"},
+    "hinglish": {"name": "hi-IN-MadhurNeural", "rate": "+22%"}
   },
   "video_length_seconds_target": 50,
   "fps": 30,

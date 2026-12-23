@@ -57,7 +57,8 @@
           "shape": "card",
           "color": "blue"
         }
-      ]
+      ],
+      "voice": "Real project में customer के total orders निकालने के लिए LINQ GroupBy use करते हैं।"
     },
     {
       "caption": "GroupBy banata hai Key buckets",
@@ -79,7 +80,8 @@
           "id": "o2",
           "zone": "groups"
         }
-      ]
+      ],
+      "voice": "GroupBy function हर distinct customer name की एक अलग bucket बनाता है।"
     },
     {
       "caption": "Select se count nikal lo",
@@ -94,7 +96,8 @@
           "do": "highlight",
           "id": "o3"
         }
-      ]
+      ],
+      "voice": "Select के अंदर Key customer का नाम देता है, और Count उसके total orders गिनता है।"
     },
     {
       "caption": "Galti: Direct Count lagana",
@@ -105,7 +108,8 @@
           "do": "highlight",
           "id": "o2"
         }
-      ]
+      ],
+      "voice": "सीधा Count लगाने से groups का count मिलेगा, हर customer के orders का नहीं।"
     },
     {
       "caption": "Result: Customer aur unka count",
@@ -140,7 +144,8 @@
           "shape": "block",
           "color": "pink"
         }
-      ]
+      ],
+      "voice": "GroupBy से buckets बनती हैं, और Select से data transform होता है।"
     }
   ],
   "seconds_per_step": 4,
@@ -164,5 +169,7 @@
     "ground": "#1a2030",
     "rim": "#8fb4ff",
     "beam": true
-  }
+  },
+  "hook_voice": "LINQ GroupBy से orders count कैसे करें?",
+  "outro_voice": "C sharp concepts के लिए Tech Yatra follow करें।"
 }
