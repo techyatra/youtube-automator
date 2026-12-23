@@ -6,7 +6,7 @@ name: Video ideas for the board (read-only)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '30 0 * * *'   # 6:00 AM IST
+    - cron: '47 0 * * *'   # about 6:15 AM IST; an odd minute, because GitHub delays runs set on :00 and :30 by hours
 
 concurrency:
   group: ideas
@@ -45,5 +45,4 @@ jobs:
           git add data/ideas.json; git add data/usage 2>/dev/null || true
           git diff --staged --quiet && exit 0
           git commit -m "chore: video ideas $(date -u +%Y-%m-%d)"
-          for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done
-          exit 1
+          bash scripts/push_data.sh

@@ -5,6 +5,7 @@ animation fits each item; it never writes drawing code."""
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from engine import gemini_client
@@ -420,21 +421,58 @@ Respond with ONLY a JSON object, no markdown fences:
 """
 
 
+EDITOR_WIDTH = 38      # characters that fit one editor row at the template's font size
+EDITOR_MAX_ROWS = 16   # rows that fit above the captions
+
+
+def _wrap_code(line: str, width: int = EDITOR_WIDTH) -> list[str]:
+    """Splits a long code line at a space, dot, comma or bracket so nothing is cut off.
+    Continuation rows are indented four more spaces, as an IDE's soft wrap shows them."""
+    line = line.rstrip()
+    if len(line) <= width:
+        return [line]
+    indent = " " * (len(line) - len(line.lstrip()) + 4)
+    rows, cur = [], line
+    while len(cur) > width:
+        floor = len(cur) - len(cur.lstrip()) + 6
+        # Break after a space, comma or bracket, or before a method call's dot (LINQ style);
+        # never inside a word. A dot only wins when no good space is near the end.
+        soft = max(cur.rfind(ch, floor, width) + 1 for ch in " ,(")
+        calls = [m.start() for m in re.finditer(r"\.(?=[A-Z]\w*\()", cur) if floor < m.start() < width]
+        cut = soft if soft > floor + (width - floor) // 2 or not calls else max(calls[-1], soft)
+        cut = cut if cut > floor else width
+        rows.append(cur[:cut].rstrip())
+        cur = indent + cur[cut:].lstrip()
+    rows.append(cur)
+    return rows
+
+
 def clean_editor(spec: dict) -> dict:
     ed = spec.get("editor") or {}
-    lines = [str(l)[:40] for l in (ed.get("lines") or [])][:15]
-    if len(lines) < 4:
+    source = [str(l) for l in (ed.get("lines") or [])][:15]
+    if len(source) < 4:
         raise ValueError("Gemini returned too little code for the editor layout")
+    rows, nums, where = [], [], {}
+    for i, line in enumerate(source, start=1):
+        parts = _wrap_code(line)
+        if len(rows) + len(parts) > EDITOR_MAX_ROWS:
+            break
+        where[i] = list(range(len(rows) + 1, len(rows) + len(parts) + 1))
+        rows += parts
+        nums += [str(i)] + [""] * (len(parts) - 1)
+    if len(where) < 4:
+        raise ValueError("Gemini returned code too long for the editor layout")
     steps = []
     for st in (spec.get("steps") or [])[:6]:
-        nums = [int(n) for n in (st.get("lines") or []) if str(n).isdigit() and 1 <= int(n) <= len(lines)]
-        if not nums:
+        picked = [int(n) for n in (st.get("lines") or []) if str(n).isdigit() and int(n) in where]
+        shown = [r for n in picked[:6] for r in where[n]]
+        if not shown:
             continue
-        steps.append({"caption": str(st.get("caption", ""))[:40], "lines": nums[:6], "note": str(st.get("note", ""))[:40],
+        steps.append({"caption": str(st.get("caption", ""))[:40], "lines": shown, "note": str(st.get("note", ""))[:40],
                       "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")})
     if len(steps) < 3:
         raise ValueError("Gemini returned fewer than 3 usable editor steps")
-    spec["editor"] = {"file": str(ed.get("file") or "Program.cs")[:28], "lines": lines}
+    spec["editor"] = {"file": str(ed.get("file") or "Program.cs")[:28], "lines": rows, "nums": nums}
     spec["steps"] = steps
     return spec
 

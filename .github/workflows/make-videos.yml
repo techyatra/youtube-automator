@@ -140,7 +140,7 @@ jobs:
           git add data/usage
           git diff --cached --quiet && exit 0
           git commit -q -m "chore: AI usage for run ${GITHUB_RUN_ID} [skip ci]"
-          for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done
+          bash scripts/push_data.sh || echo "Usage numbers were not saved this time"
       - name: Show the upload queue
         if: always() && inputs.queue
         env:

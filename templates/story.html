@@ -91,6 +91,19 @@
 <div id="hook" class="ov"><div></div></div>
 <div id="outro" class="ov"><div class="card"><div class="logo"></div><div class="big"></div><div class="small"></div><div class="btn">FOLLOW</div></div></div>
 <script type="module">
+// When caption chunk k starts, in seconds from the step's start. With the voice's word
+// timings, chunk k starts when the voice reaches the same share of its words, so captions
+// follow the real speech even though the voice reads a Devanagari copy of the line.
+function chunkStarts(st, n, size, total) {
+  const said = st.said, out = [];
+  for (let k = 0; k < n; k++) {
+    if (said && said.words && said.words.length) {
+      const m = said.words.length, idx = Math.min(m - 1, Math.round((k * size / total) * m));
+      out.push(said.words[idx]);
+    } else out.push(k * Math.max(0.5, (st.end - st.t) * 0.94) / n);
+  }
+  return out;
+}
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "./vendor/RoundedBoxGeometry.js";
 
@@ -472,7 +485,7 @@ function setSpec(spec) {
   if (L && L.backdrop && L.backdrop !== "spotlight") disc.visible = false;
 
   T = planTimes();
-  STEPS = spec.steps.map((s, i) => ({ ...s, t: T.starts[i], end: i + 1 < spec.steps.length ? T.starts[i + 1] : T.outroStart }));
+  STEPS = spec.steps.map((s, i) => ({ ...s, t: T.starts[i], end: i + 1 < spec.steps.length ? T.starts[i + 1] : T.outroStart, said: ((spec._timing || {}).steps_said || [])[i] || null }));
   compile();
   renderFrame(0);
 }
@@ -555,13 +568,13 @@ function renderFrame(t) {
     const words = String(st.say).split(/\s+/).filter(Boolean);
     const size = words.length > 18 ? 4 : 3;
     const chunks = []; for (let i = 0; i < words.length; i += size) chunks.push(words.slice(i, i + size));
-    const span = Math.max(0.5, (st.end - st.t) * 0.94), each = span / chunks.length;
-    const k = Math.max(0, Math.min(chunks.length - 1, Math.floor((t - st.t) / each)));
+    const at = chunkStarts(st, chunks.length, size, words.length);
+    let k = 0; while (k + 1 < chunks.length && t - st.t >= at[k + 1]) k++;
     const ch = chunks[k] || [];
     const len = (w) => w.replace(/[^\w]/g, "").length;
     const keyIdx = ch.reduce((b, w, i) => (len(w) > len(ch[b] || "") ? i : b), 0);
     line = ch.map((w, i) => (i === keyIdx ? `<b>${esc(w)}</b>` : esc(w))).join(" ");
-    pop = 1 - clamp((t - (st.t + k * each)) / 0.15);
+    pop = 1 - clamp((t - (st.t + at[k])) / 0.15);
   }
   if (subs.dataset.k !== line) { subs.dataset.k = line; subs.innerHTML = line; }
   subs.style.transform = `scale(${1 + 0.08 * pop})`;
