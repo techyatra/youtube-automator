@@ -277,3 +277,14 @@ ALL = {
     # A real Hinglish script written by Gemini, kept to check layout changes without using Gemini.
     "story_linq_groupby": __import__("json").loads((__import__("pathlib").Path(__file__).parent / "samples" / "story_linq_groupby.json").read_text(encoding="utf-8")),
 }
+
+
+def _with_look(spec: dict, name: str) -> dict:
+    from engine import looks
+
+    return {**spec, "look": {"name": name, **looks.LOOKS[name]}}
+
+
+# The same script in other rooms, to check every backdrop without using Gemini.
+for _look in ("paper", "midnight", "ocean", "clay", "graphite"):
+    ALL[f"story_linq_{_look}"] = _with_look(ALL["story_linq_groupby"], _look)

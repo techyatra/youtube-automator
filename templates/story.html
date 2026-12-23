@@ -407,11 +407,24 @@ function highlight(code) {
   }).join("");
 }
 
+// Backdrop patterns drawn behind the see-through 3D canvas, tinted by the look.
+function backdropCss(L) {
+  const a = (c, pct) => `color-mix(in srgb, ${c} ${pct}%, transparent)`;
+  const ink = L.dark ? "#ffffff" : "#1a2233";
+  switch (L.backdrop) {
+    case "grid": return `linear-gradient(${a(L.accent, 16)} 2px, transparent 2px) 0 0 / 72px 72px, linear-gradient(90deg, ${a(L.accent, 16)} 2px, transparent 2px) 0 0 / 72px 72px, ${L.bg}`;
+    case "glow": return `radial-gradient(circle at 18% 14%, ${a(L.accent, 45)}, transparent 38%), radial-gradient(circle at 86% 78%, ${a(L.accent2, 40)}, transparent 42%), ${L.bg}`;
+    case "dots": return `radial-gradient(${a(ink, 18)} 3px, transparent 3.5px) 0 0 / 44px 44px, ${L.bg}`;
+    case "stripes": return `repeating-linear-gradient(135deg, ${a(L.accent, 12)} 0 3px, transparent 3px 34px), ${L.bg}`;
+    case "lines": return `repeating-linear-gradient(0deg, ${a(ink, 7)} 0 2px, transparent 2px 58px), linear-gradient(90deg, transparent 96px, ${a(L.accent2, 35)} 96px 99px, transparent 99px), ${L.bg}`;
+    default: return L.bg;
+  }
+}
 // A look (engine/looks.py) paints the background, titles, panels and stage per video.
 function applyLook(L) {
   const st = document.createElement("style");
   st.textContent = `
-    body, body.clay { background: ${L.bg} !important; color: ${L.ink} !important; }
+    body, body.clay { background: ${backdropCss(L)} !important; color: ${L.ink} !important; }
     #beam { display: ${L.beam ? "block" : "none"} !important; }
     #title .t2, body.clay #title .t2, #hook em { color: ${L.accent} !important; }
     #dots i.done, body.clay #dots i.done { background: ${L.accent} !important; }
@@ -455,6 +468,8 @@ function setSpec(spec) {
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 0.04, 80), new THREE.MeshStandardMaterial({ color: toInt(L && L.disc, light ? 0xeadfce : 0x1a2131), roughness: 0.55, metalness: 0.1 }));
   disc.position.y = -0.03; disc.receiveShadow = true; scene.add(disc);
+  // The round stage belongs to the spotlight room only; other backdrops float the scene.
+  if (L && L.backdrop && L.backdrop !== "spotlight") disc.visible = false;
 
   T = planTimes();
   STEPS = spec.steps.map((s, i) => ({ ...s, t: T.starts[i], end: i + 1 < spec.steps.length ? T.starts[i + 1] : T.outroStart }));
