@@ -1,14 +1,35 @@
 {
-  "start": "2026-12-12",
-  "end": "2026-12-18",
-  "file": "2026-12-18.md",
-  "summary": "Tech Yatra showed modest positive momentum this week, growing to 706 views and 1,018 watch minutes compared to 699 views and 848 minutes the prior week. However, no specific best Short can be named because individual video performance metrics were not provided in the data.",
+  "start": "2026-12-15",
+  "end": "2026-12-21",
+  "file": "2026-12-21.md",
+  "summary": "Overall traffic softened this week as views fell from 713 to 593 and watch time dropped to 809 minutes, though net subscribers rebounded from -1 to 5. The top-performing upload was \"How Claude and LLMs Work Under the Hood,\" securing 47 views and 6 likes.",
   "changes": [
-    "Since YouTube search accounts for 64% of traffic, optimize the first 2 seconds with clear on-screen text matching specific DevOps or programming error queries to retain searchers instantly.",
-    "Tailor topic picks toward workplace-ready cloud and AI skills rather than introductory student material to directly cater to your 100.0% 25-34 male demographic.",
-    "Add a targeted end-screen call to action to boost channel conversion beyond the 4 net subscribers gained from 706 views."
+    "Capitalize on your 63% YouTube search traffic share by titling upcoming Shorts around high-volume developer queries rather than niche topics like \"Top 10 MCP Servers Every Developer Should Use,\" which generated 0 views.",
+    "Rework the first 2 seconds with a dynamic visual text hook to fix the 0.0% average percentage viewed and 0 average seconds recorded on both uploads.",
+    "Adjust upload times from off-peak hours like 19:41:18Z to Indian evening hours to better reach the 1528 views originating from India (IN)."
   ],
-  "traffic": null,
+  "traffic": [
+    {
+      "source": "YouTube search",
+      "share": 63
+    },
+    {
+      "source": "Subscriptions",
+      "share": 10
+    },
+    {
+      "source": "Suggested videos",
+      "share": 8
+    },
+    {
+      "source": "Your channel page",
+      "share": 8
+    },
+    {
+      "source": "Playlists",
+      "share": 5
+    }
+  ],
   "best_hour": null,
   "issue": null
 }

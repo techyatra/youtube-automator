@@ -56,6 +56,49 @@
       "was": [
         18
       ]
+    },
+    {
+      "id": "ceb8fa10a2",
+      "at": "2026-12-23T18:52:45Z",
+      "source": "Weekly report 2026-12-15 to 2026-12-21",
+      "link": null,
+      "status": "open",
+      "advice": "Capitalize on your 63% YouTube search traffic share by titling upcoming Shorts around high-volume developer queries rather than niche topics like \"Top 10 MCP Servers Every Developer Should Use,\" which generated 0 views.",
+      "kind": "note",
+      "title": "Target high-volume search queries in video titles",
+      "text": "Title Shorts using high-volume developer search terms rather than niche topics."
+    },
+    {
+      "id": "163bfefc98",
+      "at": "2026-12-23T18:52:45Z",
+      "source": "Weekly report 2026-12-15 to 2026-12-21",
+      "link": null,
+      "status": "open",
+      "advice": "Rework the first 2 seconds with a dynamic visual text hook to fix the 0.0% average percentage viewed and 0 average seconds recorded on both uploads.",
+      "kind": "note",
+      "title": "Add dynamic text hook in the first two seconds",
+      "text": "Start videos with a clear, dynamic visual text hook in the first two seconds to retain viewers."
+    },
+    {
+      "id": "665870d4d7",
+      "at": "2026-12-23T18:52:45Z",
+      "source": "Weekly report 2026-12-15 to 2026-12-21",
+      "link": null,
+      "status": "open",
+      "advice": "Adjust upload times from off-peak hours like 19:41:18Z to Indian evening hours to better reach the 1528 views originating from India (IN).",
+      "kind": "setting",
+      "title": "Schedule uploads for Indian evening hours",
+      "text": "Adjust upload times from off-peak hours like 19:41:18Z to Indian evening hours to better reach the 1528 views originating from India (IN).",
+      "key": "publish_hours_ist",
+      "value": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "was": [
+        18
+      ]
     }
   ]
 }
