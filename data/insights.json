@@ -1,17 +1,11 @@
 {
-  "generated_at": "2026-12-22T18:14:16+00:00",
-  "end": "2026-12-19",
+  "generated_at": "2026-12-23T10:09:28+00:00",
+  "end": "2026-12-20",
   "notes": [
     "by_month: <HttpError 400 when requesting https://youtubeanalytics.googleapis.com/v2/reports?ids=channel%3D%3DMINE&endDate=2026-11-30&startDate=2025-12-01&metrics=views%2CestimatedMinutesWatched%2CsubscribersGai"
   ],
   "by_month": [],
   "by_day_90": [
-    {
-      "day": "2026-09-21",
-      "views": 190,
-      "subscribersGained": 0,
-      "subscribersLost": 0
-    },
     {
       "day": "2026-09-22",
       "views": 205,
@@ -545,6 +539,12 @@
       "views": 86,
       "subscribersGained": 0,
       "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-20",
+      "views": 85,
+      "subscribersGained": 0,
+      "subscribersLost": 0
     }
   ],
   "by_type_90": [
@@ -558,19 +558,19 @@
     },
     {
       "creatorContentType": "shorts",
-      "views": 971,
-      "estimatedMinutesWatched": 190,
+      "views": 972,
+      "estimatedMinutesWatched": 191,
       "subscribersGained": 1,
-      "averageViewPercentage": 53.239999999999995,
+      "averageViewPercentage": 53.57999999999999,
       "averageViewDuration": 26
     },
     {
       "creatorContentType": "videoOnDemand",
-      "views": 11727,
-      "estimatedMinutesWatched": 18905,
+      "views": 11621,
+      "estimatedMinutesWatched": 18575,
       "subscribersGained": 29,
-      "averageViewPercentage": 16.48,
-      "averageViewDuration": 200
+      "averageViewPercentage": 16.41,
+      "averageViewDuration": 199
     }
   ],
   "by_type_365": [
@@ -578,67 +578,67 @@
       "creatorContentType": "creatorContentTypeUnspecified",
       "views": 0,
       "estimatedMinutesWatched": 0,
-      "subscribersGained": 114,
+      "subscribersGained": 113,
       "averageViewPercentage": 0,
       "averageViewDuration": 0
     },
     {
       "creatorContentType": "shorts",
-      "views": 3355,
-      "estimatedMinutesWatched": 894,
+      "views": 3365,
+      "estimatedMinutesWatched": 896,
       "subscribersGained": 6,
-      "averageViewPercentage": 62.13999999999999,
+      "averageViewPercentage": 62.14999999999999,
       "averageViewDuration": 30
     },
     {
       "creatorContentType": "videoOnDemand",
-      "views": 41896,
-      "estimatedMinutesWatched": 129542,
+      "views": 41848,
+      "estimatedMinutesWatched": 129273,
       "subscribersGained": 184,
-      "averageViewPercentage": 17.58,
+      "averageViewPercentage": 17.6,
       "averageViewDuration": 230
     }
   ],
   "traffic_90": [
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 8239,
-      "estimatedMinutesWatched": 7938
+      "views": 8189,
+      "estimatedMinutesWatched": 7869
     },
     {
       "insightTrafficSourceType": "SUBSCRIBER",
-      "views": 1258,
-      "estimatedMinutesWatched": 1490
+      "views": 1239,
+      "estimatedMinutesWatched": 1453
     },
     {
       "insightTrafficSourceType": "PLAYLIST",
-      "views": 867,
-      "estimatedMinutesWatched": 3681
+      "views": 848,
+      "estimatedMinutesWatched": 3589
     },
     {
       "insightTrafficSourceType": "RELATED_VIDEO",
-      "views": 810,
-      "estimatedMinutesWatched": 3558
+      "views": 802,
+      "estimatedMinutesWatched": 3481
     },
     {
       "insightTrafficSourceType": "YT_CHANNEL",
       "views": 579,
-      "estimatedMinutesWatched": 267
+      "estimatedMinutesWatched": 263
     },
     {
       "insightTrafficSourceType": "NO_LINK_OTHER",
-      "views": 473,
-      "estimatedMinutesWatched": 1212
+      "views": 466,
+      "estimatedMinutesWatched": 1203
     },
     {
       "insightTrafficSourceType": "YT_OTHER_PAGE",
-      "views": 219,
-      "estimatedMinutesWatched": 508
+      "views": 217,
+      "estimatedMinutesWatched": 464
     },
     {
       "insightTrafficSourceType": "EXT_URL",
       "views": 183,
-      "estimatedMinutesWatched": 391
+      "estimatedMinutesWatched": 395
     },
     {
       "insightTrafficSourceType": "SHORTS",
@@ -678,11 +678,11 @@
     },
     {
       "insightTrafficSourceDetail": "events in c#",
-      "views": 62
+      "views": 61
     },
     {
       "insightTrafficSourceDetail": "linq c#",
-      "views": 49
+      "views": 46
     },
     {
       "insightTrafficSourceDetail": "solid principles interview questions in c#",
@@ -694,11 +694,7 @@
     },
     {
       "insightTrafficSourceDetail": "async await c#",
-      "views": 26
-    },
-    {
-      "insightTrafficSourceDetail": "asynchronous programming c#",
-      "views": 19
+      "views": 25
     },
     {
       "insightTrafficSourceDetail": "repository pattern",
@@ -709,6 +705,10 @@
       "views": 19
     },
     {
+      "insightTrafficSourceDetail": "asynchronous programming c#",
+      "views": 18
+    },
+    {
       "insightTrafficSourceDetail": ".net aspire",
       "views": 15
     },
@@ -717,15 +717,15 @@
       "views": 15
     },
     {
+      "insightTrafficSourceDetail": "linq in c#",
+      "views": 15
+    },
+    {
       "insightTrafficSourceDetail": "solid principles in c#",
       "views": 15
     },
     {
       "insightTrafficSourceDetail": "c# linq",
-      "views": 14
-    },
-    {
-      "insightTrafficSourceDetail": "linq in c#",
       "views": 14
     },
     {
@@ -776,7 +776,7 @@
   "countries_90": [
     {
       "country": "IN",
-      "views": 7474,
+      "views": 7386,
       "subscribersGained": 0
     }
   ],
@@ -784,19 +784,19 @@
     {
       "ageGroup": "age25-34",
       "gender": "female",
-      "viewerPercentage": 2.6
+      "viewerPercentage": 2.9
     },
     {
       "ageGroup": "age25-34",
       "gender": "male",
-      "viewerPercentage": 97.4
+      "viewerPercentage": 97.1
     }
   ],
   "channel_stats": {
-    "viewCount": "288162",
+    "viewCount": "288333",
     "subscriberCount": "3820",
     "hiddenSubscriberCount": false,
-    "videoCount": "233"
+    "videoCount": "234"
   },
   "uploads_per_month": {
     "2022-12": {
@@ -876,18 +876,18 @@
       "long": 0
     },
     "2026-12": {
-      "short": 1,
+      "short": 2,
       "long": 0
     }
   },
-  "public_videos": 233,
+  "public_videos": 234,
   "top_by_subscribers_365": [
     {
       "video": "ZmvJm1nxT7Q",
-      "views": 2162,
+      "views": 2154,
       "subscribersGained": 14,
-      "averageViewPercentage": 8.19,
-      "averageViewDuration": 354,
+      "averageViewPercentage": 8.21,
+      "averageViewDuration": 355,
       "likes": 27,
       "shares": 30,
       "title": "JWT Authentication and Role-Based Authorization in ASP.NET Core 7",
@@ -896,10 +896,10 @@
     },
     {
       "video": "qvbUqjr747c",
-      "views": 2329,
+      "views": 2322,
       "subscribersGained": 12,
-      "averageViewPercentage": 11.54,
-      "averageViewDuration": 386,
+      "averageViewPercentage": 11.55,
+      "averageViewDuration": 387,
       "likes": 21,
       "shares": 19,
       "title": "JWT Authentication in ASP.NET Core 7 Web API Tutorial",
@@ -908,7 +908,7 @@
     },
     {
       "video": "3yln0RtMC1g",
-      "views": 1011,
+      "views": 1014,
       "subscribersGained": 10,
       "averageViewPercentage": 26.21,
       "averageViewDuration": 448,
@@ -920,10 +920,10 @@
     },
     {
       "video": "BIAj_vCXNWA",
-      "views": 2366,
+      "views": 2368,
       "subscribersGained": 7,
-      "averageViewPercentage": 13.69,
-      "averageViewDuration": 86,
+      "averageViewPercentage": 13.71,
+      "averageViewDuration": 87,
       "likes": 13,
       "shares": 8,
       "title": "LINQ Tutorial for Beginners: Master Language Integrated Query",
@@ -932,9 +932,9 @@
     },
     {
       "video": "YB_AajrrWaU",
-      "views": 1809,
+      "views": 1815,
       "subscribersGained": 7,
-      "averageViewPercentage": 33.92,
+      "averageViewPercentage": 33.85,
       "averageViewDuration": 225,
       "likes": 23,
       "shares": 6,
@@ -944,10 +944,10 @@
     },
     {
       "video": "Xdit5ozkopc",
-      "views": 471,
+      "views": 470,
       "subscribersGained": 6,
-      "averageViewPercentage": 14.610000000000001,
-      "averageViewDuration": 374,
+      "averageViewPercentage": 14.64,
+      "averageViewDuration": 375,
       "likes": 10,
       "shares": 3,
       "title": "Dapper Micro ORM: Build .NET 7 Web API CRUD Operations",
@@ -956,9 +956,9 @@
     },
     {
       "video": "dVR_sijgauw",
-      "views": 1238,
+      "views": 1235,
       "subscribersGained": 6,
-      "averageViewPercentage": 19.94,
+      "averageViewPercentage": 19.98,
       "averageViewDuration": 319,
       "likes": 10,
       "shares": 18,
@@ -968,11 +968,11 @@
     },
     {
       "video": "dp08MIPYBEg",
-      "views": 547,
+      "views": 544,
       "subscribersGained": 6,
-      "averageViewPercentage": 14.19,
-      "averageViewDuration": 342,
-      "likes": 4,
+      "averageViewPercentage": 14.23,
+      "averageViewDuration": 343,
+      "likes": 3,
       "shares": 1,
       "title": ".NET Aspire Tutorial: Build Cloud-Native Apps with .NET 8",
       "published": "2024-09-30",
@@ -980,11 +980,11 @@
     },
     {
       "video": "m0nFh5FqHk0",
-      "views": 651,
+      "views": 650,
       "subscribersGained": 6,
-      "averageViewPercentage": 32.28,
-      "averageViewDuration": 312,
-      "likes": 19,
+      "averageViewPercentage": 32.5,
+      "averageViewDuration": 314,
+      "likes": 17,
       "shares": 6,
       "title": "API Rate Limiting in .NET 7 - Implementation Guide",
       "published": "2024-01-01",
@@ -1004,9 +1004,9 @@
     },
     {
       "video": "2Co1UA9VQRk",
-      "views": 697,
+      "views": 695,
       "subscribersGained": 5,
-      "averageViewPercentage": 21.18,
+      "averageViewPercentage": 21.17,
       "averageViewDuration": 248,
       "likes": 9,
       "shares": 7,
@@ -1016,10 +1016,10 @@
     },
     {
       "video": "977mEQH5i_g",
-      "views": 591,
+      "views": 589,
       "subscribersGained": 5,
-      "averageViewPercentage": 6.67,
-      "averageViewDuration": 155,
+      "averageViewPercentage": 6.7,
+      "averageViewDuration": 156,
       "likes": 6,
       "shares": 6,
       "title": "Build CRUD Web API with .NET 7, EF Core 7 and SQL Server",
@@ -1028,9 +1028,9 @@
     },
     {
       "video": "AzQPYbejeRg",
-      "views": 1125,
+      "views": 1126,
       "subscribersGained": 5,
-      "averageViewPercentage": 12.659999999999998,
+      "averageViewPercentage": 12.67,
       "averageViewDuration": 149,
       "likes": 9,
       "shares": 3,
@@ -1044,7 +1044,7 @@
       "subscribersGained": 5,
       "averageViewPercentage": 27.97,
       "averageViewDuration": 311,
-      "likes": 14,
+      "likes": 13,
       "shares": 6,
       "title": "Service Lifetimes in .NET 7: Transient vs Scoped vs Singleton",
       "published": "2023-08-02",
@@ -1064,9 +1064,9 @@
     },
     {
       "video": "tQvYLDjyNNs",
-      "views": 1146,
+      "views": 1151,
       "subscribersGained": 5,
-      "averageViewPercentage": 72.68,
+      "averageViewPercentage": 72.71,
       "averageViewDuration": 35,
       "likes": 12,
       "shares": 2,
@@ -1088,10 +1088,10 @@
     },
     {
       "video": "Th71s_Wkd8M",
-      "views": 496,
+      "views": 495,
       "subscribersGained": 3,
-      "averageViewPercentage": 35.76,
-      "averageViewDuration": 244,
+      "averageViewPercentage": 35.87,
+      "averageViewDuration": 245,
       "likes": 4,
       "shares": 1,
       "title": "Single Responsibility Principle in C# | SOLID Design",
@@ -1100,7 +1100,7 @@
     },
     {
       "video": "_5vLwxe2vcY",
-      "views": 1874,
+      "views": 1873,
       "subscribersGained": 3,
       "averageViewPercentage": 11.92,
       "averageViewDuration": 156,
@@ -1124,9 +1124,9 @@
     },
     {
       "video": "o1-dwubk3R8",
-      "views": 1918,
+      "views": 1919,
       "subscribersGained": 3,
-      "averageViewPercentage": 21.02,
+      "averageViewPercentage": 20.96,
       "averageViewDuration": 117,
       "likes": 9,
       "shares": 4,
@@ -1136,9 +1136,9 @@
     },
     {
       "video": "2Ocbee-04wg",
-      "views": 468,
+      "views": 467,
       "subscribersGained": 2,
-      "averageViewPercentage": 28.4,
+      "averageViewPercentage": 28.43,
       "averageViewDuration": 229,
       "likes": 4,
       "shares": 4,
@@ -1148,10 +1148,10 @@
     },
     {
       "video": "3EPl5a5KkOQ",
-      "views": 577,
+      "views": 578,
       "subscribersGained": 2,
-      "averageViewPercentage": 25.36,
-      "averageViewDuration": 186,
+      "averageViewPercentage": 25.420000000000005,
+      "averageViewDuration": 187,
       "likes": 3,
       "shares": 3,
       "title": "SQL Server Deadlock: Causes, Detection & Solutions",
@@ -1160,9 +1160,9 @@
     },
     {
       "video": "5jiBQlb1stw",
-      "views": 231,
+      "views": 232,
       "subscribersGained": 2,
-      "averageViewPercentage": 24.9,
+      "averageViewPercentage": 24.89,
       "averageViewDuration": 131,
       "likes": 3,
       "shares": 2,
@@ -1186,10 +1186,10 @@
   "top_by_views_365": [
     {
       "video": "BIAj_vCXNWA",
-      "views": 2366,
+      "views": 2368,
       "subscribersGained": 7,
-      "averageViewPercentage": 13.69,
-      "averageViewDuration": 86,
+      "averageViewPercentage": 13.71,
+      "averageViewDuration": 87,
       "likes": 13,
       "shares": 8,
       "title": "LINQ Tutorial for Beginners: Master Language Integrated Query",
@@ -1198,10 +1198,10 @@
     },
     {
       "video": "qvbUqjr747c",
-      "views": 2329,
+      "views": 2322,
       "subscribersGained": 12,
-      "averageViewPercentage": 11.54,
-      "averageViewDuration": 386,
+      "averageViewPercentage": 11.55,
+      "averageViewDuration": 387,
       "likes": 21,
       "shares": 19,
       "title": "JWT Authentication in ASP.NET Core 7 Web API Tutorial",
@@ -1210,10 +1210,10 @@
     },
     {
       "video": "ZmvJm1nxT7Q",
-      "views": 2162,
+      "views": 2154,
       "subscribersGained": 14,
-      "averageViewPercentage": 8.19,
-      "averageViewDuration": 354,
+      "averageViewPercentage": 8.21,
+      "averageViewDuration": 355,
       "likes": 27,
       "shares": 30,
       "title": "JWT Authentication and Role-Based Authorization in ASP.NET Core 7",
@@ -1222,9 +1222,9 @@
     },
     {
       "video": "o1-dwubk3R8",
-      "views": 1918,
+      "views": 1919,
       "subscribersGained": 3,
-      "averageViewPercentage": 21.02,
+      "averageViewPercentage": 20.96,
       "averageViewDuration": 117,
       "likes": 9,
       "shares": 4,
@@ -1234,7 +1234,7 @@
     },
     {
       "video": "_5vLwxe2vcY",
-      "views": 1874,
+      "views": 1873,
       "subscribersGained": 3,
       "averageViewPercentage": 11.92,
       "averageViewDuration": 156,
@@ -1246,9 +1246,9 @@
     },
     {
       "video": "YB_AajrrWaU",
-      "views": 1809,
+      "views": 1815,
       "subscribersGained": 7,
-      "averageViewPercentage": 33.92,
+      "averageViewPercentage": 33.85,
       "averageViewDuration": 225,
       "likes": 23,
       "shares": 6,
@@ -1258,9 +1258,9 @@
     },
     {
       "video": "dVR_sijgauw",
-      "views": 1238,
+      "views": 1235,
       "subscribersGained": 6,
-      "averageViewPercentage": 19.94,
+      "averageViewPercentage": 19.98,
       "averageViewDuration": 319,
       "likes": 10,
       "shares": 18,
@@ -1282,9 +1282,9 @@
     },
     {
       "video": "tQvYLDjyNNs",
-      "views": 1146,
+      "views": 1151,
       "subscribersGained": 5,
-      "averageViewPercentage": 72.68,
+      "averageViewPercentage": 72.71,
       "averageViewDuration": 35,
       "likes": 12,
       "shares": 2,
@@ -1294,9 +1294,9 @@
     },
     {
       "video": "AzQPYbejeRg",
-      "views": 1125,
+      "views": 1126,
       "subscribersGained": 5,
-      "averageViewPercentage": 12.659999999999998,
+      "averageViewPercentage": 12.67,
       "averageViewDuration": 149,
       "likes": 9,
       "shares": 3,
@@ -1306,7 +1306,7 @@
     },
     {
       "video": "3yln0RtMC1g",
-      "views": 1011,
+      "views": 1014,
       "subscribersGained": 10,
       "averageViewPercentage": 26.21,
       "averageViewDuration": 448,
@@ -1318,9 +1318,9 @@
     },
     {
       "video": "2Co1UA9VQRk",
-      "views": 697,
+      "views": 695,
       "subscribersGained": 5,
-      "averageViewPercentage": 21.18,
+      "averageViewPercentage": 21.17,
       "averageViewDuration": 248,
       "likes": 9,
       "shares": 7,
@@ -1330,11 +1330,11 @@
     },
     {
       "video": "m0nFh5FqHk0",
-      "views": 651,
+      "views": 650,
       "subscribersGained": 6,
-      "averageViewPercentage": 32.28,
-      "averageViewDuration": 312,
-      "likes": 19,
+      "averageViewPercentage": 32.5,
+      "averageViewDuration": 314,
+      "likes": 17,
       "shares": 6,
       "title": "API Rate Limiting in .NET 7 - Implementation Guide",
       "published": "2024-01-01",
@@ -1342,10 +1342,10 @@
     },
     {
       "video": "eiKBa0810Lg",
-      "views": 606,
+      "views": 607,
       "subscribersGained": 2,
-      "averageViewPercentage": 31.629999999999995,
-      "averageViewDuration": 146,
+      "averageViewPercentage": 31.509999999999998,
+      "averageViewDuration": 145,
       "likes": 5,
       "shares": 3,
       "title": "SQL Server Deadlock Logging: Detect & Resolve Performance Issues",
@@ -1358,7 +1358,7 @@
       "subscribersGained": 5,
       "averageViewPercentage": 27.97,
       "averageViewDuration": 311,
-      "likes": 14,
+      "likes": 13,
       "shares": 6,
       "title": "Service Lifetimes in .NET 7: Transient vs Scoped vs Singleton",
       "published": "2023-08-02",
@@ -1366,10 +1366,10 @@
     },
     {
       "video": "977mEQH5i_g",
-      "views": 591,
+      "views": 589,
       "subscribersGained": 5,
-      "averageViewPercentage": 6.67,
-      "averageViewDuration": 155,
+      "averageViewPercentage": 6.7,
+      "averageViewDuration": 156,
       "likes": 6,
       "shares": 6,
       "title": "Build CRUD Web API with .NET 7, EF Core 7 and SQL Server",
@@ -1390,10 +1390,10 @@
     },
     {
       "video": "3EPl5a5KkOQ",
-      "views": 577,
+      "views": 578,
       "subscribersGained": 2,
-      "averageViewPercentage": 25.36,
-      "averageViewDuration": 186,
+      "averageViewPercentage": 25.420000000000005,
+      "averageViewDuration": 187,
       "likes": 3,
       "shares": 3,
       "title": "SQL Server Deadlock: Causes, Detection & Solutions",
@@ -1402,11 +1402,11 @@
     },
     {
       "video": "dp08MIPYBEg",
-      "views": 547,
+      "views": 544,
       "subscribersGained": 6,
-      "averageViewPercentage": 14.19,
-      "averageViewDuration": 342,
-      "likes": 4,
+      "averageViewPercentage": 14.23,
+      "averageViewDuration": 343,
+      "likes": 3,
       "shares": 1,
       "title": ".NET Aspire Tutorial: Build Cloud-Native Apps with .NET 8",
       "published": "2024-09-30",
@@ -1414,10 +1414,10 @@
     },
     {
       "video": "WdKUyL93pX8",
-      "views": 544,
+      "views": 542,
       "subscribersGained": 2,
-      "averageViewPercentage": 30.17,
-      "averageViewDuration": 257,
+      "averageViewPercentage": 30.29,
+      "averageViewDuration": 258,
       "likes": 5,
       "shares": 2,
       "title": "LINQ Query Syntax vs Method Syntax - Complete Guide",
@@ -1426,10 +1426,10 @@
     },
     {
       "video": "S6L115tN0NE",
-      "views": 537,
+      "views": 535,
       "subscribersGained": 2,
-      "averageViewPercentage": 48.17,
-      "averageViewDuration": 254,
+      "averageViewPercentage": 48.27,
+      "averageViewDuration": 255,
       "likes": 4,
       "shares": 3,
       "title": "Liskov Substitution Principle in C# - SOLID Design Principles",
@@ -1449,22 +1449,10 @@
       "seconds": 1043
     },
     {
-      "video": "P3uFPB7C4UI",
-      "views": 502,
-      "subscribersGained": 1,
-      "averageViewPercentage": 22.5,
-      "averageViewDuration": 134,
-      "likes": -1,
-      "shares": 0,
-      "title": "ALL and ANY Operators in SQL Server - Complete Guide",
-      "published": "2023-05-17",
-      "seconds": 599
-    },
-    {
       "video": "bb7Lwz9qkrE",
-      "views": 502,
+      "views": 503,
       "subscribersGained": 2,
-      "averageViewPercentage": 34.45,
+      "averageViewPercentage": 34.37,
       "averageViewDuration": 225,
       "likes": 7,
       "shares": 2,
@@ -1473,11 +1461,23 @@
       "seconds": 656
     },
     {
+      "video": "P3uFPB7C4UI",
+      "views": 499,
+      "subscribersGained": 1,
+      "averageViewPercentage": 22.49,
+      "averageViewDuration": 134,
+      "likes": -1,
+      "shares": 0,
+      "title": "ALL and ANY Operators in SQL Server - Complete Guide",
+      "published": "2023-05-17",
+      "seconds": 599
+    },
+    {
       "video": "Th71s_Wkd8M",
-      "views": 496,
+      "views": 495,
       "subscribersGained": 3,
-      "averageViewPercentage": 35.76,
-      "averageViewDuration": 244,
+      "averageViewPercentage": 35.87,
+      "averageViewDuration": 245,
       "likes": 4,
       "shares": 1,
       "title": "Single Responsibility Principle in C# | SOLID Design",
@@ -1487,11 +1487,20 @@
   ],
   "latest_20": [
     {
+      "title": "Top 10 MCP Servers Every Developer Should Use",
+      "published": "2026-12-23",
+      "seconds": 25,
+      "privacy": "public",
+      "views": 18,
+      "lang": "hi",
+      "id": "VabJQAIhKHE"
+    },
+    {
       "title": "How Claude and LLMs Work Under the Hood",
       "published": "2026-12-21",
       "seconds": 50,
       "privacy": "public",
-      "views": 38,
+      "views": 48,
       "lang": "en",
       "id": "Uxv7hAWi7hg"
     },
@@ -1656,15 +1665,6 @@
       "views": 726,
       "lang": "en-US",
       "id": "utFahU7oNNA"
-    },
-    {
-      "title": "API Rate Limiting in .NET 7 - Implementation Guide",
-      "published": "2024-01-01",
-      "seconds": 967,
-      "privacy": "public",
-      "views": 1494,
-      "lang": "en-US",
-      "id": "m0nFh5FqHk0"
     }
   ]
 }

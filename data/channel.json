@@ -1,15 +1,27 @@
 {
-  "updated_at": "2026-12-23T03:57:57Z",
+  "updated_at": "2026-12-23T10:09:25Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
     "handle": "@tech_yatra",
     "thumbnail": "https://yt3.ggpht.com/QbiQ9GGs9IzbHNudxqnjGE246qvpMkdUNSZ7DP_ZZ5TEyDTk4Gr7CS3sKKZ3odgxFFGRS4msdr0=s240-c-k-c0x00ffffff-no-rj",
     "subscribers": 3820,
-    "views": 288257,
-    "videos": 233
+    "views": 288333,
+    "videos": 234
   },
   "recent": [
+    {
+      "id": "VabJQAIhKHE",
+      "title": "Top 10 MCP Servers Every Developer Should Use",
+      "published_at": "2026-12-23T04:10:57Z",
+      "thumbnail": "https://i.ytimg.com/vi/VabJQAIhKHE/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT25S",
+      "views": 18,
+      "likes": 0,
+      "comments": 0,
+      "avg_pct": null
+    },
     {
       "id": "Uxv7hAWi7hg",
       "title": "How Claude and LLMs Work Under the Hood",
@@ -17,7 +29,7 @@
       "thumbnail": "https://i.ytimg.com/vi/Uxv7hAWi7hg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT50S",
-      "views": 47,
+      "views": 48,
       "likes": 6,
       "comments": 0,
       "avg_pct": null
@@ -141,18 +153,6 @@
       "likes": 34,
       "comments": 8,
       "avg_pct": 13.4
-    },
-    {
-      "id": "6Bw1gKNAAW8",
-      "title": "ASP.NET Core Identity Authentication Authorization .NET 8",
-      "published_at": "2024-09-17T13:30:07Z",
-      "thumbnail": "https://i.ytimg.com/vi/6Bw1gKNAAW8/mqdefault.jpg",
-      "privacy": "public",
-      "duration": "PT42M23S",
-      "views": 637,
-      "likes": 24,
-      "comments": 13,
-      "avg_pct": 7.7
     }
   ],
   "last_28_days": {
