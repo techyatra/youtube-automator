@@ -1,0 +1,11 @@
+{
+  "day": "2026-12-23",
+  "run": "51409450129",
+  "workflow": "Make videos (no upload)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 1,
+      "failed": 3
+    }
+  }
+}
