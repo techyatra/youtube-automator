@@ -288,3 +288,16 @@ def _with_look(spec: dict, name: str) -> dict:
 # The same script in other rooms, to check every backdrop without using Gemini.
 for _look in ("paper", "midnight", "ocean", "clay", "graphite"):
     ALL[f"story_linq_{_look}"] = _with_look(ALL["story_linq_groupby"], _look)
+
+
+def _sample(name: str) -> dict:
+    import json
+    from pathlib import Path
+
+    return json.loads((Path(__file__).parent / "samples" / f"{name}.json").read_text(encoding="utf-8"))
+
+
+# The two non-3D layouts, each in a look that suits it.
+ALL["editor_linq"] = _with_look(_sample("editor_linq"), "midnight")
+ALL["versus_abstract_interface"] = _with_look(_sample("versus_abstract_interface"), "paper")
+

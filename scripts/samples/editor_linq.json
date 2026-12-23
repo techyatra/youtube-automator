@@ -1,0 +1,47 @@
+{
+  "format": "story",
+  "layout": "editor",
+  "language": "hinglish",
+  "title": "LINQ GroupBy in C#: customer-wise order count",
+  "title_top": "LINQ GROUPBY",
+  "title_bottom": "IN C#",
+  "cta": "Save karo, .NET interview mein kaam aayega!",
+  "hook": "Har customer ke orders ek line mein kaise ginein?",
+  "hook_voice": "हर customer के orders एक line में कैसे गिनें?",
+  "outro": "Aise hi C# tips ke liye Tech Yatra follow karo.",
+  "outro_voice": "ऐसे ही C# tips के लिए Tech Yatra follow करो।",
+  "editor": {
+    "file": "OrderReport.cs",
+    "lines": [
+      "var orders = db.Orders.ToList();",
+      "",
+      "var report = orders",
+      "    .GroupBy(o => o.CustomerName)",
+      "    .Select(g => new {",
+      "        Customer = g.Key,",
+      "        Count = g.Count()",
+      "    })",
+      "    .OrderByDescending(x => x.Count);",
+      "",
+      "// Galti: orders.GroupBy(...).Count()",
+      "// = sirf groups ki ginti"
+    ]
+  },
+  "steps": [
+    {"caption": "Pehle saare orders lo", "lines": [1], "note": "Ek list, har order ek row",
+     "say": "Pehle database se saare orders ek list mein lo.",
+     "voice": "पहले database से सारे orders एक list में लो।"},
+    {"caption": "GroupBy banata hai buckets", "lines": [3, 4], "note": "Har customer ki ek bucket",
+     "say": "GroupBy har customer name ki ek alag bucket banata hai.",
+     "voice": "GroupBy हर customer name की एक अलग bucket बनाता है।"},
+    {"caption": "Key aur Count nikalo", "lines": [5, 6, 7, 8], "note": "Key = naam, Count = orders",
+     "say": "Select ke andar Key customer ka naam hai, aur Count uske total orders.",
+     "voice": "Select के अंदर Key customer का नाम है, और Count उसके total orders।"},
+    {"caption": "Sabse zyada orders upar", "lines": [9], "note": "Top customers pehle",
+     "say": "OrderByDescending se sabse zyada orders wale customer upar aa jaate hain.",
+     "voice": "OrderByDescending से सबसे ज़्यादा orders वाले customer ऊपर आ जाते हैं।"},
+    {"caption": "Galti: seedha Count", "lines": [11, 12], "note": "Ye groups ginta hai, orders nahi",
+     "say": "Seedha Count lagaoge to groups ki ginti milegi, orders ki nahi.",
+     "voice": "सीधा Count लगाओगे तो groups की गिनती मिलेगी, orders की नहीं।"}
+  ]
+}

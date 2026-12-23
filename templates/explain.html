@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  ConceptReel "explain" layouts, no 3D: the same story steps (hook, steps with
+  caption / say / voice, outro) drawn as
+    - layout "editor": a full-screen code editor that types a snippet and lights
+      up the lines each step talks about, with a callout beside them;
+    - layout "versus": two cards side by side ("A vs B") that fill in point by
+      point, ending on a verdict.
+  renderFrame(t) is a pure function of t. Timing matches story.html planTimes().
+-->
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  body { font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; background: #0f1420; color: #fff; position: relative; }
+  .ov { position: absolute; left: 0; width: 1080px; text-align: center; }
+  #title { top: 70px; }
+  #title .t1 { font-size: 66px; font-weight: 900; line-height: 1.02; }
+  #title .t2 { font-size: 66px; font-weight: 900; line-height: 1.02; color: var(--acc); }
+  #stepcap { top: 252px; font-size: 44px; font-weight: 800; padding: 0 70px; line-height: 1.15; }
+  #dots { top: 222px; display: flex; justify-content: center; gap: 12px; }
+  #dots i { width: 40px; height: 9px; border-radius: 6px; background: var(--faint); }
+  #dots i.done { background: var(--acc); }
+
+  /* Editor */
+  #editor { position: absolute; left: 50px; top: 360px; width: 980px; height: 1020px; border-radius: 30px; overflow: hidden;
+    background: var(--ed-bg); box-shadow: 0 40px 100px rgba(0,0,0,.45); border: 2px solid var(--ed-line); display: none; }
+  #editor .bar { height: 76px; display: flex; align-items: center; gap: 14px; padding: 0 28px; background: var(--ed-bar); border-bottom: 2px solid var(--ed-line); }
+  #editor .bar i { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
+  #editor .tab { margin-left: 22px; padding: 10px 24px; border-radius: 14px 14px 0 0; background: var(--ed-bg); font-size: 28px; font-weight: 700; color: var(--ed-ink); opacity: .9; }
+  #editor .code { padding: 26px 0; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; font-size: 36px; line-height: 1.55; }
+  #editor .ln { display: flex; padding: 0 30px 0 0; border-left: 8px solid transparent; transition: none; }
+  #editor .ln .n { width: 80px; text-align: right; padding-right: 26px; color: var(--ed-num); flex: none; }
+  #editor .ln .t { white-space: pre; color: var(--ed-ink); }
+  #editor .ln.on { background: var(--hl); border-left-color: var(--acc); }
+  #callout { position: absolute; right: 70px; padding: 18px 28px; border-radius: 20px; max-width: 560px; font-size: 34px; font-weight: 800;
+    background: var(--acc); color: var(--acc-ink); box-shadow: 0 16px 40px rgba(0,0,0,.35); display: none; text-align: left; }
+  #callout::before { content: ""; position: absolute; left: -18px; top: 50%; margin-top: -14px; border: 14px solid transparent; border-right-color: var(--acc); border-left: 0; width: 0; height: 0; }
+
+  /* Versus */
+  #versus { position: absolute; left: 40px; top: 360px; width: 1000px; height: 1030px; display: none; }
+  #versus .col { position: absolute; top: 0; width: 470px; height: 1030px; border-radius: 30px; background: var(--panel); border: 3px solid var(--line);
+    box-shadow: 0 30px 80px rgba(0,0,0,.3); overflow: hidden; }
+  #versus .col.l { left: 0; } #versus .col.r { right: 0; }
+  #versus .head { padding: 30px 20px; font-size: 52px; font-weight: 900; text-align: center; color: #fff; }
+  #versus .l .head { background: var(--acc); color: var(--acc-ink); } #versus .r .head { background: var(--acc2); color: var(--acc2-ink); }
+  #versus .pts { padding: 24px 26px; }
+  #versus .pt { font-size: 36px; font-weight: 700; line-height: 1.25; padding: 18px 20px; margin-bottom: 18px; border-radius: 18px; background: var(--chip); color: var(--panel-ink); text-align: left; }
+  #versus .pt.now { outline: 5px solid var(--acc); }
+  #versus .r .pt.now { outline-color: var(--acc2); }
+  #vsbadge { position: absolute; left: 500px; top: 30px; transform: translateX(-50%); width: 120px; height: 120px; border-radius: 50%;
+    background: var(--ink-strong); color: var(--bg-solid); font-size: 52px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(0,0,0,.4); z-index: 2; }
+  #verdict { position: absolute; left: 40px; right: 40px; bottom: 30px; padding: 26px 30px; border-radius: 24px; background: var(--ink-strong); color: var(--bg-solid);
+    font-size: 40px; font-weight: 900; text-align: center; display: none; z-index: 3; }
+
+  /* Spoken words */
+  #subs { top: 1440px; padding: 0 70px; }
+  #subs span { display: inline-block; font-size: 70px; font-weight: 900; line-height: 1.12; color: #fff;
+    -webkit-text-stroke: 10px rgba(0,0,0,.85); paint-order: stroke fill; text-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  #subs span b { color: #ffd53d; }
+  body.light #subs span { color: #111; -webkit-text-stroke: 10px rgba(255,255,255,.95); text-shadow: 0 6px 18px rgba(80,60,30,.25); }
+  body.light #subs span b { color: #c2410c; }
+  #foot { top: 1790px; }
+  #foot .brand { font-size: 44px; font-weight: 900; } #foot .brand b { color: var(--acc2); }
+  #foot .cta { font-size: 30px; font-weight: 700; opacity: .75; margin-top: 4px; }
+
+  #hook { top: 0; height: 1920px; display: flex; align-items: center; justify-content: center; }
+  #hook div { font-size: 84px; font-weight: 900; line-height: 1.1; padding: 54px 70px; margin: 0 60px; border-radius: 40px; background: var(--panel); color: var(--panel-ink); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  #hook em { font-style: normal; color: var(--acc); }
+  #outro { top: 0; height: 1920px; display: flex; align-items: center; justify-content: center; }
+  #outro .card { width: 820px; padding: 64px 40px; border-radius: 48px; background: var(--card); color: var(--panel-ink); border: 3px solid var(--acc); box-shadow: 0 40px 100px rgba(0,0,0,.5); }
+  #outro .logo { width: 170px; height: 170px; border-radius: 50%; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center; font-size: 70px; font-weight: 900; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #111; }
+  #outro .big { font-size: 66px; font-weight: 900; } #outro .small { font-size: 38px; font-weight: 700; opacity: .8; margin-top: 16px; }
+  #outro .btn { display: inline-block; margin-top: 40px; padding: 22px 60px; border-radius: 60px; background: #ff3d3d; color: #fff; font-size: 44px; font-weight: 900; }
+  .kw { color: var(--kw); } .ty { color: var(--ty); } .st { color: var(--st); } .cm { color: var(--cm); } .nu { color: var(--nu); }
+</style>
+</head>
+<body>
+<div id="title" class="ov"><div class="t1"></div><div class="t2"></div></div>
+<div id="dots" class="ov"></div>
+<div id="stepcap" class="ov"></div>
+<div id="editor"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="tab"></span></div><div class="code"></div></div>
+<div id="callout"></div>
+<div id="versus"><div class="col l"><div class="head"></div><div class="pts"></div></div><div id="vsbadge">VS</div><div class="col r"><div class="head"></div><div class="pts"></div></div><div id="verdict"></div></div>
+<div id="subs" class="ov"><span></span></div>
+<div id="foot" class="ov"><div class="brand"></div><div class="cta"></div></div>
+<div id="hook" class="ov"><div></div></div>
+<div id="outro" class="ov"><div class="card"><div class="logo"></div><div class="big"></div><div class="small"></div><div class="btn">FOLLOW</div></div></div>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (u) => { u = clamp(u); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const KW = /\b(var|new|public|private|static|class|return|if|else|for|foreach|in|await|async|void|int|string|bool|true|false|null|using|select|from|where|const|let|function|def|import|interface|record|this)\b/g;
+function highlight(code) {
+  return String(code).split(/(\/\/.*$|#.*$|"[^"]*"|'[^']*')/m).map((p) => {
+    if (p.startsWith("//") || p.startsWith("#")) return `<span class="cm">${esc(p)}</span>`;
+    if (p.startsWith('"') || p.startsWith("'")) return `<span class="st">${esc(p)}</span>`;
+    return esc(p).replace(KW, '<span class="kw">$1</span>').replace(/\b([A-Z][A-Za-z0-9]+)\b/g, '<span class="ty">$1</span>').replace(/\b(\d+)\b/g, '<span class="nu">$1</span>');
+  }).join("");
+}
+function backdropCss(L) {
+  const a = (c, pct) => `color-mix(in srgb, ${c} ${pct}%, transparent)`;
+  const ink = L.dark ? "#ffffff" : "#1a2233";
+  switch (L.backdrop) {
+    case "grid": return `linear-gradient(${a(L.accent, 16)} 2px, transparent 2px) 0 0 / 72px 72px, linear-gradient(90deg, ${a(L.accent, 16)} 2px, transparent 2px) 0 0 / 72px 72px, ${L.bg}`;
+    case "glow": return `radial-gradient(circle at 18% 14%, ${a(L.accent, 45)}, transparent 38%), radial-gradient(circle at 86% 78%, ${a(L.accent2, 40)}, transparent 42%), ${L.bg}`;
+    case "dots": return `radial-gradient(${a(ink, 18)} 3px, transparent 3.5px) 0 0 / 44px 44px, ${L.bg}`;
+    case "stripes": return `repeating-linear-gradient(135deg, ${a(L.accent, 12)} 0 3px, transparent 3px 34px), ${L.bg}`;
+    case "lines": return `repeating-linear-gradient(0deg, ${a(ink, 7)} 0 2px, transparent 2px 58px), ${L.bg}`;
+    default: return L.bg;
+  }
+}
+const DEFAULT_LOOK = { dark: true, bg: "radial-gradient(ellipse 70% 45% at 50% 47%, #26324a 0%, #121826 55%, #07090f 100%)", ink: "#ffffff",
+  accent: "#ffc83d", accent2: "#ff7a3d", panel: "rgba(14,19,31,.92)", panel_ink: "#e8edf6", card: "linear-gradient(160deg, #1d2740, #0c111c)", backdrop: "grid" };
+const inkOn = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return "#111"; const n = parseInt(m[1], 16);
+  const l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; return l > 0.6 ? "#111" : "#fff"; };
+
+let SPEC = null, STEPS = [], T = {}, LINES = [];
+function planTimes() {
+  const tm = SPEC._timing || {}; const n = SPEC.steps.length;
+  const hookEnd = tm.hook_end ?? (SPEC.hook ? 2.4 : 0.4);
+  const per = SPEC.seconds_per_step || 4;
+  const starts = tm.steps || SPEC.steps.map((_, i) => hookEnd + i * per);
+  const outroStart = tm.outro_start ?? (hookEnd + n * per);
+  const end = tm.end ?? (outroStart + (SPEC.outro ? 2.6 : 1.0));
+  return { hookEnd, starts, outroStart, end };
+}
+
+function setSpec(spec) {
+  SPEC = spec;
+  const L = { ...DEFAULT_LOOK, ...(spec.look || {}) };
+  const r = document.documentElement.style;
+  const dark = L.dark !== false;
+  document.body.classList.toggle("light", !dark);
+  document.body.style.background = backdropCss(L);
+  document.body.style.color = L.ink;
+  const vars = {
+    "--acc": L.accent, "--acc2": L.accent2, "--acc-ink": inkOn(L.accent), "--acc2-ink": inkOn(L.accent2),
+    "--panel": L.panel, "--panel-ink": L.panel_ink, "--card": L.card, "--faint": dark ? "rgba(255,255,255,.18)" : "rgba(0,0,0,.12)",
+    "--line": dark ? "rgba(255,255,255,.12)" : "rgba(0,0,0,.08)", "--chip": dark ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.045)",
+    "--ink-strong": dark ? "#ffffff" : "#141a26", "--bg-solid": dark ? "#0f1420" : "#ffffff",
+    "--ed-bg": dark ? "#0d1117" : "#ffffff", "--ed-bar": dark ? "#161b22" : "#f3f5f9", "--ed-line": dark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)",
+    "--ed-ink": dark ? "#e6edf3" : "#1f2937", "--ed-num": dark ? "#6e7681" : "#9aa3b2",
+    "--hl": `color-mix(in srgb, ${L.accent} ${dark ? 22 : 18}%, transparent)`,
+    "--kw": dark ? "#ff7b72" : "#cf222e", "--ty": dark ? "#79c0ff" : "#0550ae", "--st": dark ? "#a5d6ff" : "#0a3069", "--cm": dark ? "#8b949e" : "#6e7781", "--nu": dark ? "#ffa657" : "#953800",
+  };
+  for (const [k, v] of Object.entries(vars)) r.setProperty(k, v);
+  $("#title .t1").textContent = spec.title_top || "";
+  $("#title .t2").textContent = spec.title_bottom || "";
+  $("#foot .brand").innerHTML = esc(spec.brand || "Tech Yatra").replace(/(\S+)$/, "<b>$1</b>");
+  $("#foot .cta").textContent = spec.cta || "";
+  const words = String(spec.hook || "").split(" ");
+  $("#hook div").innerHTML = words.map((w, i) => i >= words.length - 2 ? `<em>${esc(w)}</em>` : esc(w)).join(" ");
+  $("#outro .logo").textContent = (spec.brand || "Tech Yatra").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  $("#outro .big").textContent = `Follow ${spec.brand || "Tech Yatra"}`;
+  $("#outro .small").textContent = spec.follow_line || "One concept, explained visually, every day";
+  $("#dots").innerHTML = spec.steps.map(() => "<i></i>").join("");
+  T = planTimes();
+  STEPS = spec.steps.map((s, i) => ({ ...s, t: T.starts[i], end: i + 1 < spec.steps.length ? T.starts[i + 1] : T.outroStart }));
+  if (spec.layout === "versus") {
+    $("#versus").style.display = "block";
+    const v = spec.versus || {};
+    $("#versus .l .head").textContent = v.left || "A";
+    $("#versus .r .head").textContent = v.right || "B";
+  } else {
+    $("#editor").style.display = "block";
+    const ed = spec.editor || {};
+    LINES = (ed.lines || []).slice(0, 15);
+    $("#editor .tab").textContent = ed.file || "Program.cs";
+    $("#editor .code").innerHTML = LINES.map((l, i) => `<div class="ln"><span class="n">${i + 1}</span><span class="t"></span></div>`).join("");
+  }
+}
+
+function renderEditor(t, si) {
+  const rows = [...document.querySelectorAll("#editor .ln")];
+  const st = STEPS[si];
+  // Lines appear as the steps reach them: everything up to the highest line named so far.
+  let upto = 0; STEPS.forEach((s, i) => { if (i <= si) upto = Math.max(upto, ...(s.lines || [0])); });
+  if (si < 0) upto = 0;
+  const on = new Set(st ? st.lines || [] : []);
+  const typing = st ? clamp((t - st.t) / 0.8) : 0;
+  let calloutRow = null;
+  rows.forEach((row, i) => {
+    const n = i + 1, txt = LINES[i] || "";
+    const fresh = st && n > (STEPS.slice(0, si).reduce((m, s) => Math.max(m, ...(s.lines || [0])), 0));
+    const shown = n <= upto ? (fresh ? txt.slice(0, Math.ceil(txt.length * typing)) : txt) : "";
+    const tEl = row.children[1];
+    if (tEl.dataset.k !== shown) { tEl.dataset.k = shown; tEl.innerHTML = highlight(shown) || "&nbsp;"; }
+    row.classList.toggle("on", on.has(n));
+    row.style.opacity = n > upto ? 0.0 : on.size && !on.has(n) ? 0.38 : 1;
+    if (on.has(n) && !calloutRow) calloutRow = row;
+  });
+  const c = $("#callout");
+  if (st && st.note && calloutRow) {
+    const box = calloutRow.getBoundingClientRect();
+    c.style.display = "block"; c.textContent = st.note;
+    c.style.top = `${Math.min(1250, box.bottom + 18)}px`;
+    c.style.opacity = ease((t - st.t - 0.5) / 0.3);
+    c.style.transform = `translateY(${(1 - ease((t - st.t - 0.5) / 0.3)) * 20}px)`;
+  } else c.style.display = "none";
+}
+
+function renderVersus(t, si) {
+  const cols = { left: $("#versus .l .pts"), right: $("#versus .r .pts") };
+  const html = { left: [], right: [] };
+  let verdict = "";
+  STEPS.forEach((s, i) => {
+    if (i > si) return;
+    const a = ease((t - s.t) / 0.35);
+    const now = i === si ? " now" : "";
+    const pop = `style="opacity:${a};transform:translateY(${(1 - a) * 30}px) scale(${i === si ? 1 + 0.03 * (1 - a) : 1})"`;
+    if (s.side === "both") { verdict = s.point || s.caption || ""; return; }
+    if (s.side === "left" || s.side === "right") html[s.side].push(`<div class="pt${now}" ${pop}>${esc(s.point || s.caption || "")}</div>`);
+    if (s.left) html.left.push(`<div class="pt${now}" ${pop}>${esc(s.left)}</div>`);
+    if (s.right) html.right.push(`<div class="pt${now}" ${pop}>${esc(s.right)}</div>`);
+  });
+  for (const k of ["left", "right"]) { const h = html[k].join(""); if (cols[k].dataset.k !== h) { cols[k].dataset.k = h; cols[k].innerHTML = h; } }
+  const v = $("#verdict");
+  v.style.display = verdict ? "block" : "none"; v.textContent = verdict;
+}
+
+function renderFrame(t) {
+  const hookA = SPEC.hook ? clamp(1 - (t - (T.hookEnd - 0.35)) / 0.35) * clamp(t / 0.2) : 0;
+  $("#hook").style.opacity = hookA;
+  $("#hook div").style.transform = `scale(${0.92 + 0.08 * ease(t / 0.4)})`;
+  let si = -1; STEPS.forEach((s, i) => { if (t >= s.t) si = i; });
+  const outroA = SPEC.outro !== "" ? ease((t - T.outroStart) / 0.45) : 0;
+  $("#outro").style.opacity = outroA;
+  $("#outro .card").style.transform = `translateY(${(1 - outroA) * 120}px)`;
+  const st = STEPS[si];
+  [...document.querySelectorAll("#dots i")].forEach((el, i) => el.classList.toggle("done", i <= si));
+  const cap = $("#stepcap");
+  const ct = st ? st.caption || "" : "";
+  if (cap.dataset.k !== ct) { cap.dataset.k = ct; cap.textContent = ct; }
+  const capA = st ? ease((t - st.t) / 0.3) : 0;
+  cap.style.opacity = capA * (1 - outroA);
+  const body = 1 - outroA;
+  if (SPEC.layout === "versus") { renderVersus(t, si); $("#versus").style.opacity = body * (1 - hookA * 0.7); }
+  else { renderEditor(t, si); $("#editor").style.opacity = body * (1 - hookA * 0.7); $("#callout").style.opacity *= body; }
+  // Spoken words, three or four at a time, key word in colour.
+  const subs = $("#subs span"); let line = "", pop = 0;
+  if (st && st.say && SPEC.captions !== false) {
+    const words = String(st.say).split(/\s+/).filter(Boolean);
+    const size = words.length > 18 ? 4 : 3;
+    const chunks = []; for (let i = 0; i < words.length; i += size) chunks.push(words.slice(i, i + size));
+    const span = Math.max(0.5, (st.end - st.t) * 0.94), each = span / chunks.length;
+    const k = Math.max(0, Math.min(chunks.length - 1, Math.floor((t - st.t) / each)));
+    const ch = chunks[k] || []; const len = (w) => w.replace(/[^\w]/g, "").length;
+    const keyIdx = ch.reduce((b, w, i) => (len(w) > len(ch[b] || "") ? i : b), 0);
+    line = ch.map((w, i) => (i === keyIdx ? `<b>${esc(w)}</b>` : esc(w))).join(" ");
+    pop = 1 - clamp((t - (st.t + k * each)) / 0.15);
+  }
+  if (subs.dataset.k !== line) { subs.dataset.k = line; subs.innerHTML = line; }
+  subs.style.transform = `scale(${1 + 0.08 * pop})`;
+  $("#subs").style.opacity = body * (1 - hookA) * (line ? 1 : 0);
+}
+
+window.setSpec = setSpec;
+window.renderFrame = renderFrame;
+window.__ready = true;
+}
+</script>
+</body>
+</html>
