@@ -38,5 +38,4 @@ jobs:
           git add data/channel.json data/insights.json 2>/dev/null || true
           git diff --staged --quiet && exit 0
           git commit -m "chore: channel stats $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done
-          exit 1
+          bash scripts/push_data.sh

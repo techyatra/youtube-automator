@@ -45,8 +45,11 @@ def has_lines(spec: dict) -> bool:
     return any(r.get("say") for r in spec.get("rows", []) + spec.get("steps", []))
 
 
-def _say(text: str, voice: dict, out: Path, synth) -> float:
+def _say(text: str, voice: dict, out: Path, synth, words: list | None = None) -> float:
     info = synth(text=text, voice=voice["name"], out_mp3=out, rate=voice.get("rate", "+0%"))
+    if words is not None:
+        # When each spoken word starts, so captions can follow the real voice.
+        words[:] = [round(float(w["start"]), 2) for w in info.get("words") or []]
     return float(info["duration_seconds"])
 
 
@@ -71,19 +74,23 @@ def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] 
             story = spec["format"] == "story"
             key = "steps" if story else "rows"
             per = float(spec.get("seconds_per_step" if story else "seconds_per_row", 4 if story else 3))
-            starts = []
+            starts, said = [], []
             for i, row in enumerate(spec.get(key, [])):
                 starts.append(round(t, 3))
                 # A story step needs time for its actions to play out.
                 least = max(2.4, 1.0 + 0.2 * len(row.get("actions", []))) if story else ROW_MIN
                 if row.get("say"):
                     out = audio / f"{key}_{i:02d}.mp3"
-                    d = _say(row.get("voice") or row["say"], voice, out, synth)
+                    words: list = []
+                    d = _say(row.get("voice") or row["say"], voice, out, synth, words)
                     clips.append({"path": out, "start": t})
+                    said.append({"words": words, "end": round(d, 2)})
                     t += max(least, d + GAP)
                 else:
+                    said.append(None)
                     t += max(least, per)
             timing[key] = starts
+            timing[key + "_said"] = said
             timing[key + "_end"] = round(t, 3)
         else:
             if spec.get("narration"):

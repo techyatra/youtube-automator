@@ -24,6 +24,20 @@ def _iso_secs(d: str | None) -> int:
     return h * 3600 + mi * 60 + s
 
 
+def by_month(day_rows: list[dict]) -> list[dict]:
+    """Adds daily rows up into one row per month ("YYYY-MM"), oldest first."""
+    months: dict[str, dict] = {}
+    for r in day_rows:
+        key = str(r.get("day", ""))[:7]
+        if len(key) != 7:
+            continue
+        m = months.setdefault(key, {"month": key, "views": 0, "estimatedMinutesWatched": 0,
+                                    "subscribersGained": 0, "subscribersLost": 0})
+        for f in ("views", "estimatedMinutesWatched", "subscribersGained", "subscribersLost"):
+            m[f] += int(r.get(f) or 0)
+    return [months[k] for k in sorted(months)]
+
+
 def fetch(youtube: Any = None, analytics: Any = None, today: date | None = None) -> dict:
     from engine import channel_report as cr
     from engine import youtube_uploader as yt
@@ -44,10 +58,13 @@ def fetch(youtube: Any = None, analytics: Any = None, today: date | None = None)
             out["notes"].append(f"{name}: {str(exc)[:200]}")
             return []
 
-    month_end = end.replace(day=1) - timedelta(days=1)  # the month dimension needs whole months
-    out["by_month"] = q("by_month", startDate=(month_end.replace(day=1) - timedelta(days=330)).replace(day=1).isoformat(),
-                        endDate=month_end.isoformat(),
-                        metrics="views,estimatedMinutesWatched,subscribersGained,subscribersLost", dimensions="month", sort="month")
+    # Monthly totals are added up from daily rows: YouTube refuses the "month" dimension
+    # for this channel with a 400, while daily reports with the same metrics work.
+    month_end = end.replace(day=1) - timedelta(days=1)
+    month_start = (month_end.replace(day=1) - timedelta(days=330)).replace(day=1)
+    out["by_month"] = by_month(q("by_month", startDate=month_start.isoformat(), endDate=month_end.isoformat(),
+                                 metrics="views,estimatedMinutesWatched,subscribersGained,subscribersLost",
+                                 dimensions="day", sort="day"))
     out["by_day_90"] = q("by_day_90", startDate=d90, metrics="views,subscribersGained,subscribersLost", dimensions="day", sort="day")
     out["by_type_90"] = q("by_type_90", startDate=d90, dimensions="creatorContentType",
                           metrics="views,estimatedMinutesWatched,subscribersGained,averageViewPercentage,averageViewDuration")

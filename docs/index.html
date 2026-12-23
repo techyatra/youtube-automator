@@ -827,6 +827,7 @@ function renderQueue(raw) {
       <div>
         <h3>${esc(m.title)}</h3>
         <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag ${esc(m.length)}">${esc(m.length || "short")}</span><span class="tag">${esc(m.language || "english")}</span>${esc(m.topic || "")}</div>
+        ${isOldStyle(m) ? `<div class="meta"><b>Older style:</b> made ${esc(ago(m.updated_at || m.created_at))}, before Hinglish voice, captions and the new layouts.</div>` : ""}
         ${m.redo_note ? `<div class="meta">Remade with: ${esc(m.redo_note)}</div>` : ""}
         <div class="meta">${m.priority ? "<b>Priority:</b> skips the wait and goes up at the next daily run." : esc(waitLine(m))}</div>
         <div class="actions">
@@ -834,6 +835,7 @@ function renderQueue(raw) {
           <button class="btn small" data-act="upload" data-i="${i}">Upload now</button>
           ${m.priority ? "" : `<button class="btn small ghost" data-act="priority" data-i="${i}">Post next</button>`}
           <button class="btn small ghost" data-act="date" data-i="${i}">Change date</button>
+          ${isOldStyle(m) ? `<button class="btn small" data-act="restyle" data-i="${i}">Remake in new style</button>` : ""}
           <button class="btn small ghost" data-act="redo" data-i="${i}">Remake</button>
           <button class="btn small ghost" data-act="feedback" data-i="${i}">Feedback</button>
           <button class="btn small danger" data-act="remove" data-i="${i}">Remove</button>
@@ -841,6 +843,12 @@ function renderQueue(raw) {
       </div></div>`;
   }).join("");
   $$("#queueList [data-act]").forEach((b) => (b.onclick = () => queueAction(b.dataset.act, items[+b.dataset.i])));
+}
+// Videos made before PR 21 (Hinglish voice text, captions, editor and versus layouts).
+const NEW_STYLE_SINCE = "2026-12-23T18:29:00Z";
+function isOldStyle(m) {
+  const made = m.updated_at || m.created_at || "";
+  return (m.language || "english") !== "hinglish" || (made && made < NEW_STYLE_SINCE);
 }
 async function queueAction(act, m) {
   if (act === "watch") return watch(m);
@@ -851,6 +859,9 @@ async function queueAction(act, m) {
   } else if (act === "redo") {
     const v = await ask("Remake this video", "Say what to change. The date stays the same.", `<textarea id="dlgIn" placeholder="e.g. slower, bigger code, add a real example"></textarea>`);
     if (v === null) return; cmd = "redo"; note = v;
+  } else if (act === "restyle") {
+    const v = await ask("Remake in the new style?", `"${m.title}" is made again in Hinglish with captions and the layout its topic gets now. It uses about 3 Gemini requests. The date stays the same, and nothing uploads.`, "");
+    if (v === null) return; cmd = "redo"; note = "new style";
   } else if (act === "feedback") {
     const v = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn" placeholder="What did you like or not like?"></textarea>`);
     if (!v) return; try { await addFeedback(v, m.title); toast("Saved. Every new video follows it."); } catch (e) { toast(e.message, true); } return;
@@ -875,7 +886,7 @@ async function queueAction(act, m) {
   }
   try {
     await boardCmd(cmd, m.id, note);
-    toast(act === "redo" ? "Remaking it now. It shows in In progress and takes 15 to 40 minutes." : "Sent. The queue updates in about a minute.");
+    toast(act === "redo" || act === "restyle" ? "Remaking it now. It shows in In progress and takes 15 to 40 minutes." : "Sent. The queue updates in about a minute.");
     setTimeout(refreshAll, 60000);
   } catch (e) { toast(e.message, true); }
 }
@@ -1370,7 +1381,7 @@ function renderSugg() {
       <p class="eff">${esc(suggEffect(s))}</p>
       <div class="row"><button class="btn small" data-ok="${esc(s.id)}">Approve</button><button class="btn small ghost" data-no="${esc(s.id)}">Skip</button></div>
     </div>`).join("") : `<div class="empty">Nothing waiting. New suggestions come from the weekly report and from the check a day and three days after each upload.</div>`;
-  $("#suggDone").innerHTML = done.map((s) => `<li><b>${s.status === "approved" ? "Approved" : "Skipped"}:</b> ${esc(s.title)} <span class="meta">${esc(ago(s.decided_at || s.at))}</span></li>`).join("") || `<li class="meta">None yet.</li>`;
+  $("#suggDone").innerHTML = done.map((s) => `<li><b>${s.status === "approved" ? (s.kind === "code" ? "Change to make" : "Approved") : "Skipped"}:</b> ${esc(s.title)} <span class="meta">${esc(ago(s.decided_at || s.at))}</span></li>`).join("") || `<li class="meta">None yet.</li>`;
   $$("#suggList [data-ok]").forEach((b) => (b.onclick = () => decide(b.dataset.ok, true, b)));
   $$("#suggList [data-no]").forEach((b) => (b.onclick = () => decide(b.dataset.no, false, b)));
 }
@@ -1381,8 +1392,8 @@ async function decide(id, approve, btn) {
     if (approve && s.kind === "setting") {
       await editFile("data/overrides.json", jsonEdit({}, (o) => { o[s.key] = s.value; }), `apply suggestion: ${s.key}`);
     } else if (approve && s.kind === "code") {
-      const issue = await gh(`/repos/{repo}/issues`, { method: "POST", body: { title: `Change request: ${s.title}`.slice(0, 120), body: `${s.text}\n\nFrom: ${s.source || "a suggestion"}. Approved on the board.`, labels: ["change-request"] } });
-      s.request_issue = issue.number;
+      // No GitHub issue: issues are switched off to avoid emails. The approved change waits in
+      // suggestions.json as "Change to make" until the owner asks Claude to build it.
     } else if (approve) {
       await editFile("data/feedback.json", jsonEdit({ notes: [] }, (d) => {
         d.notes = d.notes || [];
@@ -1395,7 +1406,7 @@ async function decide(id, approve, btn) {
       Object.assign(it, { status: approve ? "approved" : "skipped", decided_at: new Date().toISOString().replace(/\.\d+Z$/, "Z") }, s.request_issue ? { request_issue: s.request_issue } : {});
     }), `${approve ? "approve" : "skip"} a suggestion`);
     SUGG = JSON.parse(saved).items; renderSugg();
-    toast(approve ? (s.kind === "code" ? "Change request opened." : "Approved. The next video uses it.") : "Skipped.");
+    toast(approve ? (s.kind === "code" ? "Saved as a change to make. Ask Claude to build it." : "Approved. The next video uses it.") : "Skipped.");
     if (approve && s.kind === "note") loadNotes().then(renderNotes).catch(() => {});
   } catch (e) { toast(e.message, true); btn.disabled = false; }
 }

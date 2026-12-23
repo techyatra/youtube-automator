@@ -955,12 +955,19 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
         note = rest or "Make it clearer and more visual."
         out_dir = OUTPUT_DIR / "redo" / now_utc().strftime("%Y%m%d_%H%M%S")
         if queued:
-            spec = remake(settings, topic=queued.get("topic") or queued["title"], fmt=queued.get("format") or "story",
-                          subject=queued.get("subject"), length=queued.get("length"), language=queued.get("language"),
+            # "new style" (the board's Remake in new style button) remakes an older queued video in
+            # Hinglish with the layout its topic gets today, instead of its original language and format.
+            fresh = note.lower().startswith("new style")
+            q_topic = queued.get("topic") or queued["title"]
+            q_fmt = format_for_topic(q_topic) if fresh else (queued.get("format") or "story")
+            q_lang = "hinglish" if fresh else queued.get("language")
+            spec = remake(settings, topic=q_topic, fmt=q_fmt,
+                          subject=queued.get("subject"), length=queued.get("length"), language=q_lang,
                           note=note, out_dir=out_dir, seed=queued.get("redo_count", 0) + 7,
                           old_look=queued.get("look"), look_recent=recent_looks(state))
             video_queue.replace_files(queued, out_dir)
             queued.update(title=spec["title"], redo_note=note, redo_count=queued.get("redo_count", 0) + 1,
+                          format=spec.get("layout") or spec.get("format"), language=spec.get("language", q_lang),
                           look=spec["look"]["name"],
                           updated_at=iso(now_utc()))
             video_queue.save(queued)
