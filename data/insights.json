@@ -1,10 +1,93 @@
 {
-  "generated_at": "2026-12-23T18:29:05+00:00",
+  "generated_at": "2026-12-23T19:18:35+00:00",
   "end": "2026-12-20",
-  "notes": [
-    "by_month: <HttpError 400 when requesting https://youtubeanalytics.googleapis.com/v2/reports?ids=channel%3D%3DMINE&endDate=2026-11-30&startDate=2025-12-01&metrics=views%2CestimatedMinutesWatched%2CsubscribersGai"
+  "notes": [],
+  "by_month": [
+    {
+      "month": "2025-12",
+      "views": 4258,
+      "estimatedMinutesWatched": 17983,
+      "subscribersGained": 43,
+      "subscribersLost": 9
+    },
+    {
+      "month": "2026-01",
+      "views": 4616,
+      "estimatedMinutesWatched": 18687,
+      "subscribersGained": 41,
+      "subscribersLost": 8
+    },
+    {
+      "month": "2026-02",
+      "views": 3943,
+      "estimatedMinutesWatched": 15239,
+      "subscribersGained": 22,
+      "subscribersLost": 9
+    },
+    {
+      "month": "2026-03",
+      "views": 3449,
+      "estimatedMinutesWatched": 12690,
+      "subscribersGained": 24,
+      "subscribersLost": 13
+    },
+    {
+      "month": "2026-04",
+      "views": 3156,
+      "estimatedMinutesWatched": 11950,
+      "subscribersGained": 25,
+      "subscribersLost": 15
+    },
+    {
+      "month": "2026-05",
+      "views": 3158,
+      "estimatedMinutesWatched": 10685,
+      "subscribersGained": 21,
+      "subscribersLost": 7
+    },
+    {
+      "month": "2026-06",
+      "views": 2851,
+      "estimatedMinutesWatched": 10158,
+      "subscribersGained": 24,
+      "subscribersLost": 9
+    },
+    {
+      "month": "2026-07",
+      "views": 3121,
+      "estimatedMinutesWatched": 10812,
+      "subscribersGained": 34,
+      "subscribersLost": 12
+    },
+    {
+      "month": "2026-08",
+      "views": 3329,
+      "estimatedMinutesWatched": 9667,
+      "subscribersGained": 31,
+      "subscribersLost": 13
+    },
+    {
+      "month": "2026-09",
+      "views": 5177,
+      "estimatedMinutesWatched": 7693,
+      "subscribersGained": 16,
+      "subscribersLost": 9
+    },
+    {
+      "month": "2026-10",
+      "views": 5256,
+      "estimatedMinutesWatched": 8192,
+      "subscribersGained": 17,
+      "subscribersLost": 6
+    },
+    {
+      "month": "2026-11",
+      "views": 3611,
+      "estimatedMinutesWatched": 5404,
+      "subscribersGained": 19,
+      "subscribersLost": 7
+    }
   ],
-  "by_month": [],
   "by_day_90": [
     {
       "day": "2026-09-22",
@@ -1491,7 +1574,7 @@
       "published": "2026-12-23",
       "seconds": 25,
       "privacy": "public",
-      "views": 38,
+      "views": 32,
       "lang": "hi",
       "id": "VabJQAIhKHE"
     },
@@ -1509,7 +1592,7 @@
       "published": "2026-10-15",
       "seconds": 46,
       "privacy": "public",
-      "views": 71,
+      "views": 72,
       "lang": "hi",
       "id": "ZLq5VMcPnys"
     },
