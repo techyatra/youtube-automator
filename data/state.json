@@ -38,11 +38,11 @@
       "crossposted_at": "2026-12-21T19:41:18Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 47,
+        "views": 49,
         "likes": 6,
         "comments": 0
       },
-      "stats_at": "2026-12-23T19:35:57Z",
+      "stats_at": "2026-12-24T08:33:54Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -100,11 +100,23 @@
       "crossposted_at": "2026-12-23T04:10:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 41,
+        "views": 51,
         "likes": 1,
         "comments": 0
       },
-      "stats_at": "2026-12-23T19:35:57Z"
+      "stats_at": "2026-12-24T08:33:54Z",
+      "review": {
+        "day1": {
+          "at": "2026-12-24T08:33:57Z",
+          "views": 51,
+          "likes": 1,
+          "comments": 0,
+          "baseline_views": 38,
+          "verdict": "higher",
+          "why": "Views reached 51 against the day-1 baseline of 38, likely driven by strong developer interest in the Model Context Protocol (MCP), which is currently a high-trend AI tooling topic. However, with only 51 views, 1 like, and no retention metrics available, the sample size is still too small to confirm whether the grid format held viewers' attention. The morning release time aligned well with early tech browsing, but overall engagement remains low.",
+          "try_next": "Focus on the top 3 MCP servers with a quick code or setup snippet instead of cramming 10 into a single Short to prevent visual clutter in the grid format."
+        }
+      }
     }
   ]
 }

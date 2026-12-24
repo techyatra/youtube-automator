@@ -99,6 +99,17 @@
       "was": [
         18
       ]
+    },
+    {
+      "id": "368b339c25",
+      "at": "2026-12-24T08:40:56Z",
+      "source": "After \"Top 10 MCP Servers Every Developer Should Use\" (day1)",
+      "link": null,
+      "status": "open",
+      "advice": "Focus on the top 3 MCP servers with a quick code or setup snippet instead of cramming 10 into a single Short to prevent visual clutter in the grid format.",
+      "kind": "note",
+      "title": "Limit grid format listicles to top 3 items with code snippets",
+      "text": "Feature at most 3 items with quick code or setup snippets per Short to avoid visual clutter in grid formats."
     }
   ]
 }
