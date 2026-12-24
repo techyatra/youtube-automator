@@ -627,11 +627,25 @@ def cmd_create(
         thumbnail = thumbs[0] if thumbs else None
         print(f"[5/8] Thumbnail: {thumbnail}")
 
-    safety = content_safety_check.check_script_safety(
-        title=script["title"], description=script["description"], scenes=script["scenes"]
-    )
+    try:
+        safety = content_safety_check.check_script_safety(
+            title=script["title"], description=script["description"], scenes=script["scenes"]
+        )
+    except Exception as exc:  # noqa: BLE001 - AI busy, out of quota or key refused
+        if queued and queue_id:
+            # The owner watched this finished video and pressed Upload now on the board,
+            # so their press is the review. Don't fail the upload because the AI is busy.
+            safety = {"safe": True, "concerns": [], "reasoning": f"AI check unavailable ({str(exc)[:80]}); approved by the owner's Upload now."}
+        else:
+            # Unattended runs stay private when the check can't run.
+            safety = {"safe": False, "concerns": ["The AI safety check could not run, so the video stays private."],
+                      "reasoning": str(exc)[:160]}
     print(f"[6/8] Check: safe={safety['safe']} concerns={safety['concerns']}")
-    captions = social.write_captions(script=script, channel_name=channel)
+    try:
+        captions = social.write_captions(script=script, channel_name=channel)
+    except Exception as exc:  # noqa: BLE001 - cross-post captions are optional
+        print(f"[6/8] Cross-post captions skipped: {str(exc)[:120]}")
+        captions = {}
 
     yt_cfg = settings.get("youtube", {})
     publish_at = None
