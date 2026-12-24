@@ -75,7 +75,8 @@ def _quota_value(exc: Exception) -> int | None:
 
 
 def _groq(prompt: str) -> str | None:
-    key = os.environ.get("GROQ_API_KEY")
+    # A key pasted with a space or line break is refused (401), so trim it.
+    key = (os.environ.get("GROQ_API_KEY") or "").strip()
     if not key:
         return None
     import requests
