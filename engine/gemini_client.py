@@ -49,7 +49,20 @@ def _pacific_day() -> str:
         return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
-def _record(model: str, ok: bool, limit: int | None = None) -> None:
+def _why(exc: Exception) -> str:
+    """A short, plain reason for a failed AI call, shown on the board."""
+    code = getattr(exc, "code", None) or getattr(getattr(exc, "response", None), "status_code", None)
+    text = str(exc).lower()
+    if code in (401, 403) or "api key" in text or "api_key" in text or "unauthorized" in text:
+        return "key refused"
+    if code == 429 or "resource_exhausted" in text or "quota" in text:
+        return "quota used up"
+    if code in (500, 502, 503, 504) or "unavailable" in text:
+        return "busy"
+    return "failed"
+
+
+def _record(model: str, ok: bool, limit: int | None = None, error: str | None = None) -> None:
     run = os.environ.get("GITHUB_RUN_ID")
     if not run:
         return
@@ -61,9 +74,12 @@ def _record(model: str, ok: bool, limit: int | None = None) -> None:
             "day": day, "run": run, "workflow": os.environ.get("GITHUB_WORKFLOW", ""), "models": {}}
         m = data["models"].setdefault(model, {"ok": 0, "failed": 0})
         m["ok" if ok else "failed"] += 1
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         if limit:
             m["daily_limit"] = limit
-            m["limit_hit_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            m["limit_hit_at"] = now
+        # The newest outcome, so the board can warn when a key stops working.
+        m["last"] = {"at": now, "ok": ok, **({"error": error} if error and not ok else {})}
         path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
         print(f"[gemini] could not record usage: {exc}")
@@ -91,7 +107,7 @@ def _groq(prompt: str) -> str | None:
         _record(f"groq:{model}", True)
         return text
     except Exception as exc:  # noqa: BLE001
-        _record(f"groq:{model}", False)
+        _record(f"groq:{model}", False, error=_why(exc))
         print(f"[ai] Groq failed too: {exc}")
         return None
 
@@ -120,14 +136,14 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
             # won't help (it resets at midnight Pacific), so go straight to the
             # fallback model, which has its own quota.
             if getattr(exc, "code", None) != 429:
-                _record(_model(model), False)
+                _record(_model(model), False, error=_why(exc))
                 raise
-            _record(_model(model), False, _quota_value(exc))
+            _record(_model(model), False, _quota_value(exc), error="quota used up")
             last_exc = exc
             print(f"[gemini] {_model(model)} is out of today's quota")
             break
         except genai_errors.ServerError as exc:
-            _record(_model(model), False)
+            _record(_model(model), False, error="busy")
             last_exc = exc
             if attempt < MAX_ATTEMPTS - 1:
                 wait = RETRY_BACKOFF_SECONDS[attempt]
@@ -143,7 +159,7 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
             _record(fallback, True)
             return text
         except genai_errors.APIError as exc:
-            _record(fallback, False, _quota_value(exc) if getattr(exc, "code", None) == 429 else None)
+            _record(fallback, False, _quota_value(exc) if getattr(exc, "code", None) == 429 else None, error=_why(exc))
             print(f"[gemini] {fallback} failed too: {exc}")
     text = _groq(prompt)
     if text is not None:

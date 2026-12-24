@@ -627,10 +627,15 @@ def cmd_create(
         thumbnail = thumbs[0] if thumbs else None
         print(f"[5/8] Thumbnail: {thumbnail}")
 
+    saved = (spec.get("_upload") or {}) if queued else {}
     try:
-        safety = content_safety_check.check_script_safety(
-            title=script["title"], description=script["description"], scenes=script["scenes"]
-        )
+        if saved.get("safety"):
+            safety = saved["safety"]
+            print("[6/8] Using the safety check saved when the video was made")
+        else:
+            safety = content_safety_check.check_script_safety(
+                title=script["title"], description=script["description"], scenes=script["scenes"]
+            )
     except Exception as exc:  # noqa: BLE001 - AI busy, out of quota or key refused
         if queued and queue_id:
             # The owner watched this finished video and pressed Upload now on the board,
@@ -642,7 +647,7 @@ def cmd_create(
                       "reasoning": str(exc)[:160]}
     print(f"[6/8] Check: safe={safety['safe']} concerns={safety['concerns']}")
     try:
-        captions = social.write_captions(script=script, channel_name=channel)
+        captions = saved.get("captions") or social.write_captions(script=script, channel_name=channel)
     except Exception as exc:  # noqa: BLE001 - cross-post captions are optional
         print(f"[6/8] Cross-post captions skipped: {str(exc)[:120]}")
         captions = {}
@@ -858,6 +863,7 @@ def cmd_make(
         print(f"[make] {video}")
         made.append(video)
         if queue:
+            spec = precheck(spec, out_dir, settings.get("channel_name", "Tech Yatra"))
             item = video_queue.add(
                 out_dir, spec=spec, topic=spec.get("topic") or title, subject=spec.get("subject"),
                 post_date=dates[i], made_at=iso(now_utc()),
@@ -875,6 +881,28 @@ def cmd_queue() -> None:
     if summary_path:
         with open(summary_path, "a", encoding="utf-8") as fh:
             fh.write("## Upload queue\n\n" + text + "\n")
+
+
+def precheck(spec: dict, out_dir: Path, channel: str) -> dict:
+    """Runs the safety check and writes the cross-post captions while a video is made, and saves
+    both into its spec.json, so Upload now later needs no AI. Never fails the make: anything that
+    can't run now is simply left for the upload to try."""
+    script = {"title": spec.get("title", ""), "description": spec.get("description", ""),
+              "tags": spec.get("tags", []), "scenes": cheatsheet_writer.as_scenes(spec)}
+    done: dict = {"checked_at": iso(now_utc())}
+    try:
+        done["safety"] = content_safety_check.check_script_safety(
+            title=script["title"], description=script["description"], scenes=script["scenes"])
+    except Exception as exc:  # noqa: BLE001
+        print(f"[precheck] safety check left for upload: {str(exc)[:100]}")
+    try:
+        done["captions"] = social.write_captions(script=script, channel_name=channel)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[precheck] captions left for upload: {str(exc)[:100]}")
+    spec["_upload"] = done
+    (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[precheck] saved: {', '.join(k for k in ('safety', 'captions') if k in done) or 'nothing'}")
+    return spec
 
 
 def remake(settings: dict, *, topic: str, fmt: str, subject: str | None, length: str | None,
@@ -896,7 +924,7 @@ def remake(settings: dict, *, topic: str, fmt: str, subject: str | None, length:
         spec=spec, work_dir=out_dir / "render", out_mp4=out_dir / "video.mp4", fps=settings.get("fps", 30),
         seed=seed, poster_png=out_dir / "poster.png", voice=cheatsheet_voice(settings, spec.get("language", "english")),
     )
-    return spec
+    return precheck(spec, out_dir, settings.get("channel_name", "Tech Yatra"))
 
 
 def cmd_comment(state: dict, settings: dict, issue: int, body: str) -> str:
