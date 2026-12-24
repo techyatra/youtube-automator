@@ -21,8 +21,10 @@ DEFAULT_MODEL = "gemini-3.8-flash"
 # The SDK already retries transient errors internally. This is a second,
 # longer-patience layer: free-tier demand spikes usually clear within a
 # minute, and the alternative is waiting for tomorrow's scheduled run.
-MAX_ATTEMPTS = 6
-RETRY_BACKOFF_SECONDS = (10, 30, 60, 90, 120)
+# A busy model (503) gets two short retries, then the fallbacks. Longer waits made an
+# upload of a finished video sit for ten minutes on a model that stayed busy.
+MAX_ATTEMPTS = 3
+RETRY_BACKOFF_SECONDS = (8, 20)
 # Optional second model to try when the main one stays busy (for example a
 # lighter Flash model). Set GEMINI_FALLBACK_MODEL as a repository variable.
 FALLBACK_ENV = "GEMINI_FALLBACK_MODEL"
@@ -73,7 +75,8 @@ def _quota_value(exc: Exception) -> int | None:
 
 
 def _groq(prompt: str) -> str | None:
-    key = os.environ.get("GROQ_API_KEY")
+    # A key pasted with a space or line break is refused (401), so trim it.
+    key = (os.environ.get("GROQ_API_KEY") or "").strip()
     if not key:
         return None
     import requests
