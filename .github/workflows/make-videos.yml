@@ -66,8 +66,8 @@ jobs:
       contents: write
       issues: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: pip
@@ -104,7 +104,7 @@ jobs:
           if [ -n "$INPUT_SUBJECT" ]; then args+=(--subject "$INPUT_SUBJECT"); fi
           if [ -n "$INPUT_FORMAT" ]; then args+=(--format "$INPUT_FORMAT"); fi
           python main.py "${args[@]}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: videos-${{ github.run_id }}
           path: |

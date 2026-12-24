@@ -202,6 +202,7 @@
     body.t-command #curTab { display: block; }
   }
   #curTab { display: none; font-size: 13px; color: var(--muted); }
+  #keyPill[hidden] { display: none !important; }
   .pill.switch { cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
   .pill.switch::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
   /* In progress: video runs, each opening to its steps */
@@ -278,7 +279,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   <button id="menuBtn" type="button" aria-label="Open the menu" aria-expanded="false">&#9776;</button>
   <div class="logo" id="logo">CR</div>
   <div><h1 id="appTitle">ConceptReel board</h1><div class="sub" id="appSub">Make, schedule and improve Tech Yatra videos</div><div id="curTab">Channel</div></div>
-  <div class="right"><button id="aiPill" class="pill switch" type="button" title="Gemini requests used today">Gemini: …</button><button id="dailyPill" class="pill switch" type="button">Daily upload: …</button><span id="connPill" class="pill">Not connected</span></div>
+  <div class="right"><button id="aiPill" class="pill switch" type="button" title="Gemini requests used today">Gemini: …</button><button id="keyPill" class="pill switch bad" type="button" hidden>AI key refused</button><button id="dailyPill" class="pill switch" type="button">Daily upload: …</button><span id="connPill" class="pill">Not connected</span></div>
 </header>
 <div id="navShade"></div>
 <nav aria-label="Board sections">
@@ -1463,18 +1464,25 @@ let USAGE = null;
 async function loadUsage() {
   const today = pacificDay();
   const list = await gh(`/repos/{repo}/contents/data/usage?ref=main`, { allow404: true }) || [];
-  const files = (Array.isArray(list) ? list : []).filter((f) => f.name.startsWith(today + "_"));
-  const models = {}; const runs = [];
+  const all = (Array.isArray(list) ? list : []).filter((f) => /\.json$/.test(f.name)).sort((a, b) => (a.name < b.name ? 1 : -1));
+  // Today's files for the counts, plus the newest few from earlier days for each AI's last outcome.
+  const files = all.filter((f, i) => f.name.startsWith(today + "_") || i < 6);
+  const models = {}; const runs = []; const last = {};
   for (const f of files) {
     const r = await readFile("data/usage/" + f.name).catch(() => null); if (!r) continue;
-    const d = JSON.parse(r.text); runs.push(d);
+    const d = JSON.parse(r.text);
+    for (const [m, c] of Object.entries(d.models || {})) {
+      if (c.last && (!last[m] || c.last.at > last[m].at)) last[m] = c.last;
+    }
+    if (!f.name.startsWith(today + "_")) continue;
+    runs.push(d);
     for (const [m, c] of Object.entries(d.models || {})) {
       const t = models[m] || (models[m] = { ok: 0, failed: 0, limit: null, hit: false });
       t.ok += c.ok || 0; t.failed += c.failed || 0;
       if (c.daily_limit) { t.limit = c.daily_limit; t.hit = true; }
     }
   }
-  USAGE = { today, models, runs };
+  USAGE = { today, models, runs, last };
   renderUsage();
 }
 function renderUsage() {
@@ -1484,7 +1492,18 @@ function renderUsage() {
   const left = main.hit ? 0 : Math.max(0, limit - main.ok);
   p.textContent = `Gemini ${left}/${limit} left`;
   p.className = "pill switch " + (left === 0 ? "bad" : left <= 5 ? "off" : "ok");
+  // A red pill when an AI's newest answer was "key refused", so a dead key shows before an upload fails.
+  const dead = Object.entries(USAGE.last || {}).filter(([, l]) => !l.ok && l.error === "key refused").map(([m]) => (m.startsWith("groq:") ? "Groq" : "Gemini"));
+  const kp = $("#keyPill");
+  kp.hidden = !dead.length;
+  if (dead.length) { kp.textContent = `${[...new Set(dead)].join(" and ")} key refused`; kp.title = "Click to see how to fix it"; }
 }
+$("#keyPill").onclick = () => {
+  const rows = Object.entries((USAGE && USAGE.last) || {}).filter(([, l]) => !l.ok && l.error === "key refused")
+    .map(([m, l]) => `<li><b>${esc(m.startsWith("groq:") ? "Groq" : "Gemini")}</b>: refused on ${esc(new Date(l.at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }))}</li>`).join("");
+  ask("An AI key stopped working", "The newest request with this key was refused, which usually means the key expired or was deleted.",
+    `<ul class="tips">${rows}</ul><p class="meta">Make a new key on the AI's own site (Groq: console.groq.com, API Keys; Gemini: Google AI Studio), then save it in GitHub under Settings, Secrets and variables, Actions, as GROQ_API_KEY or GEMINI_API_KEY. The pill goes away after the next run that uses the key successfully.</p>`, true);
+};
 $("#aiPill").onclick = async () => {
   if (!USAGE) { try { await loadUsage(); } catch (e) { toast(e.message, true); return; } }
   const rows = Object.entries(USAGE.models).map(([m, c]) => `<tr><td>${esc(m)}</td><td>${c.ok}</td><td>${c.failed}</td><td>${c.hit ? "Used up" : esc(String(c.limit || (m.startsWith("groq:") ? "–" : FREE_LIMIT)))}</td></tr>`).join("")
@@ -1655,7 +1674,7 @@ function demoApi(path, opts) {
   ] })) });
   if (/contents\/data\/usage\?/.test(path)) return Promise.resolve([{ name: pacificDay() + "_1.json" }, { name: pacificDay() + "_2.json" }]);
   if (/data\/usage\/.+_1\.json/.test(path)) return Promise.resolve({ sha: "u1", content: b64encode(JSON.stringify({ workflow: "Ideas for the board", models: { "gemini-3.8-flash": { ok: 1, failed: 0 } } })) });
-  if (/data\/usage\/.+_2\.json/.test(path)) return Promise.resolve({ sha: "u2", content: b64encode(JSON.stringify({ workflow: "Make videos (no upload)", models: { "gemini-3.8-flash": { ok: 3, failed: 1 } } })) });
+  if (/data\/usage\/.+_2\.json/.test(path)) return Promise.resolve({ sha: "u2", content: b64encode(JSON.stringify({ workflow: "Make videos (no upload)", models: { "gemini-3.8-flash": { ok: 3, failed: 1 }, "groq:openai/gpt-oss-120b": { ok: 0, failed: 1, last: { at: new Date().toISOString(), ok: false, error: "key refused" } } } })) });
   if (/schedule\.json/.test(path)) return Promise.resolve({ sha: "d", content: b64encode(JSON.stringify({ daily_upload: false })) });
   if (/goal\.json/.test(path)) return Promise.resolve({ sha: "g", content: b64encode(JSON.stringify({ target: 10000, by: "2027-02-01", start_subscribers: 3810, plan: ["Two long tutorials a week on topics people search for", "Remake the best old .NET 7 videos for .NET 10 and 11", "One Short a day that links to the matching long video", "Chapters, end screens and a playlist on every long video"] })) });
   if (/latest\.json/.test(path)) return Promise.resolve({ sha: "l", content: b64encode(JSON.stringify({
