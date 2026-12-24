@@ -17,11 +17,12 @@
       "at": "2026-12-21T18:00:09Z",
       "source": "Weekly report 2026-12-12 to 2026-12-18",
       "link": null,
-      "status": "open",
+      "status": "skipped",
       "advice": "Tailor topic picks toward workplace-ready cloud and AI skills rather than introductory student material to directly cater to your 100.0% 25-34 male demographic.",
       "kind": "note",
       "title": "Target workplace-ready cloud and AI topics instead of student tutorials",
-      "text": "Focus topics on workplace-ready cloud and AI skills rather than introductory student material."
+      "text": "Focus topics on workplace-ready cloud and AI skills rather than introductory student material.",
+      "decided_at": "2026-12-24T19:03:46Z"
     },
     {
       "id": "6bd0b98644",
