@@ -1,0 +1,15 @@
+{
+  "day": "2026-12-23",
+  "run": "51531482193",
+  "workflow": "Video commands (/approve, /reject, /feedback, /redo, /date, /remove)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 0,
+      "failed": 6
+    },
+    "groq:openai/gpt-oss-120b": {
+      "ok": 0,
+      "failed": 1
+    }
+  }
+}
