@@ -73,11 +73,12 @@
       "at": "2026-12-23T18:52:45Z",
       "source": "Weekly report 2026-12-15 to 2026-12-21",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Rework the first 2 seconds with a dynamic visual text hook to fix the 0.0% average percentage viewed and 0 average seconds recorded on both uploads.",
       "kind": "note",
       "title": "Add dynamic text hook in the first two seconds",
-      "text": "Start videos with a clear, dynamic visual text hook in the first two seconds to retain viewers."
+      "text": "Start videos with a clear, dynamic visual text hook in the first two seconds to retain viewers.",
+      "decided_at": "2026-12-24T19:03:30Z"
     },
     {
       "id": "665870d4d7",
