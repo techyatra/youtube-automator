@@ -237,13 +237,21 @@ function buildZone(z, x) {
   if (z.label) plate(z.label, x, (ZONE_FRONT[z.kind] || 1.0) + 0.85);
 }
 
-function slotPos(z, i, h) {
+function slotPos(z, i, h, w = 1.05) {
   const x = z.x;
   switch (z.kind) {
     case "stack": return new THREE.Vector3(x, z.top + h / 2 + 0.02 + i * (h + 0.06), 0);
     case "pool": { const P = [[0, 0], [-0.7, -0.45], [0.7, 0.4], [-0.55, 0.6], [0.6, -0.55], [0, -0.9]]; const [a, b] = P[i % P.length]; return new THREE.Vector3(x + a, z.top + h / 2, b); }
-    case "box": { const col = i % 2, row = Math.floor(i / 2); return new THREE.Vector3(x - 0.55 + col * 1.1, z.top + h / 2 + row * (h + 0.08), 0); }
-    case "row": return new THREE.Vector3(x, z.top + h / 2, -1.3 + i * 0.95);
+    case "box": {
+      // Two side by side only when two fit inside the glass; wide cards and blocks stack in one column,
+      // so no item covers another's label.
+      if (w > 1.15) return new THREE.Vector3(x, z.top + h / 2 + i * (h + 0.08), 0);
+      const col = i % 2, row = Math.floor(i / 2), step = w + 0.1;
+      return new THREE.Vector3(x - step / 2 + col * step, z.top + h / 2 + row * (h + 0.08), 0);
+    }
+    // A row used to line items up front to back, so the camera saw only the first label.
+    // Items now stand one above the other, each face fully in view.
+    case "row": return new THREE.Vector3(x, z.top + h / 2 + i * (h + 0.08), 0.3);
     default: return new THREE.Vector3(x, z.top + h / 2 + 0.25 + i * (h + 0.08), 0);
   }
 }
@@ -314,7 +322,7 @@ function compile() {
   const reflow = (z, t) => {
     if (!z) return;
     z.members.forEach((o, i) => {
-      const p = slotPos(z, i, o.h);
+      const p = slotPos(z, i, o.h, o.w);
       const last = pos(o);
       if (!last || last.distanceTo(p) > 1e-3) o.places.push({ t, pos: p, kind: last ? "slide" : "drop" });
     });
@@ -333,7 +341,7 @@ function compile() {
           o.birth = t; o.zone = z; o.labels.push({ t, text: a.label ?? a.id });
           if (src) { const sp = src.places.length ? src.places[src.places.length - 1].pos : null; if (sp) o.places.push({ t: t - 0.001, pos: sp.clone(), kind: "ghost" }); }
           z.members.push(o); OBJS[a.id] = o;
-          const p = slotPos(z, z.members.length - 1, o.h);
+          const p = slotPos(z, z.members.length - 1, o.h, o.w);
           o.places.push({ t, pos: p, kind: src ? "arc" : "drop" });
           break;
         }
@@ -341,7 +349,7 @@ function compile() {
           if (!it || !z || it.death < Infinity) break;
           const old = it.zone; old.members = old.members.filter((m) => m !== it);
           it.zone = z; z.members.push(it);
-          it.places.push({ t, pos: slotPos(z, z.members.length - 1, it.h), kind: "arc" });
+          it.places.push({ t, pos: slotPos(z, z.members.length - 1, it.h, it.w), kind: "arc" });
           reflow(old, t + 0.2);
           break;
         }
