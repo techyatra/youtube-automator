@@ -1,0 +1,32 @@
+name: Check the Groq key (prints no secret)
+on:
+  push:
+    branches: [claude/check-groq-key]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test GROQ_API_KEY against Groq
+        env:
+          K: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, urllib.error
+          k = os.environ.get("K") or ""
+          s = k.strip()
+          print("set:", bool(k))
+          print("length:", len(k), "after trimming:", len(s))
+          print("has spaces or line breaks at the ends:", k != s)
+          print("has spaces inside:", any(c.isspace() for c in s))
+          print("starts with gsk_:", s.startswith("gsk_"))
+          print("has quote marks:", '"' in s or "'" in s)
+          for label, key in (("as saved", k), ("trimmed", s)):
+              if not key:
+                  continue
+              req = urllib.request.Request("https://api.groq.com/openai/v1/models", headers={"Authorization": "Bearer " + key})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      print(f"Groq answer ({label}):", r.status)
+              except urllib.error.HTTPError as e:
+                  print(f"Groq answer ({label}):", e.code, e.read()[:160].decode("utf-8", "replace"))
+          PY
