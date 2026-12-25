@@ -53,6 +53,7 @@
   .date.next { outline: 2px solid var(--accent); background: #fff6dc; }
   .item h3 { margin: 0 0 3px; font-size: 15px; } .meta { color: var(--muted); font-size: 13px; }
   .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-right: 5px; background: var(--panel2); color: var(--muted); }
+  .tag.voice-ok { color: var(--green); background: #e8f7f0; } .tag.voice-missing { color: var(--red); background: #fdecec; } .tag.voice-off, .tag.voice-unknown { color: #946300; background: #fff6dc; }
   .tag.story { color: var(--purple); background: #f1ebfd; } .tag.long { color: #946300; background: #fff6dc; } .tag.medium { color: var(--blue); background: #e8effd; }
   .run { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
   .run:first-child { border-top: 0; }
@@ -801,8 +802,17 @@ function waitLine(m) {
   const left = MIN_WAIT_H - (Date.now() - made) / 36e5;
   return left > 0 ? `On the board ${Math.max(0, Math.floor((Date.now() - made) / 36e5))} h. It can go up in about ${Math.ceil(left)} h, so there is time to watch it.` : "It has waited long enough and can go up on its date.";
 }
+// The Voice label on each queue card, from the voice check saved with the video.
+function voiceTag(m) {
+  const v = m.voice;
+  if (!v) return `<span class="tag voice-unknown" title="Made before the voice check. The next queue check listens to it.">Voice: not checked</span>`;
+  if (v.status === "off") return `<span class="tag voice-off">Voice: off</span>`;
+  if (v.status === "missing") return `<span class="tag voice-missing" title="${esc(v.reason || "")}">Voice: missing</span>`;
+  const who = (v.name || "on").replace(/^[a-z]{2}-[A-Z]{2}-/, "").replace(/Neural$/, "");
+  return `<span class="tag voice-ok" title="${esc((v.name || "") + (v.provider ? " via " + v.provider : "") + (v.speech_seconds ? ", " + v.speech_seconds + " s of speech" : ""))}">Voice: ${esc(who)}${v.provider ? " · " + esc(v.provider) : ""}</span>`;
+}
 function postingPlan(items) {
-  const rest = items.slice(), out = []; let day = firstRunDay();
+  const rest = items.filter((m) => !m.hold), out = []; let day = firstRunDay();
   for (let guard = 0; rest.length && guard < 800; guard++, day = addDays(day, 1)) {
     const dated = rest.filter((m) => m.date && m.date <= day).sort((a, b) => orderKey(a).localeCompare(orderKey(b)))[0];
     const pick = dated || rest.filter((m) => !m.date).sort((a, b) => orderKey(a).localeCompare(orderKey(b)))[0];
@@ -812,9 +822,10 @@ function postingPlan(items) {
 }
 let DAILY_ON = false;
 function renderQueue(raw) {
-  const items = postingPlan(raw);
+  // Held videos (no voice found) never post on their own, so they sit after the plan.
+  const items = postingPlan(raw).concat(raw.filter((m) => m.hold).map((m) => ({ ...m, expected: null })));
   $("#qCount").textContent = items.length; $("#sQueued").textContent = items.length;
-  const due = items[0];
+  const due = items[0] && !items[0].hold ? items[0] : null;
   const when = (m) => new Date(m.expected + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
   $("#nextUp").innerHTML = due
     ? `<h3 style="margin:6px 0 2px">${esc(due.title)}</h3><div class="meta">${DAILY_ON ? "Uploads " + esc(when(due)) + " at 6:00 AM, public at 6:00 PM" : "Posts at the first daily run, once the daily upload is on"} · ${esc(due.length || "short")} ${esc(due.format || "")}</div>`
@@ -822,12 +833,13 @@ function renderQueue(raw) {
   if (!items.length) { $("#queueList").innerHTML = `<div class="empty">The queue is empty. Make videos with "Add to the upload queue" ticked.</div>`; return; }
   const note = DAILY_ON ? "" : `<p class="meta" style="margin:0 0 6px">The daily upload is off, so these dates are when each video would go out once it's on.</p>`;
   $("#queueList").innerHTML = note + items.map((m, i) => {
-    const d = fmtDay(m.expected);
+    const d = m.hold ? { big: "Held", small: "won't post" } : fmtDay(m.expected);
     return `<div class="item">
-      <div class="date ${i === 0 ? "next" : ""}"><b>${esc(d.big)}</b><span>${esc(d.small)}</span><span style="display:block;font-size:10px">${m.date ? "set date" : "next free day"}</span></div>
+      <div class="date ${i === 0 && !m.hold ? "next" : ""}"><b>${esc(d.big)}</b><span>${esc(d.small)}</span><span style="display:block;font-size:10px">${m.hold ? "no voice" : m.date ? "set date" : "next free day"}</span></div>
       <div>
         <h3>${esc(m.title)}</h3>
-        <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag ${esc(m.length)}">${esc(m.length || "short")}</span><span class="tag">${esc(m.language || "english")}</span>${esc(m.topic || "")}</div>
+        <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag ${esc(m.length)}">${esc(m.length || "short")}</span><span class="tag">${esc(m.language || "english")}</span>${voiceTag(m)}${esc(m.topic || "")}</div>
+        ${m.hold ? `<div class="meta" style="color:var(--red)"><b>Held:</b> ${esc(m.hold)}. The daily run skips it. Remake it to try again.</div>` : ""}
         ${isOldStyle(m) ? `<div class="meta"><b>Older style:</b> made ${esc(ago(m.updated_at || m.created_at))}, before Hinglish voice, captions and the new layouts.</div>` : ""}
         ${m.redo_note ? `<div class="meta">Remade with: ${esc(m.redo_note)}</div>` : ""}
         <div class="meta">${m.priority ? "<b>Priority:</b> skips the wait and goes up at the next daily run." : esc(waitLine(m))}</div>
@@ -870,7 +882,8 @@ async function queueAction(act, m) {
     const ist = new Date(Date.now() + 5.5 * 36e5 + 5 * 6e4).toISOString().slice(0, 16);
     const html = `<label>Goes public on YouTube at (India time)</label><input type="datetime-local" id="dlgIn" value="${ist}">
       <p class="meta" style="margin-top:8px">It uploads as private first and goes public at this time. A time that has already passed makes it public as soon as it's up.</p>`;
-    const v = await ask(`Upload "${m.title}" now?`, "This posts it publicly on your YouTube channel at the time you pick.", html, false, "Upload");
+    const held = m.hold ? ` It is held because the voice check found ${m.voice && m.voice.status === "missing" ? "no voice" : "a problem"}: ${m.hold}. Watch it first.` : "";
+    const v = await ask(`Upload "${m.title}" now?`, "This posts it publicly on your YouTube channel at the time you pick." + held, html, false, "Upload");
     if (v === null) return;
     try {
       await gh(`/repos/{repo}/actions/workflows/daily-short.yml/dispatches`, { method: "POST", body: { ref: "main", inputs: { queue_id: m.id, go_public_at: v || "" } } });
@@ -1615,9 +1628,9 @@ function demoApi(path, opts) {
   const rel = (id, meta) => ({ id, draft: true, tag_name: "queue-" + id, html_url: "#", assets: [{ id, name: "video.mp4" }], body: `x\n<!-- conceptreel-queue\n${JSON.stringify(meta)}\n-->` });
   if (opts.method && opts.method !== "GET") return Promise.resolve(null);
   if (/\/releases/.test(path)) return Promise.resolve([
-    rel(1, { id: "a1", title: "How async and await work in C#", topic: "async/await in C#", format: "story", length: "long", language: "english", date: null, issue: 12, created_at: "2026-12-19T20:00:00Z" }),
+    rel(1, { id: "a1", title: "How async and await work in C#", topic: "async/await in C#", format: "story", length: "long", language: "english", date: null, issue: 12, created_at: "2026-12-19T20:00:00Z", voice: { status: "ok", name: "en-IN-PrabhatNeural", provider: "edge-tts", speech_seconds: 40.5 } }),
     rel(2, { id: "b2", title: "Docker image vs container", topic: "Docker image vs container", format: "story", length: "short", language: "english", date: day(3), issue: 13, created_at: "2026-12-19T20:05:00Z" }),
-    rel(3, { id: "c3", title: "What is RAG in AI?", topic: "RAG", format: "story", length: "medium", language: "english", date: day(4), issue: 14, created_at: "2026-12-19T20:06:00Z", redo_note: "add a real example" }),
+    rel(3, { id: "c3", title: "What is RAG in AI?", topic: "RAG", format: "story", length: "medium", language: "english", date: day(4), issue: 14, created_at: "2026-12-19T20:06:00Z", redo_note: "add a real example", voice: { status: "missing", reason: "the script had no spoken lines", provider: "edge-tts" }, hold: "no voice, the script had no spoken lines" }),
   ]);
   if (/\/actions\/runs/.test(path)) return Promise.resolve({ workflow_runs: [
     { name: "Make videos (no upload)", path: ".github/workflows/make-videos.yml", status: "in_progress", conclusion: null, run_started_at: new Date(Date.now() - 7 * 6e4).toISOString(), html_url: "#" },

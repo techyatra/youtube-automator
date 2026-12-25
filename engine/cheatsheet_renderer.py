@@ -67,6 +67,7 @@ def render_cheatsheet(
     seed: int = 0,
     poster_png: Path | None = None,
     voice: dict | None = None,
+    report: dict | None = None,
 ) -> Path:
     """voice: {"name": edge-tts voice, "rate": "+5%"} to narrate the spec's
     spoken lines, or None for music only."""
@@ -75,10 +76,18 @@ def render_cheatsheet(
     spec = dict(spec)
     spec.pop("_timing", None)
     voice_plan = None
-    if voice and narration.has_lines(spec):
+    lines = narration.has_lines(spec)
+    if voice and lines:
         voice_plan = narration.plan(spec, voice, work_dir)
         if voice_plan:
             spec["_timing"] = voice_plan["timing"]
+    if voice and not lines:
+        print("[voice] the script has no spoken lines, so this video has music only")
+    if report is not None:
+        # What happened to the voice, for engine/voice_check.py.
+        report.update(wanted=bool(voice), lines=lines,
+                      clips=len(voice_plan["clips"]) if voice_plan else 0,
+                      error=narration.LAST_ERROR if voice and lines and not voice_plan else None)
 
     seconds = spec_duration(spec)
     frames_dir = work_dir / "frames"

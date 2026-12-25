@@ -118,6 +118,14 @@ and only makes a fresh one when nothing is waiting (set
 future date wait. Actions → Daily Short and Make videos both print the queue in
 their run summary.
 
+**Voice check:** before a video enters the queue, the pipeline listens to it
+for the voice-over (engine/voice_check.py). The music bed has nothing above
+4.5 kHz and speech always does, so a music-only video is caught. A video with
+no voice is **held**: the board shows it as Held with a red *Voice: missing*
+label, and the daily run skips it until you remake it. Each queue card shows
+which voice it used. Videos made before the check are listened to by the next
+`python main.py queue` run or just before the daily upload.
+
 **Commands** (comment on the video's issue; only the repo owner's comments count):
 
 | Comment | On | What happens |

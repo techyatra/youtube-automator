@@ -12,6 +12,9 @@ The daily run takes, in order:
   2. otherwise the oldest video with no date,
 and leaves videos with a future date alone. Only the daily run uploads, so
 there is never more than one upload a day.
+
+A video whose voice check failed (meta["hold"]) is held: the daily run skips it
+until it is remade with /redo. The owner can still pick it with Upload now.
 """
 
 from __future__ import annotations
@@ -22,7 +25,7 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from engine import github_api
+from engine import github_api, voice_check
 
 TAG_PREFIX = "queue-"
 QUEUE_LABEL = "short-queue"
@@ -60,7 +63,10 @@ def _body(meta: dict) -> str:
         f"- Posts on: **{when}** (the daily run uploads one video a day)",
         f"- Topic: {meta.get('topic', '')}",
         f"- Style: {meta.get('format', '')}, length: {meta.get('length', 'short')}, language: {meta.get('language', 'english')}",
+        f"- {voice_check.label(meta.get('voice'))}",
     ]
+    if meta.get("hold"):
+        lines.append(f"- **Held, won't post:** {meta['hold']}. Remake it with /redo.")
     if meta.get("issue"):
         lines.append(f"- To change the date, remake or remove it, comment on issue #{meta['issue']}")
     if meta.get("redo_note"):
@@ -106,6 +112,9 @@ def next_due(today: date | None = None, min_age_hours: float = 0) -> dict | None
     today = today or today_ist()
     now = datetime.now(timezone.utc)
     for m in items():
+        if m.get("hold"):
+            print(f"[queue] {m.get('title')!r} is held: {m['hold']}")
+            continue
         if m.get("date") and date.fromisoformat(m["date"]) > today:
             continue
         made = m.get("updated_at") or m.get("created_at")
@@ -139,7 +148,7 @@ def assign_dates(first: date | None, count: int, taken: set[str]) -> list[str | 
 
 
 def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_date: str | None,
-        made_at: str) -> dict:
+        made_at: str, voice: dict | None = None, hold: str | None = None) -> dict:
     """Stores a finished video (video.mp4, poster.png, spec.json in video_dir) in the queue."""
     meta = {
         "id": uuid.uuid4().hex[:8],
@@ -153,7 +162,10 @@ def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_da
         "created_at": made_at,
         "look": (spec.get("look") or {}).get("name"),
         "redo_count": 0,
+        "voice": voice_meta(voice),
     }
+    if hold:
+        meta["hold"] = hold
     release = github_api.create_draft_release(tag=TAG_PREFIX + meta["id"], name=f"[Queued] {meta['title']}", body=_body(meta))
     for name in ("video.mp4", "poster.png", "spec.json"):
         if (video_dir / name).is_file():
@@ -164,6 +176,23 @@ def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_da
     meta["release_id"] = release["id"]
     meta["release_url"] = release.get("html_url")
     return meta
+
+
+def voice_meta(info: dict | None) -> dict | None:
+    """The part of a voice check kept with a queued video (the board's Voice label reads it)."""
+    if not info:
+        return None
+    keep = ("status", "name", "provider", "speech_seconds", "seconds", "reason", "checked_at")
+    return {k: info[k] for k in keep if info.get(k) is not None}
+
+
+def set_voice(meta: dict, info: dict | None) -> None:
+    """Records a voice check on a queued video and holds it, or lets it go, to match."""
+    meta["voice"] = voice_meta(info)
+    if info and info.get("status") == "missing":
+        meta["hold"] = f"no voice, {info.get('reason') or 'no speech found'}"
+    else:
+        meta.pop("hold", None)
 
 
 def save(meta: dict) -> None:
@@ -190,6 +219,11 @@ def download(meta: dict, dest_dir: Path) -> dict[str, Path]:
     return out
 
 
+def download_video(meta: dict, dest_dir: Path) -> Path | None:
+    asset = meta.get("_assets", {}).get("video.mp4")
+    return github_api.download_release_asset(asset, dest_dir / "video.mp4") if asset else None
+
+
 def remove(meta: dict) -> None:
     github_api.delete_release(meta["release_id"])
 
@@ -207,7 +241,10 @@ def issue_body(meta: dict, release: dict | None) -> str:
         f"- Posts on: **{when}**",
         f"- Topic: {meta.get('topic', '')}",
         f"- Style: {meta.get('format', '')}, length {meta.get('length', 'short')}, {meta.get('language', 'english')}",
+        f"- {voice_check.label(meta.get('voice'))}",
     ]
+    if meta.get("hold"):
+        lines.append(f"- **Held, won't post:** {meta['hold']}. Comment `/redo` to make it again.")
     if url:
         lines.append(f"- Watch: download `video.mp4` from the [draft release]({url}) (only you can see it)")
     if meta.get("redo_note"):
@@ -229,7 +266,7 @@ def posting_plan(queue: list[dict], first_day: date | None = None) -> list[tuple
     """Plays the daily run forward, one video a day, and returns (day, video) in posting order."""
     now = datetime.now(IST)
     day = first_day or (now.date() if now.hour < 6 else now.date() + timedelta(days=1))
-    rest, out = list(queue), []
+    rest, out = [m for m in queue if not m.get("hold")], []
     for _ in range(800):
         if not rest:
             break
@@ -249,4 +286,7 @@ def summary(queue: list[dict]) -> str:
     for i, (day, m) in enumerate(posting_plan(queue), 1):
         kind = "set date" if m.get("date") else "next free day"
         rows.append(f"| {i} | {day} ({kind}) | {m.get('title', '')} | #{m.get('issue', '')} |")
+    for m in queue:
+        if m.get("hold"):
+            rows.append(f"| - | held: {m['hold']} | {m.get('title', '')} | #{m.get('issue', '')} |")
     return "\n".join(rows)
