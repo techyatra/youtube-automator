@@ -63,6 +63,16 @@ FORMAT_RULES = {
         "(e.g. 'abstract class vs interface', 'IEnumerable vs IQueryable', 'SQL vs NoSQL'), "
         "with 3-4 honest differences and a verdict."
     ),
+    "flowchart": (
+        "a 40-55 second flowchart that lights up step by step: pick ONE flow developers "
+        "meet at work (e.g. 'HTTP request to a .NET API', 'CI/CD pipeline from push to deploy', "
+        "'JWT login flow', 'how DNS lookup works'), with 4-7 real components."
+    ),
+    "terminal": (
+        "a 40-55 second terminal walkthrough: pick ONE command-line task developers search "
+        "for (e.g. 'git rebase interactive', 'docker build and run', 'dotnet ef migrations', "
+        "'undo last git commit'), shown as real commands and their output."
+    ),
     "explainer": (
         "a 45-60 second narrated explainer. Pick ONE specific, narrow topic that is "
         "concrete and useful today (a trick, an interview question, a common mistake, "

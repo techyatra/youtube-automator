@@ -23,7 +23,7 @@ on:
         type: choice
         required: false
         default: ''
-        options: ['', editor, versus, story, grid, spotlight]
+        options: ['', editor, versus, flowchart, terminal, story, grid, spotlight]
       language:
         description: 'Language of the text and voice-over'
         type: choice

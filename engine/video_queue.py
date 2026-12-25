@@ -155,7 +155,7 @@ def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_da
         "title": spec.get("title") or f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}".strip(),
         "topic": topic,
         "subject": subject or spec.get("subject"),
-        "format": spec.get("layout") or spec.get("format"),  # editor/versus are stored as story + layout
+        "format": spec.get("layout") or spec.get("format"),  # editor/versus/flowchart/terminal are stored as story + layout
         "length": spec.get("length", "short"),
         "language": spec.get("language", "english"),
         "date": post_date,
