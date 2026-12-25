@@ -713,7 +713,7 @@ const store = {
   get token() { return localStorage.getItem("cr_token") || ""; },
 };
 // Which voice narrates a queued video (saved when it was made): the ElevenLabs clone or the free voice.
-const VOICE_WHY = { missing_keys: "ElevenLabs key not set", low_credits: "ElevenLabs credits ran out", error: "ElevenLabs call failed" };
+const VOICE_WHY = { missing_keys: "ElevenLabs key not set", bad_key: "ElevenLabs key refused", low_credits: "ElevenLabs credits ran out", error: "ElevenLabs call failed" };
 function voiceTag(m) {
   const v = m.voice;
   if (!v || !v.engine) return "";

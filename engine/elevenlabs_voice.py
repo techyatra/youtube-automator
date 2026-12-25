@@ -166,6 +166,8 @@ class Session:
     def credits_left(self) -> int | None:
         """Characters left this month, or None if the key may not read the subscription."""
         r = self._get("/user/subscription")
+        if "invalid_api_key" in r.text:
+            raise Unavailable("bad_key", "ElevenLabs refused the API key (it should start with sk_)")
         if r.status_code != 200:
             # Usually the key lacks the "User: read" permission. Carry on: a call with no
             # credits left fails with a quota error, and the video then uses the free voice.
