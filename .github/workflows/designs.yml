@@ -1,0 +1,99 @@
+name: Designs gallery (a still for every layout and look)
+
+# Draws one still for each layout x look with the real renderer
+# (scripts/render_designs.py) and puts them, with designs.json, on the
+# "designs-stills" branch, which the board's Designs tab reads. The branch is
+# replaced on every run, so main never grows. Runs from claude/ branches go to
+# "claude/designs-preview" instead (open the board with ?stills=claude/designs-preview).
+# New layouts (the Make videos "format" choices) and new looks (engine/looks.py)
+# are picked up by themselves. Needs no secrets and posts nothing.
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'templates/**'
+      - 'engine/looks.py'
+      - 'engine/cheatsheet_renderer.py'
+      - 'scripts/render_designs.py'
+      - 'scripts/samples/**'
+      - 'scripts/sample_cheatsheets.py'
+      - '.github/workflows/make-videos.yml'
+      - '.github/workflows/designs.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: designs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      layouts: ${{ steps.list.outputs.layouts }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - id: list
+        run: echo "layouts=$(python scripts/render_designs.py --list)" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        layout: ${{ fromJSON(needs.plan.outputs.layouts) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+      - name: Draw ${{ matrix.layout }} in every look
+        run: python scripts/render_designs.py --layouts "${{ matrix.layout }}" --out designs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: designs-${{ matrix.layout }}
+          path: designs/
+          retention-days: 3
+
+  publish:
+    needs: [plan, render]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: designs-*
+          path: designs
+          merge-multiple: true
+      - name: Write designs.json
+        run: python scripts/render_designs.py --merge designs --commit "${GITHUB_SHA::7}"
+      - name: Put the stills on their own branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          target=designs-stills
+          [ "$GITHUB_REF_NAME" = main ] || target=claude/designs-preview
+          cd designs
+          git init -q -b stills
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "Design stills for ${GITHUB_SHA::7} [skip ci]"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "stills:$target"
+          echo "Pushed $(ls *.jpg | wc -l) stills to $target"
