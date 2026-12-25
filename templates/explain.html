@@ -14,7 +14,7 @@
 <style>
   html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
   body { font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; background: #0f1420; color: #fff; position: relative; }
-  .ov { position: absolute; left: 0; width: 1080px; text-align: center; }
+  .ov { position: absolute; left: 0; width: 1080px; box-sizing: border-box; text-align: center; }
   #title { top: 70px; }
   #title .t1 { font-size: 66px; font-weight: 900; line-height: 1.02; }
   #title .t2 { font-size: 66px; font-weight: 900; line-height: 1.02; color: var(--acc); }
@@ -81,7 +81,7 @@
   #term .tab { margin-left: 22px; font-size: 28px; font-weight: 700; color: #c9d1d9; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; }
   #term .screen { padding: 26px 0; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; font-size: 36px; line-height: 1.5; box-sizing: content-box; }
   #term .r { white-space: pre; padding: 0 30px 0 22px; border-left: 8px solid transparent; color: #c9d1d9; min-height: 1.5em; }
-  #term .r.on { background: color-mix(in srgb, var(--acc) 18%, transparent); border-left-color: var(--acc); }
+  #term .r.on { background: color-mix(in srgb, var(--term-acc) 22%, transparent); border-left-color: var(--term-acc); }
   #term .r .p { color: #7ee787; font-weight: 700; }
   #term .r.cmd { color: #f0f6fc; font-weight: 700; }
   #term .r.out { color: #b6c2cf; } #term .r.ok { color: #7ee787; } #term .r.err { color: #ff7b72; } #term .r.info { color: #e3b341; }
@@ -96,7 +96,7 @@
     -webkit-text-stroke: 10px rgba(0,0,0,.85); paint-order: stroke fill; text-shadow: 0 8px 24px rgba(0,0,0,.45); }
   #subs span b { color: #ffd53d; }
   body.light #subs span { color: #111; -webkit-text-stroke: 10px rgba(255,255,255,.95); text-shadow: 0 6px 18px rgba(80,60,30,.25); }
-  body.light #subs span b { color: #c2410c; }
+  body.light #subs span b { color: var(--acc2); }
   #foot { top: 1790px; }
   #foot .brand { font-size: 44px; font-weight: 900; } #foot .brand b { color: var(--acc2); }
   #foot .cta { font-size: 30px; font-weight: 700; opacity: .75; margin-top: 4px; }
@@ -106,7 +106,7 @@
   #hook em { font-style: normal; color: var(--acc); }
   #outro { top: 0; height: 1920px; display: flex; align-items: center; justify-content: center; }
   #outro .card { width: 820px; padding: 64px 40px; border-radius: 48px; background: var(--card); color: var(--panel-ink); border: 3px solid var(--acc); box-shadow: 0 40px 100px rgba(0,0,0,.5); }
-  #outro .logo { width: 170px; height: 170px; border-radius: 50%; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center; font-size: 70px; font-weight: 900; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #111; }
+  #outro .logo { width: 170px; height: 170px; border-radius: 50%; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center; font-size: 70px; font-weight: 900; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--acc-ink); }
   #outro .big { font-size: 66px; font-weight: 900; } #outro .small { font-size: 38px; font-weight: 700; opacity: .8; margin-top: 16px; }
   #outro .btn { display: inline-block; margin-top: 40px; padding: 22px 60px; border-radius: 60px; background: #ff3d3d; color: #fff; font-size: 44px; font-weight: 900; }
   .kw { color: var(--kw); } .ty { color: var(--ty); } .st { color: var(--st); } .cm { color: var(--cm); } .nu { color: var(--nu); }
@@ -125,6 +125,7 @@
 <div id="foot" class="ov"><div class="brand"></div><div class="cta"></div></div>
 <div id="hook" class="ov"><div></div></div>
 <div id="outro" class="ov"><div class="card"><div class="logo"></div><div class="big"></div><div class="small"></div><div class="btn">FOLLOW</div></div></div>
+<script src="shared/look.js"></script>
 <script>
 // When caption chunk k starts, in seconds from the step's start. With the voice's word
 // timings, chunk k starts when the voice reaches the same share of its words, so captions
@@ -153,23 +154,6 @@ function highlight(code) {
     return esc(p).replace(KW, '<span class="kw">$1</span>').replace(/\b([A-Z][A-Za-z0-9]+)\b/g, '<span class="ty">$1</span>').replace(/\b(\d+)\b/g, '<span class="nu">$1</span>');
   }).join("");
 }
-function backdropCss(L) {
-  const a = (c, pct) => `color-mix(in srgb, ${c} ${pct}%, transparent)`;
-  const ink = L.dark ? "#ffffff" : "#1a2233";
-  switch (L.backdrop) {
-    case "grid": return `linear-gradient(${a(L.accent, 16)} 2px, transparent 2px) 0 0 / 72px 72px, linear-gradient(90deg, ${a(L.accent, 16)} 2px, transparent 2px) 0 0 / 72px 72px, ${L.bg}`;
-    case "glow": return `radial-gradient(circle at 18% 14%, ${a(L.accent, 45)}, transparent 38%), radial-gradient(circle at 86% 78%, ${a(L.accent2, 40)}, transparent 42%), ${L.bg}`;
-    case "dots": return `radial-gradient(${a(ink, 18)} 3px, transparent 3.5px) 0 0 / 44px 44px, ${L.bg}`;
-    case "stripes": return `repeating-linear-gradient(135deg, ${a(L.accent, 12)} 0 3px, transparent 3px 34px), ${L.bg}`;
-    case "lines": return `repeating-linear-gradient(0deg, ${a(ink, 7)} 0 2px, transparent 2px 58px), ${L.bg}`;
-    default: return L.bg;
-  }
-}
-const DEFAULT_LOOK = { dark: true, bg: "radial-gradient(ellipse 70% 45% at 50% 47%, #26324a 0%, #121826 55%, #07090f 100%)", ink: "#ffffff",
-  accent: "#ffc83d", accent2: "#ff7a3d", panel: "rgba(14,19,31,.92)", panel_ink: "#e8edf6", card: "linear-gradient(160deg, #1d2740, #0c111c)", backdrop: "grid" };
-const inkOn = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return "#111"; const n = parseInt(m[1], 16);
-  const l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; return l > 0.6 ? "#111" : "#fff"; };
-
 let SPEC = null, STEPS = [], T = {}, LINES = [];
 function planTimes() {
   const tm = SPEC._timing || {}; const n = SPEC.steps.length;
@@ -183,21 +167,23 @@ function planTimes() {
 
 function setSpec(spec) {
   SPEC = spec;
-  const L = { ...DEFAULT_LOOK, ...(spec.look || {}) };
+  const L = spec.look, C = L.code;  // always complete: engine/looks.py resolve()
   const r = document.documentElement.style;
-  const dark = L.dark !== false;
+  const dark = L.dark;
   document.body.classList.toggle("light", !dark);
   document.body.style.background = backdropCss(L);
   document.body.style.color = L.ink;
+  const mix = (c, pct) => `color-mix(in srgb, ${c} ${pct}%, transparent)`;
   const vars = {
     "--acc": L.accent, "--acc2": L.accent2, "--acc-ink": inkOn(L.accent), "--acc2-ink": inkOn(L.accent2),
-    "--panel": L.panel, "--panel-ink": L.panel_ink, "--card": L.card, "--faint": dark ? "rgba(255,255,255,.18)" : "rgba(0,0,0,.12)",
-    "--line": dark ? "rgba(255,255,255,.12)" : "rgba(0,0,0,.08)", "--line-strong": dark ? "rgba(255,255,255,.28)" : "rgba(20,26,38,.22)", "--chip": dark ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.045)",
-    "--ink-strong": dark ? "#ffffff" : "#141a26", "--bg-solid": dark ? "#0f1420" : "#ffffff",
-    "--ed-bg": dark ? "#0d1117" : "#ffffff", "--ed-bar": dark ? "#161b22" : "#f3f5f9", "--ed-line": dark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)",
-    "--ed-ink": dark ? "#e6edf3" : "#1f2937", "--ed-num": dark ? "#6e7681" : "#9aa3b2",
-    "--hl": `color-mix(in srgb, ${L.accent} ${dark ? 22 : 18}%, transparent)`,
-    "--kw": dark ? "#ff7b72" : "#cf222e", "--ty": dark ? "#79c0ff" : "#0550ae", "--st": dark ? "#a5d6ff" : "#0a3069", "--cm": dark ? "#8b949e" : "#6e7781", "--nu": dark ? "#ffa657" : "#953800",
+    "--panel": L.surface, "--panel-ink": L.ink, "--card": L.surface, "--muted": L.muted,
+    "--faint": mix(L.ink, 18), "--line": mix(L.ink, 12), "--line-strong": mix(L.ink, 30), "--chip": mix(L.ink, 7),
+    "--ink-strong": L.ink, "--bg-solid": L.surface,
+    "--ed-bg": C.bg, "--ed-bar": C.bar, "--ed-line": C.line, "--ed-ink": C.ink, "--ed-num": C.num,
+    "--hl": mix(L.accent, dark ? 22 : 14),
+    "--kw": C.kw, "--ty": C.ty, "--st": C.st, "--cm": C.cm, "--nu": C.nu,
+    // The terminal stays a dark shell, so a light look's dark accent is swapped for a bright one there.
+    "--term-acc": dark ? L.accent : "#6ea8ff",
   };
   for (const [k, v] of Object.entries(vars)) r.setProperty(k, v);
   $("#title .t1").textContent = spec.title_top || "";
@@ -326,7 +312,7 @@ function renderFlow(t, si) {
     } else {
       e.el.style.strokeDasharray = ""; e.el.style.strokeDashoffset = ""; e.dot.style.display = "none";
     }
-    if (e.lab) e.lab.style.opacity = lit || cur ? 1 : 0.45;
+    if (e.lab) e.lab.style.color = lit || cur ? "var(--ink-strong)" : "var(--muted)";
   });
   showNote(t, st, $("#flow"));
 }
@@ -377,7 +363,7 @@ function renderTerm(t, si) {
     const v = view[i] || { cls: "r", html: "" };
     const k = v.cls + "|" + v.html;
     if (els[i].dataset.k !== k) { els[i].dataset.k = k; els[i].className = v.cls; els[i].innerHTML = v.html; }
-    els[i].style.opacity = !v.html ? 0 : on.size && !v.cls.includes(" on") && !v.cls.endsWith("cmd") ? 0.62 : 1;
+    els[i].style.opacity = !v.html ? 0 : on.size && !v.cls.includes(" on") && !v.cls.endsWith("cmd") ? 0.8 : 1;
   }
   showNote(t, st, $("#term"));
 }
@@ -409,7 +395,7 @@ function renderEditor(t, si) {
     const tEl = row.children[1];
     if (tEl.dataset.k !== shown) { tEl.dataset.k = shown; tEl.innerHTML = highlight(shown) || "&nbsp;"; }
     row.classList.toggle("on", on.has(n));
-    row.style.opacity = n > upto ? 0.0 : on.size && !on.has(n) ? 0.38 : 1;
+    row.style.opacity = n > upto ? 0.0 : on.size && !on.has(n) ? (SPEC.look.dark ? 0.5 : 0.65) : 1;
     if (on.has(n) && !calloutRow) calloutRow = row;
   });
   const c = $("#callout");

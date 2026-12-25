@@ -17,7 +17,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from engine import music, narration
+from engine import looks, music, narration
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_PATH = TEMPLATES_DIR / "cheatsheet.html"
@@ -76,6 +76,7 @@ def render_cheatsheet(
     caller_spec = spec
     spec = dict(spec)
     spec.pop("_timing", None)
+    spec["look"] = looks.resolve(spec)
     voice_plan = None
     lines = narration.has_lines(spec)
     if voice and lines:

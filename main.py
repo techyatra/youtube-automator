@@ -1146,7 +1146,7 @@ def main() -> None:
                       help="story length: short ~30 s, medium ~60 s, long ~90 s (default: auto, Gemini decides)")
     make.add_argument("--queue", action="store_true", help="add the videos to the upload queue (GitHub only)")
     make.add_argument("--first-date", default=None, help="queue from this day (YYYY-MM-DD), one video a day")
-    make.add_argument("--look", choices=sorted(looks.LOOKS), default=None, help="colour look for every video (default: picked per video)")
+    make.add_argument("--look", type=looks.canonical, choices=sorted(looks.LOOKS), default=None, help="colour look for every video (default: picked per video)")
     sub.add_parser("sweep")
     rep = sub.add_parser("report", help="weekly channel report from YouTube Analytics")
     rep.add_argument("--sample", action="store_true", help="made-up numbers, no keys needed, nothing posted")

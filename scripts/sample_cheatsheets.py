@@ -286,7 +286,7 @@ def _with_look(spec: dict, name: str) -> dict:
 
 
 # The same script in other rooms, to check every backdrop without using Gemini.
-for _look in ("paper", "midnight", "ocean", "clay", "graphite"):
+for _look in ("dark", "light", "indigo", "orange"):
     ALL[f"story_linq_{_look}"] = _with_look(ALL["story_linq_groupby"], _look)
 
 
@@ -298,11 +298,11 @@ def _sample(name: str) -> dict:
 
 
 # The two non-3D layouts, each in a look that suits it.
-ALL["editor_linq"] = _with_look(_sample("editor_linq"), "midnight")
-ALL["versus_abstract_interface"] = _with_look(_sample("versus_abstract_interface"), "paper")
+ALL["editor_linq"] = _with_look(_sample("editor_linq"), "dark")
+ALL["versus_abstract_interface"] = _with_look(_sample("versus_abstract_interface"), "light")
 
 # The flowchart and terminal layouts: one dark and one light room for the flowchart, and the
 # terminal (always a dark shell) on a light room.
-ALL["flowchart_jwt_login"] = _with_look(_sample("flowchart_jwt_login"), "ocean")
-ALL["flowchart_jwt_paper"] = _with_look(_sample("flowchart_jwt_login"), "paper")
-ALL["terminal_git_push"] = _with_look(_sample("terminal_git_push"), "sand")
+ALL["flowchart_jwt_login"] = _with_look(_sample("flowchart_jwt_login"), "indigo")
+ALL["flowchart_jwt_light"] = _with_look(_sample("flowchart_jwt_login"), "light")
+ALL["terminal_git_push"] = _with_look(_sample("terminal_git_push"), "orange")
