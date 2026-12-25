@@ -42,7 +42,7 @@
         "likes": 6,
         "comments": 0
       },
-      "stats_at": "2026-12-24T19:31:45Z",
+      "stats_at": "2026-12-25T06:55:42Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -53,6 +53,39 @@
           "verdict": "first",
           "why": "As this is the channel's first Short with only 38 views and no baseline data, the numbers are too few to make a definitive reach comparison. However, publishing at 1:11 AM IST likely hurt early distribution among working developers in India who are asleep at that hour. Despite the low reach, 6 likes on 38 views indicates strong early resonance with those who did see it.",
           "try_next": "Schedule your next Short to publish between 6:00 PM and 9:00 PM IST, when Indian tech professionals are active on their evening commute and after work."
+        },
+        "day3": {
+          "at": "2026-12-25T06:56:00Z",
+          "views": 27,
+          "avg_pct": 185.9,
+          "avg_seconds": 92,
+          "subs": 4,
+          "likes": 5,
+          "shares": 0,
+          "sources": [
+            {
+              "source": "YouTube search",
+              "share": 48
+            },
+            {
+              "source": "Your channel page",
+              "share": 26
+            },
+            {
+              "source": "Shorts feed",
+              "share": 19
+            },
+            {
+              "source": "Notifications",
+              "share": 7
+            }
+          ],
+          "baseline_views": null,
+          "channel_shorts_avg_pct": 66.2,
+          "verdict": "first",
+          "note": "YouTube Analytics runs 2-3 days behind, so these may still grow.",
+          "why": "With only 27 views, the sample size is too small to draw firm conclusions, but the outstanding 185.9% average percentage viewed shows strong interest from the few who watched. Reach remained low primarily because the video barely entered the Shorts feed (only 19% of views), instead relying heavily on YouTube search (48%). The 01:11 AM IST publish time also meant it missed the active browsing hours of working developers in India.",
+          "try_next": "Schedule your next Short to go live between 7:00 PM and 9:00 PM IST on a weekday when working developers are actively checking their phones."
         }
       }
     },
@@ -100,11 +133,11 @@
       "crossposted_at": "2026-12-23T04:10:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 57,
+        "views": 64,
         "likes": 1,
         "comments": 0
       },
-      "stats_at": "2026-12-24T19:31:45Z",
+      "stats_at": "2026-12-25T06:55:42Z",
       "review": {
         "day1": {
           "at": "2026-12-24T08:33:57Z",
@@ -117,6 +150,37 @@
           "try_next": "Focus on the top 3 MCP servers with a quick code or setup snippet instead of cramming 10 into a single Short to prevent visual clutter in the grid format."
         }
       }
+    },
+    {
+      "run_id": "20261225_070340",
+      "topic": "Complete GitHub Actions CI/CD Pipeline From Scratch",
+      "pool": "queue",
+      "subject": "devops",
+      "format": "story",
+      "look": "sand",
+      "title": "GitHub Actions CI CD Pipeline from scratch in Hindi",
+      "video_id": "wJM7BbxhBU4",
+      "publish_mode": "window",
+      "privacy_status": "private",
+      "publish_at": "2026-12-25T14:30:00Z",
+      "safety": {
+        "safe": true,
+        "concerns": [
+          "Docker push command is oversimplified; missing AWS ECR login and proper repository format.",
+          "Pipeline description omits necessary steps like authentication and proper deployment commands, which may mislead viewers."
+        ],
+        "reasoning": "The video follows YouTube policies but has minor technical inaccuracies that could embarrass a developer channel."
+      },
+      "captions": {
+        "linkedin": "Manual deploy broke your production? 🚨\nLearn how GitHub Actions can spin up a fresh runner, install dependencies, run unit tests, build a Docker image and auto‑deploy to the cloud – all in 50 seconds.\nWatch the 50-second Short: https://youtu.be/yourvideoid\n#TechYatra #DevOps #CI_CD #Hindi",
+        "instagram": "Manual file upload se prod tut gaya? 😱\nGitHub Actions se automated CI/CD pipeline banaye, tests run kare aur Docker container seedha cloud pe deploy ho.\nFull channel: Tech Yatra on YouTube\n#TechYatra #GitHubActions #CI #CD #DevOps #Docker #Kubernetes #Coding #Hindi #Shorts #Developer #Automation",
+        "facebook": "Manual deploy se production crash ho gaya? 😓\nGitHub Actions ke saath zero‑downtime automated CI/CD kaise set up kare?\nAapke experience mein sabse badi deployment challenge kya thi? Comment karo!"
+      },
+      "artifact": "short-51743108046",
+      "queue_id": "024fa3ba",
+      "dry_run": false,
+      "created_at": "2026-12-25T07:05:26Z",
+      "issue": null
     }
   ]
 }

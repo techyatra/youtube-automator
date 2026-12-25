@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-24T19:31:46Z",
+  "updated_at": "2026-12-25T06:55:42Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
     "handle": "@tech_yatra",
     "thumbnail": "https://yt3.ggpht.com/QbiQ9GGs9IzbHNudxqnjGE246qvpMkdUNSZ7DP_ZZ5TEyDTk4Gr7CS3sKKZ3odgxFFGRS4msdr0=s240-c-k-c0x00ffffff-no-rj",
     "subscribers": 3820,
-    "views": 288476,
+    "views": 288531,
     "videos": 234
   },
   "recent": [
@@ -17,10 +17,10 @@
       "thumbnail": "https://i.ytimg.com/vi/VabJQAIhKHE/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT25S",
-      "views": 57,
+      "views": 62,
       "likes": 1,
       "comments": 0,
-      "avg_pct": null
+      "avg_pct": 107.0
     },
     {
       "id": "Uxv7hAWi7hg",
@@ -32,7 +32,7 @@
       "views": 49,
       "likes": 6,
       "comments": 0,
-      "avg_pct": 104.2
+      "avg_pct": 152.5
     },
     {
       "id": "ZLq5VMcPnys",
@@ -44,7 +44,7 @@
       "views": 73,
       "likes": 4,
       "comments": 1,
-      "avg_pct": 61.0
+      "avg_pct": 59.5
     },
     {
       "id": "kOLbKhJaPDs",
@@ -68,7 +68,7 @@
       "views": 262,
       "likes": 6,
       "comments": 3,
-      "avg_pct": 43.7
+      "avg_pct": 43.4
     },
     {
       "id": "GsLPoIFbZTk",
@@ -128,7 +128,7 @@
       "views": 3456,
       "likes": 80,
       "comments": 4,
-      "avg_pct": 68.2
+      "avg_pct": 68.1
     },
     {
       "id": "V0vHLcMIisk",
@@ -140,7 +140,7 @@
       "views": 1183,
       "likes": 48,
       "comments": 2,
-      "avg_pct": 49.2
+      "avg_pct": 49.1
     },
     {
       "id": "dp08MIPYBEg",
@@ -149,57 +149,57 @@
       "thumbnail": "https://i.ytimg.com/vi/dp08MIPYBEg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT40M13S",
-      "views": 1776,
+      "views": 1777,
       "likes": 34,
       "comments": 8,
       "avg_pct": 13.4
     }
   ],
   "last_28_days": {
-    "start": "2026-11-24",
-    "end": "2026-12-21",
-    "views": 3115,
-    "watch_hours": 75.9,
-    "subscribers": 9
+    "start": "2026-11-25",
+    "end": "2026-12-22",
+    "views": 3157,
+    "watch_hours": 75.5,
+    "subscribers": 12
   },
   "analytics_note": null,
   "periods": {
     "7": {
-      "start": "2026-12-15",
-      "end": "2026-12-21",
-      "views": 731,
-      "watch_hours": 16.4,
-      "subs_gained": 8,
+      "start": "2026-12-16",
+      "end": "2026-12-22",
+      "views": 814,
+      "watch_hours": 17.6,
+      "subs_gained": 12,
       "subs_lost": 2,
-      "avg_view_seconds": 162,
-      "avg_pct": 17.2,
-      "likes": 5,
-      "shares": 5,
+      "avg_view_seconds": 160,
+      "avg_pct": 16.8,
+      "likes": 29,
+      "shares": 1,
       "comments": 0
     },
     "28": {
-      "start": "2026-11-24",
-      "end": "2026-12-21",
-      "views": 3115,
-      "watch_hours": 75.9,
-      "subs_gained": 21,
-      "subs_lost": 12,
-      "avg_view_seconds": 184,
-      "avg_pct": 16.2,
-      "likes": 16,
-      "shares": 30,
+      "start": "2026-11-25",
+      "end": "2026-12-22",
+      "views": 3157,
+      "watch_hours": 75.5,
+      "subs_gained": 23,
+      "subs_lost": 11,
+      "avg_view_seconds": 182,
+      "avg_pct": 16.1,
+      "likes": 39,
+      "shares": 23,
       "comments": 1
     },
     "90": {
-      "start": "2026-09-23",
-      "end": "2026-12-21",
-      "views": 12526,
-      "watch_hours": 309.8,
-      "subs_gained": 57,
-      "subs_lost": 28,
+      "start": "2026-09-24",
+      "end": "2026-12-22",
+      "views": 12518,
+      "watch_hours": 311.4,
+      "subs_gained": 60,
+      "subs_lost": 26,
       "avg_view_seconds": 186,
       "avg_pct": 16.5,
-      "likes": 59,
+      "likes": 83,
       "shares": 71,
       "comments": 3
     }
@@ -207,15 +207,15 @@
   "by_type_28": [
     {
       "type": "Shorts",
-      "views": 276,
-      "subs": 2,
-      "avg_pct": 55.9
+      "views": 342,
+      "subs": 6,
+      "avg_pct": 66.2
     },
     {
       "type": "Long videos",
-      "views": 2840,
-      "subs": 8,
-      "avg_pct": 16.0
+      "views": 2815,
+      "subs": 7,
+      "avg_pct": 15.9
     }
   ],
   "traffic_28": [
@@ -228,11 +228,11 @@
       "share": 10
     },
     {
-      "source": "Suggested videos",
+      "source": "Your channel page",
       "share": 8
     },
     {
-      "source": "Your channel page",
+      "source": "Suggested videos",
       "share": 8
     },
     {
@@ -247,30 +247,30 @@
   "search_28": [
     {
       "term": "linq",
-      "views": 25
+      "views": 22
+    },
+    {
+      "term": "events in c#",
+      "views": 9
     },
     {
       "term": "linq c#",
-      "views": 8
+      "views": 9
     },
     {
       "term": "asp.net core web api",
       "views": 7
     },
     {
-      "term": "events in c#",
-      "views": 5
-    },
-    {
-      "term": "jwt token authentication web api c#",
-      "views": 5
+      "term": "solid principles interview questions in c#",
+      "views": 6
     },
     {
       "term": "linq in c#",
       "views": 5
     },
     {
-      "term": "solid principles interview questions in c#",
+      "term": "mcp gateway",
       "views": 5
     },
     {
@@ -278,18 +278,18 @@
       "views": 5
     },
     {
-      "term": "abstraction in c#",
-      "views": 3
+      "term": "asynchronous programming c#",
+      "views": 4
     },
     {
-      "term": "api versioning asp.net core web api",
-      "views": 3
+      "term": "jwt token authentication web api c#",
+      "views": 4
     }
   ],
   "countries_28": [
     {
       "country": "IN",
-      "views": 1604
+      "views": 1684
     }
   ],
   "audience_90": [
@@ -303,11 +303,6 @@
     }
   ],
   "subs_daily_90": [
-    {
-      "day": "2026-09-23",
-      "net": 0,
-      "views": 194
-    },
     {
       "day": "2026-09-24",
       "net": 0,
@@ -752,6 +747,11 @@
       "day": "2026-12-21",
       "net": 1,
       "views": 139
+    },
+    {
+      "day": "2026-12-22",
+      "net": 5,
+      "views": 186
     }
   ]
 }

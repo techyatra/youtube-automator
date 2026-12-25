@@ -113,6 +113,29 @@
       "kind": "note",
       "title": "Limit grid format listicles to top 3 items with code snippets",
       "text": "Feature at most 3 items with quick code or setup snippets per Short to avoid visual clutter in grid formats."
+    },
+    {
+      "id": "3865d0293c",
+      "at": "2026-12-25T07:03:40Z",
+      "source": "After \"How Claude and LLMs Work Under the Hood\" (day3)",
+      "link": null,
+      "status": "open",
+      "advice": "Schedule your next Short to go live between 7:00 PM and 9:00 PM IST on a weekday when working developers are actively checking their phones.",
+      "kind": "setting",
+      "title": "Update publish hours to 7:00 PM - 9:00 PM IST",
+      "text": "Schedule your next Short to go live between 7:00 PM and 9:00 PM IST on a weekday when working developers are actively checking their phones.",
+      "key": "publish_hours_ist",
+      "value": [
+        19,
+        20,
+        21
+      ],
+      "was": [
+        18,
+        19,
+        20,
+        21
+      ]
     }
   ]
 }
