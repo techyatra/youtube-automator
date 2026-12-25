@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Bug fix: buggy code, the bad line turns red with an error label, the code morphs into
+     the fix and turns green, with an Output panel.
+     spec.file, spec.bad = [lines], spec.fixed = [lines], spec.bad_line, spec.error,
+     spec.output = {bad, good}; step.phase = show | error | fix | output. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  #stage { display: flex; flex-direction: column; gap: 22px; }
+  #err { height: 80px; flex: none; display: flex; justify-content: center; align-items: center; }
+  #err div { max-width: 1000px; height: 78px; line-height: 70px; padding: 0 36px; border-radius: 42px; background: var(--surface); border: 4px solid var(--bad); color: var(--bad); font-size: 44px; font-weight: 900; white-space: nowrap; overflow: hidden; }
+  #out { padding: 0; }
+  #out .head { font-size: 42px; font-weight: 800; color: var(--muted); padding: 10px 28px; border-bottom: 2px solid var(--line); }
+  #out .body { padding: 6px 28px; height: 124px; display: flex; align-items: center; }
+  #out .body div { width: 100%; font-size: 42px; line-height: 1.3; font-weight: 700; max-height: 110px; overflow: hidden; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+// Lines kept, removed and added between the buggy and the fixed code.
+function diff(a, b) {
+  const L = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) { out.push({ op: "same", text: a[i] }); i++; j++; }
+    else if (i < a.length && (j >= b.length || L[i + 1][j] >= L[i][j + 1])) out.push({ op: "del", text: a[i], i: i++ });
+    else out.push({ op: "add", text: b[j++] });
+  }
+  return out;
+}
+
+function build(spec, stage, plan) {
+  const given = Kit.list(spec.bad).length ? spec.bad : Kit.ideas(spec).map((x) => `// ${x}`);
+  const bad = Kit.list(given).map(String).slice(0, 7);
+  const fixed = (Kit.list(spec.fixed).length ? Kit.list(spec.fixed) : bad).map(String).slice(0, 7);
+  const rows = diff(bad, fixed);
+  stage.innerHTML = `<div id="code"></div><div id="err"><div></div></div><div id="out" class="card"><div class="head">Output</div><div class="body"><div class="mono"></div></div></div>`;
+  const els = Kit.codeBlock(Kit.$("#code"), rows.map((r) => r.text), spec.file);
+  const dels = rows.filter((r) => r.op === "del");
+  // The wrong line(s), as numbers into the buggy code.
+  const wanted = (Kit.list(spec.bad_lines).length ? spec.bad_lines : [spec.bad_line]).filter((x) => Number.isInteger(x) && x >= 1 && x <= bad.length);
+  const badRows = rows.map((r, k) => (wanted.length ? wanted.includes(r.i + 1) || (r.op === "same" && wanted.some((w) => bad[w - 1] === r.text)) : r.op === "del") ? k : -1).filter((k) => k >= 0);
+  if (!badRows.length && dels.length) badRows.push(rows.indexOf(dels[0]));
+  Kit.$("#err div").textContent = `✕ ${spec.error || "Error"}`;
+  Kit.fit(Kit.$("#err div"));
+
+  // When the error shows and when the fix lands, from the steps' phases.
+  const phase = spec.steps.map((s, i) => s.phase || ["show", "error", "fix", "output"][Math.min(3, i)]);
+  const at = (names, fallback) => { const i = phase.findIndex((p) => names.includes(p)); return i >= 0 ? plan.steps[i].cue : fallback; };
+  const n = plan.steps.length;
+  const errorAt = at(["error"], n > 1 ? plan.steps[1].cue : plan.hook_end + 1.5);
+  const fixAt = at(["fix"], at(["output"], n > 2 ? plan.steps[2].cue : errorAt + 2));
+  return { rows, els, badRows, errorAt, fixAt, output: spec.output || {} };
+}
+
+Kit.layout({
+  build,
+  render(t, { plan, state }) {
+    const { rows, els, badRows, errorAt, fixAt } = state;
+    const err = Kit.easeOut(Kit.prog(t, errorAt, 0.35)), morph = Kit.ease(Kit.prog(t, fixAt, 0.8));
+    const green = Kit.easeOut(Kit.prog(t, fixAt + 0.45, 0.4));
+    rows.forEach((r, k) => {
+      const el = els[k];
+      let h = 1, o = 1, x = 0;
+      if (r.op === "del") { h = 1 - morph; o = 1 - Kit.clamp(morph * 1.6); x = -60 * morph; }
+      if (r.op === "add") { h = morph; o = Kit.clamp(morph * 1.8 - 0.8); x = 60 * (1 - morph); }
+      el.style.height = `${62 * h}px`;
+      el.style.opacity = o;
+      el.firstChild.style.transform = `translateX(${x}px)`;
+      // Lines appear one after another at the start.
+      const appear = Kit.easeOut(Kit.prog(t, plan.hook_end - 0.2 + k * 0.08, 0.3));
+      el.firstChild.style.opacity = appear;
+      const isBad = badRows.includes(k) && morph < 0.5;
+      if (r.op === "add") Kit.lightLine(el, "var(--ok)", green);
+      else Kit.lightLine(el, "var(--bad)", isBad ? err * (0.8 + 0.4 * Kit.pulse(t, errorAt)) : 0);
+    });
+    const pill = Kit.$("#err div"), good = morph > 0.5;
+    if (pill.__good !== good) {
+      pill.__good = good;
+      pill.textContent = good ? "✓ Fixed" : pill.__bad || (pill.__bad = pill.textContent);
+      pill.style.color = pill.style.borderColor = good ? "var(--ok)" : "var(--bad)";
+    }
+    const shake = t >= errorAt && !good ? Math.sin((t - errorAt) * 38) * 12 * (1 - Kit.prog(t, errorAt, 0.6)) : 0;
+    pill.style.opacity = good ? green : err;
+    pill.style.transform = `translateX(${shake}px) scale(${0.8 + 0.2 * Kit.back(good ? green : err)})`;
+    const out = Kit.$("#out .body div");
+    const fixedNow = t >= fixAt + 0.7;
+    const text = fixedNow ? state.output.good || "Works ✓" : t >= errorAt ? state.output.bad || "Error" : "> run ...";
+    const since = fixedNow ? fixAt + 0.7 : t >= errorAt ? errorAt : plan.hook_end;
+    out.textContent = Kit.typed(text, Kit.prog(t, since, Math.min(1, String(text).length / 40))) || " ";
+    out.style.color = fixedNow ? "var(--ok)" : t >= errorAt ? "var(--bad)" : "var(--muted)";
+    Kit.$("#out").style.borderColor = fixedNow ? "var(--ok)" : t >= errorAt ? "var(--bad)" : "var(--line)";
+  },
+});
+</script>
+</body>
+</html>

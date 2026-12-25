@@ -9,6 +9,7 @@ import re
 from typing import Any
 
 from engine import gemini_client
+from engine.layouts import LAYOUTS, SCREEN_KEYS
 
 ANIMATIONS = """
 - filter: items that don't match fall away (LINQ Where, SQL WHERE, filter())
@@ -708,6 +709,7 @@ EXPLAIN_LAYOUTS = {
     "versus": (VERSUS_PROMPT, '"SQL vs NoSQL"', clean_versus),
     "flowchart": (FLOWCHART_PROMPT, '"JWT LOGIN"', clean_flowchart),
     "terminal": (TERMINAL_PROMPT, '"GIT BRANCH"', clean_terminal),
+    **LAYOUTS,  # one page each, in templates/layouts/
 }
 FORMATS = ("story", "grid", "spotlight", *EXPLAIN_LAYOUTS)
 
@@ -808,6 +810,9 @@ def as_scenes(spec: dict) -> list[dict]:
     if spec.get("steps"):
         scenes = [{"type": "title", "narration": spec.get("hook", ""), "visual": {}}]
         scenes += [{"type": "item", "narration": st.get("say", ""), "visual": {"code": st.get("code", "")}} for st in spec["steps"]]
+        shown = {k: spec[k] for k in SCREEN_KEYS if spec.get(k) and spec.get("layout") in LAYOUTS}
+        if shown:
+            scenes[0]["visual"] = shown
         return scenes
     items = spec.get("tiles") or spec.get("rows") or []
     scenes = [{"type": "title", "narration": f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}: {spec.get('subtitle', '')}", "visual": {}}]

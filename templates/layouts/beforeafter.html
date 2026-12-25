@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Before / after: a split screen with a slider. The slider opens the side being talked
+     about wide enough to read its code, then both sides race their timing bars.
+     spec.before = {label, code: [lines], ms}, spec.after = {...}, spec.unit, spec.note;
+     step.phase = before | after | race. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  .pane { position: absolute; top: 0; height: 640px; overflow: hidden; border-radius: 28px; background: var(--code-bg); color: var(--code-ink); border: 4px solid var(--line); }
+  .pane .head { height: 92px; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 900; background: var(--code-bar); white-space: nowrap; }
+  .pane .rows { position: absolute; top: 112px; left: 0; width: 740px; }
+  .pane .ln { font-size: 42px; border: 0; }
+  .big { position: absolute; left: 0; right: 0; top: 270px; text-align: center; font-size: 76px; font-weight: 900; white-space: nowrap; }
+  #slider { position: absolute; top: -10px; height: 660px; width: 8px; margin-left: -4px; background: var(--acc); border-radius: 4px; }
+  #knob { position: absolute; top: 300px; left: -36px; width: 80px; height: 80px; border-radius: 50%; background: var(--acc); color: var(--acc-ink); display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 900; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  .track { position: absolute; left: 0; width: 1000px; height: 64px; border-radius: 32px; background: var(--chip); overflow: hidden; }
+  .fill { height: 100%; border-radius: 32px; }
+  #faster { position: absolute; left: 0; width: 1000px; top: 832px; text-align: center; font-size: 56px; font-weight: 900; color: var(--ok); white-space: nowrap; }
+  #note { position: absolute; left: 0; width: 1000px; top: 660px; text-align: center; font-size: 42px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+function build(spec, stage, plan) {
+  const side = (s, label, ms) => ({ label: (s || {}).label || label, code: (Kit.list((s || {}).code).length ? s.code : Kit.ideas(spec).map((x) => `// ${x}`)).map(String).slice(0, 8), ms: Number((s || {}).ms) > 0 ? Number(s.ms) : ms });
+  const before = side(spec.before, "BEFORE", 800), after = side(spec.after, "AFTER", 100);
+  const pane = (p, id, colour) => `<div class="pane" id="${id}"><div class="head" style="color:var(${colour})">${Kit.esc(p.label)}</div>
+    <div class="rows">${p.code.map((l) => `<div class="ln mono"><span class="t">${Kit.highlight(l) || " "}</span></div>`).join("")}</div><div class="big" style="color:var(${colour})"></div></div>`;
+  stage.innerHTML = pane(before, "l", "--bad") + pane(after, "r", "--ok") + `<div id="slider"><div id="knob">⇆</div></div>
+    <div id="note">${Kit.esc(spec.note || "")}</div>
+    <div class="track" style="top:728px"><div class="fill" id="fl" style="background:var(--bad)"></div></div>
+    <div class="track" style="top:804px;height:20px;display:none"></div>
+    <div class="track" style="top:728px;display:none"></div>
+    <div id="faster"></div>`;
+  // Two bars, one above the other.
+  stage.querySelectorAll(".track").forEach((e, i) => { if (i) e.remove(); });
+  const first = Kit.$(".track", stage);
+  first.style.top = "724px"; first.style.height = "44px";
+  const second = first.cloneNode(true);
+  second.style.top = "780px";
+  second.firstElementChild.id = "fr";
+  second.firstElementChild.style.background = "var(--ok)";
+  stage.appendChild(second);
+
+  const phase = spec.steps.map((s, i) => s.phase || ["before", "after", "race"][Math.min(2, i)]);
+  const marks = phase.map((p, i) => ({ p, at: plan.steps[i].cue }));
+  const race = marks.find((m) => m.p === "race");
+  const raceAt = race ? race.at : Math.max(plan.hook_end + 2, plan.outro_start - 3);
+  const times = Math.max(1, before.ms / after.ms);
+  Kit.$("#faster").textContent = times >= 1.5 ? `${times >= 10 ? Math.round(times) : +times.toFixed(1)}× faster 🚀` : "";
+  // The slow bar finishes well before the outro, leaving time to read the result.
+  const slow = Kit.clamp(plan.outro_start - raceAt - 1.3, 0.9, 2.4);
+  return { slow, before, after, marks, raceAt, unit: spec.unit || "ms" };
+}
+
+// Where the slider sits: left side open for "before", right for "after", the middle for the race.
+const SPLIT = { before: 720, after: 280, race: 500 };
+
+Kit.layout({
+  build,
+  render(t, { plan, state }) {
+    let x = 500;
+    state.marks.forEach((m) => { x = Kit.lerp(x, SPLIT[m.p] ?? 500, Kit.ease(Kit.prog(t, m.at - 0.1, 0.6))); });
+    const l = Kit.$("#l"), r = Kit.$("#r");
+    l.style.left = "0px"; l.style.width = `${x - 10}px`;
+    r.style.left = `${x + 10}px`; r.style.width = `${1000 - x - 10}px`;
+    Kit.$("#slider").style.left = `${x}px`;
+    const slow = state.slow, fast = Math.max(0.25, (slow * state.after.ms) / state.before.ms);
+    const run = { l: Kit.prog(t, state.raceAt + 0.3, slow), r: Kit.prog(t, state.raceAt + 0.3, fast) };
+    const current = [...state.marks].reverse().find((m) => t >= m.at - 0.1)?.p;
+    for (const [el, data, id, width] of [[l, state.before, "l", x - 10], [r, state.after, "r", 990 - x]]) {
+      // Code shows only on the side that is wide open; a narrow side shows its time instead.
+      const racing = current === "race";
+      const open = racing ? 0 : Kit.clamp((width - 600) / 110);
+      const rows = Kit.$(".rows", el), big = Kit.$(".big", el);
+      rows.style.opacity = open;
+      [...rows.children].forEach((row, k) => { row.style.opacity = Kit.easeOut(Kit.prog(t, plan.hook_end - 0.2 + k * 0.07, 0.3)); });
+      const known = current === "race" || (id === "l" ? current !== undefined : current === "after");
+      const value = current === "race" ? Math.round(data.ms * run[id]) : data.ms;
+      big.textContent = known ? `${value} ${state.unit}` : "?";
+      big.style.opacity = racing ? Kit.prog(t, state.raceAt - 0.1, 0.3) : width < 520 ? Kit.clamp((520 - width) / 130) : 0;
+      big.style.fontSize = `${current === "race" ? 76 : 48}px`;
+      el.style.borderColor = (id === "l" && current === "before") || (id === "r" && current === "after") ? "var(--acc)" : "var(--line)";
+    }
+    const max = Math.max(state.before.ms, state.after.ms);
+    Kit.$("#fl").style.width = `${Math.max(3, (100 * state.before.ms) / max) * run.l}%`;
+    Kit.$("#fr").style.width = `${Math.max(3, (100 * state.after.ms) / max) * run.r}%`;
+    const done = Kit.easeOut(Kit.prog(t, state.raceAt + 0.3 + slow, 0.4));
+    const f = Kit.$("#faster");
+    f.style.opacity = done;
+    f.style.transform = `scale(${0.7 + 0.3 * Kit.back(done)})`;
+  },
+});
+</script>
+</body>
+</html>

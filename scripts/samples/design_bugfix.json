@@ -1,0 +1,66 @@
+{
+  "format": "story",
+  "layout": "bugfix",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "NULL REFERENCE FIX IN 30 SEC",
+  "description": "NULL REFERENCE FIX IN 30 SEC #Shorts",
+  "tags": [
+    "NULL REFERENCE"
+  ],
+  "title_top": "NULL REFERENCE",
+  "title_bottom": "FIX IN 30 SEC",
+  "hook": "App crash ho gayi, line kaunsi?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "file": "UserService.cs",
+  "bad": [
+    "var user = users",
+    "    .FirstOrDefault(u => u.Id == id);",
+    "",
+    "Console.WriteLine(user.Name);"
+  ],
+  "bad_lines": [
+    4
+  ],
+  "fixed": [
+    "var user = users",
+    "    .FirstOrDefault(u => u.Id == id);",
+    "",
+    "var name = user?.Name ?? \"Guest\";",
+    "Console.WriteLine(name);"
+  ],
+  "error": "NullReferenceException",
+  "output": {
+    "bad": "Unhandled exception. Object reference not set",
+    "good": "Guest"
+  },
+  "steps": [
+    {
+      "caption": "Code theek lagta hai",
+      "say": "Ye code user dhoondh kar uska naam print karta hai.",
+      "cue": "code",
+      "phase": "show"
+    },
+    {
+      "caption": "User nahi mila: crash",
+      "say": "User nahi mila to FirstOrDefault null deta hai, aur yahin crash hota hai.",
+      "cue": "null",
+      "phase": "error"
+    },
+    {
+      "caption": "Null check lagao",
+      "say": "Bas ek null check lagao, ya question mark operator use karo.",
+      "cue": "check",
+      "phase": "fix"
+    },
+    {
+      "caption": "Ab app chalti rahegi",
+      "say": "Ab output saaf hai aur app crash nahi hoti.",
+      "cue": "output",
+      "phase": "output"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Chat demo: the prompt types in, the reply streams token by token and its key part is highlighted.
+     spec.prompt, spec.reply, spec.highlight (part of the reply), spec.app;
+     step.phase = prompt | reply | highlight. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  #win { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  #msgs { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 22px; padding: 26px; overflow: hidden; }
+  .msg { max-width: 880px; padding: 22px 30px; border-radius: 32px; font-size: 46px; line-height: 1.34; overflow-wrap: anywhere; white-space: pre-wrap; flex: none; }
+  #me { align-self: flex-end; background: var(--acc); color: var(--acc-ink); border-bottom-right-radius: 8px; font-weight: 700; }
+  #ai { align-self: flex-start; background: var(--chip); border: 2px solid var(--line); border-bottom-left-radius: 8px; }
+  mark { color: inherit; border-radius: 8px; box-decoration-break: clone; background: linear-gradient(color-mix(in srgb, var(--acc) 42%, transparent), color-mix(in srgb, var(--acc) 42%, transparent)) 0 0 / var(--w, 0%) 100% no-repeat; }
+  .dots i { display: inline-block; width: 18px; height: 18px; margin: 0 6px; border-radius: 50%; background: var(--muted); }
+  #input { flex: none; margin: 0 22px 22px; min-height: 108px; border-radius: 54px; border: 3px solid var(--line); display: flex; align-items: center; padding: 14px 16px 14px 34px; gap: 18px; }
+  #typing { flex: 1; min-width: 0; font-size: 42px; line-height: 1.3; overflow-wrap: anywhere; }
+  #send { flex: none; width: 76px; height: 76px; border-radius: 50%; background: var(--acc); color: var(--acc-ink); display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 900; }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+function build(spec, stage, plan) {
+  const prompt = String(spec.prompt || spec.title_top || spec.steps[0]?.caption || spec.steps[0]?.say || "").slice(0, 110);
+  const reply = String(spec.reply || spec.steps.map((s) => s.say || s.caption || "").join(" ")).slice(0, 260);
+  const hl = String(spec.highlight || "");
+  const from = hl ? reply.indexOf(hl) : -1;
+  stage.innerHTML = `<div id="win" class="card window"><div class="bar">${Kit.icon("user", 48)}<span>${Kit.esc(spec.app || "AI Assistant")}</span></div>
+    <div id="msgs"><div class="msg" id="me"></div><div class="msg" id="ai"></div></div>
+    <div id="input"><div id="typing"></div><div id="send">↑</div></div></div>`;
+  // Size the text so the finished conversation fits.
+  const me = Kit.$("#me"), ai = Kit.$("#ai"), msgs = Kit.$("#msgs");
+  me.textContent = prompt; ai.textContent = reply;
+  let size = 46;
+  while (size > 42 && msgs.scrollHeight > msgs.clientHeight) { size -= 2; me.style.fontSize = ai.style.fontSize = `${size}px`; }
+
+  const phase = spec.steps.map((s, i) => s.phase || (i === 0 ? "prompt" : i === spec.steps.length - 1 && spec.steps.length > 2 ? "highlight" : "reply"));
+  const at = (p) => { const i = phase.indexOf(p); return i >= 0 ? plan.steps[i] : null; };
+  const typeAt = at("prompt")?.cue ?? plan.hook_end;
+  const typeFor = Math.min(prompt.length / 26, Math.max(0.8, (at("prompt")?.end ?? typeAt + 3) - typeAt - 0.6));
+  const sendAt = typeAt + typeFor + 0.25;
+  const streamAt = Math.max(sendAt + 0.7, at("reply")?.cue ?? sendAt + 0.7);
+  const markAt = at("highlight")?.cue ?? Math.max(streamAt + 3, plan.outro_start - 2);
+  const tokens = reply.match(/\S+\s*/g) || [];
+  const streamFor = Math.max(0.8, Math.min(tokens.length / 7, markAt - streamAt - 0.2));
+  return { prompt, reply, tokens, from, hl, typeAt, typeFor, sendAt, streamAt, streamFor, markAt };
+}
+
+Kit.layout({
+  build,
+  render(t, { state }) {
+    const { prompt, reply, tokens, from, hl, typeAt, typeFor, sendAt, streamAt, streamFor, markAt } = state;
+    const typing = Kit.$("#typing"), me = Kit.$("#me"), ai = Kit.$("#ai");
+    const sent = t >= sendAt;
+    const cursor = Math.floor(t * 2.6) % 2 ? "" : '<span class="cursor"></span>';
+    const draft = Kit.typed(prompt, Kit.prog(t, typeAt, typeFor));
+    Kit.html(typing, sent || !draft ? `<span style="color:var(--muted)">Ask anything…</span>` : `${Kit.esc(draft)}${cursor}`);
+    Kit.$("#send").style.transform = `scale(${1 - 0.18 * Math.sin(Math.PI * Kit.prog(t, sendAt - 0.2, 0.3))})`;
+    const fly = Kit.easeOut(Kit.prog(t, sendAt, 0.35));
+    me.style.display = sent && prompt ? "block" : "none";
+    me.style.opacity = fly; me.style.transform = `translateY(${(1 - fly) * 120}px)`;
+    Kit.html(me, Kit.esc(prompt));
+
+    ai.style.display = t >= sendAt + 0.35 ? "block" : "none";
+    const n = Math.ceil(tokens.length * Kit.prog(t, streamAt, streamFor));
+    if (t < streamAt) {
+      Kit.html(ai, `<span class="dots">${[0, 1, 2].map((i) => `<i style="opacity:${0.3 + 0.7 * Kit.pulse(t, i * 0.18, 0.8)}"></i>`).join("")}</span>`);
+      return;
+    }
+    const shown = tokens.slice(0, n).join("");
+    const w = Kit.ease(Kit.prog(t, markAt, 0.7));
+    if (from >= 0 && n >= tokens.length && t >= markAt) {
+      Kit.html(ai, `${Kit.esc(reply.slice(0, from))}<mark>${Kit.esc(hl)}</mark>${Kit.esc(reply.slice(from + hl.length))}`);
+      Kit.$("mark", ai).style.setProperty("--w", `${w * 100}%`);
+    } else Kit.html(ai, Kit.esc(shown) + (n < tokens.length ? '<span class="cursor"></span>' : ""));
+    ai.style.borderColor = from < 0 && t >= markAt ? "var(--acc)" : "var(--line)";
+  },
+});
+</script>
+</body>
+</html>

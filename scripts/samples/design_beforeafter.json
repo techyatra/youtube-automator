@@ -1,0 +1,64 @@
+{
+  "format": "story",
+  "layout": "beforeafter",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "EF CORE N+1 PROBLEM",
+  "description": "EF CORE N+1 PROBLEM #Shorts",
+  "tags": [
+    "EF CORE"
+  ],
+  "title_top": "EF CORE",
+  "title_bottom": "N+1 PROBLEM",
+  "hook": "Ek page, sau queries. Kyun?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "before": {
+    "label": "N+1 QUERY",
+    "code": [
+      "var orders =",
+      "  db.Orders.ToList();",
+      "",
+      "foreach (var o in orders)",
+      "{",
+      "  var c = db.Customers",
+      "    .Find(o.CustomerId);",
+      "}"
+    ],
+    "ms": 900
+  },
+  "after": {
+    "label": "INCLUDE",
+    "code": [
+      "var orders = db.Orders",
+      "  .Include(o =>",
+      "      o.Customer)",
+      "  .ToList();"
+    ],
+    "ms": 60
+  },
+  "unit": "ms",
+  "note": "illustrative numbers",
+  "steps": [
+    {
+      "caption": "Loop mein query: slow",
+      "say": "Har order ke liye loop ke andar alag query chalti hai.",
+      "cue": "loop",
+      "phase": "before"
+    },
+    {
+      "caption": "Include se ek query",
+      "say": "Include lagao, to saara data ek hi query mein aata hai.",
+      "cue": "Include",
+      "phase": "after"
+    },
+    {
+      "caption": "Speed ka farak dekho",
+      "say": "Ab dono ka timing dekho, farak saaf hai.",
+      "cue": "timing",
+      "phase": "race"
+    }
+  ]
+}
