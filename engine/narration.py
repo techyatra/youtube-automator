@@ -33,6 +33,9 @@ ROW_MIN = 2.2       # a row stays lit at least this long
 LEAD_IN = 0.25      # before the hook starts
 TAIL = 0.8          # after the last word
 
+# Why the last plan() returned None, so the voice check can say what went wrong.
+LAST_ERROR: str | None = None
+
 
 def voice_for(language: str, settings: dict | None = None) -> dict:
     custom = ((settings or {}).get("cheatsheet_voice") or {}).get(language)
@@ -56,6 +59,8 @@ def _say(text: str, voice: dict, out: Path, synth, words: list | None = None) ->
 def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] | None:
     """Synthesizes every spoken line and returns
     {"clips": [{"path", "start"}], "timing": {...}} or None on failure."""
+    global LAST_ERROR
+    LAST_ERROR = None
     synth = synth or voice_generator.generate_scene_audio
     audio = work_dir / "voice"
     audio.mkdir(parents=True, exist_ok=True)
@@ -108,6 +113,7 @@ def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] 
         timing["end"] = round(t + TAIL, 3)
     except Exception as exc:  # network, voice name, empty audio...
         print(f"[voice] skipped, rendering with music only: {exc}")
+        LAST_ERROR = str(exc) or exc.__class__.__name__
         return None
     return {"clips": clips, "timing": timing}
 
