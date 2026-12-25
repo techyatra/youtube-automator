@@ -301,3 +301,8 @@ def _sample(name: str) -> dict:
 ALL["editor_linq"] = _with_look(_sample("editor_linq"), "midnight")
 ALL["versus_abstract_interface"] = _with_look(_sample("versus_abstract_interface"), "paper")
 
+# The flowchart and terminal layouts: one dark and one light room for the flowchart, and the
+# terminal (always a dark shell) on a light room.
+ALL["flowchart_jwt_login"] = _with_look(_sample("flowchart_jwt_login"), "ocean")
+ALL["flowchart_jwt_paper"] = _with_look(_sample("flowchart_jwt_login"), "paper")
+ALL["terminal_git_push"] = _with_look(_sample("terminal_git_push"), "sand")

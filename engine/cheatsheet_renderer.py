@@ -22,7 +22,7 @@ from engine import music, narration
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_PATH = TEMPLATES_DIR / "cheatsheet.html"
 STORY_TEMPLATE = "story.html"
-EXPLAIN_TEMPLATE = "explain.html"  # story steps drawn as a code editor or a versus split
+EXPLAIN_TEMPLATE = "explain.html"  # story steps drawn as a code editor, a versus split, a flowchart or a terminal
 
 
 class _Quiet(SimpleHTTPRequestHandler):
@@ -100,7 +100,7 @@ def render_cheatsheet(
         errors: list[str] = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         if story:
-            page_name = EXPLAIN_TEMPLATE if spec.get("layout") in ("editor", "versus") else STORY_TEMPLATE
+            page_name = EXPLAIN_TEMPLATE if spec.get("layout") in ("editor", "versus", "flowchart", "terminal") else STORY_TEMPLATE
             page.goto(f"http://127.0.0.1:{server.server_address[1]}/{page_name}")
             page.wait_for_function("window.__ready === true || window.__failed", timeout=30000)
         else:

@@ -54,6 +54,40 @@
   #verdict { position: absolute; left: 40px; right: 40px; bottom: 30px; padding: 26px 30px; border-radius: 24px; background: var(--ink-strong); color: var(--bg-solid);
     font-size: 40px; font-weight: 900; text-align: center; display: none; z-index: 3; }
 
+  /* Flowchart */
+  #flow { position: absolute; left: 40px; top: 380px; width: 1000px; display: none; }
+  #flow svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  #flow path.e { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  #flow .node { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    box-sizing: border-box; padding: 10px 18px; border-radius: 24px; background: var(--panel); color: var(--panel-ink); border: 4px solid var(--line-strong);
+    box-shadow: 0 18px 44px rgba(0,0,0,.28); }
+  #flow .node .lb { font-weight: 900; line-height: 1.08; }
+  #flow .node .sb { font-weight: 700; opacity: .72; margin-top: 6px; line-height: 1.12; }
+  #flow .node.start, #flow .node.end { border-radius: 999px; }
+  #flow .node.store { border-radius: 50% / 22%; }
+  #flow .node.decision { border-style: dashed; }
+  #flow .node.decision::after { content: "?"; position: absolute; right: -18px; top: -18px; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--acc2); color: var(--acc2-ink); font-size: 30px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  #flow .node.now { border-color: var(--acc); border-style: solid; box-shadow: 0 0 0 8px color-mix(in srgb, var(--acc) 30%, transparent), 0 24px 60px rgba(0,0,0,.4); }
+  #flow .node.seen { border-color: color-mix(in srgb, var(--acc) 55%, var(--line-strong)); }
+  #flow .elab { position: absolute; transform: translate(-50%, -50%); padding: 4px 16px; border-radius: 14px; font-size: 28px; font-weight: 800;
+    background: var(--bg-solid); color: var(--ink-strong); border: 3px solid var(--line-strong); white-space: nowrap; }
+
+  /* Terminal (always a dark shell, like a real one) */
+  #term { position: absolute; left: 40px; top: 360px; width: 1000px; border-radius: 30px; overflow: hidden; background: #0b0f14;
+    box-shadow: 0 40px 100px rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.08); display: none; }
+  #term .bar { height: 76px; display: flex; align-items: center; gap: 14px; padding: 0 28px; background: #161b22; border-bottom: 2px solid rgba(255,255,255,.08); }
+  #term .bar i { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
+  #term .tab { margin-left: 22px; font-size: 28px; font-weight: 700; color: #c9d1d9; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; }
+  #term .screen { padding: 26px 0; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; font-size: 36px; line-height: 1.5; box-sizing: content-box; }
+  #term .r { white-space: pre; padding: 0 30px 0 22px; border-left: 8px solid transparent; color: #c9d1d9; min-height: 1.5em; }
+  #term .r.on { background: color-mix(in srgb, var(--acc) 18%, transparent); border-left-color: var(--acc); }
+  #term .r .p { color: #7ee787; font-weight: 700; }
+  #term .r.cmd { color: #f0f6fc; font-weight: 700; }
+  #term .r.out { color: #b6c2cf; } #term .r.ok { color: #7ee787; } #term .r.err { color: #ff7b72; } #term .r.info { color: #e3b341; }
+  #term .r .c { color: #8b949e; font-weight: 400; }
+  #term .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: -0.18em; background: #f0f6fc; margin-left: 2px; }
+
   /* Spoken words */
   #subs { top: 1440px; padding: 0 70px; }
   body.editor #subs { top: 1580px; }
@@ -85,6 +119,8 @@
 <div id="editor"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="tab"></span></div><div class="code"></div></div>
 <div id="callout"></div>
 <div id="versus"><div class="col l"><div class="head"></div><div class="pts"></div></div><div id="vsbadge">VS</div><div class="col r"><div class="head"></div><div class="pts"></div></div><div id="verdict"></div></div>
+<div id="flow"><svg></svg><div class="nodes"></div></div>
+<div id="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="tab"></span></div><div class="screen"></div></div>
 <div id="subs" class="ov"><span></span></div>
 <div id="foot" class="ov"><div class="brand"></div><div class="cta"></div></div>
 <div id="hook" class="ov"><div></div></div>
@@ -156,7 +192,7 @@ function setSpec(spec) {
   const vars = {
     "--acc": L.accent, "--acc2": L.accent2, "--acc-ink": inkOn(L.accent), "--acc2-ink": inkOn(L.accent2),
     "--panel": L.panel, "--panel-ink": L.panel_ink, "--card": L.card, "--faint": dark ? "rgba(255,255,255,.18)" : "rgba(0,0,0,.12)",
-    "--line": dark ? "rgba(255,255,255,.12)" : "rgba(0,0,0,.08)", "--chip": dark ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.045)",
+    "--line": dark ? "rgba(255,255,255,.12)" : "rgba(0,0,0,.08)", "--line-strong": dark ? "rgba(255,255,255,.28)" : "rgba(20,26,38,.22)", "--chip": dark ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.045)",
     "--ink-strong": dark ? "#ffffff" : "#141a26", "--bg-solid": dark ? "#0f1420" : "#ffffff",
     "--ed-bg": dark ? "#0d1117" : "#ffffff", "--ed-bar": dark ? "#161b22" : "#f3f5f9", "--ed-line": dark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)",
     "--ed-ink": dark ? "#e6edf3" : "#1f2937", "--ed-num": dark ? "#6e7681" : "#9aa3b2",
@@ -181,6 +217,12 @@ function setSpec(spec) {
     const v = spec.versus || {};
     $("#versus .l .head").textContent = v.left || "A";
     $("#versus .r .head").textContent = v.right || "B";
+  } else if (spec.layout === "flowchart") {
+    document.body.classList.add("editor");  // captions sit low, under the diagram
+    setupFlow(spec.flow || {});
+  } else if (spec.layout === "terminal") {
+    document.body.classList.add("editor");
+    setupTerm(spec.terminal || {});
   } else {
     $("#editor").style.display = "block"; document.body.classList.add("editor");
     const ed = spec.editor || {};
@@ -189,6 +231,165 @@ function setSpec(spec) {
     $("#editor .tab").textContent = ed.file || "Program.cs";
     $("#editor .code").innerHTML = LINES.map((l, i) => `<div class="ln"><span class="n">${NUMS[i] !== undefined ? NUMS[i] : i + 1}</span><span class="t"></span></div>`).join("");
   }
+}
+
+// ---- Flowchart: nodes on a grid of rows and up to three columns, arrows drawn in SVG ----
+let FLOW = { nodes: [], edges: [], boxes: [] };
+function setupFlow(f) {
+  const nodes = (f.nodes || []).slice(0, 8);
+  const edges = (f.edges || []).filter((e) => nodes[e.from] && nodes[e.to] && e.from !== e.to);
+  const rows = Math.max(1, ...nodes.map((n) => (n.row ?? 0) + 1));
+  const cols = new Set(nodes.map((n) => n.col ?? 1));
+  const linear = cols.size === 1;
+  const W = 1000, H = Math.min(1040, rows * 220);
+  const rowH = H / rows, boxH = Math.min(140, rowH - 60);
+  const boxW = linear ? 640 : 280;
+  const big = linear ? 1 : 0;
+  const box = $("#flow");
+  box.style.display = "block"; box.style.height = `${H}px`;
+  const holder = $("#flow .nodes");
+  holder.innerHTML = nodes.map((n, i) => `<div class="node ${esc(n.kind || "box")}" data-i="${i}"><div class="lb">${esc(n.label)}</div>${n.sub ? `<div class="sb">${esc(n.sub)}</div>` : ""}</div>`).join("");
+  FLOW.boxes = nodes.map((n, i) => {
+    const c = linear ? 1 : (n.col ?? 1), r = n.row ?? 0;
+    const x = linear ? (W - boxW) / 2 : c * (W / 3) + (W / 3 - boxW) / 2;
+    const y = r * rowH + (rowH - boxH) / 2;
+    const el = holder.children[i];
+    Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${boxW}px`, height: `${boxH}px` });
+    el.querySelector(".lb").style.fontSize = `${big ? 46 : (String(n.label).length > 12 ? 32 : 36)}px`;
+    const sb = el.querySelector(".sb"); if (sb) sb.style.fontSize = `${big ? 30 : 24}px`;
+    return { x, y, w: boxW, h: boxH, r, c, cx: x + boxW / 2, cy: y + boxH / 2 };
+  });
+  const svg = $("#flow svg");
+  svg.setAttribute("width", W); svg.setAttribute("height", H);
+  const mk = (id, col) => `<marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`;
+  const sty = getComputedStyle(document.documentElement);
+  const dim = sty.getPropertyValue("--line-strong").trim(), acc = sty.getPropertyValue("--acc").trim();
+  svg.innerHTML = `<defs>${mk("adim", dim)}${mk("aon", acc)}</defs>` + edges.map((e) => `<path class="e" d="${edgePath(FLOW.boxes[e.from], FLOW.boxes[e.to])}"/>`).join("")
+    + edges.map(() => `<circle r="13" fill="${acc}" stroke="#fff" stroke-width="4" style="display:none"/>`).join("");
+  const paths = [...svg.querySelectorAll("path.e")];
+  FLOW.edges = edges.map((e, i) => ({ ...e, el: paths[i], dot: svg.querySelectorAll("circle")[i], len: paths[i].getTotalLength() }));
+  box.querySelectorAll(".elab").forEach((x) => x.remove());
+  FLOW.edges.forEach((e) => {
+    if (!e.label) return;
+    const p = e.el.getPointAtLength(e.len / 2);
+    const d = document.createElement("div"); d.className = "elab"; d.textContent = e.label;
+    d.style.left = `${p.x}px`; d.style.top = `${p.y}px`; box.appendChild(d); e.lab = d;
+  });
+  FLOW.nodes = nodes;
+}
+function edgePath(a, b) {
+  const gap = 10;
+  if (b.r > a.r) {
+    const y1 = a.y + a.h + gap, y2 = b.y - gap - 8;
+    if (Math.abs(a.cx - b.cx) < 4) return `M${a.cx},${y1} L${b.cx},${y2}`;
+    const my = (a.y + a.h + b.y) / 2;
+    return `M${a.cx},${y1} V${my} H${b.cx} V${y2}`;
+  }
+  if (b.r === a.r) {
+    const right = b.cx > a.cx;
+    return `M${right ? a.x + a.w + gap : a.x - gap},${a.cy} H${right ? b.x - gap - 8 : b.x + b.w + gap + 8}`;
+  }
+  // Going back up (a retry, a loop): around the outside of the boxes.
+  const left = a.c === 0 && b.c === 0;
+  const X = left ? Math.min(a.x, b.x) - 30 : Math.max(a.x + a.w, b.x + b.w) + 30;
+  const ax = left ? a.x - gap : a.x + a.w + gap, bx = left ? b.x - gap - 8 : b.x + b.w + gap + 8;
+  return `M${ax},${a.cy} H${X} V${b.cy} H${bx}`;
+}
+function renderFlow(t, si) {
+  const seen = new Set(), now = new Set(STEPS[si] ? STEPS[si].nodes || [] : []);
+  STEPS.forEach((s, i) => { if (i <= si) (s.nodes || []).forEach((n) => seen.add(n)); });
+  const st = STEPS[si];
+  const into = st ? clamp((t - st.t - 0.25) / 0.35) : 0;
+  [...document.querySelectorAll("#flow .node")].forEach((el, i) => {
+    const isNow = now.has(i), isSeen = seen.has(i);
+    el.classList.toggle("now", isNow && into > 0.05);
+    el.classList.toggle("seen", isSeen && !isNow);
+    el.style.opacity = isNow ? 0.3 + 0.7 * ease(into) : isSeen ? 0.92 : 0.3;
+    el.style.transform = `scale(${isNow ? 1 + 0.05 * ease(into) : 1})`;
+  });
+  const prevSeen = new Set(); STEPS.forEach((s, i) => { if (i < si) (s.nodes || []).forEach((n) => prevSeen.add(n)); });
+  FLOW.edges.forEach((e) => {
+    const lit = seen.has(e.from) && seen.has(e.to);
+    const cur = st && (st.edges ? st.edges.some((x) => x[0] === e.from && x[1] === e.to)
+      : now.has(e.to) && (prevSeen.has(e.from) || now.has(e.from)) && !(prevSeen.has(e.to) && prevSeen.has(e.from)));
+    const sty = getComputedStyle(document.documentElement);
+    e.el.setAttribute("stroke", lit || cur ? sty.getPropertyValue("--acc").trim() : sty.getPropertyValue("--line-strong").trim());
+    e.el.setAttribute("marker-end", `url(#${lit || cur ? "aon" : "adim"})`);
+    e.el.style.strokeWidth = cur ? 8 : 6;
+    if (cur) {
+      const draw = clamp((t - st.t) / 0.5);
+      e.el.style.strokeDasharray = `${e.len}`; e.el.style.strokeDashoffset = `${e.len * (1 - ease(draw))}`;
+      const u = draw < 1 ? 0 : ((t - st.t - 0.5) / 1.3) % 1;
+      const p = e.el.getPointAtLength(e.len * u);
+      e.dot.style.display = draw < 1 ? "none" : "block"; e.dot.setAttribute("cx", p.x); e.dot.setAttribute("cy", p.y);
+    } else {
+      e.el.style.strokeDasharray = ""; e.el.style.strokeDashoffset = ""; e.dot.style.display = "none";
+    }
+    if (e.lab) e.lab.style.opacity = lit || cur ? 1 : 0.45;
+  });
+  showNote(t, st, $("#flow"));
+}
+
+// ---- Terminal: commands type in, output prints line by line, the screen scrolls ----
+let TERM = { rows: [], max: 14 };
+function setupTerm(tm) {
+  TERM.rows = (tm.rows || []).slice(0, 40);
+  TERM.max = Math.min(14, TERM.rows.length + 1);
+  $("#term").style.display = "block";
+  $("#term .tab").textContent = tm.title || "bash";
+  $("#term .screen").style.height = `${TERM.max * 1.5 * 36}px`;
+  $("#term .screen").innerHTML = Array.from({ length: TERM.max }, () => `<div class="r"></div>`).join("");
+}
+function cmdHtml(text, cont) {
+  const m = /^(.*?)(\s#\s.*)?$/.exec(text);
+  return (cont ? "" : `<span class="p">$ </span>`) + esc(m[1]) + (m[2] ? `<span class="c">${esc(m[2])}</span>` : "");
+}
+function renderTerm(t, si) {
+  // When each row starts showing, and how much of it: rows a step reveals come in order,
+  // a command typing at about 24 characters a second, output 0.14 s apart.
+  const shown = [];  // {row, text, typing}
+  let at = 0, stop = false;
+  STEPS.forEach((s, i) => {
+    if (i > si || stop) return;
+    at = Math.max(at, s.t + 0.25);  // a step never starts before the last one finished printing
+    for (const ri of s.reveal || []) {
+      const row = TERM.rows[ri]; if (!row) continue;
+      const dur = row.k === "cmd" ? clamp(row.t.length * 0.042, row.cont ? 0.2 : 0.35, 1.4) : 0.14;
+      if (t < at) { stop = true; break; }
+      const frac = row.k === "cmd" ? clamp((t - at) / dur) : 1;
+      shown.push({ ri, row, text: row.t.slice(0, Math.ceil(row.t.length * frac)), typing: frac < 1 });
+      at += dur + (row.k === "cmd" && !row.cont ? 0.25 : 0);
+    }
+  });
+  const st = STEPS[si];
+  const on = new Set(st ? st.lines || [] : []);
+  const typing = shown.length && shown[shown.length - 1].typing;
+  const lines = shown.map((x) => ({ cls: `r ${x.row.k}${on.has(x.ri) ? " on" : ""}`,
+    html: (x.row.k === "cmd" ? cmdHtml(x.text, x.row.cont) : esc(x.text) || " ") + (x.typing ? `<span class="cur"></span>` : "") }));
+  if (!typing) {
+    const blink = Math.floor(t * 2.4) % 2 === 0;
+    lines.push({ cls: "r cmd", html: `<span class="p">$ </span>${blink ? `<span class="cur"></span>` : ""}` });
+  }
+  const view = lines.slice(-TERM.max);
+  const els = $("#term .screen").children;
+  for (let i = 0; i < els.length; i++) {
+    const v = view[i] || { cls: "r", html: "" };
+    const k = v.cls + "|" + v.html;
+    if (els[i].dataset.k !== k) { els[i].dataset.k = k; els[i].className = v.cls; els[i].innerHTML = v.html; }
+    els[i].style.opacity = !v.html ? 0 : on.size && !v.cls.includes(" on") && !v.cls.endsWith("cmd") ? 0.62 : 1;
+  }
+  showNote(t, st, $("#term"));
+}
+function showNote(t, st, under) {
+  const c = $("#callout");
+  if (st && st.note) {
+    const box = under.getBoundingClientRect();
+    c.style.display = "block"; c.textContent = st.note;
+    c.style.top = `${box.bottom + 34}px`;
+    const a = ease((t - st.t - 0.4) / 0.3);
+    c.style.opacity = a;
+    c.style.transform = `translateX(-50%) translateY(${(1 - a) * 20}px)`;
+  } else c.style.display = "none";
 }
 
 function renderEditor(t, si) {
@@ -258,6 +459,8 @@ function renderFrame(t) {
   cap.style.opacity = capA * (1 - outroA);
   const body = 1 - outroA;
   if (SPEC.layout === "versus") { renderVersus(t, si); $("#versus").style.opacity = body * (1 - hookA * 0.7); }
+  else if (SPEC.layout === "flowchart") { renderFlow(t, si); $("#flow").style.opacity = body * (1 - hookA * 0.7); $("#callout").style.opacity *= body; }
+  else if (SPEC.layout === "terminal") { renderTerm(t, si); $("#term").style.opacity = body * (1 - hookA * 0.7); $("#callout").style.opacity *= body; }
   else { renderEditor(t, si); $("#editor").style.opacity = body * (1 - hookA * 0.7); $("#callout").style.opacity *= body; }
   // Spoken words, three or four at a time, key word in colour.
   const subs = $("#subs span"); let line = "", pop = 0;
