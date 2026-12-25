@@ -712,6 +712,15 @@ const store = {
   get repo() { return localStorage.getItem("cr_repo") || defaultRepo(); },
   get token() { return localStorage.getItem("cr_token") || ""; },
 };
+// Which voice narrates a queued video (saved when it was made): the ElevenLabs clone or the free voice.
+const VOICE_WHY = { missing_keys: "ElevenLabs key not set", low_credits: "ElevenLabs credits ran out", error: "ElevenLabs call failed" };
+function voiceTag(m) {
+  const v = m.voice;
+  if (!v || !v.engine) return "";
+  const text = v.engine === "elevenlabs" ? "Voice: yours" : v.engine === "edge-tts" ? "Voice: free" : "Voice: none";
+  const why = VOICE_WHY[v.reason] || v.reason || (v.engine === "elevenlabs" ? "Your ElevenLabs voice clone" : v.name || "");
+  return `<span class="tag voice ${esc(v.engine)}" title="${esc(why)}">${esc(text)}${v.reason ? " · " + esc(VOICE_WHY[v.reason] || v.reason) : ""}</span>`;
+}
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function toast(msg, bad = false) {
@@ -827,7 +836,7 @@ function renderQueue(raw) {
       <div class="date ${i === 0 ? "next" : ""}"><b>${esc(d.big)}</b><span>${esc(d.small)}</span><span style="display:block;font-size:10px">${m.date ? "set date" : "next free day"}</span></div>
       <div>
         <h3>${esc(m.title)}</h3>
-        <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag ${esc(m.length)}">${esc(m.length || "short")}</span><span class="tag">${esc(m.language || "english")}</span>${esc(m.topic || "")}</div>
+        <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag ${esc(m.length)}">${esc(m.length || "short")}</span><span class="tag">${esc(m.language || "english")}</span>${voiceTag(m)}${esc(m.topic || "")}</div>
         ${isOldStyle(m) ? `<div class="meta"><b>Older style:</b> made ${esc(ago(m.updated_at || m.created_at))}, before Hinglish voice, captions and the new layouts.</div>` : ""}
         ${m.redo_note ? `<div class="meta">Remade with: ${esc(m.redo_note)}</div>` : ""}
         <div class="meta">${m.priority ? "<b>Priority:</b> skips the wait and goes up at the next daily run." : esc(waitLine(m))}</div>

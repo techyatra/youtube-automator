@@ -72,6 +72,7 @@ def render_cheatsheet(
     spoken lines, or None for music only."""
     from playwright.sync_api import sync_playwright
 
+    caller_spec = spec
     spec = dict(spec)
     spec.pop("_timing", None)
     voice_plan = None
@@ -79,6 +80,10 @@ def render_cheatsheet(
         voice_plan = narration.plan(spec, voice, work_dir)
         if voice_plan:
             spec["_timing"] = voice_plan["timing"]
+        # Which voice this video got, for the board's Voice label.
+        caller_spec["voice_used"] = (voice_plan or {}).get("voice_used") or {"engine": "none", "reason": "voice failed"}
+    else:
+        caller_spec["voice_used"] = {"engine": "none", "reason": "voice off" if not voice else "no spoken lines"}
 
     seconds = spec_duration(spec)
     frames_dir = work_dir / "frames"

@@ -499,7 +499,9 @@ VOICE_RULE = """For the narrator's voice (Hinglish only): next to every spoken l
 narration, outro) add the same sentence written in Devanagari Hindi, keeping English tech
 words in English letters (e.g. "Copilot आपका code कैसे predict करता है?"). Put it in a field
 named "voice" (for steps and rows), "hook_voice", "narration_voice" and "outro_voice". The
-Hindi voice reads Devanagari naturally; Roman Hindi makes it sound foreign. Speak like a
+Hindi voice reads Devanagari naturally; Roman Hindi makes it sound foreign. In these voice
+fields write numbers as words (two, ten) and spell tech terms the way they are said: "dot net",
+"C sharp", "link" for LINQ, "A P I". Keep each voice line to one short paragraph. Speak like a
 confident Indian developer teaching a friend: short sentences, no filler.
 """
 

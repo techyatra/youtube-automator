@@ -24,6 +24,16 @@
     "english": {"name": "en-IN-PrabhatNeural", "rate": "+15%"},
     "hinglish": {"name": "hi-IN-MadhurNeural", "rate": "+22%"}
   },
+  "elevenlabs": {
+    "enabled": true,
+    "model": "auto",
+    "stability": 0.5,
+    "similarity": 0.75,
+    "style": 0.0,
+    "speaker_boost": true,
+    "speed": 1.08,
+    "output_format": "mp3_44100_192"
+  },
   "video_length_seconds_target": 50,
   "fps": 30,
   "resolution": {

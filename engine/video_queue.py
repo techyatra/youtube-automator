@@ -52,6 +52,13 @@ def parse_date(text: str | None) -> date | None:
     raise ValueError(f"Could not read the date {text!r}. Use YYYY-MM-DD, for example 2026-12-25.")
 
 
+def voice_label(used: dict | None) -> dict | None:
+    """{"engine": "elevenlabs" | "edge-tts" | "none", "reason": ...} for the board's Voice label."""
+    if not used:
+        return None
+    return {k: used[k] for k in ("engine", "name", "reason") if used.get(k)}
+
+
 def _body(meta: dict) -> str:
     when = meta.get("date") or "the next free day"
     lines = [
@@ -61,6 +68,10 @@ def _body(meta: dict) -> str:
         f"- Topic: {meta.get('topic', '')}",
         f"- Style: {meta.get('format', '')}, length: {meta.get('length', 'short')}, language: {meta.get('language', 'english')}",
     ]
+    v = meta.get("voice") or {}
+    if v:
+        lines.append(f"- Voice: {'your ElevenLabs voice clone' if v.get('engine') == 'elevenlabs' else v.get('name') or v.get('engine')}"
+                     + (f" (reason: {v['reason']})" if v.get("reason") else ""))
     if meta.get("issue"):
         lines.append(f"- To change the date, remake or remove it, comment on issue #{meta['issue']}")
     if meta.get("redo_note"):
@@ -152,6 +163,7 @@ def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_da
         "date": post_date,
         "created_at": made_at,
         "look": (spec.get("look") or {}).get("name"),
+        "voice": voice_label(spec.get("voice_used")),
         "redo_count": 0,
     }
     release = github_api.create_draft_release(tag=TAG_PREFIX + meta["id"], name=f"[Queued] {meta['title']}", body=_body(meta))

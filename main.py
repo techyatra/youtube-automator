@@ -584,7 +584,7 @@ def cmd_create(
         (work_dir / "script.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"[2/8] Cheat sheet: {len(spec.get('tiles') or spec.get('rows'))} items, title={spec['title']!r}")
         cs_voice = cheatsheet_voice(settings, spec["language"])
-        print(f"[3/8] Voice: {cs_voice['name'] if cs_voice else 'none (music bed)'}")
+        print(f"[3/8] Voice: {(cs_voice or {}).get('engine', 'edge-tts') if cs_voice else 'none'}: {cs_voice['name'] if cs_voice else 'music bed'}")
         thumbnail = work_dir / "thumbnails" / "poster.png"
         final_mp4 = render_cheatsheet(
             spec=spec,
@@ -607,11 +607,10 @@ def cmd_create(
         )
         print(f"[2/8] Script: {len(script['scenes'])} scenes, title={script['title']!r}")
         (work_dir / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
-        voice = settings["voice"]
-        voice_generator.generate_all_scene_audio(
-            scenes=script["scenes"], voice=voice["name"], rate=voice.get("rate", "+0%"), work_dir=work_dir / "audio"
+        voice_used = narration.scene_audio(
+            scenes=script["scenes"], voice=narration.with_clone(settings["voice"], settings), work_dir=work_dir / "audio"
         )
-        print(f"[3/8] Voice: {voice['name']}")
+        print(f"[3/8] Voice: {voice_used}")
         final_mp4 = render_video(
             scenes=script["scenes"],
             work_dir=work_dir / "render",
@@ -767,10 +766,11 @@ def _slug(text: str) -> str:
 
 
 def cheatsheet_voice(settings: dict, language: str, enabled: bool = True) -> dict | None:
-    """The free edge-tts voice for the cheat-sheet formats, or None for music only."""
+    """The ElevenLabs clone (free edge-tts voice as fallback) for the cheat-sheet formats,
+    or None for music only."""
     if not enabled or settings.get("cheatsheet_voiceover", True) is False:
         return None
-    return narration.voice_for(language, settings)
+    return narration.with_clone(narration.voice_for(language, settings), settings)
 
 
 def cmd_make(
@@ -855,6 +855,8 @@ def cmd_make(
             poster_png=out_dir / "poster.png",
             voice=cheatsheet_voice(settings, spec.get("language", language), voice_on),
         )
+        # Saved again so spec.json (uploaded with the queued video) says which voice was used.
+        (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
         if spec.get("description"):
             (out_dir / "youtube.txt").write_text(
                 f"{spec.get('title', '')}\n\n{spec['description']}\n\nTags: {', '.join(spec.get('tags', []))}\n",
@@ -1010,7 +1012,7 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
             video_queue.replace_files(queued, out_dir)
             queued.update(title=spec["title"], redo_note=note, redo_count=queued.get("redo_count", 0) + 1,
                           format=spec.get("layout") or spec.get("format"), language=spec.get("language", q_lang),
-                          look=spec["look"]["name"],
+                          look=spec["look"]["name"], voice=video_queue.voice_label(spec.get("voice_used")),
                           updated_at=iso(now_utc()))
             video_queue.save(queued)
             github_api.comment(issue, f"Remade with your note: {note}\n\nThe new video replaced the old one in the "
