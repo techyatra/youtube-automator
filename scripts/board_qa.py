@@ -14,13 +14,17 @@ from __future__ import annotations
 import json
 import sys
 import time
+import os
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output" / "_qa"
-TABS = ["channel", "goal", "ideas", "suggestions", "create", "queue", "activity", "uploaded", "feedback", "settings", "questions", "learnings"]
+TABS = ["channel", "goal", "ideas", "suggestions", "create", "designs", "queue", "activity", "uploaded", "feedback", "settings", "questions", "learnings"]
+# The Designs tab reads stills from a branch; runs on claude/ branches check the preview stills.
+_STILLS = os.environ.get("DESIGNS_STILLS") or ("claude/designs-preview" if os.environ.get("GITHUB_REF_NAME", "").startswith("claude/") else "designs-stills")
+EXTRA = {"designs": f"&stills={_STILLS}"}
 WIDTHS = {320: 640, 375: 812, 414: 896, 768: 1024, 1024: 768, 1440: 900, 1920: 1080}
 PHONE = {320, 375, 414}
 
@@ -103,8 +107,8 @@ def main() -> None:
                 page.on("pageerror", lambda e: logs.append(f"pageerror: {e}"))
                 page.on("requestfailed", lambda r: logs.append(f"failed request: {r.url} {r.failure}"))
                 for tab in TABS:
-                    page.goto(f"{url}?demo=1&tab={tab}")
-                    page.wait_for_timeout(500)
+                    page.goto(f"{url}?demo=1&tab={tab}{EXTRA.get(tab, '')}")
+                    page.wait_for_timeout(2000 if tab in EXTRA else 500)
                     res = page.evaluate(CHECK_JS)
                     key = f"{bname} {w} {tab}"
                     report["pages"][key] = {k: (cap(v) if isinstance(v, list) and k != "headings" else v) for k, v in res.items()}

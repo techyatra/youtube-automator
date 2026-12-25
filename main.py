@@ -801,6 +801,7 @@ def cmd_make(
     length: str | None = None,
     queue: bool = False,
     first_date: str | None = None,
+    look: str | None = None,
 ) -> list[Path]:
     """Makes videos only: no upload, no posting, no change to data/state.json.
     Output goes to output/made/<time>_<title>/ (video.mp4, poster.png, spec.json)."""
@@ -852,6 +853,8 @@ def cmd_make(
             title = spec["title"]
             recent.append(t["topic"])
             fake_state["videos"].append({"topic": t["topic"], "format": this_fmt, "subject": this_subject})
+        if look:  # chosen on the board's Designs gallery
+            spec["look"] = looks.by_name(look)
         if not spec.get("look"):
             spec["look"] = looks.pick(spec.get("subject") or this_subject if not spec_path else spec.get("subject"),
                                       look_recent, seed=len(state["videos"]) + i)
@@ -1132,6 +1135,7 @@ def main() -> None:
                       help="story length: short ~30 s, medium ~60 s, long ~90 s (default: auto, Gemini decides)")
     make.add_argument("--queue", action="store_true", help="add the videos to the upload queue (GitHub only)")
     make.add_argument("--first-date", default=None, help="queue from this day (YYYY-MM-DD), one video a day")
+    make.add_argument("--look", choices=sorted(looks.LOOKS), default=None, help="colour look for every video (default: picked per video)")
     sub.add_parser("sweep")
     rep = sub.add_parser("report", help="weekly channel report from YouTube Analytics")
     rep.add_argument("--sample", action="store_true", help="made-up numbers, no keys needed, nothing posted")
@@ -1171,7 +1175,7 @@ def main() -> None:
             state, settings, topic=args.topic, fmt=args.format, subject=args.subject,
             count=min(max(args.count, 1), 10), spec_path=args.spec,
             language=args.language, voice_on=not args.no_voice,
-            length=args.length, queue=args.queue, first_date=args.first_date,
+            length=args.length, queue=args.queue, first_date=args.first_date, look=args.look,
         )
     elif command == "sweep":
         cmd_sweep(state, settings)

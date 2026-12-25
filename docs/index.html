@@ -26,6 +26,23 @@
   nav .count { background: var(--panel2); border-radius: 99px; padding: 1px 7px; margin-left: 6px; font-size: 12px; }
   main { max-width: 1100px; margin: 0 auto; padding: 22px; }
   section { display: none; } section.on { display: block; }
+  /* Designs gallery */
+  .dfilters { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+  .dfilters label { margin-top: 0; } #dCount { color: var(--muted); font-size: 13px; padding-bottom: 10px; white-space: nowrap; }
+  .dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 14px; }
+  .dcard { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel2); display: flex; flex-direction: column; }
+  .dcard.picked { outline: 3px solid var(--accent); }
+  .dcard a { display: block; aspect-ratio: 9 / 16; background: var(--line); }
+  .dcard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dcard .miss { aspect-ratio: 9 / 16; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; color: var(--muted); font-size: 13px; }
+  .dcard .cap { padding: 8px 10px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+  .dcard .cap b { font-size: 13px; } .dcard .cap span { color: var(--muted); font-size: 12px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; border: 1px solid rgba(0,0,0,.15); }
+  .dpick { display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center; margin-top: 12px; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; background: var(--panel2); }
+  .dpick .thumb { width: 54px; aspect-ratio: 9 / 16; border-radius: 6px; background: var(--line) center / cover no-repeat; }
+  .dpick .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  @media (max-width: 560px) { .dfilters { grid-template-columns: 1fr 1fr; } #dCount { grid-column: 1 / -1; padding: 0; }
+    .dgrid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .dpick { grid-template-columns: 54px 1fr; } .dpick .acts { grid-column: 1 / -1; justify-content: flex-start; } }
   .grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
   @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } header .sub { display: none; } }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
@@ -290,6 +307,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   <button data-tab="ideas">Ideas</button>
   <button data-tab="suggestions">Suggestions<span class="count" id="sCount" hidden>0</span></button>
   <button data-tab="create">New videos</button>
+  <button data-tab="designs">Designs</button>
   <button data-tab="queue">Queue<span class="count" id="qCount">0</span></button>
   <button data-tab="activity">In progress<span class="count" id="aCount">0</span></button>
   <button data-tab="uploaded">Uploaded</button>
@@ -417,6 +435,20 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
     </div>
   </section>
 
+  <section id="designs">
+    <div class="card">
+      <h2>Designs</h2>
+      <p class="hint">Every layout in every look, drawn by GitHub Actions from a sample video. New layouts and looks appear here by themselves. Press Use this to make your next video in that design.</p>
+      <div class="dfilters">
+        <div><label for="dLayout">Layout</label><select id="dLayout"><option value="">All layouts</option></select></div>
+        <div><label for="dLook">Look</label><select id="dLook"><option value="">All looks</option></select></div>
+        <div id="dCount"></div>
+      </div>
+      <div id="dGrid" class="dgrid"><div class="empty">Loading.</div></div>
+      <p class="hint" id="dMeta" style="margin:14px 0 0"></p>
+    </div>
+  </section>
+
   <section id="create">
     <div class="grid2">
       <div class="card">
@@ -429,6 +461,11 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
             <select id="subject"><option value="">Rotate</option><option>programming</option><option value="ai">AI</option><option value="devops">DevOps</option><option>cloud</option></select></div>
           <div><label for="format">Style</label>
             <select id="format"><option value="">Best for the topic</option><option value="editor">Code editor walkthrough</option><option value="versus">Versus (A vs B)</option><option value="story">3D story (one concept, step by step)</option><option value="grid">Cheat sheet grid</option><option value="spotlight">Spotlight list</option></select></div>
+        </div>
+        <div class="dpick" id="dPick">
+          <div class="thumb" id="dPickImg"></div>
+          <div><b id="dPickName">Design: picked for each video</b><div class="meta" id="dPickMeta">Layout from Style, look picked to suit the subject.</div></div>
+          <div class="acts"><button class="btn small ghost" id="dPickBtn" type="button">Choose from gallery</button><button class="btn small ghost" id="dPickClear" type="button" hidden>Clear</button></div>
         </div>
         <label>Length</label>
         <div class="seg" id="lengthSeg">
@@ -1442,6 +1479,60 @@ $("#suggRefresh").onclick = async () => {
   } catch (e) { toast(e.message, true); }
 };
 
+// ---------------------------------------------------------------- designs gallery
+// Stills live on their own branch (made by .github/workflows/designs.yml); ?stills=<branch> shows another one.
+const STILLS = new URLSearchParams(location.search).get("stills") || "designs-stills";
+const stillUrl = (file, v) => `https://raw.githubusercontent.com/${store.repo}/${STILLS}/${file}${v ? `?v=${encodeURIComponent(v)}` : ""}`;
+let DESIGNS = null, PICK = null;
+const layoutLabel = (n) => (DESIGNS?.layouts.find((l) => l.name === n) || {}).label || $(`#format option[value="${n}"]`)?.textContent || n;
+async function loadDesigns() {
+  const res = await fetch(stillUrl("designs.json", Date.now()), { cache: "no-store" });
+  if (!res.ok) throw new Error(res.status === 404 ? "No designs yet. They are drawn by the Designs gallery workflow, which runs when the templates or looks change." : `Couldn't load the designs (${res.status}).`);
+  DESIGNS = await res.json();
+  $("#dLayout").innerHTML = `<option value="">All layouts</option>` + DESIGNS.layouts.map((l) => `<option value="${esc(l.name)}">${esc(l.label)}</option>`).join("");
+  $("#dLook").innerHTML = `<option value="">All looks</option>` + DESIGNS.looks.map((l) => `<option value="${esc(l.name)}">${esc(l.name)} (${l.dark ? "dark" : "light"})</option>`).join("");
+  const ok = DESIGNS.items.filter((i) => i.ok).length;
+  $("#dMeta").textContent = `${ok} of ${DESIGNS.items.length} designs drawn ${ago(DESIGNS.generated_at)}${DESIGNS.commit ? ` from ${DESIGNS.commit}` : ""}.`;
+  renderDesigns(); renderPick();
+}
+function renderDesigns() {
+  if (!DESIGNS) return;
+  const lay = $("#dLayout").value, look = $("#dLook").value;
+  const looksBy = Object.fromEntries(DESIGNS.looks.map((l) => [l.name, l]));
+  const items = DESIGNS.items.filter((i) => (!lay || i.layout === lay) && (!look || i.look === look));
+  $("#dCount").textContent = `${items.length} design${items.length === 1 ? "" : "s"}`;
+  $("#dGrid").innerHTML = items.length ? items.map((i) => {
+    const picked = PICK && PICK.layout === i.layout && PICK.look === i.look;
+    const name = layoutLabel(i.layout), src = stillUrl(i.file, DESIGNS.commit);
+    const sw = `<i class="swatch" style="background:${esc(looksBy[i.look]?.accent || "#ccc")}"></i>`;
+    const pic = i.ok ? `<a href="${esc(src)}" target="_blank" rel="noopener" aria-label="Open ${esc(name)} in ${esc(i.look)}"><img loading="lazy" src="${esc(src)}" alt="${esc(name)} in the ${esc(i.look)} look"></a>`
+      : `<div class="miss" title="${esc(i.error || "")}">Not drawn yet</div>`;
+    return `<div class="dcard${picked ? " picked" : ""}">${pic}<div class="cap"><b>${esc(name)}</b><span>${sw}${esc(i.look)}</span>
+      <button class="btn small${picked ? "" : " ghost"}" data-use="${esc(i.layout)}|${esc(i.look)}"${i.ok ? "" : " disabled"}>${picked ? "Chosen" : "Use this"}</button></div></div>`;
+  }).join("") : `<div class="empty">No design matches these filters.</div>`;
+  $$("#dGrid [data-use]").forEach((b) => (b.onclick = () => { const [layout, look] = b.dataset.use.split("|"); pickDesign({ layout, look }); }));
+}
+function pickDesign(p) {
+  PICK = p;
+  if (p && $(`#format option[value="${p.layout}"]`)) $("#format").value = p.layout;
+  renderPick(); renderDesigns();
+  if (p) { show("create"); toast(`Your next video uses ${layoutLabel(p.layout)} in the ${p.look} look.`); }
+}
+function renderPick() {
+  $("#dPickClear").hidden = !PICK;
+  if (!PICK) {
+    $("#dPickImg").style.backgroundImage = ""; $("#dPickName").textContent = "Design: picked for each video";
+    $("#dPickMeta").textContent = "Layout from Style, look picked to suit the subject."; return;
+  }
+  $("#dPickImg").style.backgroundImage = `url("${stillUrl(`${PICK.layout}__${PICK.look}.jpg`, DESIGNS?.commit)}")`;
+  $("#dPickName").textContent = `Design: ${layoutLabel(PICK.layout)}, ${PICK.look} look`;
+  $("#dPickMeta").textContent = "Saved into the video's spec. Change Style to keep this look with another layout.";
+}
+$("#dLayout").onchange = renderDesigns; $("#dLook").onchange = renderDesigns;
+$("#dPickBtn").onclick = () => show("designs");
+$("#dPickClear").onclick = () => pickDesign(null);
+$("#format").addEventListener("change", () => { if (PICK && $("#format").value) { PICK = { ...PICK, layout: $("#format").value }; renderPick(); } });
+
 // ---------------------------------------------------------------- make videos
 $$("#lengthSeg button").forEach((b) => (b.onclick = () => { $$("#lengthSeg button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); }));
 $("#firstDate").min = todayIST();
@@ -1451,6 +1542,7 @@ $("#makeBtn").onclick = async () => {
     language: $("#language").value, voice: String($("#voice").checked), count: $("#count").value,
     length: $(".on", $("#lengthSeg")).dataset.v, queue: String($("#queue").checked), first_date: $("#firstDate").value,
   };
+  if (PICK) inputs.look = PICK.look; // from the Designs gallery; the layout goes in as the Style
   $("#makeBtn").disabled = true;
   try {
     await gh(`/repos/{repo}/actions/workflows/make-videos.yml/dispatches`, { method: "POST", body: { ref: "main", inputs } });
@@ -1568,6 +1660,7 @@ function show(tab) {
   const cur = $(`nav button[data-tab="${tab}"]`); if (cur) $("#curTab").textContent = cur.firstChild.textContent.trim();
   document.body.classList.remove("nav-open");
   $$("section").forEach((s) => s.classList.toggle("on", s.id === tab));
+  if (tab === "designs" && !DESIGNS) loadDesigns().catch((e) => ($("#dGrid").innerHTML = `<div class="empty">${esc(e.message)}</div>`));
 }
 $$("nav button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
 $("#repo").value = store.repo;
