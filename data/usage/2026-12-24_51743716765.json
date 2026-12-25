@@ -1,0 +1,15 @@
+{
+  "day": "2026-12-24",
+  "run": "51743716765",
+  "workflow": "Video ideas for the board (read-only)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 1,
+      "failed": 0,
+      "last": {
+        "at": "2026-12-25T07:03:00Z",
+        "ok": true
+      }
+    }
+  }
+}

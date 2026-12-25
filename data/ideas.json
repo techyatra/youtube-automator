@@ -1,113 +1,113 @@
 {
-  "updated_at": "2026-12-24T06:52:25Z",
+  "updated_at": "2026-12-25T07:03:00Z",
   "ideas": [
     {
-      "title": "IQueryable vs IEnumerable: Ek Galti Aur DB Crash!",
+      "title": "IEnumerable vs IQueryable in C# LINQ: Clear Difference",
       "area": "Programming",
-      "why": "This is a daily search query for C# and .NET interview preparation, matching the channel's strongest ranking niche.",
+      "why": "This is a top daily search query and interview question for Indian .NET developers, directly capitalizing on the channel's strongest existing ranking topic.",
       "best_as": "short",
-      "search_term": "iqueryable vs ienumerable in c#",
+      "search_term": "ienumerable vs iqueryable in c# linq",
       "heat": 4,
-      "id": "20261224-01"
+      "id": "20261225-01"
     },
     {
-      "title": "Clustered vs Non-Clustered Index in 60 Seconds",
+      "title": "Transient vs Scoped vs Singleton in .NET Web API",
       "area": "Programming",
-      "why": "Database fundamentals trended this week with 29K daily views on Vishakha Sadhwani's video, and index comparisons are top interview searches.",
+      "why": "Dependency injection lifetimes are asked in nearly every .NET interview and searched daily by the channel's core audience.",
       "best_as": "short",
-      "search_term": "clustered vs non clustered index in sql",
+      "search_term": "transient scoped singleton in asp net core",
       "heat": 4,
-      "id": "20261224-02"
+      "id": "20261225-02"
     },
     {
-      "title": "AddScoped vs AddTransient vs AddSingleton Explained",
+      "title": "Clustered vs Non-Clustered Index in SQL in 60 Seconds",
       "area": "Programming",
-      "why": "ASP.NET Core dependency injection lifetimes are asked constantly in Indian software developer interviews and drive consistent search volume.",
+      "why": "Database fundamentals are evergreen search drivers, reinforced this week by database guide videos pulling over 24K views a day.",
       "best_as": "short",
-      "search_term": "addscoped vs addtransient vs addsingleton",
+      "search_term": "clustered vs non clustered index sql interview",
       "heat": 4,
-      "id": "20261224-03"
+      "id": "20261225-03"
     },
     {
-      "title": "Deploy ASP.NET Core Web API to Azure App Service",
+      "title": "Top 5 Web API Performance Optimization Secrets in .NET",
+      "area": "Programming",
+      "why": "Production optimization tutorials have high watch time and strong search retention among mid-level backend developers targeting senior interviews.",
+      "best_as": "long",
+      "search_term": "asp net core web api performance optimization",
+      "heat": 3,
+      "id": "20261225-04"
+    },
+    {
+      "title": "System Design Interview: SQL vs NoSQL in 60 Seconds",
+      "area": "Programming",
+      "why": "System design interview prep in Hinglish has growing demand, with similar quick-prep concept shorts gaining traction this week.",
+      "best_as": "short",
+      "search_term": "sql vs nosql system design interview question",
+      "heat": 4,
+      "id": "20261225-05"
+    },
+    {
+      "title": "What is Anthropic Rattle? The New AI Language Explained",
+      "area": "Programming",
+      "why": "A breakdown of Rattle got over 217K views a day this week and its GitHub repo gained over 33K stars in days.",
+      "best_as": "long",
+      "search_term": "anthropic rattle coding language",
+      "heat": 5,
+      "id": "20261225-06"
+    },
+    {
+      "title": "Open Source AI Desktop Agents: Freefall vs Skydive",
+      "area": "AI agents and tools",
+      "why": "Open-source voice and screen agents exploded this week, with the Freefall project hitting 42K+ GitHub stars and Skydive alternative videos topping 28K views a day.",
+      "best_as": "short",
+      "search_term": "freefall ai desktop agent alternative to skydive",
+      "heat": 5,
+      "id": "20261225-07"
+    },
+    {
+      "title": "Set Up Local AI Coding Agents for Your Dev Team",
+      "area": "AI agents and tools",
+      "why": "Videos showcasing team coding agents and Claude Code workflow automation earned between 18K and 27K views a day this week.",
+      "best_as": "long",
+      "search_term": "how to setup ai coding agents dev team",
+      "heat": 4,
+      "id": "20261225-08"
+    },
+    {
+      "title": "What is JEPA? Why Meta and LeCun Bet Against LLMs",
+      "area": "AI and LLMs",
+      "why": "A technical deep dive on JEPA versus traditional LLMs pulled over 35K views a day this week as developers explore next-generation architectures.",
+      "best_as": "short",
+      "search_term": "jepa explained meta ai vs llm",
+      "heat": 4,
+      "id": "20261225-09"
+    },
+    {
+      "title": "Docker vs Kubernetes in 60 Seconds: When to Switch?",
+      "area": "DevOps",
+      "why": "DevOps roadmap and container beginner videos are trending on Shorts this week, driven by developers preparing for cloud transitions.",
+      "best_as": "short",
+      "search_term": "docker vs kubernetes when to use",
+      "heat": 4,
+      "id": "20261225-10"
+    },
+    {
+      "title": "GitOps Explained: How ArgoCD Automates Kubernetes Deployments",
+      "area": "DevOps",
+      "why": "Cloud-native deployment automation is heavily searched by working developers looking to progress beyond basic CI/CD scripts.",
+      "best_as": "long",
+      "search_term": "gitops argocd kubernetes tutorial for beginners",
+      "heat": 3,
+      "id": "20261225-11"
+    },
+    {
+      "title": "AWS Lambda vs ECS Fargate: Which to Pick for Web APIs?",
       "area": "Cloud",
-      "why": "A full course covering Azure ASP.NET deployment generated 4,750 views per day this week, proving ongoing search interest for this workflow.",
-      "best_as": "long",
-      "search_term": "deploy asp net core to azure app service",
+      "why": "Choosing between serverless and managed containers is a standard architecture interview question that engineers search regularly.",
+      "best_as": "short",
+      "search_term": "aws lambda vs fargate for web api",
       "heat": 3,
-      "id": "20261224-04"
-    },
-    {
-      "title": "System Design: Rate Limiter Kaise Design Karein?",
-      "area": "Programming",
-      "why": "System design interview Shorts clocked over 5.5K views per day this week, and rate limiting is a mandatory interview question.",
-      "best_as": "short",
-      "search_term": "rate limiter system design interview",
-      "heat": 4,
-      "id": "20261224-05"
-    },
-    {
-      "title": "OpenAI Skydive vs Open Source Freefall: Kaun Sa Better?",
-      "area": "AI agents and tools",
-      "why": "Open-source desktop agent Freefall surged to 41K GitHub stars this week while Skydive videos reached over 41K views a day.",
-      "best_as": "short",
-      "search_term": "openai skydive alternative freefall",
-      "heat": 5,
-      "id": "20261224-06"
-    },
-    {
-      "title": "Anthropic Rattle: Anthropic Ki Nayi Language Kya Hai?",
-      "area": "AI and LLMs",
-      "why": "A video on Anthropic's new coding language Rattle hit 267K views per day this week and its GitHub repo gained 32K stars.",
-      "best_as": "long",
-      "search_term": "anthropic rattle programming language",
-      "heat": 5,
-      "id": "20261224-07"
-    },
-    {
-      "title": "Mistral 5 Nano & Flash: Super Fast Small LLMs Tested",
-      "area": "AI and LLMs",
-      "why": "Mistral 5 Nano and Flash hit the Hacker News frontpage with 1,704 points and video explainers gained over 5.3K daily views.",
-      "best_as": "short",
-      "search_term": "mistral 5 nano flash explained",
-      "heat": 4,
-      "id": "20261224-08"
-    },
-    {
-      "title": "Supercharge Claude Code: Best Free Plugins & Repos",
-      "area": "AI agents and tools",
-      "why": "4 different videos on Claude Code plugins and helper agents pulled between 12K and 32K views per day this week.",
-      "best_as": "long",
-      "search_term": "claude code plugins and agents",
-      "heat": 4,
-      "id": "20261224-09"
-    },
-    {
-      "title": "Docker Container vs Image: 60 Second Confusion Clear!",
-      "area": "DevOps",
-      "why": "DevOps beginner content pulled over 5K views daily this week, and this basic distinction remains a top daily interview search.",
-      "best_as": "short",
-      "search_term": "docker image vs docker container difference",
-      "heat": 3,
-      "id": "20261224-10"
-    },
-    {
-      "title": "Zero-Downtime Deployment: Blue-Green vs Rolling Update",
-      "area": "DevOps",
-      "why": "Multiple CI/CD and deployment guides gained over 4K views per day this week, making deployment strategy comparisons high-converting.",
-      "best_as": "short",
-      "search_term": "blue green vs rolling deployment",
-      "heat": 3,
-      "id": "20261224-11"
-    },
-    {
-      "title": "Build AI Agents With OpenSky: Desktop Automation Setup",
-      "area": "AI agents and tools",
-      "why": "The opensky desktop agent project gained nearly 8K GitHub stars this week while agent business videos pulled over 344K daily views.",
-      "best_as": "long",
-      "search_term": "opensky ai agent desktop automation",
-      "heat": 4,
-      "id": "20261224-12"
+      "id": "20261225-12"
     }
   ],
   "made": [
@@ -121,72 +121,72 @@
     {
       "title": "The reason OpenAI just shut down its latest model | BBC News",
       "channel": "BBC News",
-      "views_per_day": 1595374,
+      "views_per_day": 1232511,
       "area": "AI and LLMs",
       "id": "p6Dua-2c4XY"
     },
     {
-      "title": "No one sees how bad this is about to get",
-      "channel": "Max Fisher",
-      "views_per_day": 725569,
+      "title": "Can ChatGPT’s SMARTEST AI model reconstruct this image??",
+      "channel": "CarterPCs",
+      "views_per_day": 792447,
       "area": "AI and LLMs",
-      "id": "IH68Qi0nZb8"
+      "id": "K9CqZKsR8gs"
     },
     {
-      "title": "Build A Million-Dollar Business Using AI Agents &amp; Automations | Vaibhav Sisinty | FO602 Raj Shamani",
-      "channel": "Raj Shamani",
-      "views_per_day": 344804,
+      "title": "Anthropic Just Launched Claude 3D Builds (Everything You Need to Know)",
+      "channel": "Bart Slodyczka",
+      "views_per_day": 278347,
       "area": "AI and LLMs",
-      "id": "Vq4w8JAWjtE"
+      "id": "IVl_aaBqCnU"
+    },
+    {
+      "title": "AI Agents Plan Wedding &amp; Create Their Own ‘Daughter’ | The Palki Sharma Show | IGR",
+      "channel": "India Global Review",
+      "views_per_day": 259953,
+      "area": "AI and LLMs",
+      "id": "GeZOvDIhtW0"
     },
     {
       "title": "Rogue model holds virtual wedding, creates daughter: OpenAI cuts it off",
       "channel": "CNN",
-      "views_per_day": 341651,
+      "views_per_day": 253027,
       "area": "AI and LLMs",
       "id": "dz1MC7_v7L0"
     },
     {
+      "title": "What Is Meta Muse? ⚡️ 3 Months Real Use, Daily Tasks &amp; India Review (in Hindi)",
+      "channel": "Trakin AI Hindi",
+      "views_per_day": 235573,
+      "area": "AI agents and tools",
+      "id": "Sq0jAWwL7pA"
+    },
+    {
       "title": "Anthropic now has its own coding language, called Rattle",
       "channel": "Connor Davis",
-      "views_per_day": 267939,
+      "views_per_day": 217593,
       "area": "AI agents and tools",
       "id": "zCQHIT2mbyk"
     },
     {
-      "title": "Gemini Did Something TERRIFYING When Humans Disappeared! #ai  #gemini  #deepseek  #claude  #chatgpt",
-      "channel": "Anubhav Pareek",
-      "views_per_day": 214806,
+      "title": "Anthropic Just Dropped Claude Opus 5.6 (Full Breakdown)",
+      "channel": "Brock Mesarich | AI for Non Techies",
+      "views_per_day": 205571,
       "area": "AI and LLMs",
-      "id": "X6yOMQqyxbE"
+      "id": "0RiE31ixq7A"
     },
     {
-      "title": "Google’s New AlphaFold Breakthrough Is INSANE…",
-      "channel": "AI Copium",
-      "views_per_day": 183562,
+      "title": "Exposing ChatGpt Astra claim! Can it really track your privacy #chatgpt",
+      "channel": "Aditya Gautam",
+      "views_per_day": 200170,
       "area": "AI and LLMs",
-      "id": "7pe-6q9Mv0Q"
+      "id": "HgVRdLai21o"
     },
     {
-      "title": "AI Complete RoadMap for 2027 | basics to AI/ML Advanced",
-      "channel": "Apna College",
-      "views_per_day": 143495,
+      "title": "Turn ONE Product Photo Into Cinematic AI Video Ads with RunningHub AI | Quick Create Tutorial",
+      "channel": "Mevesa",
+      "views_per_day": 163968,
       "area": "AI agents and tools",
-      "id": "KuWj7_HO6i4"
-    },
-    {
-      "title": "An AI said please once. Then it used the gun.",
-      "channel": "Unprompted",
-      "views_per_day": 137852,
-      "area": "AI and LLMs",
-      "id": "doHbpmpvFuk"
-    },
-    {
-      "title": "瓶のじゃがりこは何本？4つのAIに当てさせて、全部数えてみた",
-      "channel": "AIゆるっと夫婦会議",
-      "views_per_day": 126461,
-      "area": "AI and LLMs",
-      "id": "BVTWLCS885o"
+      "id": "AQVaWrU4jwE"
     }
   ],
   "sources_missing": []
