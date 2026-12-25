@@ -182,7 +182,7 @@ def voice_meta(info: dict | None) -> dict | None:
     """The part of a voice check kept with a queued video (the board's Voice label reads it)."""
     if not info:
         return None
-    keep = ("status", "name", "provider", "speech_seconds", "seconds", "reason", "checked_at")
+    keep = ("status", "name", "provider", "fallback", "speech_seconds", "seconds", "reason", "checked_at")
     return {k: info[k] for k in keep if info.get(k) is not None}
 
 

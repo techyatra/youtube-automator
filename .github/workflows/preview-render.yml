@@ -13,6 +13,8 @@ on:
       - 'scripts/smoke_test.py'
       - 'scripts/sample_cheatsheets.py'
       - 'scripts/preview_only.txt'
+      - 'scripts/voice_preview.txt'
+      - 'scripts/voice_preview.py'
       - 'requirements.txt'
       - 'docs/**'
       - 'scripts/board_screenshot.py'
@@ -37,9 +39,28 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono
           pip install -r requirements.txt
           playwright install --with-deps chromium
+      # Spends ElevenLabs credits, so it runs only while scripts/voice_preview.txt is on the
+      # branch, and then skips the free samples below. Remove the file after the preview.
+      - name: Preview in the ElevenLabs voice clone
+        if: hashFiles('scripts/voice_preview.txt') != ''
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/voice_preview.py "$(cat scripts/voice_preview.txt)"
+          mkdir -p /tmp/vp && cp output/voice_preview/report.json output/voice_preview/preview.* /tmp/vp/ 2>/dev/null || true
+          cd /tmp/vp
+          git init -q -b voice-preview
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "Voice clone preview for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" voice-preview:claude/voice-preview
       - name: Screenshot the board page (demo data)
+        if: hashFiles('scripts/voice_preview.txt') == ''
         run: python scripts/board_screenshot.py
       - name: Render the sample with the real Hindi voice
+        if: hashFiles('scripts/voice_preview.txt') == ''
         run: |
           # scripts/preview_only.txt (optional) limits the run to a few samples while iterating.
           if [ -s scripts/preview_only.txt ]; then
@@ -48,6 +69,7 @@ jobs:
             python scripts/smoke_test.py --real-voice --cheatsheets
           fi
       - name: Check the videos
+        if: hashFiles('scripts/voice_preview.txt') == ''
         run: |
           for f in output/_*.mp4; do
             echo "$f"; ffprobe -v error -show_entries stream=codec_type,width,height,duration -of compact "$f"
@@ -59,8 +81,9 @@ jobs:
             output/_*.mp4
             output/_smoke_frames/*.png
           retention-days: 7
+          if-no-files-found: ignore
       - name: Put the stills on a throwaway branch for quick viewing
-        if: startsWith(github.ref_name, 'claude/')
+        if: hashFiles('scripts/voice_preview.txt') == '' && startsWith(github.ref_name, 'claude/')
         run: |
           mkdir -p /tmp/stills && cp output/_smoke_frames/*.png /tmp/stills/
           cd /tmp/stills

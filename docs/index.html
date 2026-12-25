@@ -840,11 +840,15 @@ function waitLine(m) {
   return left > 0 ? `On the board ${Math.max(0, Math.floor((Date.now() - made) / 36e5))} h. It can go up in about ${Math.ceil(left)} h, so there is time to watch it.` : "It has waited long enough and can go up on its date.";
 }
 // The Voice label on each queue card, from the voice check saved with the video.
+// Why a video used the free voice instead of the ElevenLabs clone (saved by the voice check).
+const VOICE_WHY = { missing_keys: "ElevenLabs key not set", bad_key: "ElevenLabs key refused", low_credits: "ElevenLabs credits ran out", error: "ElevenLabs call failed" };
 function voiceTag(m) {
   const v = m.voice;
   if (!v) return `<span class="tag voice-unknown" title="Made before the voice check. The next queue check listens to it.">Voice: not checked</span>`;
   if (v.status === "off") return `<span class="tag voice-off">Voice: off</span>`;
   if (v.status === "missing") return `<span class="tag voice-missing" title="${esc(v.reason || "")}">Voice: missing</span>`;
+  if (v.provider === "elevenlabs") return `<span class="tag voice-ok" title="Your ElevenLabs voice clone${v.speech_seconds ? ", " + v.speech_seconds + " s of speech" : ""}">Voice: yours · ElevenLabs</span>`;
+  if (v.fallback) return `<span class="tag voice-ok" title="${esc(v.name || "")} via ${esc(v.provider || "edge-tts")}">Voice: free · ${esc(VOICE_WHY[v.fallback] || v.fallback)}</span>`;
   const who = (v.name || "on").replace(/^[a-z]{2}-[A-Z]{2}-/, "").replace(/Neural$/, "");
   return `<span class="tag voice-ok" title="${esc((v.name || "") + (v.provider ? " via " + v.provider : "") + (v.speech_seconds ? ", " + v.speech_seconds + " s of speech" : ""))}">Voice: ${esc(who)}${v.provider ? " · " + esc(v.provider) : ""}</span>`;
 }

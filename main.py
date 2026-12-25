@@ -598,7 +598,7 @@ def cmd_create(
         (work_dir / "script.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"[2/8] Cheat sheet: {len(spec.get('tiles') or spec.get('rows'))} items, title={spec['title']!r}")
         cs_voice = cheatsheet_voice(settings, spec["language"])
-        print(f"[3/8] Voice: {cs_voice['name'] if cs_voice else 'none (music bed)'}")
+        print(f"[3/8] Voice: {(cs_voice or {}).get('engine', 'edge-tts') if cs_voice else 'none'}: {cs_voice['name'] if cs_voice else 'music bed'}")
         thumbnail = work_dir / "thumbnails" / "poster.png"
         report: dict = {}
         final_mp4 = render_cheatsheet(
@@ -626,11 +626,10 @@ def cmd_create(
         )
         print(f"[2/8] Script: {len(script['scenes'])} scenes, title={script['title']!r}")
         (work_dir / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
-        voice = settings["voice"]
-        voice_generator.generate_all_scene_audio(
-            scenes=script["scenes"], voice=voice["name"], rate=voice.get("rate", "+0%"), work_dir=work_dir / "audio"
+        voice_used = narration.scene_audio(
+            scenes=script["scenes"], voice=narration.with_clone(settings["voice"], settings), work_dir=work_dir / "audio"
         )
-        print(f"[3/8] Voice: {voice['name']}")
+        print(f"[3/8] Voice: {voice_used}")
         final_mp4 = render_video(
             scenes=script["scenes"],
             work_dir=work_dir / "render",
@@ -786,10 +785,11 @@ def _slug(text: str) -> str:
 
 
 def cheatsheet_voice(settings: dict, language: str, enabled: bool = True) -> dict | None:
-    """The free edge-tts voice for the cheat-sheet formats, or None for music only."""
+    """The ElevenLabs clone (free edge-tts voice as fallback) for the cheat-sheet formats,
+    or None for music only."""
     if not enabled or settings.get("cheatsheet_voiceover", True) is False:
         return None
-    return narration.voice_for(language, settings)
+    return narration.with_clone(narration.voice_for(language, settings), settings)
 
 
 def cmd_make(
@@ -944,8 +944,14 @@ def voice_gate(spec: dict, spec_file: Path, video: Path, voice: dict | None, rep
     """Listens to a finished video for its voice-over and saves the result in its spec
     (spec["_voice"]). Returns voice_check.check()'s answer; "ok" is False when the video
     was meant to have a voice and none is heard."""
-    if voice:
-        voice = {**voice, "provider": voice.get("provider", "edge-tts")}
+    used = spec.get("voice_used") or {}
+    if voice and used.get("engine") == "elevenlabs":
+        voice = {"name": "your voice clone", "provider": "elevenlabs"}
+    elif voice and used.get("engine") == "edge-tts":
+        # The free voice; "fallback" says why the clone wasn't used (no keys, credits, a failed call).
+        voice = {"name": used.get("name"), "provider": "edge-tts", "fallback": used.get("reason")}
+    elif voice:
+        voice = {**(voice.get("fallback") or voice), "provider": "edge-tts"}
     heard = voice_check.check(video, voice=voice, report=report)
     spec["_voice"] = video_queue.voice_meta(heard)
     spec_file.write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")

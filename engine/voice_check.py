@@ -79,6 +79,7 @@ def check(video: Path, *, voice: dict | None, report: dict | None = None) -> dic
     info: dict[str, Any] = {
         "name": (voice or {}).get("name"),
         "provider": (voice or {}).get("provider", "edge-tts") if voice else None,
+        "fallback": (voice or {}).get("fallback"),
         "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     if not voice:
@@ -109,7 +110,13 @@ def label(info: dict | None) -> str:
         return f"Voice: missing ({info.get('reason') or 'no speech found'})"
     who = info.get("name") or "voice"
     via = info.get("provider")
-    return f"Voice: {who}" + (f" ({via})" if via else "")
+    why = FALLBACK_WHY.get(info.get("fallback"), info.get("fallback"))
+    return f"Voice: {who}" + (f" ({via})" if via else "") + (f", free voice because {why}" if why else "")
+
+
+# Why the ElevenLabs clone wasn't used (engine/elevenlabs_voice.py Unavailable.reason).
+FALLBACK_WHY = {"missing_keys": "the ElevenLabs secrets are not set", "bad_key": "ElevenLabs refused the key",
+                "low_credits": "ElevenLabs credits ran out", "error": "the ElevenLabs call failed"}
 
 
 if __name__ == "__main__":

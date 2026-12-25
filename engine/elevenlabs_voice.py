@@ -1,0 +1,238 @@
+"""Narration in the owner's ElevenLabs voice clone, with word timings for captions.
+
+Needs two secrets: ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID. Each spoken line
+(one paragraph) is one call to the "with-timestamps" endpoint, which returns the
+audio and when every character is said; that becomes the same word list edge-tts
+gives, so captions follow this voice exactly.
+
+Before every call the remaining credits are checked. Anything that stops the
+clone (no keys, too few credits, a failed call) raises Unavailable, and
+engine/narration.py then voices the whole video with the free edge-tts voice
+instead, so one video never mixes two voices.
+
+Settings (config/settings.json -> "elevenlabs", all optional):
+  enabled      true
+  model        "auto" (Eleven v4 if the account has it, else Multilingual v2) or a model id
+  stability    0.5     similarity  0.75
+  style        0.0     speaker_boost true     speed 1.08   (Multilingual v2 only)
+  output_format "mp3_44100_192" (falls back to 128 kbps if the plan refuses 192)
+  say_as       {"Kubernetes": "kubernetes"}  extra spellings for the voice
+"""
+
+from __future__ import annotations
+
+import base64
+import os
+import re
+from pathlib import Path
+from typing import Any
+
+import requests
+
+API = "https://api.elevenlabs.io/v1"
+FALLBACK_MODEL = "eleven_multilingual_v2"
+TIMEOUT = 90
+
+
+class Unavailable(RuntimeError):
+    """The clone can't voice this video. `reason` is a short code for the board."""
+
+    def __init__(self, reason: str, detail: str = ""):
+        super().__init__(f"{reason}: {detail}" if detail else reason)
+        self.reason = reason
+
+
+# ---------------------------------------------------------------- spoken text
+
+# Spelled the way the clone should say them (from the owner's voice review).
+SAY_AS = {
+    "ASP.NET": "A S P dot net",
+    ".NET": "dot net",
+    "C#": "C sharp",
+    "F#": "F sharp",
+    "LINQ": "link",
+    "APIs": "A P Is",
+    "API": "A P I",
+    "CI/CD": "C I C D",
+    "URL": "U R L",
+    "UI": "U I",
+    "AWS": "A W S",
+    "JWT": "J W T",
+    "npm": "N P M",
+}
+
+_ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+         "fourteen fifteen sixteen seventeen eighteen nineteen").split()
+_TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def number_words(n: int) -> str:
+    if n < 20:
+        return _ONES[n]
+    if n < 100:
+        return _TENS[n // 10] + ("" if n % 10 == 0 else " " + _ONES[n % 10])
+    if n < 1000:
+        rest = n % 100
+        return _ONES[n // 100] + " hundred" + ("" if rest == 0 else " " + number_words(rest))
+    if n < 1_000_000:
+        rest = n % 1000
+        return number_words(n // 1000) + " thousand" + ("" if rest == 0 else " " + number_words(rest))
+    return " ".join(_ONES[int(d)] for d in str(n))
+
+
+def _numbers(text: str) -> str:
+    def one(m: re.Match) -> str:
+        whole, frac = m.group(1), m.group(2)
+        out = number_words(int(whole)) if len(whole) <= 6 else " ".join(_ONES[int(d)] for d in whole)
+        if frac:
+            out += " point " + " ".join(_ONES[int(d)] for d in frac)
+        return out
+
+    return re.sub(r"(?<![\w.])(\d+)(?:\.(\d+))?(?![\w])", one, text)
+
+
+def spoken_text(text: str, extra: dict[str, str] | None = None) -> str:
+    """Tech terms spelled out and numbers as words, so the clone says them right."""
+    table = {**SAY_AS, **(extra or {})}
+    for term in sorted(table, key=len, reverse=True):
+        # Whole terms only: "API" but not "RAPID"; ".NET" may follow a letter-free edge.
+        pattern = (r"(?<![\w])" if term[0].isalnum() else "") + re.escape(term) + (r"(?![\w])" if term[-1].isalnum() or term[-1] == "#" else "")
+        text = re.sub(pattern, table[term], text)
+    return re.sub(r"\s{2,}", " ", _numbers(text)).strip()
+
+
+# ---------------------------------------------------------------- timings
+
+def words_from_alignment(alignment: dict[str, Any]) -> list[dict[str, Any]]:
+    """Character timings -> [{"text", "start", "end"}] like edge-tts WordBoundary."""
+    chars = alignment.get("characters") or []
+    starts = alignment.get("character_start_times_seconds") or []
+    ends = alignment.get("character_end_times_seconds") or []
+    words: list[dict[str, Any]] = []
+    cur, s, e = "", None, None
+    for ch, a, b in zip(chars, starts, ends):
+        if ch.isspace():
+            if cur:
+                words.append({"text": cur, "start": s, "end": e})
+            cur, s = "", None
+            continue
+        if s is None:
+            s = float(a)
+        cur += ch
+        e = float(b)
+    if cur:
+        words.append({"text": cur, "start": s, "end": e})
+    return words
+
+
+# ---------------------------------------------------------------- the API
+
+class Session:
+    """One video's worth of calls: one model, one voice, credits checked each time."""
+
+    def __init__(self, cfg: dict | None = None, http=None):
+        self.cfg = cfg or {}
+        self.key = (os.environ.get("ELEVENLABS_API_KEY") or "").strip()
+        self.voice_id = (os.environ.get("ELEVENLABS_VOICE_ID") or "").strip()
+        missing = [n for n, v in (("ELEVENLABS_API_KEY", self.key), ("ELEVENLABS_VOICE_ID", self.voice_id)) if not v]
+        if missing:
+            raise Unavailable("missing_keys", " and ".join(missing) + " not set")
+        self.http = http or requests
+        self.model_id = self._pick_model()
+        self.output_format = self.cfg.get("output_format", "mp3_44100_192")
+        self.previous_text = ""
+        self.credits_checked = True
+        self.credit_error = ""
+        self.characters_used = 0
+
+    def _get(self, path: str) -> requests.Response:
+        return self.http.get(f"{API}{path}", headers={"xi-api-key": self.key}, timeout=TIMEOUT)
+
+    def _pick_model(self) -> str:
+        wanted = str(self.cfg.get("model", "auto"))
+        if wanted != "auto":
+            return wanted
+        try:
+            r = self._get("/models")
+            if r.status_code == 200:
+                ids = [m.get("model_id", "") for m in r.json() if m.get("can_do_text_to_speech", True)]
+                for mid in ids:
+                    if re.fullmatch(r"eleven_v4(_\w+)?", mid) and "flash" not in mid and "turbo" not in mid:
+                        return mid
+        except Exception:  # noqa: BLE001 - fall back to the known model
+            pass
+        return FALLBACK_MODEL
+
+    def credits_left(self) -> int | None:
+        """Characters left this month, or None if the key may not read the subscription."""
+        r = self._get("/user/subscription")
+        if "invalid_api_key" in r.text:
+            raise Unavailable("bad_key", "ElevenLabs refused the API key (it should start with sk_)")
+        if r.status_code != 200:
+            # Usually the key lacks the "User: read" permission. Carry on: a call with no
+            # credits left fails with a quota error, and the video then uses the free voice.
+            self.credits_checked = False
+            self.credit_error = f"HTTP {r.status_code}: {r.text[:200]}"
+            print(f"[voice] could not read ElevenLabs credits ({self.credit_error})")
+            return None
+        sub = r.json()
+        return int(sub.get("character_limit", 0)) - int(sub.get("character_count", 0))
+
+    def ensure_credits(self, characters: int) -> int | None:
+        left = self.credits_left()
+        if left is not None and left < characters:
+            raise Unavailable("low_credits", f"{left} credits left, this needs {characters}")
+        return left
+
+    def _settings(self) -> dict[str, Any]:
+        c = self.cfg
+        s: dict[str, Any] = {"stability": float(c.get("stability", 0.5)),
+                             "similarity_boost": float(c.get("similarity", 0.75))}
+        if self.model_id == FALLBACK_MODEL:
+            s.update(style=float(c.get("style", 0.0)), use_speaker_boost=bool(c.get("speaker_boost", True)),
+                     speed=float(c.get("speed", 1.08)))
+        return s
+
+    def _post(self, text: str) -> requests.Response:
+        body: dict[str, Any] = {"text": text, "model_id": self.model_id, "voice_settings": self._settings()}
+        if self.previous_text and self.model_id == FALLBACK_MODEL:
+            body["previous_text"] = self.previous_text  # keeps the tone steady between paragraphs
+        return self.http.post(
+            f"{API}/text-to-speech/{self.voice_id}/with-timestamps",
+            params={"output_format": self.output_format},
+            headers={"xi-api-key": self.key, "Content-Type": "application/json"},
+            json=body, timeout=TIMEOUT,
+        )
+
+    def speak(self, text: str, out_mp3: Path) -> dict[str, Any]:
+        text = spoken_text(text, self.cfg.get("say_as"))
+        if not text:
+            raise Unavailable("error", "empty line")
+        self.ensure_credits(len(text))
+        r = self._post(text)
+        if r.status_code in (400, 403, 422) and "output_format" in r.text and self.output_format != "mp3_44100_128":
+            self.output_format = "mp3_44100_128"  # 192 kbps needs a higher plan
+            r = self._post(text)
+        if r.status_code in (400, 422) and self.model_id != FALLBACK_MODEL and not self.characters_used:
+            self.model_id = FALLBACK_MODEL  # e.g. the newer model has no timestamps yet
+            r = self._post(text)
+        if r.status_code == 401 and "quota" in r.text.lower():
+            raise Unavailable("low_credits", "ElevenLabs says the quota is used up")
+        if r.status_code != 200:
+            raise Unavailable("error", f"ElevenLabs HTTP {r.status_code}: {r.text[:200]}")
+        data = r.json()
+        audio = base64.b64decode(data.get("audio_base64") or "")
+        words = words_from_alignment(data.get("alignment") or {})
+        if not audio or not words:
+            raise Unavailable("error", "ElevenLabs returned no audio or no timings")
+        out_mp3.parent.mkdir(parents=True, exist_ok=True)
+        out_mp3.write_bytes(audio)
+        self.previous_text = text
+        self.characters_used += len(text)
+        from engine.voice_generator import _probe_duration_seconds
+
+        return {"duration_seconds": _probe_duration_seconds(out_mp3), "words": words}
+
+    def synth(self, *, text: str, voice: str = "", out_mp3: Path, rate: str = "") -> dict[str, Any]:
+        """Same signature as voice_generator.generate_scene_audio."""
+        return self.speak(text, out_mp3)

@@ -1,4 +1,4 @@
-"""Voice-over for the cheat-sheet formats (free, via edge-tts).
+"""Voice-over for the cheat-sheet formats: the owner's ElevenLabs clone, else free edge-tts.
 
 The spec can carry spoken lines:
   hook   - first line, said in the first ~2 seconds
@@ -12,6 +12,11 @@ spec["_timing"]; the template uses it to light each row exactly while its
 line is spoken, and the renderer uses its "end" as the video length.
 If the voice service can't be reached, plan() returns None and the video is
 rendered with music only, as before.
+
+with_clone() wraps a free voice so plan() first tries the ElevenLabs clone
+(engine/elevenlabs_voice.py). If the clone can't voice the whole video (no keys,
+too few credits, a failed call), the video is voiced with the free voice instead.
+plan() reports which voice it used in "voice_used"; it goes on the board.
 """
 
 from __future__ import annotations
@@ -42,6 +47,28 @@ def voice_for(language: str, settings: dict | None = None) -> dict:
     return custom or DEFAULT_VOICES.get(language, DEFAULT_VOICES["english"])
 
 
+def with_clone(free_voice: dict, settings: dict | None = None) -> dict:
+    """The clone voice, with `free_voice` as the fallback, unless turned off in settings."""
+    cfg = (settings or {}).get("elevenlabs") or {}
+    if cfg.get("enabled", True) is False:
+        return free_voice
+    return {"engine": "elevenlabs", "name": "elevenlabs-clone", "settings": cfg, "fallback": free_voice}
+
+
+def free_used(voice: dict, reason: str | None = None) -> dict:
+    used = {"engine": "edge-tts", "name": voice.get("name")}
+    if reason:
+        used["reason"] = reason
+    return used
+
+
+def spoken_lines(spec: dict) -> list[str]:
+    lines = [spec.get("hook_voice") or spec.get("hook"), spec.get("narration_voice") or spec.get("narration"),
+             spec.get("outro_voice") or spec.get("outro")]
+    lines += [r.get("voice") or r.get("say") for r in spec.get("rows", []) + spec.get("steps", [])]
+    return [x for x in lines if x]
+
+
 def has_lines(spec: dict) -> bool:
     if spec.get("hook") or spec.get("outro") or spec.get("narration"):
         return True
@@ -58,7 +85,34 @@ def _say(text: str, voice: dict, out: Path, synth, words: list | None = None) ->
 
 def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] | None:
     """Synthesizes every spoken line and returns
-    {"clips": [{"path", "start"}], "timing": {...}} or None on failure."""
+    {"clips": [{"path", "start"}], "timing": {...}, "voice_used": {...}} or None on failure."""
+    if voice.get("engine") == "elevenlabs" and synth is None:
+        from engine import elevenlabs_voice as el
+
+        try:
+            session = el.Session(voice.get("settings"))
+            cfg = voice.get("settings") or {}
+            session.ensure_credits(sum(len(el.spoken_text(x, cfg.get("say_as"))) for x in spoken_lines(spec)))
+            result = _plan(spec, voice, work_dir, session.synth, strict=True)
+            result["voice_used"] = {"engine": "elevenlabs", "name": "your voice clone", "model": session.model_id,
+                                    "characters": session.characters_used}
+            print(f"[voice] ElevenLabs clone ({session.model_id}), {session.characters_used} characters")
+            return result
+        except Exception as exc:  # noqa: BLE001 - keys, credits, network: use the free voice
+            reason = getattr(exc, "reason", "error")
+            print(f"[voice] ElevenLabs clone not used ({exc}); using the free voice")
+        free = voice.get("fallback") or DEFAULT_VOICES["hinglish"]
+        result = _plan(spec, free, work_dir)
+        if result:
+            result["voice_used"] = free_used(free, reason)
+        return result
+    result = _plan(spec, voice, work_dir, synth)
+    if result:
+        result["voice_used"] = free_used(voice)
+    return result
+
+
+def _plan(spec: dict, voice: dict, work_dir: Path, synth=None, strict: bool = False) -> dict[str, Any] | None:
     global LAST_ERROR
     LAST_ERROR = None
     synth = synth or voice_generator.generate_scene_audio
@@ -112,10 +166,37 @@ def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] 
             t += d
         timing["end"] = round(t + TAIL, 3)
     except Exception as exc:  # network, voice name, empty audio...
+        if strict:
+            raise
         print(f"[voice] skipped, rendering with music only: {exc}")
         LAST_ERROR = str(exc) or exc.__class__.__name__
         return None
     return {"clips": clips, "timing": timing}
+
+
+def scene_audio(*, scenes: list[dict], voice: dict, work_dir: Path) -> dict:
+    """Explainer format: voices every scene (clone first, free voice if it can't), returns voice_used."""
+    if voice.get("engine") == "elevenlabs":
+        from engine import elevenlabs_voice as el
+
+        try:
+            session = el.Session(voice.get("settings"))
+            session.ensure_credits(sum(len(el.spoken_text(s["narration"])) for s in scenes))
+            for i, scene in enumerate(scenes):
+                out = work_dir / f"scene_{i:02d}.mp3"
+                info = session.speak(scene["narration"], out)
+                scene.update(audio_path=str(out), duration_seconds=info["duration_seconds"], words=info["words"])
+            return {"engine": "elevenlabs", "name": "your voice clone", "model": session.model_id,
+                    "characters": session.characters_used}
+        except Exception as exc:  # noqa: BLE001
+            print(f"[voice] ElevenLabs clone not used ({exc}); using the free voice")
+            reason = getattr(exc, "reason", "error")
+        free = voice.get("fallback") or {"name": "hi-IN-MadhurNeural"}
+    else:
+        free, reason = voice, None
+    voice_generator.generate_all_scene_audio(scenes=scenes, voice=free["name"], rate=free.get("rate", "+0%"),
+                                             work_dir=work_dir)
+    return free_used(free, reason)
 
 
 def mix(*, clips: list[dict], music: Path | None, seconds: float, out_audio: Path) -> Path:

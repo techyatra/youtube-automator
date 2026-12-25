@@ -73,6 +73,7 @@ def render_cheatsheet(
     spoken lines, or None for music only."""
     from playwright.sync_api import sync_playwright
 
+    caller_spec = spec
     spec = dict(spec)
     spec.pop("_timing", None)
     voice_plan = None
@@ -81,6 +82,8 @@ def render_cheatsheet(
         voice_plan = narration.plan(spec, voice, work_dir)
         if voice_plan:
             spec["_timing"] = voice_plan["timing"]
+            # Which voice it really got (the clone, or the free voice as fallback), for the voice check.
+            caller_spec["voice_used"] = voice_plan.get("voice_used")
     if voice and not lines:
         print("[voice] the script has no spoken lines, so this video has music only")
     if report is not None:
