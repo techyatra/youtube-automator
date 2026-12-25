@@ -38,11 +38,11 @@
       "crossposted_at": "2026-12-21T19:41:18Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 49,
-        "likes": 6,
+        "views": 52,
+        "likes": 7,
         "comments": 0
       },
-      "stats_at": "2026-12-25T06:55:42Z",
+      "stats_at": "2026-12-25T19:19:17Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -133,11 +133,11 @@
       "crossposted_at": "2026-12-23T04:10:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 64,
-        "likes": 1,
+        "views": 73,
+        "likes": 2,
         "comments": 0
       },
-      "stats_at": "2026-12-25T06:55:42Z",
+      "stats_at": "2026-12-25T19:19:17Z",
       "review": {
         "day1": {
           "at": "2026-12-24T08:33:57Z",
@@ -161,7 +161,7 @@
       "title": "GitHub Actions CI CD Pipeline from scratch in Hindi",
       "video_id": "wJM7BbxhBU4",
       "publish_mode": "window",
-      "privacy_status": "private",
+      "privacy_status": "public",
       "publish_at": "2026-12-25T14:30:00Z",
       "safety": {
         "safe": true,
@@ -180,7 +180,30 @@
       "queue_id": "024fa3ba",
       "dry_run": false,
       "created_at": "2026-12-25T07:05:26Z",
-      "issue": null
+      "issue": null,
+      "stats": {
+        "views": 8,
+        "likes": 1,
+        "comments": 0
+      },
+      "stats_at": "2026-12-25T19:19:17Z",
+      "published_at": "2026-12-25T14:30:00Z",
+      "crosspost": {
+        "linkedin": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        },
+        "facebook": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        },
+        "instagram": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        }
+      },
+      "crossposted_at": "2026-12-25T19:19:19Z",
+      "crosspost_attempts": 1
     }
   ]
 }

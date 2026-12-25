@@ -1,15 +1,27 @@
 {
-  "updated_at": "2026-12-25T06:55:42Z",
+  "updated_at": "2026-12-25T19:19:19Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
     "handle": "@tech_yatra",
     "thumbnail": "https://yt3.ggpht.com/QbiQ9GGs9IzbHNudxqnjGE246qvpMkdUNSZ7DP_ZZ5TEyDTk4Gr7CS3sKKZ3odgxFFGRS4msdr0=s240-c-k-c0x00ffffff-no-rj",
     "subscribers": 3820,
-    "views": 288531,
-    "videos": 234
+    "views": 288656,
+    "videos": 235
   },
   "recent": [
+    {
+      "id": "wJM7BbxhBU4",
+      "title": "GitHub Actions CI CD Pipeline from scratch in Hindi",
+      "published_at": "2026-12-25T14:30:24Z",
+      "thumbnail": "https://i.ytimg.com/vi/wJM7BbxhBU4/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT30S",
+      "views": 20,
+      "likes": 2,
+      "comments": 0,
+      "avg_pct": null
+    },
     {
       "id": "VabJQAIhKHE",
       "title": "Top 10 MCP Servers Every Developer Should Use",
@@ -17,8 +29,8 @@
       "thumbnail": "https://i.ytimg.com/vi/VabJQAIhKHE/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT25S",
-      "views": 62,
-      "likes": 1,
+      "views": 73,
+      "likes": 2,
       "comments": 0,
       "avg_pct": 107.0
     },
@@ -29,8 +41,8 @@
       "thumbnail": "https://i.ytimg.com/vi/Uxv7hAWi7hg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT50S",
-      "views": 49,
-      "likes": 6,
+      "views": 52,
+      "likes": 7,
       "comments": 0,
       "avg_pct": 152.5
     },
@@ -141,18 +153,6 @@
       "likes": 48,
       "comments": 2,
       "avg_pct": 49.1
-    },
-    {
-      "id": "dp08MIPYBEg",
-      "title": ".NET Aspire Tutorial: Build Cloud-Native Apps with .NET 8",
-      "published_at": "2024-09-30T14:30:27Z",
-      "thumbnail": "https://i.ytimg.com/vi/dp08MIPYBEg/mqdefault.jpg",
-      "privacy": "public",
-      "duration": "PT40M13S",
-      "views": 1777,
-      "likes": 34,
-      "comments": 8,
-      "avg_pct": 13.4
     }
   ],
   "last_28_days": {
