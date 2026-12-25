@@ -243,7 +243,8 @@ function setupFlow(f) {
   const linear = cols.size === 1;
   const W = 1000, H = Math.min(1040, rows * 220);
   const rowH = H / rows, boxH = Math.min(140, rowH - 60);
-  const boxW = linear ? 640 : 280;
+  const boxW = linear ? 640 : 266;
+  const pad = 40, inner = W - 2 * pad;  // room on the sides for an arrow that loops back up
   const big = linear ? 1 : 0;
   const box = $("#flow");
   box.style.display = "block"; box.style.height = `${H}px`;
@@ -251,7 +252,7 @@ function setupFlow(f) {
   holder.innerHTML = nodes.map((n, i) => `<div class="node ${esc(n.kind || "box")}" data-i="${i}"><div class="lb">${esc(n.label)}</div>${n.sub ? `<div class="sb">${esc(n.sub)}</div>` : ""}</div>`).join("");
   FLOW.boxes = nodes.map((n, i) => {
     const c = linear ? 1 : (n.col ?? 1), r = n.row ?? 0;
-    const x = linear ? (W - boxW) / 2 : c * (W / 3) + (W / 3 - boxW) / 2;
+    const x = linear ? (W - boxW) / 2 : pad + c * (inner / 3) + (inner / 3 - boxW) / 2;
     const y = r * rowH + (rowH - boxH) / 2;
     const el = holder.children[i];
     Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${boxW}px`, height: `${boxH}px` });
