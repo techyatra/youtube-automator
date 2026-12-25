@@ -82,3 +82,10 @@ def pick(subject: str | None, recent: list[str] | None = None, *, avoid: str | N
     pool = preferred or others or [n for n in LOOKS if n != avoid] or list(LOOKS)
     name = rng.choice(pool[:3]) if preferred else rng.choice(pool)
     return {"name": name, **LOOKS[name]}
+
+
+def by_name(name: str) -> dict:
+    """One look by its name, as stored in a spec (the board's Designs gallery picks these)."""
+    if name not in LOOKS:
+        raise ValueError(f"unknown look {name!r}; choose one of {', '.join(LOOKS)}")
+    return {"name": name, **LOOKS[name]}

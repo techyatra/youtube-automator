@@ -1,0 +1,154 @@
+{
+ "format": "story",
+ "language": "hinglish",
+ "seconds_per_step": 4,
+ "length": "short",
+ "brand": "Tech Yatra",
+ "subject": "devops",
+ "layout": "terminal",
+ "title": "git push upstream error fix: pehli baar push kaise karein",
+ "title_top": "GIT PUSH",
+ "title_bottom": "-U KYUN?",
+ "cta": "Save karo, har naye branch pe kaam aayega!",
+ "hook": "Naye branch pe git push fail kyun hota hai?",
+ "hook_voice": "नए branch पे git push fail क्यों होता है?",
+ "outro": "Aise hi git tips ke liye Tech Yatra follow karo.",
+ "outro_voice": "ऐसे ही git tips के लिए Tech Yatra follow करो।",
+ "terminal": {
+  "title": "bash - ~/order-api",
+  "rows": [
+   {
+    "k": "cmd",
+    "t": "git checkout -b feature/login # naya"
+   },
+   {
+    "k": "out",
+    "t": "Switched to a new branch 'feature/login'"
+   },
+   {
+    "k": "cmd",
+    "t": "git add . && git commit -m \"login api\""
+   },
+   {
+    "k": "out",
+    "t": "[feature/login 3f2a1c9] login api"
+   },
+   {
+    "k": "out",
+    "t": " 2 files changed, 48 insertions(+)"
+   },
+   {
+    "k": "cmd",
+    "t": "git push"
+   },
+   {
+    "k": "err",
+    "t": "fatal: The current branch has no upstream"
+   },
+   {
+    "k": "err",
+    "t": "    branch.",
+    "cont": true
+   },
+   {
+    "k": "info",
+    "t": "hint: use --set-upstream (-u)"
+   },
+   {
+    "k": "cmd",
+    "t": "git push -u origin feature/login"
+   },
+   {
+    "k": "ok",
+    "t": " * [new branch] feature/login ->"
+   },
+   {
+    "k": "ok",
+    "t": "     feature/login",
+    "cont": true
+   },
+   {
+    "k": "ok",
+    "t": "branch set up to track origin"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "caption": "Naya branch banao",
+   "lines": [
+    0,
+    1
+   ],
+   "reveal": [
+    0,
+    1
+   ],
+   "note": "-b = banao aur switch karo",
+   "say": "Pehle checkout minus b se naya feature branch banao.",
+   "voice": "पहले checkout minus b से नया feature branch बनाओ।"
+  },
+  {
+   "caption": "Changes commit karo",
+   "lines": [
+    2,
+    3,
+    4
+   ],
+   "reveal": [
+    2,
+    3,
+    4
+   ],
+   "note": "Commit abhi sirf local hai",
+   "say": "Add aur commit karo. Ye commit abhi sirf aapke laptop par hai.",
+   "voice": "Add और commit करो। ये commit अभी सिर्फ आपके laptop पर है।"
+  },
+  {
+   "caption": "Push pe error?",
+   "lines": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "reveal": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "note": "Upstream set nahi hai",
+   "say": "Seedha git push karoge to error aayega, kyunki remote branch abhi bana hi nahi.",
+   "voice": "सीधा git push करोगे तो error आएगा, क्योंकि remote branch अभी बना ही नहीं।"
+  },
+  {
+   "caption": "-u se pehli push",
+   "lines": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "reveal": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "note": "-u = upstream yaad rakho",
+   "say": "Minus u origin ke saath push karo, git upstream yaad rakh lega.",
+   "voice": "Minus u origin के साथ push करो, git upstream याद रख लेगा।"
+  },
+  {
+   "caption": "Ab bas git push",
+   "lines": [
+    9
+   ],
+   "reveal": [],
+   "note": "Agli baar sirf: git push",
+   "say": "Bas pehli baar minus u lagao, uske baad sirf git push kaafi hai.",
+   "voice": "बस पहली बार minus u लगाओ, उसके बाद सिर्फ git push काफी है।"
+  }
+ ]
+}

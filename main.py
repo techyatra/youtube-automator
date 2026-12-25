@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from engine import cheatsheet_writer, content_safety_check, feedback, github_api, looks, script_writer, social  # noqa: E402
 from engine import channel_insights, channel_report, channel_snapshot, video_queue, video_review  # noqa: E402
 from engine.cheatsheet_renderer import render_cheatsheet  # noqa: E402
-from engine import narration, thumbnail_generator, topic_generator, voice_generator  # noqa: E402
+from engine import narration, thumbnail_generator, topic_generator, voice_check, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
 from engine.scene_renderer import render_video  # noqa: E402
 
@@ -368,6 +368,11 @@ def format_for_topic(topic: str) -> str:
         return "grid"
     if re.search(r"\bvs\.?\b|\bversus\b|\bor\b.+\bwhich\b|difference between", low):
         return "versus"
+    if re.search(r"\b(git|docker|kubectl|dotnet (cli|new|ef|run|build|test|publish|watch)|npm|pip|terminal|command line|cli|bash|shell|linux command|az cli)\b", low):
+        return "terminal"
+    if re.search(r"\b(flow|flowchart|lifecycle|life cycle|pipeline|ci ?/ ?cd|cicd|oauth|jwt|authentication|login|handshake|"
+                 r"dns|load balancer|message queue|request journey)\b", low):
+        return "flowchart"
     if re.search(r"\b(linq|async|await|syntax|snippet|code|query|function|method|groupby|lambda|delegate|record|span|"
                  r"dependency injection|middleware|extension method|regex|sql)\b|\bin (c#|python|javascript|sql)\b", low):
         return "editor"
@@ -498,9 +503,18 @@ def cmd_create(
         queued = next((m for m in video_queue.items() if m.get("id") == queue_id), None)
         if not queued:
             raise SystemExit(f"No queued video has the id {queue_id!r}.")
+        if queued.get("hold"):
+            print(f"[queue] {queue_id} is held ({queued['hold']}), uploading anyway because you picked it.")
     elif not (manual_topic or forced_format or forced_subject) and github_api.has_github():
         try:
-            queued = video_queue.next_due(min_age_hours=float(settings.get("min_preview_hours", 12)))
+            for _ in range(10):
+                queued = video_queue.next_due(min_age_hours=float(settings.get("min_preview_hours", 12)))
+                if not queued or queued.get("voice"):
+                    break
+                # Made before the voice check: listen to it now, and hold it if it has no voice.
+                if check_queued_voice(queued, OUTPUT_DIR / "voice-check" / queued["id"]).get("ok"):
+                    break
+                queued = None
         except Exception as exc:  # noqa: BLE001
             print(f"[queue] could not read the upload queue: {exc}")
     if queued is None and not dry_run and settings.get("upload_only_from_queue", True) and github_api.has_github():
@@ -567,7 +581,7 @@ def cmd_create(
         else:
             thumbnail = None
         print(f"[2-5/8] Took the finished video from the queue: {final_mp4}")
-    elif fmt in ("grid", "spotlight", "story", "editor", "versus"):
+    elif fmt in cheatsheet_writer.FORMATS:
         spec = cheatsheet_writer.write_cheatsheet(
             format=fmt, topic=topic["topic"], angle=topic["angle"], niche_config=niche, subject=subject,
             channel_name=channel, language=settings.get("language", "english"),
@@ -586,6 +600,7 @@ def cmd_create(
         cs_voice = cheatsheet_voice(settings, spec["language"])
         print(f"[3/8] Voice: {(cs_voice or {}).get('engine', 'edge-tts') if cs_voice else 'none'}: {cs_voice['name'] if cs_voice else 'music bed'}")
         thumbnail = work_dir / "thumbnails" / "poster.png"
+        report: dict = {}
         final_mp4 = render_cheatsheet(
             spec=spec,
             work_dir=work_dir / "render",
@@ -594,8 +609,12 @@ def cmd_create(
             seed=len(state["videos"]),
             poster_png=thumbnail,
             voice=cs_voice,
+            report=report,
         )
         print(f"[4/8] Rendered: {final_mp4}")
+        heard = voice_gate(spec, work_dir / "script.json", final_mp4, cs_voice, report)
+        if not heard["ok"] and not dry_run:
+            raise SystemExit(f"[voice] Not uploading: {heard['reason']}. Nothing was posted.")
         print(f"[5/8] Thumbnail: {thumbnail}")
     else:
         script = script_writer.write_script(
@@ -687,7 +706,7 @@ def cmd_create(
         "pool": topic.get("pool"),
         "subject": subject,
         "format": fmt,
-        "look": ((spec if fmt in ("grid", "spotlight", "story", "editor", "versus") or queued else {}) or {}).get("look", {}).get("name"),
+        "look": ((spec if fmt in cheatsheet_writer.FORMATS or queued else {}) or {}).get("look", {}).get("name"),
         "title": script["title"],
         "video_id": video_id,
         "publish_mode": mode if safety["safe"] else "held",
@@ -787,6 +806,7 @@ def cmd_make(
     length: str | None = None,
     queue: bool = False,
     first_date: str | None = None,
+    look: str | None = None,
 ) -> list[Path]:
     """Makes videos only: no upload, no posting, no change to data/state.json.
     Output goes to output/made/<time>_<title>/ (video.mp4, poster.png, spec.json)."""
@@ -819,7 +839,7 @@ def cmd_make(
             title = spec.get("title") or f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}"
         else:
             this_fmt = fmt or (format_for_topic(topic) if topic else None) or choose_format(fake_state, {**settings, "formats": {
-                k: v for k, v in settings.get("formats", {}).items() if k in ("grid", "spotlight", "story", "editor", "versus")} or {"story": 1}}, None)
+                k: v for k, v in settings.get("formats", {}).items() if k in cheatsheet_writer.FORMATS} or {"story": 1}}, None)
             this_subject = choose_subject(fake_state, settings, niche, subject)
             if topic:
                 t = {"topic": topic, "angle": topic}
@@ -838,6 +858,8 @@ def cmd_make(
             title = spec["title"]
             recent.append(t["topic"])
             fake_state["videos"].append({"topic": t["topic"], "format": this_fmt, "subject": this_subject})
+        if look:  # chosen on the board's Designs gallery
+            spec["look"] = looks.by_name(look)
         if not spec.get("look"):
             spec["look"] = looks.pick(spec.get("subject") or this_subject if not spec_path else spec.get("subject"),
                                       look_recent, seed=len(state["videos"]) + i)
@@ -846,6 +868,8 @@ def cmd_make(
         out_dir = OUTPUT_DIR / "made" / f"{now_utc().strftime('%Y%m%d_%H%M%S')}_{i + 1}_{_slug(title)}"
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+        cs_voice = cheatsheet_voice(settings, spec.get("language", language), voice_on)
+        report: dict = {}
         video = render_cheatsheet(
             spec=spec,
             work_dir=out_dir / "render",
@@ -853,10 +877,10 @@ def cmd_make(
             fps=settings.get("fps", 30),
             seed=len(state["videos"]) + i,
             poster_png=out_dir / "poster.png",
-            voice=cheatsheet_voice(settings, spec.get("language", language), voice_on),
+            voice=cs_voice,
+            report=report,
         )
-        # Saved again so spec.json (uploaded with the queued video) says which voice was used.
-        (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+        heard = voice_gate(spec, out_dir / "spec.json", video, cs_voice, report)
         if spec.get("description"):
             (out_dir / "youtube.txt").write_text(
                 f"{spec.get('title', '')}\n\n{spec['description']}\n\nTags: {', '.join(spec.get('tags', []))}\n",
@@ -868,16 +892,25 @@ def cmd_make(
             spec = precheck(spec, out_dir, settings.get("channel_name", "Tech Yatra"))
             item = video_queue.add(
                 out_dir, spec=spec, topic=spec.get("topic") or title, subject=spec.get("subject"),
-                post_date=dates[i], made_at=iso(now_utc()),
+                post_date=dates[i], made_at=iso(now_utc()), voice=heard, hold=hold_reason(heard),
             )
             print(f"[queue] Added {item['id']} for {item['date'] or 'the next free day'}")
+            if item.get("hold"):
+                print(f"[queue] Held {item['id']}: {item['hold']}. It won't post until it is remade.")
         if spec_path:
             break
     return made
 
 
 def cmd_queue() -> None:
-    text = video_queue.summary(video_queue.items())
+    queue = video_queue.items()
+    for m in queue:
+        if not m.get("voice"):
+            try:
+                check_queued_voice(m, OUTPUT_DIR / "voice-check" / m["id"])
+            except Exception as exc:  # noqa: BLE001
+                print(f"[queue] could not check the voice of {m.get('id')}: {str(exc)[:120]}")
+    text = video_queue.summary(queue)
     print(text)
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_path:
@@ -907,13 +940,52 @@ def precheck(spec: dict, out_dir: Path, channel: str) -> dict:
     return spec
 
 
+def voice_gate(spec: dict, spec_file: Path, video: Path, voice: dict | None, report: dict) -> dict:
+    """Listens to a finished video for its voice-over and saves the result in its spec
+    (spec["_voice"]). Returns voice_check.check()'s answer; "ok" is False when the video
+    was meant to have a voice and none is heard."""
+    used = spec.get("voice_used") or {}
+    if voice and used.get("engine") == "elevenlabs":
+        voice = {"name": "your voice clone", "provider": "elevenlabs"}
+    elif voice and used.get("engine") == "edge-tts":
+        # The free voice; "fallback" says why the clone wasn't used (no keys, credits, a failed call).
+        voice = {"name": used.get("name"), "provider": "edge-tts", "fallback": used.get("reason")}
+    elif voice:
+        voice = {**(voice.get("fallback") or voice), "provider": "edge-tts"}
+    heard = voice_check.check(video, voice=voice, report=report)
+    spec["_voice"] = video_queue.voice_meta(heard)
+    spec_file.write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[voice] {voice_check.label(heard)}"
+          + (f", {heard['speech_seconds']} s of speech in {heard['seconds']} s" if "speech_seconds" in heard else ""))
+    return heard
+
+
+def hold_reason(heard: dict | None) -> str | None:
+    if heard and heard.get("status") == "missing":
+        return f"no voice, {heard.get('reason') or 'no speech found'}"
+    return None
+
+
+def check_queued_voice(m: dict, work_dir: Path) -> dict:
+    """Listens to a queued video made before the voice check existed and saves the result on it."""
+    video = video_queue.download_video(m, work_dir)
+    if not video:
+        return {"status": "missing", "ok": False, "reason": "the queued video file is missing"}
+    voice = narration.voice_for(m.get("language") or "english")
+    heard = voice_check.check(video, voice={**voice, "provider": "edge-tts"})
+    video_queue.set_voice(m, heard)
+    video_queue.save(m)
+    print(f"[queue] {m.get('id')}: {voice_check.label(heard)}")
+    return heard
+
+
 def remake(settings: dict, *, topic: str, fmt: str, subject: str | None, length: str | None,
            language: str | None, note: str, out_dir: Path, seed: int, old_look: str | None = None,
            look_recent: list[str] | None = None) -> dict:
     """Makes a video again from the same topic, following the owner's note."""
     niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
     spec = cheatsheet_writer.write_cheatsheet(
-        format=fmt if fmt in ("story", "grid", "spotlight", "editor", "versus") else "story", topic=topic, angle=topic,
+        format=fmt if fmt in cheatsheet_writer.FORMATS else "story", topic=topic, angle=topic,
         niche_config=niche, subject=subject, channel_name=settings.get("channel_name", "Tech Yatra"),
         language=language or settings.get("language"), length=length, owner_notes=owner_notes(settings),
         redo_note=note,
@@ -922,10 +994,13 @@ def remake(settings: dict, *, topic: str, fmt: str, subject: str | None, length:
     spec["look"] = looks.pick(subject, look_recent, avoid=old_look, seed=seed)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
-    render_cheatsheet(
+    cs_voice = cheatsheet_voice(settings, spec.get("language", "english"))
+    report: dict = {}
+    video = render_cheatsheet(
         spec=spec, work_dir=out_dir / "render", out_mp4=out_dir / "video.mp4", fps=settings.get("fps", 30),
-        seed=seed, poster_png=out_dir / "poster.png", voice=cheatsheet_voice(settings, spec.get("language", "english")),
+        seed=seed, poster_png=out_dir / "poster.png", voice=cs_voice, report=report,
     )
+    voice_gate(spec, out_dir / "spec.json", video, cs_voice, report)
     return precheck(spec, out_dir, settings.get("channel_name", "Tech Yatra"))
 
 
@@ -1012,8 +1087,9 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
             video_queue.replace_files(queued, out_dir)
             queued.update(title=spec["title"], redo_note=note, redo_count=queued.get("redo_count", 0) + 1,
                           format=spec.get("layout") or spec.get("format"), language=spec.get("language", q_lang),
-                          look=spec["look"]["name"], voice=video_queue.voice_label(spec.get("voice_used")),
+                          look=spec["look"]["name"],
                           updated_at=iso(now_utc()))
+            video_queue.set_voice(queued, spec.get("_voice"))
             video_queue.save(queued)
             github_api.comment(issue, f"Remade with your note: {note}\n\nThe new video replaced the old one in the "
                                       f"[draft release]({queued.get('release_url')}). Its date stays "
@@ -1028,7 +1104,8 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
                           out_dir=out_dir, seed=len(state["videos"]) + 7,
                           old_look=record.get("look"), look_recent=recent_looks(state))
             item = video_queue.add(out_dir, spec=spec, topic=record["topic"], subject=record.get("subject"),
-                                   post_date=video_queue.today_ist().isoformat(), made_at=iso(now_utc()))
+                                   post_date=video_queue.today_ist().isoformat(), made_at=iso(now_utc()),
+                                   voice=spec.get("_voice"), hold=hold_reason(spec.get("_voice")))
             item["redo_note"] = note
             video_queue.save(item)
             if record.get("video_id"):
@@ -1051,14 +1128,14 @@ def main() -> None:
     create = sub.add_parser("create")
     create.add_argument("--dry-run", action="store_true")
     create.add_argument("--topic", default=None)
-    create.add_argument("--format", choices=["story", "grid", "spotlight", "editor", "versus", "explainer"], default=None)
+    create.add_argument("--format", choices=[*cheatsheet_writer.FORMATS, "explainer"], default=None)
     create.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
     create.add_argument("--language", choices=["english", "hinglish"], default=None)
     create.add_argument("--queue-id", default=None, help="upload this queued video now")
     create.add_argument("--go-public-at", default=None, help="YYYY-MM-DDTHH:MM in IST")
     make = sub.add_parser("make", help="make videos only: no upload, no posting")
     make.add_argument("--topic", default=None)
-    make.add_argument("--format", choices=["story", "grid", "spotlight", "editor", "versus"], default=None)
+    make.add_argument("--format", choices=list(cheatsheet_writer.FORMATS), default=None)
     make.add_argument("--subject", default=None, help="programming, ai, devops or cloud (default: rotate)")
     make.add_argument("--count", type=int, default=1)
     make.add_argument("--spec", default=None, help="render this JSON spec as is (no Gemini needed)")
@@ -1069,6 +1146,7 @@ def main() -> None:
                       help="story length: short ~30 s, medium ~60 s, long ~90 s (default: auto, Gemini decides)")
     make.add_argument("--queue", action="store_true", help="add the videos to the upload queue (GitHub only)")
     make.add_argument("--first-date", default=None, help="queue from this day (YYYY-MM-DD), one video a day")
+    make.add_argument("--look", choices=sorted(looks.LOOKS), default=None, help="colour look for every video (default: picked per video)")
     sub.add_parser("sweep")
     rep = sub.add_parser("report", help="weekly channel report from YouTube Analytics")
     rep.add_argument("--sample", action="store_true", help="made-up numbers, no keys needed, nothing posted")
@@ -1108,7 +1186,7 @@ def main() -> None:
             state, settings, topic=args.topic, fmt=args.format, subject=args.subject,
             count=min(max(args.count, 1), 10), spec_path=args.spec,
             language=args.language, voice_on=not args.no_voice,
-            length=args.length, queue=args.queue, first_date=args.first_date,
+            length=args.length, queue=args.queue, first_date=args.first_date, look=args.look,
         )
     elif command == "sweep":
         cmd_sweep(state, settings)

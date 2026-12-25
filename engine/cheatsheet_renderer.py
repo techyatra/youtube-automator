@@ -22,7 +22,7 @@ from engine import music, narration
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_PATH = TEMPLATES_DIR / "cheatsheet.html"
 STORY_TEMPLATE = "story.html"
-EXPLAIN_TEMPLATE = "explain.html"  # story steps drawn as a code editor or a versus split
+EXPLAIN_TEMPLATE = "explain.html"  # story steps drawn as a code editor, a versus split, a flowchart or a terminal
 
 
 class _Quiet(SimpleHTTPRequestHandler):
@@ -67,6 +67,7 @@ def render_cheatsheet(
     seed: int = 0,
     poster_png: Path | None = None,
     voice: dict | None = None,
+    report: dict | None = None,
 ) -> Path:
     """voice: {"name": edge-tts voice, "rate": "+5%"} to narrate the spec's
     spoken lines, or None for music only."""
@@ -76,14 +77,20 @@ def render_cheatsheet(
     spec = dict(spec)
     spec.pop("_timing", None)
     voice_plan = None
-    if voice and narration.has_lines(spec):
+    lines = narration.has_lines(spec)
+    if voice and lines:
         voice_plan = narration.plan(spec, voice, work_dir)
         if voice_plan:
             spec["_timing"] = voice_plan["timing"]
-        # Which voice this video got, for the board's Voice label.
-        caller_spec["voice_used"] = (voice_plan or {}).get("voice_used") or {"engine": "none", "reason": "voice failed"}
-    else:
-        caller_spec["voice_used"] = {"engine": "none", "reason": "voice off" if not voice else "no spoken lines"}
+            # Which voice it really got (the clone, or the free voice as fallback), for the voice check.
+            caller_spec["voice_used"] = voice_plan.get("voice_used")
+    if voice and not lines:
+        print("[voice] the script has no spoken lines, so this video has music only")
+    if report is not None:
+        # What happened to the voice, for engine/voice_check.py.
+        report.update(wanted=bool(voice), lines=lines,
+                      clips=len(voice_plan["clips"]) if voice_plan else 0,
+                      error=narration.LAST_ERROR if voice and lines and not voice_plan else None)
 
     seconds = spec_duration(spec)
     frames_dir = work_dir / "frames"
@@ -105,7 +112,7 @@ def render_cheatsheet(
         errors: list[str] = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         if story:
-            page_name = EXPLAIN_TEMPLATE if spec.get("layout") in ("editor", "versus") else STORY_TEMPLATE
+            page_name = EXPLAIN_TEMPLATE if spec.get("layout") in ("editor", "versus", "flowchart", "terminal") else STORY_TEMPLATE
             page.goto(f"http://127.0.0.1:{server.server_address[1]}/{page_name}")
             page.wait_for_function("window.__ready === true || window.__failed", timeout=30000)
         else:

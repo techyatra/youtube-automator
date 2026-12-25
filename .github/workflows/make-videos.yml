@@ -23,7 +23,7 @@ on:
         type: choice
         required: false
         default: ''
-        options: ['', editor, versus, story, grid, spotlight]
+        options: ['', editor, versus, flowchart, terminal, story, grid, spotlight]
       language:
         description: 'Language of the text and voice-over'
         type: choice
@@ -54,6 +54,10 @@ on:
         default: true
       first_date:
         description: 'Queue from this date, one a day (YYYY-MM-DD; empty = next free day)'
+        required: false
+        default: ''
+      look:
+        description: 'Colour look from the Designs gallery (empty = picked per video)'
         required: false
         default: ''
 
@@ -95,6 +99,7 @@ jobs:
           INPUT_LENGTH: ${{ inputs.length }}
           INPUT_QUEUE: ${{ inputs.queue }}
           INPUT_FIRST_DATE: ${{ inputs.first_date }}
+          INPUT_LOOK: ${{ inputs.look }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           args=(make --count "${INPUT_COUNT:-1}" --language "${INPUT_LANGUAGE:-hinglish}")
@@ -105,6 +110,7 @@ jobs:
           if [ -n "$INPUT_TOPIC" ]; then args+=(--topic "$INPUT_TOPIC"); fi
           if [ -n "$INPUT_SUBJECT" ]; then args+=(--subject "$INPUT_SUBJECT"); fi
           if [ -n "$INPUT_FORMAT" ]; then args+=(--format "$INPUT_FORMAT"); fi
+          if [ -n "$INPUT_LOOK" ]; then args+=(--look "$INPUT_LOOK"); fi
           python main.py "${args[@]}"
       - uses: actions/upload-artifact@v7
         with:

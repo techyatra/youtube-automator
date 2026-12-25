@@ -421,6 +421,102 @@ Respond with ONLY a JSON object, no markdown fences:
 """
 
 
+FLOWCHART_PROMPT = """You write a YouTube Short for "{channel}" ({audience}) that explains how
+something FLOWS: a request, a pipeline, a login. The screen is a flowchart: boxes joined by
+arrows, all shown dimmed at first; each step lights up the box(es) it talks about and a dot
+travels along the arrow that leads there.
+
+Subject: {subject}
+Topic: {topic}
+Angle: {angle}
+Language for captions and voice: {lang_name}
+
+- flow.nodes: 4 to 7 boxes, in the order the flow visits them. Each: label (<= 16
+  characters, the real name: "Browser", "API Gateway", "JWT check", "Postgres"), sub
+  (optional, <= 20 characters, what it does), kind ("start", "box", "decision", "store"
+  for a database or cache, "end"), row (0-5, top to bottom) and col (0, 1 or 2, left to
+  right; 1 is the middle). A straight flow keeps every box in col 1, one per row. Use
+  cols 0 and 2 only for a real branch (e.g. a decision's yes and no), never two boxes in
+  the same row and col.
+- flow.edges: the arrows, {{"from": n, "to": n, "label": "..."}} with 1-based box numbers;
+  label is optional, <= 10 characters ("yes", "no", "401", "token"). Arrows go down or
+  sideways; one arrow may go back up for a retry or a loop.
+- steps: 4 or 5. Each step: caption, nodes (1-based box numbers it lights up, usually one
+  new box, in flow order), note (<= 30 characters, what happens there), say. The steps
+  walk the flow from start to end; the last step can light the whole path as the takeaway.
+- Pick a flow developers really meet at work (HTTP request to a .NET API, CI/CD from push
+  to deploy, OAuth or JWT login, DNS lookup, a message queue) with real component names.
+- title_top: 1-3 words in English, the subject (e.g. {title_top_ex}); title_bottom: 1-3 words.
+- cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
+- title: the YouTube title, <= 60 characters. Start with the exact English phrase a
+  developer types into YouTube search for this topic, then a short hook in {lang_name}.
+  No clickbait the video doesn't deliver, no ALL CAPS words, at most one emoji.
+- description: first line repeats the search phrase naturally in {lang_name} and says
+  what the viewer learns; second line adds 2-3 related phrases people also search
+  (English tech words); a blank line, then these hashtags only: {hashtags}
+- tags: 6-10 search phrases: the main phrase, its common variants, the same in
+  Hinglish word order, and "<topic> interview question" when it fits.
+- hook: first spoken line, <= 10 words, a question that makes a developer keep
+  watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
+- outro: <= 10 words, asking viewers to follow {channel}.
+- Each step's "say": what the narrator says, 1-2 short sentences, <= 22 words, {lang_name},
+  plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
+
+{voice_rule}{owner_notes}
+Respond with ONLY a JSON object, no markdown fences:
+{{"title": "...", "description": "...", "tags": ["6-10 tags"], "title_top": "...", "title_bottom": "...",
+  "cta": "...", "hook": "...", "outro": "...",
+  "flow": {{"nodes": [{{"label": "...", "sub": "...", "kind": "box", "row": 0, "col": 1}}],
+           "edges": [{{"from": 1, "to": 2, "label": ""}}]}},
+  "steps": [{{"caption": "...", "nodes": [1], "note": "...", "say": "..."}}]}}
+"""
+
+
+TERMINAL_PROMPT = """You write a YouTube Short for "{channel}" ({audience}) that teaches a
+command-line workflow. The screen is a real terminal: commands type in after a "$" prompt
+and their output prints line by line; each step types the next command(s) and lights up
+the lines it talks about, with a short note under the terminal.
+
+Subject: {subject}
+Topic: {topic}
+Angle: {angle}
+Language for captions and voice: {lang_name}
+
+- terminal.title: the window title, e.g. "bash - ~/order-api" (<= 28 characters).
+- terminal.lines: 6 to 16 lines in the order they appear. Each: kind ("cmd" for a command
+  the developer types, without the "$"; "out" for normal output; "ok" for a success line;
+  "err" for an error; "info" for a hint or warning) and text (<= 40 characters). Real
+  commands and realistic, shortened output (git, docker, dotnet, npm, kubectl, az). A cmd
+  may end with a short "# comment". Show the common mistake as an "err" line when it fits.
+- steps: 4 or 5. Each step: caption, lines (1-based line numbers it types and explains,
+  in order: usually one cmd plus its output lines), note (<= 30 characters), say.
+  Teach in this order: the situation, the main command, what the output means, the
+  mistake or a useful flag, a one-line takeaway.
+- title_top: 1-3 words in English, the subject (e.g. {title_top_ex}); title_bottom: 1-3 words.
+- cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
+- title: the YouTube title, <= 60 characters. Start with the exact English phrase a
+  developer types into YouTube search for this topic, then a short hook in {lang_name}.
+  No clickbait the video doesn't deliver, no ALL CAPS words, at most one emoji.
+- description: first line repeats the search phrase naturally in {lang_name} and says
+  what the viewer learns; second line adds 2-3 related phrases people also search
+  (English tech words); a blank line, then these hashtags only: {hashtags}
+- tags: 6-10 search phrases: the main phrase, its common variants, the same in
+  Hinglish word order, and "<topic> interview question" when it fits.
+- hook: first spoken line, <= 10 words, a question that makes a developer keep
+  watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
+- outro: <= 10 words, asking viewers to follow {channel}.
+- Each step's "say": what the narrator says, 1-2 short sentences, <= 22 words, {lang_name},
+  plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
+
+{voice_rule}{owner_notes}
+Respond with ONLY a JSON object, no markdown fences:
+{{"title": "...", "description": "...", "tags": ["6-10 tags"], "title_top": "...", "title_bottom": "...",
+  "cta": "...", "hook": "...", "outro": "...",
+  "terminal": {{"title": "...", "lines": [{{"kind": "cmd", "text": "..."}}, {{"kind": "out", "text": "..."}}]}},
+  "steps": [{{"caption": "...", "lines": [1, 2], "note": "...", "say": "..."}}]}}
+"""
+
+
 EDITOR_WIDTH = 38      # characters that fit one editor row at the template's font size
 EDITOR_MAX_ROWS = 16   # rows that fit above the captions
 
@@ -495,6 +591,106 @@ def clean_versus(spec: dict) -> dict:
     return spec
 
 
+FLOW_KINDS = {"start", "box", "decision", "store", "end"}
+
+
+def _int(v, lo: int, hi: int) -> int | None:
+    try:
+        n = int(v)
+    except (TypeError, ValueError):
+        return None
+    return n if lo <= n <= hi else None
+
+
+def clean_flowchart(spec: dict) -> dict:
+    f = spec.get("flow") or {}
+    raw = [n for n in (f.get("nodes") or []) if isinstance(n, dict) and str(n.get("label") or "").strip()][:7]
+    if len(raw) < 3:
+        raise ValueError("Gemini returned fewer than 3 flowchart boxes")
+    nodes = []
+    for n in raw:
+        kind = str(n.get("kind") or "box").lower()
+        nodes.append({"label": str(n["label"]).strip()[:18], "sub": str(n.get("sub") or "").strip()[:24],
+                      "kind": kind if kind in FLOW_KINDS else "box",
+                      "row": _int(n.get("row"), 0, 5), "col": _int(n.get("col"), 0, 2)})
+    # Missing, clashing or too many rows: fall back to a straight column, one box per row.
+    cells = [(n["row"], n["col"]) for n in nodes]
+    if None in [c for cell in cells for c in cell] or len(set(cells)) < len(cells):
+        nodes = nodes[:6]
+        for i, n in enumerate(nodes):
+            n["row"], n["col"] = i, 1
+    edges = []
+    for e in f.get("edges") or []:
+        if not isinstance(e, dict):
+            continue
+        a, b = _int(e.get("from"), 1, len(nodes)), _int(e.get("to"), 1, len(nodes))
+        if a and b and a != b and not any(x["from"] == a - 1 and x["to"] == b - 1 for x in edges):
+            edges.append({"from": a - 1, "to": b - 1, "label": str(e.get("label") or "").strip()[:12]})
+    if not edges:
+        edges = [{"from": i, "to": i + 1, "label": ""} for i in range(len(nodes) - 1)]
+    steps = []
+    for st in (spec.get("steps") or [])[:6]:
+        picked = [n - 1 for n in (_int(x, 1, len(nodes)) for x in (st.get("nodes") or [])) if n]
+        if not picked:
+            continue
+        steps.append({"caption": str(st.get("caption", ""))[:40], "nodes": sorted(set(picked), key=picked.index),
+                      "note": str(st.get("note", ""))[:40], "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")})
+    if len(steps) < 3:
+        raise ValueError("Gemini returned fewer than 3 usable flowchart steps")
+    spec["flow"] = {"nodes": nodes, "edges": edges}
+    spec["steps"] = steps
+    return spec
+
+
+TERM_KINDS = {"cmd", "out", "ok", "err", "info"}
+TERM_WIDTH = 42      # characters that fit one terminal row at the template's font size
+TERM_MAX_ROWS = 40   # the screen shows the last 14 and scrolls, like a real shell
+
+
+def clean_terminal(spec: dict) -> dict:
+    tm = spec.get("terminal") or {}
+    source = []
+    for ln in (tm.get("lines") or [])[:20]:
+        if isinstance(ln, str):
+            ln = {"kind": "out", "text": ln}
+        if not isinstance(ln, dict):
+            continue
+        kind = str(ln.get("kind") or "out").lower()
+        text = str(ln.get("text") or "").rstrip()
+        if kind == "cmd":
+            text = re.sub(r"^\s*(\$|>|PS>)\s*", "", text)
+            if len(text) > TERM_WIDTH - 2 and " # " in text:
+                text = text.split(" # ", 1)[0].rstrip()  # a comment that doesn't fit is dropped, not wrapped
+        source.append({"k": kind if kind in TERM_KINDS else "out", "t": text})
+    if len(source) < 3 or not any(l["k"] == "cmd" for l in source):
+        raise ValueError("Gemini returned too little for the terminal layout")
+    rows, where = [], {}
+    for i, line in enumerate(source, start=1):
+        width = TERM_WIDTH - 2 if line["k"] == "cmd" else TERM_WIDTH
+        parts = _wrap_code(line["t"], width) if line["t"] else [""]
+        if len(rows) + len(parts) > TERM_MAX_ROWS:
+            break
+        where[i] = list(range(len(rows), len(rows) + len(parts)))
+        rows += [{"k": line["k"], "t": part, **({"cont": True} if j else {})} for j, part in enumerate(parts)]
+    steps, upto = [], 0
+    for st in (spec.get("steps") or [])[:6]:
+        picked = [n for n in (_int(x, 1, len(source)) for x in (st.get("lines") or [])) if n and n in where]
+        if not picked:
+            continue
+        # A step prints everything up to the last line it names, so output never comes before its command.
+        top = max(picked)
+        reveal = [r for n in range(upto + 1, top + 1) for r in where.get(n, [])]
+        upto = max(upto, top)
+        steps.append({"caption": str(st.get("caption", ""))[:40], "lines": [r for n in picked for r in where[n]],
+                      "reveal": reveal, "note": str(st.get("note", ""))[:40],
+                      "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")})
+    if len(steps) < 3:
+        raise ValueError("Gemini returned fewer than 3 usable terminal steps")
+    spec["terminal"] = {"title": str(tm.get("title") or "bash")[:30], "rows": rows}
+    spec["steps"] = steps
+    return spec
+
+
 VOICE_RULE = """For the narrator's voice (Hinglish only): next to every spoken line (hook, each "say",
 narration, outro) add the same sentence written in Devanagari Hindi, keeping English tech
 words in English letters (e.g. "Copilot आपका code कैसे predict करता है?"). Put it in a field
@@ -504,6 +700,16 @@ fields write numbers as words (two, ten) and spell tech terms the way they are s
 "C sharp", "link" for LINQ, "A P I". Keep each voice line to one short paragraph. Speak like a
 confident Indian developer teaching a friend: short sentences, no filler.
 """
+
+
+# Layouts drawn by templates/explain.html: Gemini prompt, title example, cleaner.
+EXPLAIN_LAYOUTS = {
+    "editor": (EDITOR_PROMPT, '"LINQ GROUPBY"', clean_editor),
+    "versus": (VERSUS_PROMPT, '"SQL vs NoSQL"', clean_versus),
+    "flowchart": (FLOWCHART_PROMPT, '"JWT LOGIN"', clean_flowchart),
+    "terminal": (TERMINAL_PROMPT, '"GIT BRANCH"', clean_terminal),
+}
+FORMATS = ("story", "grid", "spotlight", *EXPLAIN_LAYOUTS)
 
 
 def write_cheatsheet(
@@ -541,14 +747,14 @@ def write_cheatsheet(
         voice_rule=VOICE_RULE if language == "hinglish" else "",
         **LANGUAGES[language],
     )
-    if format in ("editor", "versus"):
-        prompt = EDITOR_PROMPT if format == "editor" else VERSUS_PROMPT
+    if format in EXPLAIN_LAYOUTS:
+        prompt, example, clean = EXPLAIN_LAYOUTS[format]
         spec = gemini_client.generate_json(
-            prompt.format(title_top_ex='"LINQ GROUPBY"' if format == "editor" else '"SQL vs NoSQL"', **common),
+            prompt.format(title_top_ex=example, **common),
             required_fields=("title", "description", "tags", "title_top", "steps"),
             api_key=api_key,
         )
-        spec = clean_editor(spec) if format == "editor" else clean_versus(spec)
+        spec = clean(spec)
         spec["layout"] = format
         spec["seconds_per_step"] = 4
         spec["length"] = length

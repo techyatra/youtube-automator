@@ -1,0 +1,143 @@
+{
+ "format": "story",
+ "language": "hinglish",
+ "seconds_per_step": 4,
+ "length": "short",
+ "brand": "Tech Yatra",
+ "subject": "programming",
+ "layout": "flowchart",
+ "title": "JWT authentication flow: login se token tak",
+ "title_top": "JWT LOGIN",
+ "title_bottom": "FLOW",
+ "cta": "Save karo, interview mein poocha jaata hai!",
+ "hook": "Login ke baad server aapko yaad kaise rakhta hai?",
+ "hook_voice": "Login के बाद server आपको याद कैसे रखता है?",
+ "outro": "Aise hi backend concepts ke liye Tech Yatra follow karo.",
+ "outro_voice": "ऐसे ही backend concepts के लिए Tech Yatra follow करो।",
+ "flow": {
+  "nodes": [
+   {
+    "label": "Browser",
+    "sub": "Login form",
+    "kind": "start",
+    "row": 0,
+    "col": 1
+   },
+   {
+    "label": "POST /login",
+    "sub": "email + password",
+    "kind": "box",
+    "row": 1,
+    "col": 1
+   },
+   {
+    "label": "Password sahi?",
+    "sub": "hash compare",
+    "kind": "decision",
+    "row": 2,
+    "col": 1
+   },
+   {
+    "label": "JWT token",
+    "sub": "signed, 15 min",
+    "kind": "box",
+    "row": 3,
+    "col": 0
+   },
+   {
+    "label": "401 Error",
+    "sub": "token nahi milega",
+    "kind": "end",
+    "row": 3,
+    "col": 2
+   },
+   {
+    "label": "Orders API",
+    "sub": "Bearer token check",
+    "kind": "end",
+    "row": 4,
+    "col": 0
+   }
+  ],
+  "edges": [
+   {
+    "from": 0,
+    "to": 1,
+    "label": ""
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "label": ""
+   },
+   {
+    "from": 2,
+    "to": 3,
+    "label": "yes"
+   },
+   {
+    "from": 2,
+    "to": 4,
+    "label": "no"
+   },
+   {
+    "from": 3,
+    "to": 5,
+    "label": "Bearer"
+   },
+   {
+    "from": 4,
+    "to": 0,
+    "label": "retry"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "caption": "User login karta hai",
+   "nodes": [
+    0,
+    1
+   ],
+   "note": "Email + password jaata hai",
+   "say": "User login form bharta hai, aur browser email password server ko bhejta hai.",
+   "voice": "User login form भरता है, और browser email password server को भेजता है।"
+  },
+  {
+   "caption": "Server check karta hai",
+   "nodes": [
+    2
+   ],
+   "note": "DB ke hash se compare",
+   "say": "Server password ka hash database wale hash se compare karta hai.",
+   "voice": "Server password का hash database वाले hash से compare करता है।"
+  },
+  {
+   "caption": "Sahi hai to JWT milta hai",
+   "nodes": [
+    3
+   ],
+   "note": "Signed token, 15 min valid",
+   "say": "Password sahi hai to server ek signed JWT token deta hai.",
+   "voice": "Password सही है तो server एक signed JWT token देता है।"
+  },
+  {
+   "caption": "Galat hai to 401",
+   "nodes": [
+    4
+   ],
+   "note": "Dobara login karo",
+   "say": "Galat password par 401 milta hai, aur user ko dobara try karna padta hai.",
+   "voice": "गलत password पर 401 मिलता है, और user को दोबारा try करना पड़ता है।"
+  },
+  {
+   "caption": "Har request mein token",
+   "nodes": [
+    5
+   ],
+   "note": "Authorization: Bearer",
+   "say": "Ab har API request ke header mein ye token jaata hai, session ki zaroorat nahi.",
+   "voice": "अब हर API request के header में ये token जाता है, session की ज़रूरत नहीं।"
+  }
+ ]
+}

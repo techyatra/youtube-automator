@@ -1,6 +1,7 @@
 """Screenshots the ConceptReel board (docs/index.html) in demo mode, on a
 laptop-sized and a phone-sized screen, for the preview render."""
 
+import os
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -9,6 +10,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output" / "_smoke_frames"
 TABS = ["channel", "goal", "ideas", "suggestions", "create", "queue", "activity", "uploaded", "feedback", "settings", "questions", "learnings"]
 SIZES = {"desk": (1280, 900), "phone": (390, 844)}
+# The Designs tab reads stills from a branch; runs on claude/ branches show the preview stills.
+STILLS = os.environ.get("DESIGNS_STILLS") or ("claude/designs-preview" if os.environ.get("GITHUB_REF_NAME", "").startswith("claude/") else "designs-stills")
 
 
 def main() -> None:
@@ -28,6 +31,17 @@ def main() -> None:
             page.wait_for_timeout(500)
             page.evaluate("document.querySelectorAll('#qaList details').forEach((d, i) => { if (i < 3) d.open = true; })")
             page.screenshot(path=str(OUT / f"board_questions_open_{size}.png"), full_page=True)
+            # Designs gallery: all designs, one layout, then pick one for a new video.
+            page.goto(f"{page_url}?demo=1&tab=designs&stills={STILLS}")
+            page.wait_for_timeout(2500)
+            page.screenshot(path=str(OUT / f"board_designs_{size}.png"), full_page=size == "desk")
+            if page.locator("#dLayout option").count() > 1:
+                page.select_option("#dLayout", index=1)
+                page.wait_for_timeout(1500)
+                page.screenshot(path=str(OUT / f"board_designs_filtered_{size}.png"), full_page=True)
+                page.click("#dGrid [data-use]:not([disabled])")
+                page.wait_for_timeout(1200)
+                page.screenshot(path=str(OUT / f"board_designs_picked_{size}.png"))
             if size == "desk":
                 page.goto(f"{page_url}?demo=1&tab=uploaded")
                 page.wait_for_timeout(700)

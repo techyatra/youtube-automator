@@ -4,6 +4,8 @@
   "formats": {
     "editor": 3,
     "versus": 2,
+    "flowchart": 2,
+    "terminal": 2,
     "story": 2,
     "grid": 1,
     "spotlight": 1,
