@@ -2,7 +2,7 @@
 
 Run by .github/workflows/preview-render.yml only while scripts/voice_preview.txt is on
 the branch (its text names the sample, default story_linq_groupby). Writes
-output/voice_preview/preview.mp4 and report.json (which voice was used, credits
+output/voice_preview/preview.mp4, preview-voice-only.mp3 and report.json (which voice was used, credits
 before and after; never the key). Posts nothing.
 """
 
@@ -45,6 +45,15 @@ def main() -> None:
     cheatsheet_renderer.render_cheatsheet(spec=spec, work_dir=out / "render", out_mp4=out / "preview.mp4",
                                           poster_png=out / "preview.png", voice=voice)
     report["voice_used"] = spec.get("voice_used")
+    # The voice alone (no music), for comparing with the earlier voice sample.
+    import subprocess
+
+    clips = sorted((out / "render" / "voice").glob("*.mp3"))
+    if clips:
+        listing = out / "clips.txt"
+        listing.write_text("".join(f"file '{c}'\n" for c in clips), encoding="utf-8")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
+                        "-c", "copy", str(out / "preview-voice-only.mp3")], check=False)
     report["credits_after"] = el.Session(settings.get("elevenlabs")).credits_left()
     (out / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(report, indent=2, ensure_ascii=False))
