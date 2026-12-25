@@ -142,6 +142,7 @@ class Session:
         self.output_format = self.cfg.get("output_format", "mp3_44100_192")
         self.previous_text = ""
         self.credits_checked = True
+        self.credit_error = ""
         self.characters_used = 0
 
     def _get(self, path: str) -> requests.Response:
@@ -165,11 +166,13 @@ class Session:
     def credits_left(self) -> int | None:
         """Characters left this month, or None if the key may not read the subscription."""
         r = self._get("/user/subscription")
-        if r.status_code in (401, 403) and "quota" not in r.text.lower():
-            self.credits_checked = False
-            return None
         if r.status_code != 200:
-            raise Unavailable("error", f"credit check failed (HTTP {r.status_code})")
+            # Usually the key lacks the "User: read" permission. Carry on: a call with no
+            # credits left fails with a quota error, and the video then uses the free voice.
+            self.credits_checked = False
+            self.credit_error = f"HTTP {r.status_code}: {r.text[:200]}"
+            print(f"[voice] could not read ElevenLabs credits ({self.credit_error})")
+            return None
         sub = r.json()
         return int(sub.get("character_limit", 0)) - int(sub.get("character_count", 0))
 

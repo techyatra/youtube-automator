@@ -32,6 +32,8 @@ def main() -> None:
         s = el.Session(settings.get("elevenlabs"))
         report["model"] = s.model_id
         report["credits_before"] = s.credits_left()
+        if s.credit_error:
+            report["credit_check"] = s.credit_error
         r = s.http.get(f"{el.API}/user/subscription", headers={"xi-api-key": s.key}, timeout=30)
         if r.status_code == 200:
             report["plan"] = r.json().get("tier")
