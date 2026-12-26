@@ -1,0 +1,60 @@
+{
+  "format": "story",
+  "layout": "quiz",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "C# QUIZ OUTPUT GUESS",
+  "description": "C# QUIZ OUTPUT GUESS #Shorts",
+  "tags": [
+    "C# QUIZ"
+  ],
+  "title_top": "C# QUIZ",
+  "title_bottom": "OUTPUT GUESS",
+  "hook": "90% log ye galat karte hain. Aap?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "question": "string s = null; s?.Length ka result kya hoga?",
+  "options": [
+    "0",
+    "null",
+    "NullReferenceException",
+    "Compile error"
+  ],
+  "answer": 2,
+  "reason": "?. operator null dekhte hi ruk jaata hai aur null lautata hai",
+  "steps": [
+    {
+      "caption": "Output kya hoga?",
+      "say": "s question mark dot Length kya dega? Zero, null, exception, ya compile error?",
+      "cue": "Zero",
+      "phase": "ask",
+      "cues": [
+        "Zero",
+        "null",
+        "exception",
+        "compile"
+      ]
+    },
+    {
+      "caption": "Socho, 5 second!",
+      "say": "Socho, aapka jawab kya hai?",
+      "cue": "Socho",
+      "phase": "think",
+      "hold": 5.4
+    },
+    {
+      "caption": "Sahi jawab",
+      "say": "Sahi jawab hai null.",
+      "cue": "null",
+      "phase": "answer"
+    },
+    {
+      "caption": "Kyun?",
+      "say": "Question mark dot null par ruk jaata hai aur null hi return karta hai.",
+      "cue": "ruk",
+      "phase": "reason"
+    }
+  ]
+}

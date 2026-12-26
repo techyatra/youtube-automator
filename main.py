@@ -362,12 +362,28 @@ def format_for_topic(topic: str) -> str:
     import re
 
     low = topic.lower()
+    if re.search(r"\bquiz\b|\bguess the (output|answer)\b|\boutput kya\b", low):
+        return "quiz"
+    if re.search(r"\bmyths?\b|\bmisconceptions?\b|\bfact or fiction\b", low):
+        return "mythfact"
+    if re.search(r"\btimeline\b|\bhistory of\b|\bevolution of\b|\bversion history\b", low):
+        return "timeline"
+    if re.search(r"\bmind ?map\b|\broadmap\b|\boverview of\b|\becosystem\b|\btypes of\b", low):
+        return "mindmap"
+    if re.search(r"\bchart\b|\b(bar|line) graph\b|\bbig[- ]?o\b|\bby the numbers\b|\bgrowth rate\b", low):
+        return "stats"
     if re.search(r"\b(top|best)\s+\d+|\b\d+\s+(tips|tools|ways|mistakes|commands|features|things|reasons|algorithms|patterns|principles)\b", low):
         return "spotlight"
     if re.search(r"cheat ?sheet|commands|shortcuts|at a glance|in one screen", low):
         return "grid"
     if re.search(r"\bvs\.?\b|\bversus\b|\bor\b.+\bwhich\b|difference between", low):
         return "versus"
+    if re.search(r"\b(sql joins?|(inner|left|right|outer|cross) join|foreign keys?|primary keys?|database tables?|table design|normali[sz]ation)\b", low):
+        return "datatable"
+    if re.search(r"\bdev ?tools\b|\bbrowser console\b|\bnetwork (tab|panel|waterfall)\b|\bcors\b|\bhttp status\b|\bstatus codes?\b", low):
+        return "devtools"
+    if re.search(r"\b(mobile|android|ios|flutter|react native|maui) (app|apps|screen|ui)\b|\bapp screens?\b|\bwhen you tap\b", low):
+        return "mobile"
     if re.search(r"\b(git|docker|kubectl|dotnet (cli|new|ef|run|build|test|publish|watch)|npm|pip|terminal|command line|cli|bash|shell|linux command|az cli)\b", low):
         return "terminal"
     if re.search(r"\b(bug|bugs|bugfix|\w*exceptions?|errors?|crash\w*|nullreference|deadlock|memory leak)\b", low):

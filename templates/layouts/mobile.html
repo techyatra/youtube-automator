@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Mobile screen: a phone shows 2 to 4 app screens; a finger taps and ripples.
+     spec.app, spec.screens = [{title, items: [{label, note}], button, toast}];
+     step.screen = the screen's number, step.tap = an item's number, -1 the button, 0 nothing. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  .m-phone { position: absolute; left: 190px; top: 0; width: 620px; height: 880px; border-radius: 86px; background: #07080c; padding: 16px; box-shadow: 0 0 0 4px var(--line), 0 30px 70px rgba(0,0,0,.45); }
+  .m-view { position: relative; width: 588px; height: 848px; border-radius: 70px; overflow: hidden; background: var(--surface); }
+  .m-notch { position: absolute; left: 204px; top: 16px; width: 180px; height: 34px; border-radius: 17px; background: #07080c; z-index: 3; }
+  .m-screen { position: absolute; inset: 0; background: var(--surface); }
+  .m-bar { position: absolute; left: 0; top: 62px; width: 588px; height: 104px; display: flex; align-items: center; justify-content: center; padding: 0 30px; border-bottom: 3px solid var(--line); }
+  .m-bar span { width: 100%; max-height: 100%; overflow: hidden; white-space: nowrap; text-align: center; font-size: 52px; font-weight: 900; line-height: 1.15; color: var(--acc); }
+  .m-item { position: absolute; left: 28px; width: 532px; height: 146px; display: flex; flex-direction: column; justify-content: center; padding: 0 30px; border-radius: 30px; background: var(--chip); border: 4px solid transparent; }
+  .m-item b { display: block; overflow: hidden; white-space: nowrap; max-height: 108px; font-size: 48px; font-weight: 800; line-height: 1.18; }
+  .m-item small { display: block; overflow: hidden; white-space: nowrap; max-height: 100px; font-size: 42px; font-weight: 600; line-height: 1.2; color: var(--muted); }
+  .m-btn { position: absolute; left: 28px; width: 532px; top: 684px; height: 118px; display: flex; align-items: center; justify-content: center; padding: 0 30px; border-radius: 60px; background: var(--acc); color: var(--acc-ink); }
+  .m-btn span { width: 100%; max-height: 100%; overflow: hidden; white-space: nowrap; text-align: center; font-size: 50px; font-weight: 900; line-height: 1.15; }
+  .m-toast { position: absolute; left: 20px; width: 548px; top: 60px; height: 112px; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 0 26px; border-radius: 34px; background: var(--ok); color: var(--surface); box-shadow: 0 16px 40px rgba(0,0,0,.35); z-index: 2; }
+  .m-toast i { flex: none; font-style: normal; font-size: 52px; font-weight: 900; }
+  .m-toast span { min-width: 0; max-height: 104px; overflow: hidden; white-space: nowrap; font-size: 46px; font-weight: 800; line-height: 1.15; }
+  .m-ripple, .m-finger { position: absolute; border-radius: 50%; z-index: 4; pointer-events: none; }
+  .m-ripple { border: 8px solid var(--acc2); }
+  .m-finger { width: 76px; height: 76px; margin: -38px 0 0 -38px; background: color-mix(in srgb, var(--acc2) 55%, transparent); border: 6px solid #fff; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+function build(spec, stage, plan) {
+  let screens = Kit.list(spec.screens).filter((s) => s && typeof s === "object").slice(0, 4);
+  if (!screens.length) screens = [{ title: spec.app || spec.title_top || "App", items: Kit.ideas(spec, 3).map((x) => ({ label: x })) }];
+  const items = (s) => Kit.list(s.items).filter((x) => x && x.label).slice(0, 3);
+  stage.innerHTML = `<div class="m-phone"><div class="m-view">${screens.map((s) => `<div class="m-screen">
+      <div class="m-bar"><span>${Kit.esc(s.title || spec.app || "App")}</span></div>
+      ${items(s).map((x, i) => `<div class="m-item" style="top:${188 + i * 162}px"><b>${Kit.esc(x.label)}</b>${x.note ? `<small>${Kit.esc(x.note)}</small>` : ""}</div>`).join("")}
+      ${s.button ? `<div class="m-btn"><span>${Kit.esc(s.button)}</span></div>` : ""}
+      ${s.toast ? `<div class="m-toast"><i>✓</i><span>${Kit.esc(s.toast)}</span></div>` : ""}</div>`).join("")}
+    <div class="m-notch"></div><div class="m-ripple"></div><div class="m-finger"></div></div></div>`;
+  stage.querySelectorAll(".m-bar span, .m-item b, .m-item small, .m-btn span, .m-toast span").forEach((e) => Kit.fit(e));
+  const views = [...stage.querySelectorAll(".m-screen")];
+
+  // Which screen each step is on, when it slides in, and what gets tapped when.
+  let on = 0;
+  const steps = spec.steps.map((s, i) => {
+    const n = Number(s.screen) >= 1 && Number(s.screen) <= screens.length ? Number(s.screen) - 1
+      : Math.min(screens.length - 1, Math.floor((i * screens.length) / spec.steps.length));
+    const change = i > 0 && n !== on;
+    on = n;
+    const { cue, end } = plan.steps[i];
+    const tap = Number(s.tap) || 0;
+    const target = tap === -1 ? views[n].querySelector(".m-btn") : tap > 0 ? views[n].querySelectorAll(".m-item")[tap - 1] : null;
+    // The tap lands on the cue word, so a new screen slides in just ahead of it.
+    const at = change && target ? Math.max(plan.steps[i].start, cue - 0.45) : cue;
+    const tapAt = change ? Math.max(cue, Math.min(at + 0.35, end - 0.2)) : cue;
+    return { screen: n, change, at, target, tapAt, point: target && { x: target.offsetLeft + target.offsetWidth * 0.68, y: target.offsetTop + target.offsetHeight * 0.55 } };
+  });
+  // A screen's banner follows its last tap, or else arrives during its last step.
+  const toasts = views.map((view, n) => {
+    const own = steps.filter((s) => s.screen === n);
+    const tapped = own.filter((s) => s.target).pop(), last = own[own.length - 1];
+    return { el: view.querySelector(".m-toast"), at: tapped ? tapped.tapAt + 0.35 : last ? last.at + 0.5 : Infinity };
+  });
+  return { views, steps, toasts };
+}
+
+Kit.layout({
+  build,
+  render(t, { plan, state }) {
+    const { views, steps, toasts } = state;
+    const enter = Kit.easeOut(Kit.prog(t, plan.hook_end - 0.3, 0.5));
+    Kit.$(".m-phone").style.transform = `translateY(${(1 - enter) * 90}px)`;
+
+    // Screens slide over one another.
+    let now = steps.length ? steps[0].screen : 0, from = now, u = 1, dir = 1;
+    steps.forEach((s) => {
+      if (s.change && t >= s.at) { from = now; dir = s.screen > now ? 1 : -1; now = s.screen; u = Kit.ease(Kit.prog(t, s.at, 0.4)); }
+    });
+    views.forEach((view, n) => {
+      const x = n === now ? (1 - u) * 588 * dir : n === from && u < 1 ? -u * 588 * dir : null;
+      view.style.display = x === null ? "none" : "";
+      view.style.transform = x === null ? "" : `translateX(${x}px)`;
+    });
+
+    // The latest tap: the finger glides in, presses, and a ripple spreads.
+    const taps = steps.filter((s) => s.target);
+    const tap = taps.filter((s) => t >= s.tapAt - 0.45).pop();
+    const finger = Kit.$(".m-finger"), ripple = Kit.$(".m-ripple");
+    let fa = 0, ra = 0;
+    if (tap && tap.screen === now) {
+      const come = Kit.ease(Kit.prog(t, tap.tapAt - 0.45, 0.42));
+      const press = 1 - Math.abs(Kit.prog(t, tap.tapAt - 0.08, 0.24) * 2 - 1);
+      fa = come * (1 - Kit.prog(t, tap.tapAt + 0.45, 0.3));
+      finger.style.left = `${tap.point.x + (1 - come) * 110}px`;
+      finger.style.top = `${tap.point.y + (1 - come) * 190}px`;
+      finger.style.transform = `scale(${1 - 0.24 * press})`;
+      const r = Kit.prog(t, tap.tapAt, 0.6), size = 70 + 300 * Kit.easeOut(r);
+      ra = t >= tap.tapAt ? 1 - r : 0;
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${tap.point.x - size / 2}px`;
+      ripple.style.top = `${tap.point.y - size / 2}px`;
+    }
+    finger.style.opacity = fa;
+    ripple.style.opacity = ra;
+
+    taps.forEach((s) => { s.target.style.transform = ""; s.target.style.filter = ""; s.target.style.boxShadow = ""; });
+    views.forEach((view) => view.querySelectorAll(".m-item").forEach((e) => { e.style.borderColor = "transparent"; }));
+    taps.forEach((s) => {
+      if (t < s.tapAt) return;
+      const dip = 1 - Math.abs(Kit.prog(t, s.tapAt, 0.3) * 2 - 1);
+      s.target.style.transform = `scale(${1 - 0.05 * dip})`;
+      if (s.target.classList.contains("m-item")) s.target.style.borderColor = "var(--acc)";
+      else s.target.style.boxShadow = `0 0 ${Math.round(20 + 26 * Kit.pulse(t, s.tapAt))}px var(--acc)`;
+    });
+    toasts.forEach(({ el, at }) => {
+      if (!el) return;
+      const a = Kit.prog(t, at, 0.4);
+      el.style.opacity = Math.min(1, a * 2);
+      el.style.transform = `translateY(${(1 - Kit.back(a)) * -70}px)`;
+    });
+  },
+});
+</script>
+</body>
+</html>

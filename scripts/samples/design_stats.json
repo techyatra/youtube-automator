@@ -1,0 +1,62 @@
+{
+  "format": "story",
+  "layout": "stats",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "BIG O SEARCH SPEED",
+  "description": "BIG O SEARCH SPEED #Shorts",
+  "tags": [
+    "BIG O"
+  ],
+  "title_top": "BIG O",
+  "title_bottom": "SEARCH SPEED",
+  "hook": "10 lakh items mein ek dhoondhna hai?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "chart": {
+    "type": "bar",
+    "unit": "checks, 10 lakh items",
+    "points": [
+      {
+        "label": "Linear search",
+        "value": 1000000
+      },
+      {
+        "label": "Binary search",
+        "value": 20
+      },
+      {
+        "label": "HashSet lookup",
+        "value": 1
+      }
+    ]
+  },
+  "steps": [
+    {
+      "caption": "Linear search",
+      "say": "Maan lo das lakh items hain. Linear search worst case mein sab check karega.",
+      "cue": "Linear",
+      "show": [
+        1
+      ]
+    },
+    {
+      "caption": "Binary search",
+      "say": "Sorted data par binary search sirf bees comparisons leta hai.",
+      "cue": "binary",
+      "show": [
+        2
+      ]
+    },
+    {
+      "caption": "Hash lookup",
+      "say": "Aur HashSet lagbhag ek hi step mein dhoondh leta hai.",
+      "cue": "HashSet",
+      "show": [
+        3
+      ]
+    }
+  ]
+}

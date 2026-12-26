@@ -141,6 +141,7 @@ def _plan(spec: dict, voice: dict, work_dir: Path, synth=None, strict: bool = Fa
                 starts.append(round(t, 3))
                 # A story step needs time for its actions to play out.
                 least = max(2.4, 1.0 + 0.2 * len(row.get("actions", []))) if story else ROW_MIN
+                least = max(least, float(row.get("hold") or 0))  # e.g. the quiz countdown
                 if row.get("say"):
                     out = audio / f"{key}_{i:02d}.mp3"
                     words: list = []

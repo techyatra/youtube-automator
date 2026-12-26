@@ -1,1 +1,1 @@
-whiteboard_light,whiteboard_indigo,archmap_dark,archmap_light,bugfix_dark,bugfix_orange,beforeafter_indigo,beforeafter_light,chat_dark,chat_orange
+mobile_light,mobile_indigo,devtools_dark,devtools_orange,datatable_indigo,datatable_light

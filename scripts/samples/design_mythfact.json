@@ -1,0 +1,62 @@
+{
+  "format": "story",
+  "layout": "mythfact",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "ASYNC AWAIT MYTH VS FACT",
+  "description": "ASYNC AWAIT MYTH VS FACT #Shorts",
+  "tags": [
+    "ASYNC AWAIT"
+  ],
+  "title_top": "ASYNC AWAIT",
+  "title_bottom": "MYTH VS FACT",
+  "hook": "Async ke baare mein ye sab jhooth hai?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "cards": [
+    {
+      "myth": "async har baar naya thread banata hai",
+      "fact": "I/O ke wait mein koi thread block nahi hota"
+    },
+    {
+      "myth": "async se code fast ho jaata hai",
+      "fact": "Ye speed nahi, scalability badhata hai"
+    },
+    {
+      "myth": "async void bilkul theek hai",
+      "fact": "Caller uski exception catch nahi kar sakta"
+    },
+    {
+      "myth": ".Result use karna safe hai",
+      "fact": "Thread block hota hai, deadlock bhi ho sakta hai"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Myth 1: naya thread",
+      "say": "Log kehte hain async naya thread banata hai. Actually I O ke wait mein koi thread block nahi hota.",
+      "cue": "Actually",
+      "card": 1
+    },
+    {
+      "caption": "Myth 2: fast code",
+      "say": "Suna hai async code ko fast karta hai. Asal mein ye scalability badhata hai.",
+      "cue": "Asal",
+      "card": 2
+    },
+    {
+      "caption": "Myth 3: async void",
+      "say": "Kehte hain async void theek hai. Sach ye hai ki iski exception catch nahi hoti.",
+      "cue": "Sach",
+      "card": 3
+    },
+    {
+      "caption": "Myth 4: Result safe",
+      "say": "Aur dot Result safe lagta hai. Lekin ye thread block karke deadlock kar sakta hai.",
+      "cue": "Lekin",
+      "card": 4
+    }
+  ]
+}

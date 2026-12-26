@@ -13,6 +13,7 @@ from typing import Any
 ICONS = ("client", "browser", "phone", "user", "api", "server", "db", "cache", "queue", "cloud", "container")
 ICON_ALIASES = {"client": "browser"}
 SHAPES = ("box", "circle", "db", "cloud", "diamond", "text")
+COUNTDOWN = 5.0  # seconds of the quiz ring
 
 _HEAD = """You write a YouTube Short for "{{channel}}" ({{audience}}).
 {intro}
@@ -210,6 +211,213 @@ def clean_chat(spec: dict) -> dict:
     return spec
 
 
+def _number(value: Any, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
+def clean_quiz(spec: dict) -> dict:
+    question = _text(spec.get("question"), 90)
+    options = [_text(o, 34) for o in spec.get("options") or [] if str(o or "").strip()][:4] if isinstance(spec.get("options"), list) else []
+    answer = _number(spec.get("answer"))
+    # A quiz with a guessed answer would teach something wrong, so there is no fallback for it.
+    if not question or len(options) != 4 or len(set(options)) != 4 or not 1 <= answer <= 4:
+        raise ValueError("Gemini didn't return a question, four different options and the answer's number")
+    steps = _phases(_steps(spec, lambda raw: {"phase": str(raw.get("phase") or ""),
+                                              "cues": [_text(c, 30) for c in raw.get("cues") or []][:4]}),
+                    ("ask", "think", "answer", "reason"))
+    for step in steps:
+        if step["phase"] == "think":
+            step["hold"] = COUNTDOWN + 0.4  # the step lasts long enough for the whole countdown
+    spec.update(question=question, options=options, answer=answer, reason=_text(spec.get("reason"), 80), steps=steps)
+    return spec
+
+
+def clean_mythfact(spec: dict) -> dict:
+    cards = [{"myth": _text(c.get("myth"), 60), "fact": _text(c.get("fact"), 70)} for c in _dicts(spec.get("cards"))]
+    cards = [c for c in cards if c["myth"] and c["fact"]][:4]
+    if len(cards) < 3:
+        raise ValueError("Gemini returned fewer than 3 myth and fact cards")
+    steps = _steps(spec, lambda raw: {"card": _number(raw.get("card"))})
+    named = [s["card"] for s in steps if s["card"]]
+    if named != list(range(1, len(cards) + 1)):
+        for i, s in enumerate(steps):
+            s["card"] = i + 1 if i < len(cards) else 0
+    spec.update(cards=cards, steps=steps)
+    return spec
+
+
+def clean_timeline(spec: dict) -> dict:
+    items = [{"label": _text(n.get("label"), 14), "date": _text(n.get("date"), 9), "note": _text(n.get("note"), 38)}
+             for n in _dicts(spec.get("items"))]
+    items = [n for n in items if n["label"]][:5]
+    if len(items) < 3:
+        raise ValueError("Gemini returned fewer than 3 timeline points")
+    steps = _steps(spec, lambda raw: {"show": _number(raw.get("show"))})
+    if not any(1 <= s["show"] <= len(items) for s in steps):
+        for i, s in enumerate(steps):
+            s["show"] = min(i + 1, len(items))
+    spec.update(items=items, steps=steps)
+    return spec
+
+
+def clean_stats(spec: dict) -> dict:
+    chart = spec.get("chart") if isinstance(spec.get("chart"), dict) else {}
+    kind = "line" if str(chart.get("type") or "").lower() == "line" else "bar"
+    points = []
+    for raw in _dicts(chart.get("points")):
+        try:
+            value = float(raw.get("value"))
+        except (TypeError, ValueError):
+            continue
+        label = _text(raw.get("label"), 7 if kind == "line" else 22)
+        if label and 0 <= value < 1e12:
+            points.append({"label": label, "value": int(value) if value.is_integer() else round(value, 2)})
+    points = points[:6]
+    if len(points) < 3 or not any(p["value"] for p in points):
+        raise ValueError("Gemini returned fewer than 3 usable chart points")
+    steps = _steps(spec, lambda raw: {"show": [n for n in map(_number, raw.get("show") or []) if 1 <= n <= len(points)]
+                                      if isinstance(raw.get("show"), list) else []})
+    if not any(s["show"] for s in steps):
+        for i, s in enumerate(steps):
+            s["show"] = [n + 1 for n in range(len(points)) if n * len(steps) // len(points) == i]
+    # Gemini's figures can't be checked, so they are never shown as sourced data.
+    spec.pop("source", None)
+    spec.pop("real", None)
+    spec.update(chart={"type": kind, "unit": _text(chart.get("unit"), 28), "points": points}, steps=steps)
+    return spec
+
+
+def clean_mindmap(spec: dict) -> dict:
+    branches = []
+    for raw in _dicts(spec.get("branches")):
+        label = _text(raw.get("label"), 15)
+        leaves = raw.get("leaves") if isinstance(raw.get("leaves"), list) else []
+        if label:
+            branches.append({"label": label, "leaves": [t for t in (_text(x, 17) for x in leaves) if t][:2]})
+    branches = branches[:4]
+    if len(branches) < 3:
+        raise ValueError("Gemini returned fewer than 3 mind map branches")
+    steps = _steps(spec, lambda raw: {"branch": _number(raw.get("branch"), -1)})
+    if not all(0 <= s["branch"] <= len(branches) for s in steps) or not any(s["branch"] for s in steps):
+        for i, s in enumerate(steps):
+            s["branch"] = i + 1 if i < len(branches) else 0
+    spec.update(center=_text(spec.get("center") or spec.get("title_top") or "Topic", 16), branches=branches, steps=steps)
+    return spec
+
+
+def clean_mobile(spec: dict) -> dict:
+    screens = []
+    for raw in _dicts(spec.get("screens")):
+        items = [{"label": _text(x.get("label"), 18), "note": _text(x.get("note"), 22)} for x in _dicts(raw.get("items"))]
+        screen = {"title": _text(raw.get("title"), 16), "items": [x for x in items if x["label"]][:3],
+                  "button": _text(raw.get("button"), 16), "toast": _text(raw.get("toast"), 20)}
+        if screen["title"] and (screen["items"] or screen["button"]):
+            screens.append(screen)
+    screens = screens[:4]
+    if len(screens) < 2:
+        raise ValueError("Gemini returned fewer than 2 usable app screens")
+
+    def tap(value: Any) -> int:
+        return -1 if str(value).strip().lower() == "button" else _number(value)
+
+    steps = _steps(spec, lambda raw: {"screen": _number(raw.get("screen")), "tap": tap(raw.get("tap"))})
+    if not all(1 <= s["screen"] <= len(screens) for s in steps) or len({s["screen"] for s in steps}) < 2:
+        for i, s in enumerate(steps):
+            s["screen"] = i * len(screens) // len(steps) + 1
+    for step in steps:  # only things that are on that screen can be tapped
+        screen = screens[step["screen"] - 1]
+        if step["tap"] > len(screen["items"]) or step["tap"] < -1 or (step["tap"] == -1 and not screen["button"]):
+            step["tap"] = 0
+    spec.update(app=_text(spec.get("app") or spec.get("title_top") or "App", 16), screens=screens, steps=steps)
+    return spec
+
+
+def clean_devtools(spec: dict) -> dict:
+    page = spec.get("page") if isinstance(spec.get("page"), dict) else {}
+    requests = []
+    for raw in _dicts(spec.get("requests")):
+        name, status = _text(raw.get("name"), 24), _number(raw.get("status"))
+        if name:
+            requests.append({"name": name, "status": status if 100 <= status <= 599 else 0,
+                             "ms": min(99999, max(0, _number(raw.get("ms"))))})
+    logs = []
+    for raw in _dicts(spec.get("logs")):
+        text, level = _text(raw.get("text"), 60), str(raw.get("level") or "").lower()
+        if text:
+            logs.append({"level": {"warning": "warn"}.get(level, level) if level in ("error", "warn", "warning") else "log",
+                         "text": text})
+    requests, logs = requests[:5], logs[:4]
+    if len(requests) + len(logs) < 2:
+        raise ValueError("Gemini returned fewer than 2 DevTools rows")
+    rows = {"network": len(requests), "console": len(logs)}
+
+    def extra(raw: dict) -> dict:
+        tab, state = str(raw.get("tab") or "").lower(), str(raw.get("page") or "").lower()
+        return {"tab": tab if rows.get(tab) else "", "row": _number(raw.get("row")),
+                "page": state if state in ("loading", "done", "error") else ""}
+
+    steps = _steps(spec, extra)
+    tab = "network" if requests else "console"
+    for step in steps:
+        tab = step["tab"] = step["tab"] or tab
+        if not 0 <= step["row"] <= rows[tab]:
+            step["row"] = 0
+    if not any(s["row"] for s in steps):  # nothing named: walk through the rows
+        every = [("network", i + 1) for i in range(len(requests))] + [("console", i + 1) for i in range(len(logs))]
+        for i, s in enumerate(steps):
+            s["tab"], s["row"] = every[i * len(every) // len(steps)]
+    spec.update(url=_text(spec.get("url") or "localhost:5000", 34),
+                page={"title": _text(page.get("title") or spec.get("title_top") or "My App", 22),
+                      "text": _text(page.get("text"), 34), "button": _text(page.get("button"), 16),
+                      "error": _text(page.get("error"), 34)},
+                requests=requests, logs=logs, steps=steps)
+    return spec
+
+
+def clean_datatable(spec: dict) -> dict:
+    tables = []
+    for raw in _dicts(spec.get("tables"))[:2]:
+        columns = [{"name": _text(c.get("name"), 12), "type": _text(c.get("type"), 9).upper(),
+                    "key": str(c.get("key") or "").lower() if str(c.get("key") or "").lower() in ("pk", "fk") else ""}
+                   for c in _dicts(raw.get("columns"))[:3]]
+        if not columns or not all(c["name"] for c in columns):
+            continue
+        rows = []
+        for row in raw.get("rows") or []:
+            if isinstance(row, list) and len(row) >= len(columns):
+                rows.append(["NULL" if v is None else _text(v, 11) for v in row[:len(columns)]])
+        name = _text(raw.get("name"), 20)
+        if name and rows:
+            tables.append({"name": name, "columns": columns, "rows": rows})
+    if not tables:
+        raise ValueError("Gemini returned no table with columns and rows")
+    for table in tables:
+        table["rows"] = table["rows"][:3 if len(tables) == 2 else 6]
+    names = {f"{t['name']}.{c['name']}".lower(): i for i, t in enumerate(tables) for c in t["columns"]}
+    given = spec.get("join") if isinstance(spec.get("join"), dict) else {}
+    join = {"from": str(given.get("from") or ""), "to": str(given.get("to") or "")}
+    ends = [names.get(join[k].lower()) for k in ("from", "to")]
+    if None in ends or ends[0] == ends[1]:
+        join = None
+
+    steps = _steps(spec, lambda raw: {"show": _number(raw.get("show")), "join": bool(raw.get("join")) and bool(join),
+                                      "match": _text(raw.get("match"), 11),
+                                      "column": str(raw.get("column") or "") if str(raw.get("column") or "").lower() in names else ""})
+    for i in range(len(tables)):  # every table is brought in by some step
+        if not any(s["show"] == i + 1 for s in steps):
+            free = next((s for s in steps if not 1 <= s["show"] <= len(tables)), None)
+            if free:
+                free["show"] = i + 1
+    if join and not any(s["join"] for s in steps):
+        steps[-1]["join"] = True
+    spec.pop("join", None)
+    spec.update(tables=tables, steps=steps, **({"join": join} if join else {}))
+    return spec
+
+
 # name: (prompt, title example, cleaner)
 LAYOUTS: dict[str, tuple[str, str, Any]] = {
     "whiteboard": (_prompt(
@@ -282,7 +490,122 @@ LLMs behave. The assistant has no brand name.""",
   "highlight" for the key part).""",
         example='"prompt": "...", "reply": "...", "highlight": "...",\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "prompt"}]',
     ), '"BETTER PROMPTS"', clean_chat),
+    "quiz": (_prompt(
+        intro="""It is a QUIZ: a question with four options, a five second countdown ring while the viewer
+thinks, then the correct option glows with a one-line reason. Best for output guesses and
+interview questions.""",
+        fields="""- question: <= 80 characters, with exactly one clearly correct option.
+- options: exactly 4 different short answers, each <= 30 characters.
+- answer: the number (1 to 4) of the correct option. Check it twice.
+- reason: one line saying why it is correct, <= 70 characters.
+- Nothing before the answer step may give the answer away.""",
+        step_count="exactly 4",
+        step_fields=""", phase ("ask" reads the question and the options, then "think", then
+  "answer", then "reason", in that order). The "ask" step also has cues: four words
+  copied from its say, one per option in order, so each option appears as it is read
+  (words that appear only once in that say).
+  The "think" step's say is at most 6 words.""",
+        example='"question": "...", "options": ["...", "...", "...", "..."], "answer": 2, "reason": "...",\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "ask", "cues": ["...", "...", "...", "..."]}]',
+    ), '"C# QUIZ"', clean_quiz),
+    "mythfact": (_prompt(
+        intro="""It busts MYTHS: cards showing a common belief flip over to show the fact.""",
+        fields="""- cards: 3 or 4. Each: myth (something developers really believe, <= 50 characters) and
+  fact (the correction, <= 60 characters, precise and true).""",
+        step_count="one per card, in card order",
+        step_fields=""", card (the card's number, from 1). Its say states the myth first and then the
+  fact; cue is the first word of the fact part (the card flips there), a word not used
+  earlier in that say.""",
+        example='"cards": [{"myth": "...", "fact": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "card": 1}]',
+    ), '"ASYNC MYTHS"', clean_mythfact),
+    "timeline": (_prompt(
+        intro="""It tells a HISTORY on a timeline: version nodes appear one by one along a line.""",
+        fields="""- items: 3 to 5 points, oldest first. Each: label (<= 12 characters, e.g. ".NET 8"), date
+  (<= 8 characters, e.g. "Nov 2023") and note (the headline change, <= 34 characters).
+  Only real releases with dates and features you are certain of.""",
+        step_count="one per item, in order",
+        step_fields=", show (the item's number, from 1). cue is the version or name in its say.",
+        example='"items": [{"label": "...", "date": "...", "note": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": 1}]',
+    ), '".NET HISTORY"', clean_timeline),
+    "stats": (_prompt(
+        intro="""It COMPARES NUMBERS with an animated chart: bars or a line grow while their values count up.
+The screen labels them "illustrative numbers".""",
+        fields="""- chart.type: "bar" (compare things) or "line" (how something grows).
+- chart.unit: what the numbers are, <= 26 characters (e.g. "comparisons to find one").
+- chart.points: 3 to 6, each {label, value}: label <= 18 characters for bars, <= 6 for a
+  line; value a non-negative number.
+- Use numbers that follow from how the thing works (operations, round trips, bytes) or a
+  plainly made-up example. NEVER survey, market share, salary, popularity or benchmark
+  figures, and never name a source. In say, present them as an example ("maan lo").""",
+        step_count="3 or 4",
+        step_fields=""", show (numbers, from 1, of the points this step reveals; every point exactly
+  once).""",
+        example='"chart": {"type": "bar", "unit": "...", "points": [{"label": "...", "value": 10}]},\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": [1]}]',
+    ), '"BIG O"', clean_stats),
+    "mindmap": (_prompt(
+        intro="""It is a MIND MAP: branches grow from the centre and the camera zooms to the branch being
+explained. Best for an overview of one topic.""",
+        fields="""- center: the topic, <= 14 characters.
+- branches: 3 or 4. Each: label (<= 13 characters) and leaves (exactly 2, each <= 15
+  characters).""",
+        step_count="one per branch in order, then one last step with the takeaway",
+        step_fields=", branch (the branch's number from 1; 0 for the last step, which shows the whole map).",
+        example='"center": "...", "branches": [{"label": "...", "leaves": ["...", "..."]}],\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "branch": 1}]',
+    ), '"C# MEMORY"', clean_mindmap),
+    "mobile": (_prompt(
+        intro="""It shows a MOBILE APP on a phone: a finger taps, a ripple spreads and the next screen slides
+in. Best for "what happens when you tap", app flows and mobile development ideas. Use an
+unbranded, made-up app.""",
+        fields="""- app: the app's name, <= 16 characters.
+- screens: 2 to 4, in order. Each: title (<= 16 characters), items (0 to 3 rows, each
+  {label <= 18 characters, note <= 22 characters}), button (<= 16 characters, or "") and
+  toast (a short success banner that appears after the tap, <= 20 characters, or "").""",
+        step_count="4 or 5, following the user's journey through the screens in order",
+        step_fields=""", screen (the screen's number, from 1) and tap (what the finger taps in this
+  step: an item's number from 1, "button", or 0 for nothing).""",
+        example='"app": "...", "screens": [{"title": "...", "items": [{"label": "...", "note": "..."}], "button": "...", "toast": ""}],\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "screen": 1, "tap": "button"}]',
+    ), '"APP LOGIN FLOW"', clean_mobile),
+    "devtools": (_prompt(
+        intro="""It shows a BROWSER WITH DEVTOOLS: a web page on top and the Network or Console panel below,
+lighting up the request or message being explained. Best for web debugging: HTTP status
+codes, CORS, slow requests, JavaScript errors.""",
+        fields="""- url: the page's address, <= 30 characters, a made-up or localhost address.
+- page: title (<= 20 characters), text (one line of content, <= 30), button (<= 16 or "")
+  and error (what the page shows when it fails, <= 30, or "").
+- requests: 0 to 5 Network rows, each {name <= 22 characters like "/api/orders", status
+  (a real HTTP status code, or 0 when the browser blocked it), ms}.
+- logs: 0 to 4 Console rows, each {level: "log", "warn" or "error", text <= 56 characters,
+  worded like the real browser or framework message}. At least 2 rows in all.""",
+        step_count="4 or 5: what the user sees, what DevTools shows, the cause, the fix",
+        step_fields=""", tab ("network" or "console"), row (number from 1 of the row explained in
+  that tab, or 0) and page ("loading", "done" or "error").""",
+        example='"url": "...", "page": {"title": "...", "text": "...", "button": "...", "error": "..."},\n'
+                '  "requests": [{"name": "/api/orders", "status": 500, "ms": 120}], "logs": [{"level": "error", "text": "..."}],\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "tab": "network", "row": 1, "page": "error"}]',
+    ), '"CORS ERROR"', clean_devtools),
+    "datatable": (_prompt(
+        intro="""It teaches with DATABASE TABLES: SQL tables with typed columns fill with rows, and a line
+joins the matching columns of two tables. Best for joins, keys and how SQL reads data.""",
+        fields="""- tables: 1 or 2. Each: name (<= 16 characters), columns (2 or 3, each {name <= 12
+  characters, type <= 9 characters such as INT or TEXT, key "pk", "fk" or ""}) and rows
+  (3 rows, or up to 6 with one table; each a list of values in column order, each <= 11
+  characters, made-up data).
+- join: with two tables that relate, {"from": "table.column", "to": "table.column"};
+  otherwise leave it out.""",
+        step_count="4 or 5: meet each table, then the keys, then the join or the takeaway",
+        step_fields=""", show (the number of the table this step brings in, from 1, else 0),
+  column ("table.column" to highlight, or ""), join (true on the step where the join line
+  is drawn and after) and match (the shared key value whose rows to light up, or "").""",
+        example='"tables": [{"name": "users", "columns": [{"name": "id", "type": "INT", "key": "pk"}], "rows": [[1]]}],\n'
+                '  "join": {"from": "orders.user_id", "to": "users.id"},\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": 1, "column": "", "join": false, "match": ""}]',
+    ), '"SQL JOIN"', clean_datatable),
 }
 
 # The parts of a spec that only these layouts put on screen, so the safety and accuracy check reads them.
-SCREEN_KEYS = ("draw", "nodes", "file", "bad", "fixed", "error", "output", "before", "after", "note", "prompt", "reply")
+SCREEN_KEYS = ("draw", "nodes", "file", "bad", "fixed", "error", "output", "before", "after", "note", "prompt", "reply",
+               "question", "options", "answer", "reason", "cards", "items", "chart", "center", "branches",
+               "app", "screens", "url", "page", "requests", "logs", "tables", "join")

@@ -309,6 +309,9 @@ ALL["terminal_git_push"] = _with_look(_sample("terminal_git_push"), "orange")
 
 # The layouts with their own page, each in one dark and one light or warm look.
 for _layout, _looks in {"whiteboard": ("light", "indigo"), "archmap": ("dark", "light"), "bugfix": ("dark", "orange"),
-                        "beforeafter": ("indigo", "light"), "chat": ("dark", "orange")}.items():
+                        "beforeafter": ("indigo", "light"), "chat": ("dark", "orange"),
+                        "quiz": ("indigo", "light"), "mythfact": ("dark", "orange"), "timeline": ("light", "indigo"),
+                        "stats": ("dark", "light"), "mindmap": ("orange", "indigo"),
+                        "mobile": ("light", "indigo"), "devtools": ("dark", "orange"), "datatable": ("indigo", "light")}.items():
     for _look in _looks:
         ALL[f"{_layout}_{_look}"] = _with_look(_sample(f"design_{_layout}"), _look)

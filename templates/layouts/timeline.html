@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Timeline: version nodes appear one by one along a growing line.
+     spec.items = [{label, date, note}]; step.show = the item's number. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  .t-rail, .t-line { position: absolute; left: 46px; width: 12px; border-radius: 6px; }
+  .t-rail { background: var(--chip); }
+  .t-line { background: var(--acc); }
+  .t-dot { position: absolute; left: 24px; width: 56px; height: 56px; border-radius: 50%; border: 10px solid var(--acc); background: var(--surface); }
+  .t-node { position: absolute; left: 128px; width: 872px; display: flex; flex-direction: column; justify-content: center; padding: 8px 28px; }
+  .t-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+  .t-name { flex: 1; min-width: 0; font-size: 56px; font-weight: 900; line-height: 1.15; color: var(--acc); white-space: nowrap; overflow: hidden; }
+  .t-date { flex: none; font-size: 42px; font-weight: 800; line-height: 1.2; padding: 2px 18px; border-radius: 30px; background: var(--chip); white-space: nowrap; }
+  .t-note { font-size: 44px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; max-height: 104px; }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+function build(spec, stage, plan) {
+  let items = Kit.list(spec.items).filter((x) => x && x.label).slice(0, 5);
+  if (!items.length) items = Kit.ideas(spec, 5).map((x) => ({ label: x }));
+  const n = items.length, row = Math.min(230, 880 / n), h = Math.min(160, row - 16), top = (880 - n * row) / 2;
+  const y = (i) => top + i * row + row / 2;
+  stage.innerHTML = `<div class="t-rail" style="top:${y(0)}px;height:${y(n - 1) - y(0)}px"></div><div class="t-line" style="top:${y(0)}px"></div>` +
+    items.map((x, i) => `<div class="t-node card" style="top:${y(i) - h / 2}px;height:${h}px">
+      <div class="t-top"><div class="t-name">${Kit.esc(x.label)}</div>${x.date ? `<div class="t-date">${Kit.esc(x.date)}</div>` : ""}</div>
+      ${x.note ? `<div class="t-note">${Kit.esc(x.note)}</div>` : ""}</div><div class="t-dot" style="top:${y(i) - 28}px"></div>`).join("");
+  stage.querySelectorAll(".t-name, .t-note").forEach((e) => Kit.fit(e));
+
+  const stepOf = items.map((_, i) => spec.steps.findIndex((s) => s.show === i + 1));
+  const unnamed = stepOf.every((s) => s < 0);
+  stepOf.forEach((s, i) => { if (s < 0) stepOf[i] = unnamed ? Math.min(i, spec.steps.length - 1) : spec.steps.length - 1; });
+  const at = [];
+  stepOf.forEach((s, i) => at.push(Math.max(plan.steps[s].cue, i ? at[i - 1] + 0.3 : 0)));
+  return { nodes: [...stage.querySelectorAll(".t-node")], dots: [...stage.querySelectorAll(".t-dot")], line: Kit.$(".t-line", stage), at, y, top };
+}
+
+Kit.layout({
+  build,
+  render(t, { plan, state }) {
+    const { nodes, dots, line, at, y } = state;
+    let end = y(0), now = -1;
+    at.forEach((when, i) => {
+      if (t >= when) now = i;
+      if (i) end += (y(i) - y(i - 1)) * Kit.ease(Kit.prog(t, when - 0.35, 0.45));
+    });
+    line.style.height = `${end - y(0)}px`;
+    const rail = Kit.prog(t, plan.hook_end - 0.3, 0.4);
+    Kit.$(".t-rail").style.opacity = rail;
+    line.style.opacity = t >= at[0] ? 1 : 0;
+    nodes.forEach((node, i) => {
+      const a = Kit.prog(t, at[i], 0.45), active = i === now;
+      node.style.opacity = Math.min(1, a * 2) * (active || t > plan.outro_start ? 1 : 0.72);
+      node.style.transform = `translateX(${(1 - Kit.easeOut(a)) * 110}px)`;
+      node.style.borderColor = active ? "var(--acc)" : "var(--line)";
+      dots[i].style.transform = `scale(${a > 0 ? Kit.back(a) : 0})`;
+      dots[i].style.background = active ? "var(--acc)" : "var(--surface)";
+      dots[i].style.boxShadow = active ? `0 0 ${18 + 24 * Kit.pulse(t)}px var(--acc)` : "";
+    });
+  },
+});
+</script>
+</body>
+</html>
