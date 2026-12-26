@@ -1,0 +1,125 @@
+{
+  "format": "story",
+  "layout": "cloudcity",
+  "language": "hinglish",
+  "subject": "cloud",
+  "brand": "Tech Yatra",
+  "title": "AZURE APP KA ARCHITECTURE",
+  "description": "AZURE APP KA ARCHITECTURE #Shorts",
+  "tags": [
+    "AZURE APP"
+  ],
+  "title_top": "AZURE APP",
+  "title_bottom": "DATA KA SAFAR",
+  "hook": "Azure mein order kahan kahan ghoomta hai?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 3.6,
+  "services": [
+    {
+      "id": "web",
+      "label": "Users",
+      "kind": "web",
+      "note": "Browser ya mobile app"
+    },
+    {
+      "id": "cdn",
+      "label": "Front Door",
+      "kind": "gateway",
+      "note": "Global entry, cache aur WAF"
+    },
+    {
+      "id": "api",
+      "label": "App Service",
+      "kind": "app",
+      "note": "Managed web app hosting"
+    },
+    {
+      "id": "db",
+      "label": "Azure SQL",
+      "kind": "db",
+      "note": "Managed relational database"
+    },
+    {
+      "id": "bus",
+      "label": "Service Bus",
+      "kind": "queue",
+      "note": "Message queue, kaam baad mein"
+    },
+    {
+      "id": "fn",
+      "label": "Functions",
+      "kind": "function",
+      "note": "Event aaye tabhi code chale"
+    }
+  ],
+  "links": [
+    [
+      "web",
+      "cdn"
+    ],
+    [
+      "cdn",
+      "api"
+    ],
+    [
+      "api",
+      "db"
+    ],
+    [
+      "api",
+      "bus"
+    ],
+    [
+      "bus",
+      "fn"
+    ]
+  ],
+  "steps": [
+    {
+      "caption": "User se Front Door",
+      "say": "User ki request pehle Front Door par aati hai.",
+      "cue": "Front",
+      "path": [
+        "web",
+        "cdn"
+      ]
+    },
+    {
+      "caption": "App Service: API",
+      "say": "App Service par aapki API order leti hai.",
+      "cue": "API",
+      "path": [
+        "cdn",
+        "api"
+      ]
+    },
+    {
+      "caption": "Azure SQL: save",
+      "say": "Order Azure SQL database mein save hota hai.",
+      "cue": "SQL",
+      "path": [
+        "api",
+        "db"
+      ]
+    },
+    {
+      "caption": "Service Bus: queue",
+      "say": "API Service Bus queue mein message daal deti hai.",
+      "cue": "queue",
+      "path": [
+        "api",
+        "bus"
+      ]
+    },
+    {
+      "caption": "Function: background",
+      "say": "Azure Function message uthata hai aur background mein invoice banata hai.",
+      "cue": "Function",
+      "path": [
+        "bus",
+        "fn"
+      ]
+    }
+  ]
+}

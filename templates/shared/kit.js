@@ -175,6 +175,8 @@ const Kit = (() => {
         <div id="outro" class="overlay"><div class="card"><div class="logo">${esc(brand.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase())}</div>
           <div class="big">Follow ${esc(brand)}</div><div class="small">${esc(spec.cta || "One concept, explained visually, every day")}</div></div></div>`;
       document.querySelectorAll("#title div").forEach((e) => { e.style.width = "1000px"; e.style.overflow = "hidden"; fit(e, 40, false); });
+      // A very long unbroken word shrinks the hook (then breaks) instead of leaving its card.
+      fit($("#hook .card"), 52);
       state = build(spec, $("#stage"), plan) || {};
       window.renderFrame(0);
     };

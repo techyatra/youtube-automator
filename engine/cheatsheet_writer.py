@@ -809,7 +809,8 @@ def as_scenes(spec: dict) -> list[dict]:
     caption writer can read it the same way as a narrated script."""
     if spec.get("steps"):
         scenes = [{"type": "title", "narration": spec.get("hook", ""), "visual": {}}]
-        scenes += [{"type": "item", "narration": st.get("say", ""), "visual": {"code": st.get("code", "")}} for st in spec["steps"]]
+        scenes += [{"type": "item", "narration": st.get("say", ""), "visual": {"code": st.get("code", ""), **{k: st[k] for k in ("note", "ops") if st.get(k)}}}
+                   for st in spec["steps"]]
         shown = {k: spec[k] for k in SCREEN_KEYS if spec.get(k) and spec.get("layout") in LAYOUTS}
         if shown:
             scenes[0]["visual"] = shown

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Containers on Kubernetes in 3D: pods land on nodes, a service sends requests to them,
+     a crashed pod comes back and a new version rolls out one pod at a time.
+     spec.nodes (2 or 3), spec.app, spec.version, spec.replicas (at the start);
+     step.action = deploy|scale|crash|update|traffic|"", with replicas, pod and version. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="module">
+import { createWorld, between, glide, THREE } from "../shared/scene3d.js";
+
+const SLOT_X = [395, 610, 825];
+const FLOOR = { 2: [430, 685], 3: [335, 520, 705] };
+
+function simulate(spec, nodes) {
+  const clamp = (v) => Math.round(Kit.clamp(Number(v) || 0, 0, 6));
+  let count = clamp(spec.replicas), version = spec.version || "v1";
+  const versions = [], snap = (extra = () => ({})) => {
+    const s = new Map();
+    for (let i = 0; i < count; i++) s.set(`p${i}`, { node: i % nodes, slot: Math.floor(i / nodes), version: versions[i] || version, delay: 0, ...extra(i) });
+    return s;
+  };
+  for (let i = 0; i < count; i++) versions[i] = version;
+  const snaps = [snap()], meta = [];
+  const acting = spec.steps.some((s) => s.action);
+  spec.steps.forEach((step, k) => {
+    const action = acting ? step.action || "" : ["deploy", "traffic", "crash", "update"][k] || "traffic";
+    const before = count;
+    let crash = -1, delays = () => 0;
+    if (action === "deploy" || action === "scale") {
+      count = clamp(step.replicas || (action === "deploy" ? 3 : count + 2));
+      for (let i = before; i < count; i++) versions[i] = version;
+      delays = (i) => Math.max(0, i - before) * 0.18;
+    } else if (action === "crash" && count) {
+      crash = Kit.clamp((Number(step.pod) || 1) - 1, 0, count - 1);
+    } else if (action === "update") {
+      version = step.version || "v2";
+      for (let i = 0; i < count; i++) versions[i] = version;
+      delays = (i) => i * 0.28;
+    }
+    snaps.push(snap((i) => ({ delay: delays(i), crash: i === crash })));
+    meta.push({ action, count, version });
+  });
+  return { snaps, meta, start: { action: "", count: snaps[0].size, version: spec.version || "v1" } };
+}
+
+function build(spec, host, plan) {
+  const nodes = Number(spec.nodes) === 3 ? 3 : 2;
+  const W3 = createWorld(host, spec.look, { elev: 20, floorY: -4.4, wall: -1.8 });
+  const sim = simulate(spec, nodes);
+  const slab = W3.mat(W3.neutral);
+  const shelves = FLOOR[nodes].map((py, i) => {
+    const mesh = W3.box(9.3, 0.18, 1.7, slab);
+    mesh.position.copy(W3.onWall(500, py + 8));
+    mesh.castShadow = false;
+    const tag = W3.label("", `Node ${i + 1}`, 210, 72);
+    W3.pin(tag, 135, py - 58);
+    return { mesh, tag, y: mesh.position.y };
+  });
+  const bar = W3.box(5.6, 0.62, 0.7, W3.mat(W3.mix(spec.look.accent, spec.look.surface, 0.35)), undefined, 0.3);
+  bar.position.copy(W3.onWall(590, 152));
+  const service = W3.label("", `Service: ${spec.app || "app"}`, 500, 72);
+  const chip = W3.label("head", "", 700, 72);
+
+  const where = (e) => e && { ...e, ...W3.onWall(SLOT_X[e.slot], FLOOR[nodes][e.node] - 52), z: 0 };
+  const ids = new Set(sim.snaps.flatMap((s) => [...s.keys()]));
+  const pods = new Map([...ids].map((id) => {
+    const material = W3.mat(W3.neutral);
+    const g = W3.group();
+    W3.box(1.6, 0.9, 1.0, material, g, 0.16);
+    for (const x of [-0.6, -0.3, 0.3, 0.6]) W3.box(0.07, 0.66, 0.04, W3.mat(W3.mix(spec.look.surface, spec.look.ink, 0.35)), g, 0.02).position.set(x, -0.03, 0.51);
+    const lamp = W3.mat(spec.look.success, { emissive: W3.colour(spec.look.success), emissiveIntensity: 0.8 });
+    W3.ball(0.09, lamp, g).position.set(0.6, 0.53, 0.25);
+    return [id, { g, material, lamp, tag: W3.label("", "v1", 138, 66) }];
+  }));
+  const dotMat = W3.mat(spec.look.accent2, { emissive: W3.colour(spec.look.accent2), emissiveIntensity: 0.8 });
+  const dots = [...ids].map(() => [0, 1].map(() => W3.ball(0.1, dotMat)));
+  const note = W3.label("note", "", 990, 114);
+  return { W3, ...sim, shelves, bar, service, chip, pods, where, dots, note };
+}
+
+Kit.layout({
+  build,
+  render(t, { spec, plan, si, state }) {
+    const { W3, snaps, meta, start, shelves, bar, service, chip, pods, where, dots, note } = state;
+    const cues = plan.steps.map((s) => s.cue);
+    W3.view(t);
+    let k = -1;
+    cues.forEach((c, i) => { if (t >= c) k = i; });
+    const now = k >= 0 ? meta[k] : start;
+
+    shelves.forEach((s, i) => {
+      const grow = Kit.easeOut(Kit.prog(t, plan.hook_end - 0.3 + i * 0.1, 0.45));
+      s.mesh.position.x = W3.onWall(500, 0).x + (1 - grow) * (i % 2 ? 10 : -10);
+      s.tag.style.opacity = grow;
+    });
+    const hello = Kit.prog(t, plan.hook_end - 0.2, 0.4);
+    bar.scale.setScalar(Math.max(0.001, hello > 0 ? Kit.back(hello) : 0));
+    W3.place(service, bar.position.clone().add(new THREE.Vector3(0, 0, 0.4)), { opacity: hello });
+    const up = now.action === "crash" && t < cues[k] + 1.5 ? now.count - 1 : now.count;
+    W3.say(chip, `${up} of ${now.count} pods running`);
+    W3.pin(chip, 500, 42, hello);
+
+    pods.forEach((p) => { p.g.visible = false; p.tag.style.opacity = 0; });
+    const moves = between(snaps, cues, t, 0.6);
+    const live = [];
+    for (const move of moves) {
+      const e = move.b || move.a, p = pods.get(move.id);
+      const pos = glide({ a: where(move.a), b: where(move.b), u: move.u }, { drop: 1.1 });
+      if (pos.s <= 0.01) continue;
+      p.g.visible = true;
+      p.g.position.set(pos.x, pos.y, pos.z);
+      p.g.scale.setScalar(Math.max(0.001, pos.s));
+      const version = (move.u > 0.5 || !move.a ? e : move.a).version;
+      const swapping = move.a && move.b && move.a.version !== move.b.version && move.u < 1 ? move.u : 0;
+      const since = k >= 0 ? t - cues[k] : 0;
+      const down = !!(move.b && move.b.crash && since < 1.5);
+      p.g.rotation.set(0, swapping * Math.PI * 2, down ? 0.22 * Math.sin(Math.min(1, since * 4) * Math.PI * 0.5) : 0);
+      const fresh = version !== (spec.version || "v1");
+      p.material.color.copy(W3.mix(down ? spec.look.danger : fresh ? spec.look.accent2 : spec.look.accent, spec.look.surface, down ? 0.1 : 0.4));
+      p.lamp.color.set(down ? spec.look.danger : spec.look.success);
+      p.lamp.emissive.copy(p.lamp.color);
+      W3.say(p.tag, down ? "✕" : version);
+      p.tag.classList.toggle("bad", down);
+      W3.place(p.tag, p.g.position.clone().add(new THREE.Vector3(0, -0.02, 0.56)), { opacity: Math.min(1, pos.s * 1.5) });
+      if (move.b && !down && move.u > 0.9) live.push(p.g.position);
+    }
+
+    // Requests run from the service to every healthy pod.
+    const flowing = k >= 0 && now.action === "traffic" ? 1 : 0.0;
+    dots.forEach((pair, i) => pair.forEach((dot, j) => {
+      const pod = live[i];
+      dot.visible = flowing > 0 && !!pod;
+      if (!dot.visible) return;
+      const u = ((t - cues[k]) * 0.9 + i * 0.17 + j * 0.5) % 1;
+      dot.position.set(Kit.lerp(bar.position.x + (pod.x - bar.position.x) * 0.5, pod.x, u), Kit.lerp(bar.position.y - 0.4, pod.y + 0.5, u), 0.8);
+    }));
+
+    const step = spec.steps[si];
+    const text = step ? step.note || "" : "";
+    W3.say(note, text);
+    W3.pin(note, 500, 812, text ? Kit.prog(t, plan.steps[si].cue, 0.3) : 0);
+    W3.render();
+  },
+});
+</script>
+</body>
+</html>

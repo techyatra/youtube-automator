@@ -1,0 +1,86 @@
+{
+  "format": "story",
+  "layout": "memory",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "STACK vs HEAP aur GARBAGE COLLECTOR",
+  "description": "STACK vs HEAP aur GARBAGE COLLECTOR #Shorts",
+  "tags": [
+    "STACK vs HEAP"
+  ],
+  "title_top": "STACK vs HEAP",
+  "title_bottom": "GC KAISE CHALTA HAI",
+  "hook": "Aapka object memory mein kahan jaata hai?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 3.6,
+  "steps": [
+    {
+      "caption": "Value stack par",
+      "say": "Int age seedha stack par banta hai.",
+      "cue": "stack",
+      "ops": [
+        {
+          "do": "value",
+          "name": "age",
+          "value": "25"
+        }
+      ],
+      "note": "Value type: poori value stack par"
+    },
+    {
+      "caption": "Object heap par",
+      "say": "New lagate hi object heap par banta hai, stack par sirf reference.",
+      "cue": "heap",
+      "ops": [
+        {
+          "do": "new",
+          "name": "user",
+          "type": "User"
+        },
+        {
+          "do": "new",
+          "name": "cart",
+          "type": "Cart"
+        }
+      ],
+      "note": "Reference type: object heap par"
+    },
+    {
+      "caption": "Do naam, ek object",
+      "say": "Admin equals user likha to sirf reference copy hota hai.",
+      "cue": "reference",
+      "ops": [
+        {
+          "do": "ref",
+          "name": "admin",
+          "from": "user"
+        }
+      ],
+      "note": "admin aur user ek hi object"
+    },
+    {
+      "caption": "Method khatam",
+      "say": "Method return hote hi stack saaf ho jaata hai.",
+      "cue": "return",
+      "ops": [
+        {
+          "do": "return"
+        }
+      ],
+      "note": "Heap objects abhi bhi pade hain"
+    },
+    {
+      "caption": "GC aata hai",
+      "say": "Ab garbage collector bina reference wale objects hata deta hai.",
+      "cue": "garbage",
+      "ops": [
+        {
+          "do": "gc"
+        }
+      ],
+      "note": "Unreachable objects ki memory wapas"
+    }
+  ]
+}

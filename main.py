@@ -362,6 +362,19 @@ def format_for_topic(topic: str) -> str:
     import re
 
     low = topic.lower()
+    # The 3D views, for the subjects they draw best.
+    if re.search(r"\bosi\b|\b(clean|layered|onion|hexagonal|n-?tier|3-?tier) architecture\b|\b(tcp/ip|architecture|image) layers\b", low):
+        return "layers"
+    if re.search(r"\bpacket|\bnetwork hops?\b|\bhit (a |an )?url\b|\btype (a )?url\b|\btraceroute\b", low):
+        return "packet"
+    if re.search(r"\bstack (vs\.?|and|&) heap\b|\bheap memory\b|\bgarbage collect\w*|\bmemory (model|management|layout)\b", low):
+        return "memory"
+    if re.search(r"\bkubernetes\b|\bk8s\b|\bpods?\b|\breplica ?sets?\b|\brolling update\b", low) and not re.search(r"\bkubectl\b", low):
+        return "pods"
+    if re.search(r"\bdata structures?\b|\bbinary (search )?tree\b|\bstack (push|data)|\bpush (and )?pop\b|\benqueue\b|\barray insert\w*", low):
+        return "datastruct"
+    if re.search(r"\bazure\b.*\b(architecture|services|app design|data flow)\b|\bcloud (architecture|city)\b", low):
+        return "cloudcity"
     if re.search(r"\bquiz\b|\bguess the (output|answer)\b|\boutput kya\b", low):
         return "quiz"
     if re.search(r"\bmyths?\b|\bmisconceptions?\b|\bfact or fiction\b", low):
