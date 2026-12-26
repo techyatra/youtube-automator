@@ -22,6 +22,12 @@
     "mobile": 1,
     "devtools": 1,
     "datatable": 1,
+    "layers": 1,
+    "packet": 1,
+    "memory": 1,
+    "pods": 1,
+    "datastruct": 1,
+    "cloudcity": 1,
     "explainer": 0
   },
   "subjects": {

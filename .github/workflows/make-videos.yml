@@ -23,7 +23,7 @@ on:
         type: choice
         required: false
         default: ''
-        options: ['', editor, versus, flowchart, terminal, story, grid, spotlight, whiteboard, archmap, bugfix, beforeafter, chat, quiz, mythfact, timeline, stats, mindmap, mobile, devtools, datatable]
+        options: ['', editor, versus, flowchart, terminal, story, grid, spotlight, whiteboard, archmap, bugfix, beforeafter, chat, quiz, mythfact, timeline, stats, mindmap, mobile, devtools, datatable, layers, packet, memory, pods, datastruct, cloudcity]
       language:
         description: 'Language of the text and voice-over'
         type: choice

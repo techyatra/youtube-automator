@@ -1,1 +1,1 @@
-mobile_light,mobile_indigo,devtools_dark,devtools_orange,datatable_indigo,datatable_light
+layers_light,packet_orange,memory_dark,pods_indigo,datastruct_orange,cloudcity_dark

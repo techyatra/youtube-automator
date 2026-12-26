@@ -31,5 +31,5 @@ export function createStage(canvas, look, { width = 1080, height = 1920, fov = 3
   floor.receiveShadow = true;
   scene.add(floor);
 
-  return { renderer, scene, camera, render: () => renderer.render(scene, camera) };
+  return { renderer, scene, camera, floor, key, render: () => renderer.render(scene, camera) };
 }

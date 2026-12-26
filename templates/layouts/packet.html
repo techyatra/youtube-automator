@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Packet journey in 3D: devices stand along a zigzag route and a packet flies hop by hop.
+     spec.hops = [{label, kind, note}], spec.packet = what travels;
+     step.hop = the hop it reaches in that step, step.drop = it is stopped there. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="module">
+import { createWorld, THREE } from "../shared/scene3d.js";
+
+// Each device, built from a few solids. `body` takes the highlight, `trim` stays dark.
+const DEVICES = {
+  laptop(W3, g, body, trim, glow) {
+    W3.box(1.0, 0.09, 0.7, body, g, 0.03).position.set(0, 0.05, 0.08);
+    const lid = W3.group(g); lid.position.set(0, 0.08, -0.28); lid.rotation.x = -0.2;
+    W3.box(1.0, 0.68, 0.07, body, lid, 0.03).position.y = 0.34;
+    W3.box(0.86, 0.54, 0.02, glow, lid, 0.01).position.set(0, 0.34, 0.045);
+  },
+  phone(W3, g, body, trim, glow) {
+    W3.box(0.56, 1.1, 0.12, body, g, 0.06).position.y = 0.56;
+    W3.box(0.46, 0.9, 0.02, glow, g, 0.01).position.set(0, 0.56, 0.07);
+  },
+  router(W3, g, body, trim, glow) {
+    W3.box(1.15, 0.34, 0.75, body, g, 0.08).position.y = 0.2;
+    for (const x of [-0.42, 0.42]) W3.cyl(0.035, 0.035, 0.75, trim, g, 10).position.set(x, 0.72, -0.25);
+    for (const x of [-0.3, -0.1, 0.1, 0.3]) W3.ball(0.05, glow, g).position.set(x, 0.22, 0.39);
+  },
+  firewall(W3, g, body, trim) {
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+      W3.box(0.4, 0.22, 0.3, (r + c) % 2 ? body : trim, g, 0.03).position.set((c - 1) * 0.43 + (r % 2 ? 0.1 : -0.1), 0.13 + r * 0.25, 0);
+    }
+  },
+  dns(W3, g, body, trim, glow) {
+    W3.cyl(0.14, 0.2, 0.5, trim, g).position.y = 0.26;
+    W3.ball(0.45, body, g).position.y = 0.85;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.03, 8, 40), glow);
+    ring.position.y = 0.85; ring.rotation.x = Math.PI / 2; g.add(ring);
+  },
+  server(W3, g, body, trim, glow) {
+    for (let i = 0; i < 3; i++) {
+      W3.box(0.95, 0.32, 0.7, body, g, 0.05).position.y = 0.18 + i * 0.36;
+      W3.ball(0.045, glow, g).position.set(0.32, 0.18 + i * 0.36, 0.37);
+      W3.box(0.42, 0.06, 0.02, trim, g, 0.01).position.set(-0.14, 0.18 + i * 0.36, 0.36);
+    }
+  },
+  database(W3, g, body, trim) {
+    for (let i = 0; i < 3; i++) {
+      W3.cyl(0.52, 0.52, 0.3, body, g).position.y = 0.17 + i * 0.36;
+      W3.cyl(0.54, 0.54, 0.05, trim, g).position.y = 0.35 + i * 0.36;
+    }
+  },
+  cloud(W3, g, body) {
+    for (const [x, y, r] of [[-0.38, 0.55, 0.3], [0, 0.72, 0.45], [0.42, 0.55, 0.32], [0.05, 0.45, 0.34]]) W3.ball(r, body, g).position.set(x, y, 0);
+  },
+};
+const GUESS = ["laptop", "router", "server", "database"];
+
+function build(spec, host, plan) {
+  let hops = Kit.list(spec.hops).filter((h) => h && h.label).slice(0, 6);
+  if (hops.length < 2) hops = Kit.ideas(spec, 5).map((label) => ({ label }));
+  const n = hops.length;
+  const W3 = createWorld(host, spec.look, { elev: 46, floorY: 0 });
+  const trim = W3.mat(W3.mix(spec.look.ink, spec.look.surface, 0.55));
+  const nodes = hops.map((hop, i) => {
+    const px = i % 2 ? 820 : 180, py = 185 + (n > 1 ? (i * 475) / (n - 1) : 0);
+    const at = W3.onFloor(px, py);
+    const g = W3.group(); g.position.copy(at);
+    const disc = W3.mat(W3.neutral);
+    W3.cyl(0.82, 0.9, 0.12, disc, g, 40).position.y = 0.06;
+    const body = W3.mat(W3.mix(spec.look.accent2, spec.look.surface, 0.25));
+    const glow = W3.mat(spec.look.accent, { emissive: W3.colour(spec.look.accent), emissiveIntensity: 0.6 });
+    const device = W3.group(g); device.position.y = 0.12; device.scale.setScalar(1.1);
+    (DEVICES[hop.kind] || DEVICES[GUESS[Math.min(GUESS.length - 1, i)]])(W3, device, body, trim, glow);
+    const tag = W3.label("", hop.label, 340, 84);
+    W3.pin(tag, i % 2 ? 562 : 438, py + 4);
+    return { hop, at, g, disc, body, device, tag, px, py };
+  });
+  const roads = nodes.slice(1).map((b, i) => {
+    const a = nodes[i], mid = a.at.clone().lerp(b.at, 0.5);
+    const curve = new THREE.CatmullRomCurve3([a.at, mid, b.at].map((p) => p.clone().setY(0.1)));
+    const dim = W3.pipe(curve, 0.06, W3.mat(W3.neutral));
+    const lit = W3.pipe(curve, 0.085, W3.mat(spec.look.accent, { emissive: W3.colour(spec.look.accent), emissiveIntensity: 0.45 }));
+    return { dim, lit };
+  });
+
+  const core = W3.mat(spec.look.accent2, { emissive: W3.colour(spec.look.accent2), emissiveIntensity: 0.7 });
+  const packet = W3.group();
+  W3.box(0.38, 0.38, 0.38, core, packet, 0.07);
+  const chip = W3.label("head", spec.packet || "request", 460, 72);
+
+  // The hop the packet is at after every step, and the route it takes to get there.
+  let here = 0, far = 0;
+  const trips = spec.steps.map((s, i) => {
+    const to = Number.isInteger(s.hop) && s.hop >= 1 && s.hop <= n ? s.hop - 1 : Math.min(n - 1, i);
+    const way = [here];
+    while (way[way.length - 1] !== to) way.push(way[way.length - 1] + Math.sign(to - way[way.length - 1]));
+    const trip = { way, to, drop: !!s.drop, before: far };
+    here = to; far = Math.max(far, to); trip.after = far;
+    return trip;
+  });
+  const note = W3.label("note", "", 990, 114);
+  return { W3, nodes, roads, packet, core, chip, trips, note };
+}
+
+const spot = new THREE.Vector3();
+Kit.layout({
+  build,
+  render(t, { spec, plan, si, state }) {
+    const { W3, nodes, roads, packet, core, chip, trips, note } = state;
+    let k = -1;
+    plan.steps.forEach((s, i) => { if (t >= s.cue) k = i; });
+    const trip = k >= 0 ? trips[k] : null;
+    const u = trip ? Kit.ease(Kit.prog(t, plan.steps[k].cue, 0.9)) : 0;
+    W3.view(t, trip ? nodes[trip.to].at : spot.set(0, 0, 0), trip ? 1 : 0);
+
+    const top = (i) => nodes[i].at.clone().setY(1.55);
+    let dropped = false;
+    if (trip && trip.way.length > 1) {
+      const legs = trip.way.length - 1, leg = Math.min(legs - 1, Math.floor(u * legs)), f = u * legs - leg;
+      packet.position.copy(top(trip.way[leg])).lerp(top(trip.way[leg + 1]), f).add(spot.set(0, Math.sin(Math.PI * f) * 0.7, 0));
+    } else {
+      packet.position.copy(top(trip ? trip.to : 0));
+      packet.position.y += 0.08 * Math.sin(t * 4);
+    }
+    if (trip && trip.drop && u > 0.95) {
+      dropped = true;
+      const s = Kit.prog(t, plan.steps[k].cue + 0.9, 0.6);
+      packet.position.x += Math.sin(t * 40) * 0.12 * (1 - s);
+    }
+    packet.rotation.set(t * 1.3, t * 1.7, 0);
+    const hello = Kit.easeOut(Kit.prog(t, plan.hook_end - 0.2, 0.4));
+    packet.scale.setScalar(hello);
+    core.color.set(dropped ? spec.look.danger : spec.look.accent2);
+    core.emissive.copy(core.color);
+
+    const reached = trip ? Kit.lerp(trip.before, trip.after, u) : 0;
+    roads.forEach((road, i) => { road.lit.draw(Kit.clamp(reached - i)); });
+    nodes.forEach((node, i) => {
+      const born = plan.hook_end - 0.3 + i * 0.09;
+      const grow = Kit.prog(t, born, 0.45);
+      node.g.scale.setScalar(grow > 0 ? Math.max(0.001, Kit.back(grow)) : 0.001);
+      const on = trip && trip.to === i, bad = on && trip.drop;
+      node.disc.color.copy(on ? W3.colour(bad ? spec.look.danger : spec.look.accent) : W3.neutral);
+      node.device.position.y = 0.12 + (on ? 0.12 * Math.abs(Math.sin((t - plan.steps[k].cue) * 5)) * (1 - Kit.prog(t, plan.steps[k].cue, 1.6)) : 0);
+      node.tag.classList.toggle("on", on && !bad);
+      node.tag.classList.toggle("bad", !!bad);
+      node.tag.style.opacity = Kit.prog(t, born + 0.15, 0.3);
+    });
+    W3.pin(chip, 500, 36, hello);
+
+    const step = spec.steps[si];
+    const text = step ? step.note || (trip && trip.to !== undefined && nodes[trip.to].hop.note) || "" : "";
+    W3.say(note, text);
+    W3.pin(note, 500, 812, text ? Kit.prog(t, plan.steps[si].cue, 0.3) : 0);
+    W3.render();
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "format": "story",
+  "layout": "packet",
+  "language": "hinglish",
+  "subject": "cloud",
+  "brand": "Tech Yatra",
+  "title": "URL HIT KARNE PAR KYA HOTA HAI",
+  "description": "URL HIT KARNE PAR KYA HOTA HAI #Shorts",
+  "tags": [
+    "HIT A URL"
+  ],
+  "title_top": "HIT A URL",
+  "title_bottom": "PACKET KA SAFAR",
+  "hook": "URL Enter dabaya, phir kya hua?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 3.6,
+  "packet": "GET /orders",
+  "hops": [
+    {
+      "kind": "laptop",
+      "label": "Laptop",
+      "note": "Browser request banata hai"
+    },
+    {
+      "kind": "router",
+      "label": "Router",
+      "note": "Ghar se internet ka darwaza"
+    },
+    {
+      "kind": "dns",
+      "label": "DNS",
+      "note": "example.com ka IP batata hai"
+    },
+    {
+      "kind": "firewall",
+      "label": "Firewall",
+      "note": "Sirf allowed ports andar aate hain"
+    },
+    {
+      "kind": "server",
+      "label": "API server",
+      "note": "Aapka code yahan chalta hai"
+    },
+    {
+      "kind": "database",
+      "label": "SQL DB",
+      "note": "Orders table se rows"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Request laptop se chali",
+      "say": "Aapka laptop request banata hai aur router ko bhejta hai.",
+      "cue": "router",
+      "hop": 2
+    },
+    {
+      "caption": "DNS: naam se IP",
+      "say": "DNS website ke naam ko IP address mein badalta hai.",
+      "cue": "DNS",
+      "hop": 3
+    },
+    {
+      "caption": "Firewall ka check",
+      "say": "Firewall check karta hai ki packet allowed hai ya nahi.",
+      "cue": "Firewall",
+      "hop": 4
+    },
+    {
+      "caption": "Server jawab banata hai",
+      "say": "Request server tak pahunchti hai aur code chalta hai.",
+      "cue": "server",
+      "hop": 5
+    },
+    {
+      "caption": "Database se data",
+      "say": "Server database se orders laata hai aur response bhejta hai.",
+      "cue": "database",
+      "hop": 6
+    }
+  ]
+}

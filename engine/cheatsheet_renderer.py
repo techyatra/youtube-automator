@@ -99,6 +99,10 @@ def render_cheatsheet(
     if own_page:
         spec["_plan"] = timing.plan(spec)
         seconds = spec["_plan"]["end"]
+    # The 3D layouts save their frames as high-quality JPEG: encoding a PNG took three times
+    # longer than drawing the frame, and x264 can't tell the difference.
+    three_d = bool(own_page) and "scene3d.js" in (TEMPLATES_DIR / own_page).read_text(encoding="utf-8")
+    ext, shot = ("jpg", {"type": "jpeg", "quality": 95}) if three_d else ("png", {})
     frames_dir = work_dir / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
     launch: dict[str, Any] = {}
@@ -130,7 +134,7 @@ def render_cheatsheet(
             raise RuntimeError(f"template error: {errors[0]}")
         for i in range(math.ceil(seconds * fps)):
             page.evaluate(f"renderFrame({i / fps})")
-            page.screenshot(path=str(frames_dir / f"frame_{i:05d}.png"))
+            page.screenshot(path=str(frames_dir / f"frame_{i:05d}.{ext}"), **shot)
         if poster_png:
             # A calm, fully drawn moment for the thumbnail.
             page.evaluate(f"renderFrame({round(seconds * 0.62, 2) if story else 1.4})")
@@ -155,7 +159,7 @@ def render_cheatsheet(
     result = subprocess.run(
         [
             "ffmpeg", "-y",
-            "-framerate", str(fps), "-i", str(frames_dir / "frame_%05d.png"),
+            "-framerate", str(fps), "-i", str(frames_dir / f"frame_%05d.{ext}"),
             *audio_in,
             "-t", f"{seconds:.2f}",
             *audio_filter,

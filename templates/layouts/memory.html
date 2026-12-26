@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Memory in 3D: stack frames pile up on the left, objects sit on the heap on the right,
+     references join them and the garbage collector sweeps away what nothing points to.
+     step.ops = [{do: value|new|ref|null|return|gc, name, value, type, from}] -->
+<link rel="stylesheet" href="../shared/kit.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="module">
+import { createWorld, between, glide, THREE } from "../shared/scene3d.js";
+
+const STACK_X = 205, STACK_Y = (i) => 660 - i * 108;
+const HEAP = [[615, 210], [860, 210], [615, 480], [860, 480]];
+const SWEEP = [110, 690];
+
+// Runs the steps' operations; one snapshot of the memory per step.
+function simulate(spec) {
+  let stack = [], heap = new Map(), serial = 0, roots = 0;
+  const free = () => HEAP.map((_, i) => i).find((i) => ![...heap.values()].some((o) => o.slot === i));
+  const find = (name) => stack.find((v) => v.name === name);
+  const push = (v) => { const old = find(v.name); if (old) Object.assign(old, v); else if (stack.length < 5) stack.push({ id: `s${++serial}`, ...v }); };
+  const snaps = [new Map()], swept = [];
+  spec.steps.forEach((step) => {
+    let delay = 0, gc = false;
+    const delays = new Map(), gone = new Map();
+    for (const op of Kit.list(step.ops)) {
+      if (!op) continue;
+      const before = new Set(stack.map((v) => v.id).concat([...heap.keys()]));
+      if (op.do === "value") push({ name: op.name, value: op.value, ref: null });
+      else if (op.do === "new") {
+        const slot = free();
+        if (slot === undefined) continue;
+        const id = `h${++serial}`;
+        heap.set(id, { slot, type: op.type || "Object" });
+        push({ name: op.name, value: undefined, ref: id });
+      } else if (op.do === "ref") {
+        const from = find(op.from);
+        if (from) push({ name: op.name, value: from.value, ref: from.ref });
+      } else if (op.do === "null") push({ name: op.name, value: "null", ref: null });
+      else if (op.do === "return") stack = [];
+      else if (op.do === "gc") {
+        gc = true;
+        const used = new Set(stack.map((v) => v.ref));
+        for (const [id, o] of heap) if (!used.has(id)) { gone.set(id, (0.9 * (HEAP[o.slot][1] - SWEEP[0])) / (SWEEP[1] - SWEEP[0])); heap.delete(id); }
+      }
+      let added = false;
+      for (const id of stack.map((v) => v.id).concat([...heap.keys()])) if (!before.has(id)) { delays.set(id, delay); added = true; }
+      if (added) delay += 0.2;
+    }
+    const used = new Set(stack.map((v) => v.ref));
+    const snap = new Map();
+    stack.forEach((v, i) => snap.set(v.id, { kind: "stack", slot: i, name: v.name, ref: v.ref, text: v.value !== undefined && v.value !== null && !v.ref ? `${v.name} = ${v.value}` : v.name, delay: delays.get(v.id) || 0 }));
+    for (const [id, o] of heap) snap.set(id, { kind: "heap", slot: o.slot, text: o.type, dead: !used.has(id), delay: delays.get(id) || 0 });
+    // What the collector takes leaves as the beam reaches it.
+    const prev = snaps[snaps.length - 1];
+    for (const [id, d] of gone) if (prev.has(id)) prev.set(id, { ...prev.get(id), delay: d });
+    snaps.push(snap);
+    swept.push(gc ? gone : null);
+  });
+  return { snaps, swept };
+}
+
+function build(spec, host, plan) {
+  if (!spec.steps.some((s) => Kit.list(s.ops).length)) {
+    const fallback = [[{ do: "value", name: "age", value: "25" }], [{ do: "new", name: "user", type: "User" }], [{ do: "ref", name: "admin", from: "user" }], [{ do: "return" }], [{ do: "gc" }]];
+    spec.steps.forEach((s, i) => { s.ops = fallback[i] || []; });
+  }
+  const W3 = createWorld(host, spec.look, { elev: 12, floorY: -4.3, wall: -1.4 });
+  const sim = simulate(spec);
+
+  const tray = W3.mat(W3.neutral);
+  const trays = [W3.box(3.7, 0.16, 1.5, tray)];
+  trays[0].position.copy(W3.onWall(STACK_X, 722));
+  for (const [x, y] of HEAP) {
+    const t = W3.box(1.75, 0.1, 1.5, tray);
+    t.position.copy(W3.onWall(x, y + 74));
+    trays.push(t);
+  }
+  trays.forEach((t) => { t.castShadow = false; });
+  const divider = W3.box(0.05, 7.4, 0.05, tray, undefined, 0.02);
+  divider.position.copy(W3.onWall(445, 400, -1));
+  divider.castShadow = false;
+  const heads = [["STACK", STACK_X], ["HEAP", 737]].map(([text, x]) => { const l = W3.label("head", text, 240, 72); W3.pin(l, x, 42); return l; });
+
+  const parts = new Map();
+  const part = (id, entry) => {
+    if (parts.has(id)) return parts.get(id);
+    const stacked = entry.kind === "stack";
+    const material = W3.mat(W3.neutral);
+    const mesh = stacked ? W3.box(3.35, 0.82, 1.0, material) : W3.box(1.3, 1.2, 1.2, material, undefined, 0.2);
+    const tag = stacked ? W3.label("", entry.text, 342, 72) : W3.label("", entry.text, 232, 72);
+    const p = { mesh, material, tag };
+    parts.set(id, p);
+    return p;
+  };
+  sim.snaps.forEach((s) => s.forEach((e, id) => part(id, e)));
+
+  // One pipe for every pairing of a variable's place and an object's place.
+  const pipes = new Map();
+  const pipeFor = (from, to, nth) => {
+    const key = `${from}-${to}-${nth}`;
+    if (!pipes.has(key)) {
+      const [hx, hy] = HEAP[to], y = STACK_Y(from), end = hy + (nth - 1) * 26;
+      const points = [W3.onWall(372, y, 0.45), W3.onWall(455, y, 0.95)];
+      if (hx > 700) points.push(W3.onWall(615, hy - 108, 1.0), W3.onWall(745, hy - 70, 0.9));
+      else points.push(W3.onWall(500, end, 0.95));
+      points.push(W3.onWall(hx - 66, end, 0.5));
+      const color = [spec.look.accent, spec.look.accent2, spec.look.success][nth % 3];
+      const material = W3.mat(color, { emissive: W3.colour(color), emissiveIntensity: 0.4 });
+      const curve = new THREE.CatmullRomCurve3(points);
+      const line = W3.pipe(curve, 0.042, material);
+      const tip = W3.add(new THREE.ConeGeometry(0.11, 0.26, 16), material);
+      tip.position.copy(curve.getPoint(1));
+      tip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), curve.getTangent(1));
+      pipes.set(key, { line, tip });
+    }
+    return pipes.get(key);
+  };
+  const beam = W3.box(5.1, 0.09, 1.7, new THREE.MeshBasicMaterial({ color: W3.colour(spec.look.success), transparent: true, opacity: 0.75 }), undefined, 0.02);
+  beam.castShadow = beam.receiveShadow = false;
+  const beamTag = W3.label("head", "GC", 130, 72);
+  const note = W3.label("note", "", 990, 114);
+  return { W3, ...sim, parts, pipeFor, pipes, beam, beamTag, note, heads };
+}
+
+const at = (W3, e) => e && { ...e, ...(e.kind === "stack" ? W3.onWall(STACK_X, STACK_Y(e.slot)) : W3.onWall(...HEAP[e.slot])), z: 0 };
+
+Kit.layout({
+  build,
+  render(t, { spec, plan, si, state }) {
+    const { W3, snaps, swept, parts, pipeFor, pipes, beam, beamTag, note, heads } = state;
+    const cues = plan.steps.map((s) => s.cue);
+    W3.view(t);
+    heads.forEach((h) => { h.style.opacity = Kit.prog(t, plan.hook_end - 0.3, 0.3); });
+    parts.forEach((p) => { p.mesh.visible = false; p.tag.style.opacity = 0; });
+    pipes.forEach((p) => { p.line.draw(0); p.tip.visible = false; });
+
+    const moves = between(snaps, cues, t);
+    const users = new Map();
+    for (const move of moves) {
+      const e = move.b || move.a, p = parts.get(move.id);
+      const pos = glide({ a: at(W3, move.a), b: at(W3, move.b), u: move.u }, { drop: 1.4 });
+      const stacked = e.kind === "stack";
+      if (pos.s <= 0.01) continue;
+      p.mesh.visible = true;
+      p.mesh.position.set(pos.x, pos.y, pos.z);
+      p.mesh.scale.setScalar(Math.max(0.001, pos.s));
+      const dead = !!(move.b && move.b.dead && move.u > 0.5);
+      p.mesh.rotation.y = stacked ? -0.04 : -0.35 + 0.08 * Math.sin(t * 1.4 + e.slot);
+      const fresh = !move.a && move.b;
+      const tint = stacked ? W3.mix(spec.look.accent, spec.look.surface, e.ref ? 0.35 : 0.55) : W3.mix(spec.look.accent2, spec.look.surface, 0.3);
+      p.material.color.copy(dead ? W3.colour(spec.look.danger).lerp(W3.neutral, 0.55) : tint);
+      p.material.emissive.copy(p.material.color);
+      p.material.emissiveIntensity = fresh ? 0.3 : 0.04;
+      W3.say(p.tag, (move.u > 0.5 ? e : move.a || e).text);
+      p.tag.classList.toggle("bad", dead || !move.b);
+      p.tag.classList.toggle("on", !!fresh);
+      const anchor = p.mesh.position.clone().add(new THREE.Vector3(0, stacked ? 0 : -1.0, stacked ? 0.55 : 0.6));
+      W3.place(p.tag, anchor, { opacity: Math.min(1, pos.s * 1.5) });
+    }
+
+    // References: drawn once the variable has landed.
+    const last = snaps[Math.max(0, cues.filter((c) => t >= c).length)];
+    last.forEach((v, id) => {
+      if (v.kind !== "stack" || !v.ref || !last.has(v.ref)) return;
+      const k = cues.filter((c) => t >= c).length - 1, was = snaps[k].get(id);
+      const nth = users.get(v.ref) || 0;
+      users.set(v.ref, nth + 1);
+      const draw = was && was.ref === v.ref ? 1 : Kit.ease(Kit.prog(t, cues[k] + (v.delay || 0) + 0.3, 0.45));
+      const p = pipeFor(v.slot, last.get(v.ref).slot, Math.min(2, nth));
+      p.line.draw(draw);
+      p.tip.visible = draw > 0.97;
+    });
+
+    let k = -1;
+    cues.forEach((c, i) => { if (t >= c) k = i; });
+    const sweeping = k >= 0 && swept[k] ? Kit.prog(t, cues[k], 0.9) : 0;
+    beam.visible = sweeping > 0 && sweeping < 1;
+    if (beam.visible) beam.position.copy(W3.onWall(737, Kit.lerp(SWEEP[0], SWEEP[1], sweeping), 0.1));
+    W3.pin(beamTag, 940, 42, k >= 0 && swept[k] ? Kit.prog(t, cues[k], 0.25) : 0);
+
+    const step = spec.steps[si];
+    const text = step ? step.note || "" : "";
+    W3.say(note, text);
+    W3.pin(note, 500, 812, text ? Kit.prog(t, plan.steps[si].cue, 0.3) : 0);
+    W3.render();
+  },
+});
+</script>
+</body>
+</html>

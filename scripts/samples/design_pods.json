@@ -1,0 +1,63 @@
+{
+  "format": "story",
+  "layout": "pods",
+  "language": "hinglish",
+  "subject": "devops",
+  "brand": "Tech Yatra",
+  "title": "KUBERNETES PODS KAISE CHALTE HAIN",
+  "description": "KUBERNETES PODS KAISE CHALTE HAIN #Shorts",
+  "tags": [
+    "KUBERNETES"
+  ],
+  "title_top": "KUBERNETES",
+  "title_bottom": "PODS IN ACTION",
+  "hook": "Pod crash hua to kaun bachayega?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 3.6,
+  "nodes": 2,
+  "app": "orders-api",
+  "version": "v1",
+  "replicas": 0,
+  "steps": [
+    {
+      "caption": "3 replicas deploy",
+      "say": "Deployment teen pods banata hai, nodes par baant kar.",
+      "cue": "Deployment",
+      "action": "deploy",
+      "replicas": 3,
+      "note": "kubectl apply -f app.yaml"
+    },
+    {
+      "caption": "Service traffic baant ta hai",
+      "say": "Service har request kisi healthy pod ko bhejti hai.",
+      "cue": "Service",
+      "action": "traffic",
+      "note": "Pod ka IP badle, Service wahi rehti hai"
+    },
+    {
+      "caption": "Pod crash",
+      "say": "Ek pod crash hua, Kubernetes turant naya bana deta hai.",
+      "cue": "crash",
+      "action": "crash",
+      "pod": 2,
+      "note": "Self healing: desired state wapas"
+    },
+    {
+      "caption": "Scale up",
+      "say": "Load badha to replicas badha kar paanch pods kar do.",
+      "cue": "replicas",
+      "action": "scale",
+      "replicas": 5,
+      "note": "kubectl scale --replicas=5"
+    },
+    {
+      "caption": "Rolling update",
+      "say": "Naya version ek ek pod karke aata hai, bina downtime.",
+      "cue": "version",
+      "action": "update",
+      "version": "v2",
+      "note": "Rolling update: zero downtime"
+    }
+  ]
+}
