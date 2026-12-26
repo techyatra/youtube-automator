@@ -1,0 +1,26 @@
+{
+  "day": "2026-12-25",
+  "run": "51910717914",
+  "workflow": "Video ideas for the board (read-only)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 0,
+      "failed": 1,
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-26T06:42:31Z",
+      "last": {
+        "at": "2026-12-26T06:42:31Z",
+        "ok": false,
+        "error": "quota used up"
+      }
+    },
+    "groq:openai/gpt-oss-120b": {
+      "ok": 1,
+      "failed": 0,
+      "last": {
+        "at": "2026-12-26T06:42:35Z",
+        "ok": true
+      }
+    }
+  }
+}

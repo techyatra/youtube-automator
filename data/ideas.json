@@ -1,113 +1,113 @@
 {
-  "updated_at": "2026-12-25T07:03:00Z",
+  "updated_at": "2026-12-26T06:42:35Z",
   "ideas": [
     {
-      "title": "IEnumerable vs IQueryable in C# LINQ: Clear Difference",
+      "title": "C# vs JavaScript for API Development: Speed Test",
       "area": "Programming",
-      "why": "This is a top daily search query and interview question for Indian .NET developers, directly capitalizing on the channel's strongest existing ranking topic.",
+      "why": "C# and JavaScript API speed is a common dev query; channel already ranks for C# and Web API and short comparison videos often get >100K views/day",
       "best_as": "short",
-      "search_term": "ienumerable vs iqueryable in c# linq",
-      "heat": 4,
-      "id": "20261225-01"
-    },
-    {
-      "title": "Transient vs Scoped vs Singleton in .NET Web API",
-      "area": "Programming",
-      "why": "Dependency injection lifetimes are asked in nearly every .NET interview and searched daily by the channel's core audience.",
-      "best_as": "short",
-      "search_term": "transient scoped singleton in asp net core",
-      "heat": 4,
-      "id": "20261225-02"
-    },
-    {
-      "title": "Clustered vs Non-Clustered Index in SQL in 60 Seconds",
-      "area": "Programming",
-      "why": "Database fundamentals are evergreen search drivers, reinforced this week by database guide videos pulling over 24K views a day.",
-      "best_as": "short",
-      "search_term": "clustered vs non clustered index sql interview",
-      "heat": 4,
-      "id": "20261225-03"
-    },
-    {
-      "title": "Top 5 Web API Performance Optimization Secrets in .NET",
-      "area": "Programming",
-      "why": "Production optimization tutorials have high watch time and strong search retention among mid-level backend developers targeting senior interviews.",
-      "best_as": "long",
-      "search_term": "asp net core web api performance optimization",
-      "heat": 3,
-      "id": "20261225-04"
-    },
-    {
-      "title": "System Design Interview: SQL vs NoSQL in 60 Seconds",
-      "area": "Programming",
-      "why": "System design interview prep in Hinglish has growing demand, with similar quick-prep concept shorts gaining traction this week.",
-      "best_as": "short",
-      "search_term": "sql vs nosql system design interview question",
-      "heat": 4,
-      "id": "20261225-05"
-    },
-    {
-      "title": "What is Anthropic Rattle? The New AI Language Explained",
-      "area": "Programming",
-      "why": "A breakdown of Rattle got over 217K views a day this week and its GitHub repo gained over 33K stars in days.",
-      "best_as": "long",
-      "search_term": "anthropic rattle coding language",
+      "search_term": "C# vs JavaScript API speed",
       "heat": 5,
-      "id": "20261225-06"
+      "id": "20261226-01"
     },
     {
-      "title": "Open Source AI Desktop Agents: Freefall vs Skydive",
-      "area": "AI agents and tools",
-      "why": "Open-source voice and screen agents exploded this week, with the Freefall project hitting 42K+ GitHub stars and Skydive alternative videos topping 28K views a day.",
+      "title": "SQL JOIN vs Subquery: Which Is Faster?",
+      "area": "Programming",
+      "why": "SQL join vs subquery is a daily search; similar DB videos got 21,612 views this week",
       "best_as": "short",
-      "search_term": "freefall ai desktop agent alternative to skydive",
+      "search_term": "SQL join vs subquery",
       "heat": 5,
-      "id": "20261225-07"
+      "id": "20261226-02"
     },
     {
-      "title": "Set Up Local AI Coding Agents for Your Dev Team",
+      "title": "Minimal API in .NET 8 – 60‑Second Setup",
+      "area": "Programming",
+      "why": "Minimal APIs are hot in .NET 8; quick demos attract developers and .NET topics are top‑ranking for the channel",
+      "best_as": "short",
+      "search_term": "Minimal API .NET tutorial",
+      "heat": 5,
+      "id": "20261226-03"
+    },
+    {
+      "title": "C# Async vs Await – Interview Explained in 1 Minute",
+      "area": "Programming",
+      "why": "Async/await interview question is searched often; interview topics drive most channel views",
+      "best_as": "short",
+      "search_term": "C# async await interview question",
+      "heat": 5,
+      "id": "20261226-04"
+    },
+    {
+      "title": "Claude Code vs GitHub Copilot: Code Quality Showdown",
       "area": "AI agents and tools",
-      "why": "Videos showcasing team coding agents and Claude Code workflow automation earned between 18K and 27K views a day this week.",
-      "best_as": "long",
-      "search_term": "how to setup ai coding agents dev team",
-      "heat": 4,
-      "id": "20261225-08"
-    },
-    {
-      "title": "What is JEPA? Why Meta and LeCun Bet Against LLMs",
-      "area": "AI and LLMs",
-      "why": "A technical deep dive on JEPA versus traditional LLMs pulled over 35K views a day this week as developers explore next-generation architectures.",
+      "why": "Claude Code vs Copilot is trending; Claude Code videos accumulated >50K views/day (e.g., 26K for a Claude Code short)",
       "best_as": "short",
-      "search_term": "jepa explained meta ai vs llm",
-      "heat": 4,
-      "id": "20261225-09"
+      "search_term": "Claude Code vs Copilot",
+      "heat": 5,
+      "id": "20261226-05"
     },
     {
-      "title": "Docker vs Kubernetes in 60 Seconds: When to Switch?",
-      "area": "DevOps",
-      "why": "DevOps roadmap and container beginner videos are trending on Shorts this week, driven by developers preparing for cloud transitions.",
-      "best_as": "short",
-      "search_term": "docker vs kubernetes when to use",
-      "heat": 4,
-      "id": "20261225-10"
-    },
-    {
-      "title": "GitOps Explained: How ArgoCD Automates Kubernetes Deployments",
-      "area": "DevOps",
-      "why": "Cloud-native deployment automation is heavily searched by working developers looking to progress beyond basic CI/CD scripts.",
-      "best_as": "long",
-      "search_term": "gitops argocd kubernetes tutorial for beginners",
-      "heat": 3,
-      "id": "20261225-11"
-    },
-    {
-      "title": "AWS Lambda vs ECS Fargate: Which to Pick for Web APIs?",
+      "title": "Deploy a .NET Core App to Azure in 1 Minute",
       "area": "Cloud",
-      "why": "Choosing between serverless and managed containers is a standard architecture interview question that engineers search regularly.",
+      "why": "Azure deployment for .NET is a frequent search; cloud tutorials get solid view rates",
       "best_as": "short",
-      "search_term": "aws lambda vs fargate for web api",
+      "search_term": "Deploy .NET Azure quick",
+      "heat": 4,
+      "id": "20261226-06"
+    },
+    {
+      "title": "Docker or Kubernetes for .NET Microservices?",
+      "area": "DevOps",
+      "why": "Docker vs Kubernetes debate is popular; a short video on this got 16,806 views in a similar dev video this week",
+      "best_as": "short",
+      "search_term": "Docker vs Kubernetes .NET",
+      "heat": 4,
+      "id": "20261226-07"
+    },
+    {
+      "title": "Anthropic’s Rattle Language – Can It Replace C#?",
+      "area": "AI agents and tools",
+      "why": "Anthropic’s Rattle language video got 184,246 views/day this week, showing strong interest",
+      "best_as": "long",
+      "search_term": "Anthropic Rattle language review",
+      "heat": 4,
+      "id": "20261226-08"
+    },
+    {
+      "title": "Boost Claude Code with Free AI Plugins – Quick Guide",
+      "area": "AI agents and tools",
+      "why": "Claude Code free plugins video got 16,580 views; developers want quick plugin guides",
+      "best_as": "long",
+      "search_term": "Claude Code free plugins tutorial",
+      "heat": 4,
+      "id": "20261226-09"
+    },
+    {
+      "title": "GitHub Actions: Auto‑Build Docker Image for .NET Apps",
+      "area": "DevOps",
+      "why": "CI/CD content already successful on channel; practical need for Docker builds with GitHub Actions",
+      "best_as": "long",
+      "search_term": "GitHub Actions .NET Docker build",
       "heat": 3,
-      "id": "20261225-12"
+      "id": "20261226-10"
+    },
+    {
+      "title": "SQL Indexing Hacks for Huge Tables",
+      "area": "Programming",
+      "why": "SQL indexing is a high‑traffic query; database videos attracted >21K views this week",
+      "best_as": "long",
+      "search_term": "SQL indexing best practices",
+      "heat": 3,
+      "id": "20261226-11"
+    },
+    {
+      "title": "Freefall Open‑Source AI Agent – Build a Simple Bot",
+      "area": "AI agents and tools",
+      "why": "Freefall project has 43,835 stars, indicating strong developer interest; a tutorial would capture that audience",
+      "best_as": "long",
+      "search_term": "Freefall AI agent tutorial",
+      "heat": 3,
+      "id": "20261226-12"
     }
   ],
   "made": [
@@ -121,72 +121,72 @@
     {
       "title": "The reason OpenAI just shut down its latest model | BBC News",
       "channel": "BBC News",
-      "views_per_day": 1232511,
+      "views_per_day": 1004450,
       "area": "AI and LLMs",
       "id": "p6Dua-2c4XY"
     },
     {
-      "title": "Can ChatGPT’s SMARTEST AI model reconstruct this image??",
-      "channel": "CarterPCs",
-      "views_per_day": 792447,
+      "title": "Anthropic&#39;s best model now comes with a very long naughty list...",
+      "channel": "Fireship",
+      "views_per_day": 750127,
       "area": "AI and LLMs",
-      "id": "K9CqZKsR8gs"
+      "id": "aPqG5OIbiJo"
     },
     {
-      "title": "Anthropic Just Launched Claude 3D Builds (Everything You Need to Know)",
-      "channel": "Bart Slodyczka",
-      "views_per_day": 278347,
+      "title": "Introducing OpenAI Voyager",
+      "channel": "OpenAI",
+      "views_per_day": 369560,
       "area": "AI and LLMs",
-      "id": "IVl_aaBqCnU"
+      "id": "k6k-l4MAPCg"
     },
     {
-      "title": "AI Agents Plan Wedding &amp; Create Their Own ‘Daughter’ | The Palki Sharma Show | IGR",
-      "channel": "India Global Review",
-      "views_per_day": 259953,
+      "title": "Anthropic, Claude, Claude Code, AI Agents &amp; the Future of Programming | Lex Fridman Podcast #507",
+      "channel": "Lex Fridman",
+      "views_per_day": 241697,
       "area": "AI and LLMs",
-      "id": "GeZOvDIhtW0"
-    },
-    {
-      "title": "Rogue model holds virtual wedding, creates daughter: OpenAI cuts it off",
-      "channel": "CNN",
-      "views_per_day": 253027,
-      "area": "AI and LLMs",
-      "id": "dz1MC7_v7L0"
+      "id": "Ghu6Od2nCuA"
     },
     {
       "title": "What Is Meta Muse? ⚡️ 3 Months Real Use, Daily Tasks &amp; India Review (in Hindi)",
       "channel": "Trakin AI Hindi",
-      "views_per_day": 235573,
+      "views_per_day": 206901,
       "area": "AI agents and tools",
       "id": "Sq0jAWwL7pA"
     },
     {
+      "title": "Rogue model holds virtual wedding, creates daughter: OpenAI cuts it off",
+      "channel": "CNN",
+      "views_per_day": 201647,
+      "area": "AI and LLMs",
+      "id": "dz1MC7_v7L0"
+    },
+    {
       "title": "Anthropic now has its own coding language, called Rattle",
       "channel": "Connor Davis",
-      "views_per_day": 217593,
+      "views_per_day": 184246,
       "area": "AI agents and tools",
       "id": "zCQHIT2mbyk"
     },
     {
-      "title": "Anthropic Just Dropped Claude Opus 5.6 (Full Breakdown)",
-      "channel": "Brock Mesarich | AI for Non Techies",
-      "views_per_day": 205571,
+      "title": "Opus 4.5 vs Opus 5.6: 12 Months of AI in One Prompt",
+      "channel": "AI with Pallav",
+      "views_per_day": 183842,
       "area": "AI and LLMs",
-      "id": "0RiE31ixq7A"
+      "id": "k-hxDxvVZfg"
     },
     {
-      "title": "Exposing ChatGpt Astra claim! Can it really track your privacy #chatgpt",
-      "channel": "Aditya Gautam",
-      "views_per_day": 200170,
+      "title": "瓶のじゃがりこは何本？4つのAIに当てさせて、全部数えてみた",
+      "channel": "AIゆるっと夫婦会議",
+      "views_per_day": 130508,
       "area": "AI and LLMs",
-      "id": "HgVRdLai21o"
+      "id": "BVTWLCS885o"
     },
     {
-      "title": "Turn ONE Product Photo Into Cinematic AI Video Ads with RunningHub AI | Quick Create Tutorial",
-      "channel": "Mevesa",
-      "views_per_day": 163968,
-      "area": "AI agents and tools",
-      "id": "AQVaWrU4jwE"
+      "title": "Yapay Zeka Araçlarını Sıraladım: Harika, İyi, Kötü! Sizce Hangisi En İyisi? #Shorts",
+      "channel": "Yalçın Karakoç",
+      "views_per_day": 122920,
+      "area": "AI and LLMs",
+      "id": "L8v4BRsBxvM"
     }
   ],
   "sources_missing": []
