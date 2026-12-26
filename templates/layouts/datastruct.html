@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Data structures in 3D: an array, stack, queue or binary search tree changes one
+     operation at a time. spec.structure, spec.items = starting values;
+     step.op = insert|remove|search|"", with value, index and cost. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="module">
+import { createWorld, between, glide, THREE } from "../shared/scene3d.js";
+
+const PITCH = 152;
+const rowX = (i, n) => 500 + (i - (n - 1) / 2) * PITCH;
+
+// Binary search tree: up to four levels, so every node has its own place on screen.
+function insert(root, node) {
+  if (!root) return node;
+  let at = root;
+  for (let depth = 1; depth < 4; depth++) {
+    const side = Number(node.v) < Number(at.v) ? "l" : "r";
+    if (!at[side]) { at[side] = node; return root; }
+    at = at[side];
+  }
+  return root;
+}
+function remove(node, v) {
+  if (!node) return null;
+  if (Number(v) < Number(node.v)) node.l = remove(node.l, v);
+  else if (Number(v) > Number(node.v)) node.r = remove(node.r, v);
+  else if (node.id && String(node.v) === String(v)) {
+    if (!node.l) return node.r;
+    if (!node.r) return node.l;
+    let next = node.r;
+    while (next.l) next = next.l;
+    next.r = remove(node.r, next.v);
+    next.l = node.l;
+    return next;
+  } else node.r = remove(node.r, v);
+  return node;
+}
+function walk(node, v, path = []) {
+  if (!node) return path;
+  path.push(node.id);
+  if (Number(node.v) === Number(v)) return path;
+  return walk(Number(v) < Number(node.v) ? node.l : node.r, v, path);
+}
+
+function simulate(spec, kind) {
+  let serial = 0, items = [], root = null;
+  const node = (v) => ({ id: `n${++serial}`, v: String(v), l: null, r: null });
+  const start = Kit.list(spec.items).slice(0, kind === "tree" ? 7 : 5);
+  if (kind === "tree") start.forEach((v) => { root = insert(root, node(v)); });
+  else items = start.map(node);
+  const snap = () => {
+    const s = new Map();
+    if (kind === "tree") {
+      const visit = (n, d, k, parent) => {
+        if (!n) return;
+        s.set(n.id, { px: (1000 * (2 * k + 1)) / 2 ** (d + 1), py: 235 + d * 148, v: n.v, parent, delay: 0 });
+        visit(n.l, d + 1, 2 * k, n.id);
+        visit(n.r, d + 1, 2 * k + 1, n.id);
+      };
+      visit(root, 0, 0, null);
+    } else {
+      items.forEach((n, i) => s.set(n.id, kind === "stack" ? { px: 500, py: 690 - i * 90, v: n.v, delay: 0 } : { px: rowX(i, items.length), py: 430, v: n.v, delay: 0 }));
+    }
+    return s;
+  };
+  const snaps = [snap()], meta = [];
+  spec.steps.forEach((step) => {
+    const op = step.op || "", v = step.value === undefined || step.value === null ? "" : String(step.value);
+    const m = { op, v, cost: step.cost || "", call: "", path: [], hot: null, index: 0 };
+    if (kind === "tree") {
+      if (op === "insert" && v !== "") {
+        const fresh = node(v);
+        m.path = walk(root, v);
+        root = insert(root, fresh);
+        m.hot = fresh.id; m.call = `insert(${v})`;
+      } else if (op === "remove") { m.path = walk(root, v); root = remove(root, v); m.call = `delete(${v})`; }
+      else if (op === "search") { m.path = walk(root, v); m.call = `search(${v})`; }
+    } else {
+      const at = Number.isInteger(step.index) ? Kit.clamp(step.index, 0, items.length) : items.length;
+      if (op === "insert" && v !== "" && items.length < 6) {
+        const fresh = node(v), i = kind === "array" ? at : items.length;
+        items.splice(i, 0, fresh);
+        m.hot = fresh.id; m.index = i;
+        m.call = kind === "stack" ? `push(${v})` : kind === "queue" ? `enqueue(${v})` : `insert(${i}, ${v})`;
+      } else if (op === "remove" && items.length) {
+        const i = kind === "stack" ? items.length - 1 : kind === "queue" ? 0 : Math.min(at, items.length - 1);
+        items.splice(i, 1);
+        m.index = i;
+        m.call = kind === "stack" ? "pop()" : kind === "queue" ? "dequeue()" : `removeAt(${i})`;
+      } else if (op === "search") {
+        const found = items.findIndex((n) => n.v === v);
+        m.path = items.slice(0, found < 0 ? items.length : found + 1).map((n) => n.id);
+        if (kind === "stack") m.path = items.slice(-1).map((n) => n.id);
+        if (kind === "queue") m.path = items.slice(0, 1).map((n) => n.id);
+        m.call = kind === "array" ? `find(${v})` : "peek()";
+      }
+    }
+    snaps.push(snap());
+    meta.push(m);
+  });
+  return { snaps, meta };
+}
+
+function build(spec, host, plan) {
+  const kind = ["array", "stack", "queue", "tree"].includes(spec.structure) ? spec.structure : "array";
+  const W3 = createWorld(host, spec.look, { elev: 16, floorY: -4.4, wall: -1.3 });
+  if (!spec.steps.some((s) => s.op)) spec.steps.forEach((s, i) => { s.op = i % 3 === 2 ? "remove" : "insert"; s.value = String(10 * (i + 3)); });
+  const sim = simulate(spec, kind);
+  // A stack with few values gets taller blocks.
+  const pitch = Math.min(120, 540 / Math.max(1, ...sim.snaps.map((s) => s.size)));
+  if (kind === "stack") sim.snaps.forEach((s) => s.forEach((e) => { e.py = 690 - ((690 - e.py) / 90) * pitch; }));
+  const ids = new Set(sim.snaps.flatMap((s) => [...s.keys()]));
+  const parts = new Map([...ids].map((id) => {
+    const material = W3.mat(W3.neutral);
+    const mesh = kind === "tree" ? W3.ball(0.55, material) : kind === "stack" ? W3.box(3.5, (pitch - 16) / 100, 1.1, material) : W3.box(1.3, 1.3, 1.1, material, undefined, 0.18);
+    return [id, { mesh, material, tag: W3.label("", "", kind === "stack" ? 220 : kind === "tree" ? 104 : 122, kind === "stack" ? 64 : 72) }];
+  }));
+  const tray = W3.mat(W3.neutral);
+  let base = null;
+  if (kind === "stack") { base = W3.box(3.7, 0.16, 1.6, tray); base.position.copy(W3.onWall(500, 748)); }
+  else if (kind !== "tree") { base = W3.box(9.6, 0.16, 1.7, tray); base.position.copy(W3.onWall(500, 508)); }
+
+  const indexes = kind === "array" ? [0, 1, 2, 3, 4, 5].map((i) => W3.label("bare", String(i), 80, 60)) : [];
+  const front = W3.label("head", "front", 190, 72), rear = W3.label("head", "rear", 190, 72);
+  const top = W3.label("head", "← top", 190, 72);
+  const edges = new Map();
+  const edgeMat = W3.mat(W3.mix(spec.look.ink, spec.look.surface, 0.55));
+  const edge = (a, b) => {
+    const key = [a.px, a.py, b.px, b.py].join();
+    if (!edges.has(key)) edges.set(key, W3.pipe(new THREE.LineCurve3(W3.onWall(a.px, a.py, -0.15), W3.onWall(b.px, b.py, -0.15)), 0.05, edgeMat));
+    return edges.get(key);
+  };
+  const call = W3.label("head", "", 560, 78), cost = W3.label("on", "", 250, 66);
+  const note = W3.label("note", "", 990, 114);
+  return { W3, ...sim, pitch, kind, parts, base, indexes, front, rear, top, edges, edge, call, cost, note };
+}
+
+Kit.layout({
+  build,
+  render(t, { spec, plan, si, state }) {
+    const { W3, snaps, meta, kind, pitch, parts, base, indexes, front, rear, top, edges, edge, call, cost, note } = state;
+    const cues = plan.steps.map((s) => s.cue);
+    W3.view(t);
+    let k = -1;
+    cues.forEach((c, i) => { if (t >= c) k = i; });
+    const m = k >= 0 ? meta[k] : null;
+    const since = k >= 0 ? t - cues[k] : 0;
+    const hello = Kit.prog(t, plan.hook_end - 0.3, 0.45);
+    if (base) base.scale.x = Math.max(0.001, Kit.easeOut(hello));
+
+    const where = (e) => e && { ...e, ...W3.onWall(e.px, e.py), z: 0 };
+    parts.forEach((p) => { p.mesh.visible = false; p.tag.style.opacity = 0; });
+    // In a tree the new value first walks down, then lands.
+    const moves = between(snaps, cues, t, 0.6);
+    for (const move of moves) {
+      const e = move.b || move.a, p = parts.get(move.id);
+      const a = where(move.a), b = where(move.b);
+      let pos = glide({ a, b, u: move.u }, { drop: 1.6, hop: kind === "tree" ? 0.2 : 0.35 });
+      if (!move.b && kind === "queue") pos = { x: a.x - move.u * 1.6, y: a.y, z: 0, s: 1 - move.u };
+      // The starting values arrive one after another.
+      if (k < 0) {
+        const born = Kit.prog(t, plan.hook_end - 0.2 + [...snaps[0].keys()].indexOf(move.id) * 0.1, 0.4);
+        pos = { ...pos, y: pos.y + (1 - Kit.easeOut(born)) * 1.4, s: born };
+      }
+      if (pos.s <= 0.01) continue;
+      p.mesh.visible = true;
+      p.mesh.position.set(pos.x, pos.y, pos.z);
+      p.mesh.scale.setScalar(Math.max(0.001, pos.s));
+      p.mesh.rotation.y = kind === "tree" ? 0 : -0.12;
+      const step = m ? m.path.indexOf(move.id) : -1;
+      const visited = step >= 0 && since >= step * 0.3;
+      const current = step >= 0 && since >= step * 0.3 && (since < (step + 1) * 0.3 || step === m.path.length - 1);
+      const hot = m && m.hot === move.id;
+      const leaving = !move.b;
+      const tint = leaving ? spec.look.danger : hot ? spec.look.accent : current ? spec.look.success : spec.look.accent2;
+      p.material.color.copy(W3.mix(tint, spec.look.surface, hot || current || leaving ? 0.15 : visited ? 0.35 : 0.55));
+      p.material.emissive.copy(p.material.color);
+      p.material.emissiveIntensity = hot || current ? 0.3 : 0.03;
+      W3.say(p.tag, e.v);
+      p.tag.classList.toggle("on", !!(hot || current));
+      p.tag.classList.toggle("bad", leaving);
+      W3.place(p.tag, p.mesh.position.clone().add(new THREE.Vector3(0, 0, kind === "tree" ? 0.56 : 0.58)), { opacity: Math.min(1, pos.s * 1.5) });
+    }
+
+    edges.forEach((line) => line.draw(0));
+    if (kind === "tree") {
+      const snap = snaps[k + 1];
+      snap.forEach((e, id) => {
+        if (!e.parent) return;
+        const was = k >= 0 ? snaps[k].get(id) : e;
+        const settled = was && was.parent === e.parent && was.px === e.px;
+        const u = k < 0 ? Kit.prog(t, plan.hook_end + 0.2, 0.4) : settled ? 1 : Kit.ease(Kit.prog(t, cues[k] + 0.45, 0.35));
+        edge(snap.get(e.parent), e).draw(u);
+      });
+    }
+
+    const n = snaps[k + 1].size;
+    indexes.forEach((l, i) => W3.pin(l, rowX(i, n), 560, i < n ? hello : 0));
+    const ends = kind === "queue" && n > 0 ? hello : 0;
+    W3.say(front, n === 1 ? "front = rear" : "front");
+    front.style.width = n === 1 ? "340px" : "190px";
+    W3.pin(front, rowX(0, n), 585, ends);
+    W3.pin(rear, rowX(n - 1, n), 585, n > 1 ? ends : 0);
+    W3.pin(top, 800, 690 - (n - 1) * pitch, kind === "stack" && n > 0 ? hello : 0);
+
+    W3.say(call, m && m.call ? m.call : kind === "tree" ? "Binary search tree" : kind[0].toUpperCase() + kind.slice(1));
+    W3.pin(call, 500, 46, hello);
+    W3.say(cost, m && m.cost ? m.cost : "");
+    W3.pin(cost, 500, 132, m && m.cost ? Kit.prog(t, cues[k] + 0.2, 0.3) : 0);
+    const step = spec.steps[si];
+    const text = step ? step.note || "" : "";
+    W3.say(note, text);
+    W3.pin(note, 500, 824, text ? Kit.prog(t, plan.steps[si].cue, 0.3) : 0);
+    W3.render();
+  },
+});
+</script>
+</body>
+</html>

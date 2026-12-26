@@ -191,18 +191,78 @@ class LayoutsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             clean("datatable", {**sample("datatable"), "tables": []})
 
+    def test_batch_four_long_and_missing_text(self):
+        long = "bahut lambi Hinglish baat " * 20
+        spec = sample("layers")
+        spec["layers"][0] = {"label": long, "note": long}
+        for step in spec["steps"]:
+            del step["layer"]
+        spec = clean("layers", spec)
+        self.assertLessEqual(len(spec["layers"][0]["label"]), 18)
+        self.assertEqual([s["layer"] for s in spec["steps"]], [1, 2, 3, 4, 5])
+
+        spec = sample("packet")
+        spec["hops"][0] = {"label": long, "kind": "satellite"}
+        for step in spec["steps"]:
+            del step["hop"]
+        spec = clean("packet", spec)
+        self.assertLessEqual(len(spec["hops"][0]["label"]), 12)
+        self.assertEqual(spec["hops"][0]["kind"], "server")
+        self.assertEqual((spec["steps"][0]["hop"], spec["steps"][-1]["hop"]), (1, 6))
+
+        spec = sample("memory")
+        spec["steps"][0]["ops"] = [{"do": "value", "name": long, "value": long}, {"do": "explode"}, "junk"]
+        spec = clean("memory", spec)
+        self.assertEqual([o["do"] for o in spec["steps"][0]["ops"]], ["value"])
+        self.assertLessEqual(len(spec["steps"][0]["ops"][0]["name"]), 7)
+        self.assertLessEqual(len(spec["steps"][0]["ops"][0]["value"]), 4)
+
+        spec = sample("pods")
+        for step in spec["steps"]:
+            del step["action"]
+        spec.update(nodes=9, app=long)
+        spec = clean("pods", spec)
+        self.assertEqual((spec["nodes"], [s["action"] for s in spec["steps"]][:4]), (2, ["deploy", "traffic", "crash", "update"]))
+        self.assertLessEqual(len(spec["app"]), 12)
+
+        spec = clean("datastruct", {**sample("datastruct"), "structure": "tree", "items": [50, "x", 30, 70, 12345]})
+        self.assertEqual(spec["items"], ["50", "30", "70"])
+        with self.assertRaises(ValueError):
+            clean("datastruct", {**sample("datastruct"), "structure": "graph"})
+
+        spec = sample("cloudcity")
+        spec["services"][0].update(label=long, kind="volcano")
+        for step in spec["steps"]:
+            del step["path"]
+        spec = clean("cloudcity", spec)
+        self.assertEqual(spec["services"][0]["kind"], "app")
+        self.assertLessEqual(len(spec["services"][0]["label"]), 13)
+        self.assertTrue(all(s["path"] for s in spec["steps"]))
+
+    def test_three_d_layouts_load_nothing_from_the_network(self):
+        files = [ROOT / "templates" / "shared" / "scene3d.js", ROOT / "templates" / "shared" / "three-base.js"]
+        files += [p for p in (ROOT / "templates" / "layouts").glob("*.html") if "scene3d.js" in p.read_text(encoding="utf-8")]
+        self.assertEqual(len(files), 8)
+        for path in files:
+            with self.subTest(file=path.name):
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"(from|src=|href=)\s*[\"']https?:")
+
     def test_safety_check_sees_the_screen(self):
         self.assertIn("N+1", json.dumps(cheatsheet_writer.as_scenes(sample("chat"))))
 
     def test_topic_picker(self):
         for topic, want in [("Fix NullReferenceException in C#", "bugfix"), ("Why is your EF Core query slow", "beforeafter"),
                             ("Better prompts for Copilot", "chat"), ("Redis caching in .NET", "archmap"),
-                            ("How does DNS work", "flowchart"), ("How garbage collection works", "whiteboard"),
+                            ("How does DNS work", "flowchart"), ("How garbage collection works", "memory"),
                             ("SQL vs NoSQL", "versus"), ("LINQ GroupBy in C#", "editor"),
                             ("C# output quiz", "quiz"), ("5 async await myths", "mythfact"), ("History of .NET", "timeline"),
                             ("Big O notation", "stats"), ("Azure DevOps roadmap", "mindmap"),
                             ("SQL inner join explained", "datatable"), ("CORS error in Angular", "devtools"),
-                            ("Flutter app screen navigation", "mobile")]:
+                            ("Flutter app screen navigation", "mobile"),
+                            ("OSI model layers", "layers"), ("Clean architecture in .NET", "layers"),
+                            ("What happens when you hit a URL", "packet"), ("Stack vs heap in C#", "memory"),
+                            ("Kubernetes pods explained", "pods"), ("Binary search tree insert", "datastruct"),
+                            ("Azure architecture for an order app", "cloudcity"), ("kubectl commands", "grid")]:
             with self.subTest(topic=topic):
                 self.assertEqual(main.format_for_topic(topic), want)
 

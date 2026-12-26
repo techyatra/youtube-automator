@@ -1,0 +1,65 @@
+{
+  "format": "story",
+  "layout": "datastruct",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "STACK PUSH POP ANIMATION",
+  "description": "STACK PUSH POP ANIMATION #Shorts",
+  "tags": [
+    "STACK"
+  ],
+  "title_top": "STACK",
+  "title_bottom": "PUSH aur POP",
+  "hook": "Stack mein pehle kaun bahar aata hai?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 3.6,
+  "structure": "stack",
+  "items": [
+    "10",
+    "20"
+  ],
+  "steps": [
+    {
+      "caption": "Push: upar daalo",
+      "say": "Push tees, naya item sabse upar aata hai.",
+      "cue": "Push",
+      "op": "insert",
+      "value": "30",
+      "cost": "O(1)",
+      "note": "Sirf top badalta hai"
+    },
+    {
+      "caption": "Ek aur push",
+      "say": "Ab chaalis push karo, wo top ban gaya.",
+      "cue": "push",
+      "op": "insert",
+      "value": "40",
+      "cost": "O(1)",
+      "note": "Last In, First Out"
+    },
+    {
+      "caption": "Peek: sirf dekho",
+      "say": "Peek top item dikhata hai, hataata nahi.",
+      "cue": "Peek",
+      "op": "search",
+      "cost": "O(1)",
+      "note": "Stack waisa hi rehta hai"
+    },
+    {
+      "caption": "Pop: upar se nikalo",
+      "say": "Pop karne par sabse upar wala chaalis bahar.",
+      "cue": "Pop",
+      "op": "remove",
+      "cost": "O(1)",
+      "note": "Jo last aaya, wo pehle gaya"
+    },
+    {
+      "caption": "Undo yahi karta hai",
+      "say": "Isi liye undo button stack use karta hai.",
+      "cue": "stack",
+      "note": "Call stack bhi aise hi chalta hai"
+    }
+  ]
+}

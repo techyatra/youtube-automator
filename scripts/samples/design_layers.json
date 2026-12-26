@@ -1,0 +1,81 @@
+{
+  "format": "story",
+  "layout": "layers",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "OSI MODEL 7 LAYERS SAMJHO",
+  "description": "OSI MODEL 7 LAYERS SAMJHO #Shorts",
+  "tags": [
+    "OSI MODEL"
+  ],
+  "title_top": "OSI MODEL",
+  "title_bottom": "7 LAYERS",
+  "hook": "Interview mein 7 layers bhool jaate ho?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 3.6,
+  "layers": [
+    {
+      "label": "Application",
+      "note": "HTTP, DNS, SMTP: user ke apps"
+    },
+    {
+      "label": "Presentation",
+      "note": "Encryption, compression, format"
+    },
+    {
+      "label": "Session",
+      "note": "Connection kholna, chalana, band karna"
+    },
+    {
+      "label": "Transport",
+      "note": "TCP / UDP, ports, reliability"
+    },
+    {
+      "label": "Network",
+      "note": "IP address aur routing"
+    },
+    {
+      "label": "Data Link",
+      "note": "MAC address, frames, switch"
+    },
+    {
+      "label": "Physical",
+      "note": "Cable, radio, bits"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Sabse upar: Application",
+      "say": "Application layer par aapka HTTP aur DNS chalta hai.",
+      "cue": "Application",
+      "layer": 1
+    },
+    {
+      "caption": "Transport: TCP ya UDP",
+      "say": "Transport layer data ko segments mein todti hai, TCP ya UDP se.",
+      "cue": "Transport",
+      "layer": 4
+    },
+    {
+      "caption": "Network: IP address",
+      "say": "Network layer IP address dekh kar raasta chunti hai.",
+      "cue": "Network",
+      "layer": 5
+    },
+    {
+      "caption": "Physical: asli signal",
+      "say": "Sabse neeche Physical layer, jahan bits wire par signal bante hain.",
+      "cue": "Physical",
+      "layer": 7
+    },
+    {
+      "caption": "Poora stack yaad rakho",
+      "say": "Upar se neeche, poora stack ek saath yaad rakho.",
+      "cue": "stack",
+      "layer": 0,
+      "note": "All People Seem To Need Data Processing"
+    }
+  ]
+}

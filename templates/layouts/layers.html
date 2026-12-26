@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Layer stack in 3D: slabs drop into a stack; the layer being explained slides out and lights up.
+     spec.layers = [{label, note}] top to bottom; step.layer = its number (0 = the whole stack). -->
+<link rel="stylesheet" href="../shared/kit.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script type="module">
+import { createWorld, THREE } from "../shared/scene3d.js";
+
+function build(spec, host, plan) {
+  let layers = Kit.list(spec.layers).filter((l) => l && l.label).slice(0, 7);
+  if (layers.length < 2) layers = Kit.ideas(spec, 6).map((label) => ({ label }));
+  const n = layers.length;
+  const W3 = createWorld(host, spec.look, { elev: 20, floorY: -3.9, wall: -2.2 });
+  const pitch = Math.min(132, 672 / n), top = 40 + (690 - n * pitch) / 2;
+  const focus = spec.steps.map((s, i) => { const k = Number.isInteger(s.layer) ? s.layer : i + 1; return k >= 1 && k <= n ? k - 1 : -1; });
+  const items = layers.map((layer, i) => {
+    const py = top + pitch * (i + 0.5);
+    const tint = W3.mix(spec.look.accent, spec.look.accent2, n > 1 ? i / (n - 1) : 0);
+    const rest = tint.clone().lerp(W3.neutral, 0.55);
+    const material = W3.mat(rest);
+    const slab = W3.box(3.2, (pitch * 0.62) / 100, 1.5, material);
+    const groove = W3.box(2.7, 0.06, 0.06, W3.mat(tint), slab, 0.02);
+    groove.position.set(0, 0, 0.76);
+    const wire = document.createElement("div");
+    wire.style.cssText = "position:absolute;height:5px;border-radius:3px;background:var(--line);transform-origin:0 50%";
+    W3.layer.append(wire);
+    const tag = W3.label("", layer.label, 486, Math.min(90, pitch - 8));
+    return { layer, py, tint, rest, material, slab, wire, tag, home: W3.onWall(228, py) };
+  });
+  const note = W3.label("note", "", 990, 114);
+  return { W3, items, focus, note, n };
+}
+
+const goal = new THREE.Vector3();
+Kit.layout({
+  build,
+  render(t, { spec, plan, si, state }) {
+    const { W3, items, focus, note, n } = state;
+    // How far each layer is pulled out, carried smoothly from step to step.
+    const pull = items.map(() => 0);
+    let open = 0;
+    plan.steps.forEach((s, k) => {
+      const u = Kit.ease(Kit.prog(t, s.cue, 0.5));
+      pull.forEach((v, i) => { pull[i] = Kit.lerp(v, focus[k] === i ? 1 : 0, u); });
+      open = Kit.lerp(open, focus[k] < 0 ? 1 : 0, u);
+    });
+    const cur = si >= 0 && t >= plan.steps[si].cue ? focus[si] : si > 0 ? focus[si - 1] : -2;
+    goal.set(0, cur >= 0 ? items[cur].home.y : 0, 0);
+    W3.view(t, goal, cur >= 0 ? 1 : 0);
+
+    items.forEach((it, i) => {
+      const born = plan.hook_end - 0.3 + (n - 1 - i) * 0.07;
+      const drop = Kit.easeOut(Kit.prog(t, born, 0.45));
+      const p = pull[i], at = cur >= 0 ? cur : -1;
+      const spread = at < 0 ? 0 : i < at ? 0.07 * p + 0.07 : i > at ? -0.07 : 0;
+      it.slab.position.set(it.home.x + 0.22 * p, it.home.y + spread + (1 - drop) * 3 + 0.06 * p, 0.85 * p + 0.25 * open * Math.sin(t * 2 + i));
+      it.slab.visible = drop > 0;
+      it.slab.rotation.y = -0.05 - 0.12 * p;
+      it.material.color.copy(it.rest).lerp(it.tint, Math.max(p, open * 0.5));
+      it.material.emissive.copy(it.tint);
+      it.material.emissiveIntensity = 0.28 * p;
+
+      const show = Kit.prog(t, born + 0.2, 0.3);
+      const end = W3.project(it.slab.position.clone().add(new THREE.Vector3(1.66, 0, 0.6)));
+      const x = 742 + 8 * p, y = it.py;
+      it.tag.classList.toggle("on", p > 0.5);
+      W3.pin(it.tag, x, y, show);
+      const from = W3.project(it.slab.position).y + 4, x1 = end.x + 6, len = Math.max(0, x - 252 - x1), dy = y - from;
+      it.wire.style.left = `${x1}px`;
+      it.wire.style.top = `${from - 2}px`;
+      it.wire.style.width = `${Math.hypot(len, dy)}px`;
+      it.wire.style.transform = `rotate(${Math.atan2(dy, len)}rad)`;
+      it.wire.style.opacity = show;
+      it.wire.style.background = p > 0.5 ? "var(--acc)" : "var(--line)";
+    });
+
+    const step = spec.steps[si];
+    const text = step ? step.note || (cur >= 0 && items[cur].layer.note) || "" : "";
+    W3.say(note, text);
+    W3.pin(note, 500, 812, text ? Kit.prog(t, plan.steps[si].cue, 0.3) : 0);
+    W3.render();
+  },
+});
+</script>
+</body>
+</html>

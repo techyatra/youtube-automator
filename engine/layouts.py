@@ -65,7 +65,7 @@ def _text(value: Any, limit: int) -> str:
     if len(s) <= limit:
         return s
     cut = s[:limit + 1].rsplit(" ", 1)[0]
-    return (cut if len(cut) >= limit * 0.6 else s[:limit]).rstrip(" ,.;:")
+    return (cut if limit * 0.6 <= len(cut) <= limit else s[:limit]).rstrip(" ,.;:")
 
 
 def _dicts(value: Any) -> list[dict]:
@@ -418,6 +418,143 @@ def clean_datatable(spec: dict) -> dict:
     return spec
 
 
+NOTE_LIMIT = 56  # the line at the bottom of the 3D layouts: two rows at most
+DEVICES = ("laptop", "phone", "router", "firewall", "dns", "server", "database", "cloud")
+SERVICES = ("web", "app", "function", "db", "storage", "queue", "cache", "gateway", "monitor", "identity", "ai", "cdn")
+
+
+def clean_layers(spec: dict) -> dict:
+    layers = [{"label": _text(n.get("label"), 18), "note": _text(n.get("note"), NOTE_LIMIT)} for n in _dicts(spec.get("layers"))]
+    layers = [n for n in layers if n["label"]][:7]
+    if len(layers) < 3:
+        raise ValueError("Gemini returned fewer than 3 layers")
+    steps = _steps(spec, lambda raw: {"layer": _number(raw.get("layer"), -1), "note": _text(raw.get("note"), NOTE_LIMIT)})
+    if not all(0 <= s["layer"] <= len(layers) for s in steps) or not any(s["layer"] for s in steps):
+        for i, s in enumerate(steps):
+            s["layer"] = i + 1 if i < len(layers) else 0
+    spec.update(layers=layers, steps=steps)
+    return spec
+
+
+def clean_packet(spec: dict) -> dict:
+    hops = []
+    for raw in _dicts(spec.get("hops")):
+        label, kind = _text(raw.get("label"), 12), str(raw.get("kind") or "").lower()
+        if label:
+            hops.append({"label": label, "kind": kind if kind in DEVICES else "server", "note": _text(raw.get("note"), NOTE_LIMIT)})
+    hops = hops[:6]
+    if len(hops) < 3:
+        raise ValueError("Gemini returned fewer than 3 network hops")
+    steps = _steps(spec, lambda raw: {"hop": _number(raw.get("hop")), "drop": bool(raw.get("drop")),
+                                      "note": _text(raw.get("note"), NOTE_LIMIT)})
+    if not all(1 <= s["hop"] <= len(hops) for s in steps):
+        for i, s in enumerate(steps):
+            s["hop"] = 1 + round(i * (len(hops) - 1) / (len(steps) - 1))
+    spec.update(packet=_text(spec.get("packet") or "request", 16), hops=hops, steps=steps)
+    return spec
+
+
+def clean_memory(spec: dict) -> dict:
+    def op(raw: dict) -> dict | None:
+        do = str(raw.get("do") or "").lower()
+        out = {"do": do, "name": _text(raw.get("name"), 7)}
+        if do in ("return", "gc"):
+            return {"do": do}
+        if do not in ("value", "new", "ref", "null") or not out["name"]:
+            return None
+        if do == "value":
+            value = raw.get("value")
+            out["value"] = _text("0" if value is None else value, 4)
+        elif do == "new":
+            out["type"] = _text(raw.get("type") or "Object", 8)
+        elif do == "ref":
+            out["from"] = _text(raw.get("from"), 7)
+        return out
+
+    steps = _steps(spec, lambda raw: {"ops": [o for o in map(op, _dicts(raw.get("ops"))) if o][:4],
+                                      "note": _text(raw.get("note"), NOTE_LIMIT)})
+    # Nothing in memory would ever be drawn, and inventing it could contradict the narration.
+    if not any(o["do"] in ("value", "new") for s in steps for o in s["ops"]):
+        raise ValueError("Gemini returned no variables or objects for the memory view")
+    spec["steps"] = steps
+    return spec
+
+
+def clean_pods(spec: dict) -> dict:
+    def extra(raw: dict) -> dict:
+        action = str(raw.get("action") or "").lower()
+        return {"action": action if action in ("deploy", "scale", "crash", "update", "traffic") else "",
+                "replicas": min(6, max(0, _number(raw.get("replicas")))), "pod": min(6, max(0, _number(raw.get("pod")))),
+                "version": _text(raw.get("version"), 4), "note": _text(raw.get("note"), NOTE_LIMIT)}
+
+    steps = _steps(spec, extra)
+    replicas = min(6, max(0, _number(spec.get("replicas"))))
+    if not any(s["action"] for s in steps):
+        for i, s in enumerate(steps):
+            s["action"] = ("deploy", "traffic", "crash", "update")[min(i, 3)]
+    if not replicas and not any(s["action"] in ("deploy", "scale") for s in steps):
+        replicas = 3  # something has to be running for the steps to act on
+    nodes = _number(spec.get("nodes"))
+    spec.update(nodes=nodes if nodes in (2, 3) else 2, app=_text(spec.get("app") or "api", 12),
+                version=_text(spec.get("version") or "v1", 4), replicas=replicas, steps=steps)
+    return spec
+
+
+def clean_datastruct(spec: dict) -> dict:
+    kind = str(spec.get("structure") or "").lower()
+    if kind not in ("array", "stack", "queue", "tree"):
+        raise ValueError("Gemini didn't say which data structure to draw")
+
+    def value(v: Any) -> str:
+        text = _text("" if v is None else v, 4)
+        if kind != "tree":
+            return text
+        return text if text.isdigit() and len(text) <= 3 else ""  # a tree compares numbers
+
+    items = [v for v in map(value, spec.get("items") if isinstance(spec.get("items"), list) else []) if v]
+    items = items[:7 if kind == "tree" else 5]
+
+    def extra(raw: dict) -> dict:
+        op = str(raw.get("op") or "").lower()
+        op = {"push": "insert", "enqueue": "insert", "pop": "remove", "dequeue": "remove", "delete": "remove", "peek": "search"}.get(op, op)
+        step = {"op": op if op in ("insert", "remove", "search") else "", "value": value(raw.get("value")),
+                "cost": _text(raw.get("cost"), 8), "note": _text(raw.get("note"), NOTE_LIMIT)}
+        if "index" in raw:
+            step["index"] = max(0, _number(raw.get("index")))
+        return step
+
+    steps = _steps(spec, extra)
+    if not any(s["op"] for s in steps):
+        raise ValueError("Gemini returned no operation on the data structure")
+    spec.update(structure=kind, items=items, steps=steps)
+    return spec
+
+
+def clean_cloudcity(spec: dict) -> dict:
+    services, seen = [], set()
+    for raw in _dicts(spec.get("services")):
+        sid, label = str(raw.get("id") or f"s{len(services) + 1}"), _text(raw.get("label"), 13)
+        if label and sid not in seen and len(services) < 6:
+            seen.add(sid)
+            kind = str(raw.get("kind") or "").lower()
+            services.append({"id": sid, "label": label, "kind": kind if kind in SERVICES else "app",
+                             "note": _text(raw.get("note"), NOTE_LIMIT)})
+    if len(services) < 3:
+        raise ValueError("Gemini returned fewer than 3 cloud services")
+    steps = _steps(spec, lambda raw: {"path": [str(x) for x in raw.get("path") or [] if str(x) in seen][:4]
+                                      if isinstance(raw.get("path"), list) else [],
+                                      "note": _text(raw.get("note"), NOTE_LIMIT)})
+    if not any(s["path"] for s in steps):
+        ids = [s["id"] for s in services]
+        for i, s in enumerate(steps):
+            at = min(i, len(ids) - 1)
+            s["path"] = ids[max(0, at - 1):at + 1]
+    links = [[str(a), str(b)] for a, b in (l for l in spec.get("links") or [] if isinstance(l, list) and len(l) == 2)
+             if str(a) in seen and str(b) in seen and str(a) != str(b)]
+    spec.update(services=services, links=links[:8], steps=steps)
+    return spec
+
+
 # name: (prompt, title example, cleaner)
 LAYOUTS: dict[str, tuple[str, str, Any]] = {
     "whiteboard": (_prompt(
@@ -603,9 +740,79 @@ joins the matching columns of two tables. Best for joins, keys and how SQL reads
                 '  "join": {"from": "orders.user_id", "to": "users.id"},\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": 1, "column": "", "join": false, "match": ""}]',
     ), '"SQL JOIN"', clean_datatable),
+    "layers": (_prompt(
+        intro="""It shows a STACK OF LAYERS in 3D (OSI model, clean architecture, container image): the layer
+being explained slides out of the stack and lights up.""",
+        fields="""- layers: 3 to 7, TOP first. Each: label (<= 18 characters, e.g. "Transport") and note
+  (what it does, <= 50 characters).""",
+        step_count="4 or 5, going through the stack in order and ending on the takeaway",
+        step_fields=", layer (the layer's number from 1 at the top; 0 for the whole stack).",
+        example='"layers": [{"label": "...", "note": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "layer": 1}]',
+    ), '"OSI MODEL"', clean_layers),
+    "packet": (_prompt(
+        intro="""It follows a PACKET in 3D from hop to hop: laptop, router, DNS, firewall, server, database.
+Best for "what happens when you hit a URL" and networking.""",
+        fields="""- packet: what travels, <= 16 characters (e.g. "GET /orders").
+- hops: 3 to 6, in order. Each: kind (laptop, phone, router, firewall, dns, server, database
+  or cloud), label (<= 12 characters) and note (<= 50 characters).""",
+        step_count="4 or 5, following the packet forward",
+        step_fields=""", hop (number from 1 of the hop the packet reaches; 1 in the first step) and
+  drop (true only if the packet is blocked there).""",
+        example='"packet": "...", "hops": [{"kind": "laptop", "label": "...", "note": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "hop": 1, "drop": false}]',
+    ), '"DNS LOOKUP"', clean_packet),
+    "memory": (_prompt(
+        intro="""It shows MEMORY in 3D: variables pile up on the stack, objects appear on the heap, arrows
+are the references and the garbage collector sweeps away objects nothing points to.""",
+        fields="""- There is room for 5 stack variables and 4 heap objects at a time.""",
+        step_count="4 or 5",
+        step_fields=""", ops (the memory changes of this step, in order) and note (<= 50
+  characters). An op is one of: {"do": "value", "name": "age", "value": "25"} for a value
+  type on the stack; {"do": "new", "name": "user", "type": "User"} for an object on the heap
+  with its reference; {"do": "ref", "name": "admin", "from": "user"} to copy a reference;
+  {"do": "null", "name": "user"}; {"do": "return"} when the method ends and the stack is
+  cleared; {"do": "gc"} when the collector runs. name <= 7, value <= 4, type <= 8 characters.
+  The ops must be exactly what that step's say describes.""",
+        example='"steps": [{"caption": "...", "say": "...", "cue": "...", "ops": [{"do": "new", "name": "user", "type": "User"}], "note": "..."}]',
+    ), '"STACK vs HEAP"', clean_memory),
+    "pods": (_prompt(
+        intro="""It shows CONTAINERS ON KUBERNETES in 3D: pods land on nodes, a service sends them requests,
+a crashed pod is replaced and a new version rolls out pod by pod.""",
+        fields="""- nodes: 2 or 3. app: the app's name, <= 12 characters. version: "v1".
+- replicas: pods already running at the start (0 to 6).""",
+        step_count="4 or 5",
+        step_fields=""", action ("deploy" or "scale" with replicas = the new total up to 6, "crash"
+  with pod = its number, "update" with version = the new one, "traffic", or "") and note
+  (<= 50 characters).""",
+        example='"nodes": 2, "app": "orders", "version": "v1", "replicas": 0,\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "action": "deploy", "replicas": 3, "note": "..."}]',
+    ), '"KUBERNETES PODS"', clean_pods),
+    "datastruct": (_prompt(
+        intro="""It animates a DATA STRUCTURE in 3D: values are inserted, removed and searched one operation
+at a time.""",
+        fields="""- structure: "array", "stack", "queue" or "tree" (a binary search tree).
+- items: the starting values, 2 to 4 of them, each <= 4 characters (whole numbers below
+  1000 for a tree). An array, stack or queue never holds more than 6.""",
+        step_count="4 or 5, one operation each",
+        step_fields=""", op ("insert", "remove", "search" or ""), value (inserted, deleted from a tree
+  or searched for), index (arrays only, from 0), cost (that operation's cost, e.g. "O(1)") and
+  note (<= 50 characters).""",
+        example='"structure": "stack", "items": ["10", "20"],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "op": "insert", "value": "30", "cost": "O(1)", "note": "..."}]',
+    ), '"STACK PUSH POP"', clean_datastruct),
+    "cloudcity": (_prompt(
+        intro="""It shows a CLOUD CITY in 3D: every Azure (or other cloud) service is a building, and data
+flows between them as lights on the roads.""",
+        fields="""- services: 3 to 6, in the order the data usually meets them. Each: id, label (<= 13
+  characters, the service's real name, e.g. "App Service", "Blob Storage"), kind (web, app,
+  function, db, storage, queue, cache, gateway, monitor, identity, ai or cdn) and note (what
+  it does, <= 50 characters).
+- links: pairs of service ids that talk to each other.""",
+        step_count="4 or 5, following the data through the system",
+        step_fields=", path (1 to 3 service ids the data visits in this step, in order).",
+        example='"services": [{"id": "web", "label": "...", "kind": "web", "note": "..."}], "links": [["web", "api"]],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "path": ["web", "api"]}]',
+    ), '"AZURE APP"', clean_cloudcity),
 }
 
 # The parts of a spec that only these layouts put on screen, so the safety and accuracy check reads them.
 SCREEN_KEYS = ("draw", "nodes", "file", "bad", "fixed", "error", "output", "before", "after", "note", "prompt", "reply",
                "question", "options", "answer", "reason", "cards", "items", "chart", "center", "branches",
-               "app", "screens", "url", "page", "requests", "logs", "tables", "join")
+               "app", "screens", "url", "page", "requests", "logs", "tables", "join",
+               "layers", "hops", "packet", "services", "structure")
