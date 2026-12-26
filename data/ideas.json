@@ -56,15 +56,6 @@
       "id": "20261226-08"
     },
     {
-      "title": "Boost Claude Code with Free AI Plugins – Quick Guide",
-      "area": "AI agents and tools",
-      "why": "Claude Code free plugins video got 16,580 views; developers want quick plugin guides",
-      "best_as": "long",
-      "search_term": "Claude Code free plugins tutorial",
-      "heat": 4,
-      "id": "20261226-09"
-    },
-    {
       "title": "GitHub Actions: Auto‑Build Docker Image for .NET Apps",
       "area": "DevOps",
       "why": "CI/CD content already successful on channel; practical need for Docker builds with GitHub Actions",
@@ -107,6 +98,11 @@
       "id": "20261226-07",
       "title": "Docker or Kubernetes for .NET Microservices?",
       "at": "2026-12-26T08:19:29Z"
+    },
+    {
+      "id": "20261226-09",
+      "title": "Boost Claude Code with Free AI Plugins – Quick Guide",
+      "at": "2026-12-26T08:20:09Z"
     }
   ],
   "top_youtube": [
