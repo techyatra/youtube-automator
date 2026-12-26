@@ -41,6 +41,15 @@ class LengthTest(unittest.TestCase):
         self.assertIn("words", cheatsheet_writer.budget_problem(spec(words=23)))
         self.assertIn("steps", cheatsheet_writer.budget_problem(spec(steps=5, words=27)))
 
+    def test_short_draft_gets_a_sentence_added_to_each_line(self):
+        def fake(prompt, **kw):
+            return {"extra": [{"say": "aur ek chhota sa real example bhi"}] * 8}
+
+        short = spec(words=14)
+        with mock.patch("engine.gemini_client.generate_json", fake):
+            made = cheatsheet_writer.lengthen(short, {"topic": "t", "lang_name": "hinglish", "voice_rule": ""}, None)
+        self.assertIsNone(cheatsheet_writer.budget_problem(made))
+
     def test_short_script_is_written_again(self):
         def answer(words):
             return {"title": "t", "description": "d", "tags": [], "title_top": "A",

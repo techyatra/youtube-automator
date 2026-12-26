@@ -285,6 +285,40 @@ def draft_lines(spec: dict) -> str:
     return f"\nThe spoken lines of that answer were:\n{listed}\nKeep their facts and make each one 19 words." if listed else ""
 
 
+LENGTHEN_PROMPT = """These are the spoken lines of a short coding video about "{topic}", in {lang_name}:
+{lines}
+
+Write ONE more sentence of about {extra} words to follow each line: a real, correct detail or
+example that continues it. Do not repeat the line. Name no new package or command.
+{voice_rule}Respond with ONLY a JSON object, no markdown fences, one entry per line in the same order:
+{{"extra": [{{"say": "...", "voice": "..."}}]}}
+"""
+
+
+def lengthen(spec: dict, common: dict, api_key: str | None) -> dict:
+    """Adds a sentence to every spoken line of a draft that is only too short. Smaller
+    models can't write to a word total, but can do this."""
+    lines = [x for x in (spec.get("steps") or spec.get("rows") or []) if x.get("say")]
+    short = MIN_WORDS - word_count(spec)
+    if short <= 0 or len(lines) < MIN_STEPS:
+        return spec
+    prompt = LENGTHEN_PROMPT.format(
+        topic=common["topic"], lang_name=common["lang_name"], voice_rule=common["voice_rule"],
+        extra=max(5, (short + 10) // len(lines) + 1), lines="\n".join(f"- {x['say']}" for x in lines))
+    extra = _ask(prompt, ("extra",), api_key).get("extra") or []
+    if len(extra) != len(lines):
+        return spec
+    for line, more in zip(lines, extra):
+        more = more if isinstance(more, dict) else {"say": more}
+        added = str(more.get("say") or "").strip()
+        if not added:
+            continue
+        if line.get("voice"):  # the narrator reads this copy, so it has to grow too
+            line["voice"] = f"{line['voice']} {str(more.get('voice') or added).strip()}"
+        line["say"] = f"{line['say']} {added}"
+    return spec
+
+
 def owner_notes_block(notes: list[str] | None, redo_note: str | None = None) -> str:
     """The channel owner's own feedback, added to the prompt so later videos follow it."""
     lines = []
@@ -778,6 +812,8 @@ def write_cheatsheet(
         retry = "" if not problem else f"\nYour last answer was rejected: {problem}. Write the whole JSON again.{draft}\n"
         try:
             spec = _write_once(format, {**common, "owner_notes": common["owner_notes"] + accuracy.ACCURACY_RULES + retry}, api_key)
+            if budget_problem(spec):
+                spec = lengthen(spec, common, api_key)
             problem = budget_problem(spec)
             draft = draft_lines(spec) if problem else ""
         except ValueError as exc:  # unusable answer: too few boxes, no answer to the quiz...
