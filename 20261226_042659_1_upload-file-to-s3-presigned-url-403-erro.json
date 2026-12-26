@@ -1,0 +1,147 @@
+{
+  "title": "Upload file to S3 presigned URL: 403 error fix 🚀",
+  "description": "Upload file to S3 presigned URL securely seekhein bina bucket ko public banaye.\nAWS S3 403 Forbidden fix, S3 presigned URL Nodejs, cloud storage security.\n\n#Shorts #TechYatra #coding #hindi #cloud #Azure #AWS",
+  "tags": [
+    "upload file to S3 presigned URL",
+    "S3 presigned URL 403 Forbidden",
+    "AWS S3 upload error fix",
+    "presigned URL S3 Hindi",
+    "AWS S3 interview question",
+    "secure S3 file upload",
+    "S3 putObject presigned URL"
+  ],
+  "title_top": "S3 UPLOAD",
+  "title_bottom": "FIX 403 ERROR",
+  "cta": "Save karo, AWS interview mein kaam aayega!",
+  "hook": "S3 upload pe four zero three error aa raha hai?",
+  "hook_voice": "S3 upload पे four zero three error आ रहा है?",
+  "outro": "Cloud concepts ke liye Tech Yatra ko follow karo!",
+  "outro_voice": "Cloud concepts के लिए Tech Yatra को follow करो!",
+  "url": "localhost:3000/upload",
+  "page": {
+    "title": "Profile Upload",
+    "text": "Upload resume PDF",
+    "button": "Upload File",
+    "error": "Upload failed: 403 Forbidden"
+  },
+  "requests": [
+    {
+      "name": "s3.amazonaws.com/doc",
+      "status": 403,
+      "ms": 120
+    },
+    {
+      "name": "/api/get-presigned-url",
+      "status": 200,
+      "ms": 45
+    },
+    {
+      "name": "s3.amazonaws.com/doc",
+      "status": 200,
+      "ms": 190
+    }
+  ],
+  "logs": [
+    {
+      "level": "error",
+      "text": "PUT https://s3.aws.com/my-bucket/doc 403 (Forbidden)"
+    },
+    {
+      "level": "error",
+      "text": "AccessDenied: User is not authorized to perform PUT"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Direct upload 403 error",
+      "say": "Frontend se direct AWS S3 pe PUT request bhejne par four zero three access denied aata hai.",
+      "voice": "Frontend से direct AWS S3 पे PUT request भेजने पर four zero three access denied आता है।",
+      "cue": "request",
+      "tab": "network",
+      "row": 1,
+      "page": "error"
+    },
+    {
+      "caption": "Bucket ko public mat banao",
+      "say": "Galti se bucket public mat karna. Production mein sensitive data leak ho sakta hai.",
+      "voice": "गलती से bucket public मत करना। Production में sensitive data leak हो सकता है।",
+      "cue": "public",
+      "tab": "console",
+      "row": 2,
+      "page": "error"
+    },
+    {
+      "caption": "Backend se presigned URL lo",
+      "say": "Sahi tarika hai backend se temporary presigned URL generate karke frontend ko bhejna.",
+      "voice": "सही तरीका है backend से temporary presigned URL generate करके frontend को भेजना।",
+      "cue": "presigned",
+      "tab": "network",
+      "row": 2,
+      "page": "loading"
+    },
+    {
+      "caption": "Secure direct upload done",
+      "say": "Ab frontend usi signed URL par PUT request bhej kar securely upload kar dega.",
+      "voice": "अब frontend उसी signed URL पर PUT request भेज कर securely upload कर देगा।",
+      "cue": "signed",
+      "tab": "network",
+      "row": 3,
+      "page": "done"
+    }
+  ],
+  "layout": "devtools",
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "cloud",
+  "brand": "Tech Yatra",
+  "topic": "Securely Upload Files to AWS S3 Using Presigned URLs",
+  "look": {
+    "name": "indigo",
+    "label": "Indigo",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #3730a3 0%, #231f66 55%, #100e2e 100%)",
+    "surface": "#1e1b4b",
+    "ink": "#ffffff",
+    "muted": "#c7cafc",
+    "accent": "#67e8f9",
+    "accent2": "#d0c3ff",
+    "success": "#6ee7b7",
+    "danger": "#ffb0bb",
+    "code": {
+      "bg": "#14122f",
+      "bar": "#1d1a45",
+      "line": "#3b3782",
+      "ink": "#eceeff",
+      "num": "#9497d6",
+      "kw": "#ff9db0",
+      "ty": "#7ee7f5",
+      "st": "#b9f2c8",
+      "cm": "#a3a6d9",
+      "nu": "#ffc58a"
+    },
+    "panel": "#1e1b4b",
+    "panel_ink": "#ffffff",
+    "card": "#1e1b4b",
+    "disc": "#2d2880",
+    "ground": "#1a1745",
+    "rim": "#a5b4fc",
+    "backdrop": "glow",
+    "beam": false
+  },
+  "voice_used": {
+    "engine": "edge-tts",
+    "name": "hi-IN-MadhurNeural",
+    "reason": "missing_keys"
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "hi-IN-MadhurNeural",
+    "provider": "edge-tts",
+    "fallback": "missing_keys",
+    "speech_seconds": 21.8,
+    "seconds": 34.1,
+    "checked_at": "2026-12-26T04:33:13Z"
+  }
+}
