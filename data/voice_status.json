@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "at": "2026-12-26T11:28:33Z",
+  "what": "a remake",
+  "reason": "script",
+  "message": "the script was rejected 4 times, last because the npm package @modelcontextprotocol/server-github is deprecated"
+}

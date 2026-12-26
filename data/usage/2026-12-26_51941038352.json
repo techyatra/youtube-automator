@@ -1,0 +1,37 @@
+{
+  "day": "2026-12-26",
+  "run": "51941038352",
+  "workflow": "Video commands (/approve, /reject, /feedback, /redo, /date, /remove)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 0,
+      "failed": 1,
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-26T11:27:45Z",
+      "last": {
+        "at": "2026-12-26T11:27:45Z",
+        "ok": false,
+        "error": "quota used up"
+      }
+    },
+    "gemini-3.6-flash": {
+      "ok": 1,
+      "failed": 1,
+      "last": {
+        "at": "2026-12-26T11:28:25Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-26T11:28:25Z"
+    },
+    "gemini-3.5-flash-lite": {
+      "ok": 3,
+      "failed": 0,
+      "last": {
+        "at": "2026-12-26T11:28:33Z",
+        "ok": true
+      }
+    }
+  }
+}
