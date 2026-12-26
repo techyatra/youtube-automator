@@ -1,0 +1,129 @@
+{
+  "title": "Docker vs Kubernetes kaun sa seekhein? 🔥",
+  "description": "Docker vs Kubernetes comparison se samjho ki deployment ke liye kya choose karein. Learn containerization, orchestration, and cloud DevOps skills.\n\nDocker tutorial for beginners, Kubernetes architecture, DevOps roadmap 2025\n\n#Shorts #TechYatra #coding #hindi #DevOps #Docker #Kubernetes",
+  "tags": [
+    "Docker vs Kubernetes",
+    "Docker vs Kubernetes in Hindi",
+    "Docker tutorial",
+    "Kubernetes tutorial",
+    "DevOps interview question",
+    "Docker vs Kubernetes difference",
+    "DevOps roadmap"
+  ],
+  "title_top": "Docker vs",
+  "title_bottom": "Kubernetes",
+  "cta": "Save karo, interview se pehle kaam aayega",
+  "hook": "Docker aur Kubernetes mein kya farak hai?",
+  "hook_voice": "Docker और Kubernetes में क्या फ़र्क़ है?",
+  "outro": "DevOps tutorials ke liye Tech Yatra subscribe karo!",
+  "outro_voice": "DevOps tutorials के लिए Tech Yatra subscribe करो!",
+  "versus": {
+    "left": "Docker",
+    "right": "Kubernetes"
+  },
+  "steps": [
+    {
+      "caption": "Primary Role",
+      "say": "Docker app ko containerize karke ek server par chalata hai. Kubernetes hazaron containers ko multiple servers par manage karta hai.",
+      "voice": "Docker app को containerize करके एक server पर चलाता है। Kubernetes हजारों containers को multiple servers पर manage करता है।",
+      "left": "Single container creation",
+      "right": "Multi-container manager"
+    },
+    {
+      "caption": "Setup & Complexity",
+      "say": "Docker ko install aur setup karna bahut simple hai. Kubernetes cluster setup karna beginner ke liye thoda tough hota hai.",
+      "voice": "Docker को install और setup करना बहुत simple है। Kubernetes cluster setup करना beginner के लिए थोड़ा tough होता है।",
+      "left": "Super easy to setup",
+      "right": "Complex cluster setup"
+    },
+    {
+      "caption": "Auto Scaling",
+      "say": "Docker mein instance badhane ke liye manual effort chahiye. Kubernetes HPA setup hone par traffic ke hisab se auto scale karta hai.",
+      "voice": "Docker में instance बढ़ाने के लिए manual effort चाहिए। Kubernetes HPA setup होने पर traffic के हिसाब से auto scale करता है।",
+      "left": "Manual scaling needed",
+      "right": "Auto scales with HPA"
+    },
+    {
+      "caption": "Auto Healing",
+      "say": "Docker failed container ko basic restart policy se sambhalta hai. Kubernetes crashed pods ko auto detect karke naye nodes par shift karta hai.",
+      "voice": "Docker failed container को basic restart policy से संभालता है। Kubernetes crashed pods को auto detect करके नए nodes पर shift करता है।",
+      "left": "Basic restart policies",
+      "right": "Auto pod replacement"
+    },
+    {
+      "caption": "Zero Downtime",
+      "say": "Docker updates ke waqt manual downtime manage karna padta hai. Kubernetes readiness checks ke saath rolling updates zero downtime mein karta hai.",
+      "voice": "Docker updates के वक़्त manual downtime manage करना पड़ता है। Kubernetes readiness checks के साथ rolling updates zero downtime में करता है।",
+      "left": "Requires manual script",
+      "right": "Rolling update with probes"
+    },
+    {
+      "caption": "Resource Cost",
+      "say": "Docker single server par kam memory aur CPU leta hai. Kubernetes control plane running ke liye zyada cloud resources consume karta hai.",
+      "voice": "Docker single server पर कम memory और CPU लेता है। Kubernetes control plane running के लिए ज़्यादा cloud resources consume करता है।",
+      "left": "Low resource usage",
+      "right": "High memory footprint"
+    },
+    {
+      "caption": "Which One To Use?",
+      "say": "Small projects ya learning ke liye Docker best choice hai. Large scale production apps ke liye Kubernetes master karna zaroori hai.",
+      "voice": "Small projects या learning के लिए Docker best choice है। Large scale production apps के लिए Kubernetes master करना ज़रूरी है।",
+      "side": "both",
+      "point": "Docker for small apps, Kubernetes for big enterprise scale"
+    }
+  ],
+  "layout": "versus",
+  "seconds_per_step": 4,
+  "format": "story",
+  "language": "hinglish",
+  "subject": "devops",
+  "brand": "Tech Yatra",
+  "topic": "Docker vs Kubernetes",
+  "look": {
+    "name": "orange",
+    "label": "Warm orange",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #93390a 0%, #5c2106 55%, #2a0e03 100%)",
+    "surface": "#3d1705",
+    "ink": "#fff8f1",
+    "muted": "#ffdcbc",
+    "accent": "#ffc163",
+    "accent2": "#ffe58f",
+    "success": "#9ff2b8",
+    "danger": "#ffbcbc",
+    "code": {
+      "bg": "#1f0c04",
+      "bar": "#2e1207",
+      "line": "#6b3417",
+      "ink": "#fff1e6",
+      "num": "#c29a80",
+      "kw": "#ff9b85",
+      "ty": "#ffd479",
+      "st": "#c5ef9f",
+      "cm": "#c4a08a",
+      "nu": "#ffbb70"
+    },
+    "panel": "#3d1705",
+    "panel_ink": "#fff8f1",
+    "card": "#3d1705",
+    "disc": "#5a2408",
+    "ground": "#2a1005",
+    "rim": "#fdba74",
+    "backdrop": "spotlight",
+    "beam": true
+  },
+  "voice_used": {
+    "engine": "elevenlabs",
+    "name": "your voice clone",
+    "model": "eleven_multilingual_v2",
+    "characters": 926
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "your voice clone",
+    "provider": "elevenlabs",
+    "speech_seconds": 32.4,
+    "seconds": 51.0,
+    "checked_at": "2026-12-26T13:43:36Z"
+  }
+}
