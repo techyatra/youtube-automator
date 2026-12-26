@@ -1,0 +1,26 @@
+{
+  "day": "2026-12-26",
+  "run": "51920861052",
+  "workflow": "Make videos (no upload)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 2,
+      "failed": 2,
+      "last": {
+        "at": "2026-12-26T08:34:05Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-26T08:34:05Z"
+    },
+    "gemini-3.6-flash": {
+      "ok": 1,
+      "failed": 0,
+      "last": {
+        "at": "2026-12-26T08:34:32Z",
+        "ok": true
+      }
+    }
+  }
+}
