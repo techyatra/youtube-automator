@@ -267,7 +267,8 @@
       "queue_id": "a73ddadf",
       "dry_run": false,
       "created_at": "2026-12-26T06:36:57Z",
-      "issue": null
+      "issue": null,
+      "rejected": true
     }
   ]
 }
