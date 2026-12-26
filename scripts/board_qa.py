@@ -21,7 +21,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output" / "_qa"
-TABS = ["channel", "goal", "ideas", "suggestions", "create", "designs", "queue", "activity", "uploaded", "feedback", "settings", "howitworks", "questions", "learnings"]
+TABS = ["channel", "goal", "ideas", "suggestions", "create", "designs", "queue", "activity", "uploaded", "feedback", "settings", "howitworks", "questions", "learnings", "aistatus"]
 # The Designs tab reads stills from a branch; runs on claude/ branches check the preview stills.
 _STILLS = os.environ.get("DESIGNS_STILLS") or ("claude/designs-preview" if os.environ.get("GITHUB_REF_NAME", "").startswith("claude/") else "designs-stills")
 EXTRA = {"designs": f"&stills={_STILLS}"}
@@ -112,7 +112,7 @@ def main() -> None:
                     res = page.evaluate(CHECK_JS)
                     key = f"{bname} {w} {tab}"
                     report["pages"][key] = {k: (cap(v) if isinstance(v, list) and k != "headings" else v) for k, v in res.items()}
-                    if bname == "chromium" and (tab in ("channel", "queue", "ideas") or w in (375, 1440)):
+                    if bname == "chromium" and (tab in ("channel", "queue", "ideas", "aistatus") or w in (375, 1440)):
                         page.screenshot(path=str(OUT / f"{bname}_{w}_{tab}_top.png"))
                         if tab == "channel" and res["doc_height"] > h * 1.3:
                             page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight / 2 - innerHeight / 2)")

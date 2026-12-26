@@ -29,6 +29,8 @@ from typing import Any
 
 import requests
 
+from engine import usage
+
 API = "https://api.elevenlabs.io/v1"
 FALLBACK_MODEL = "eleven_multilingual_v2"
 TIMEOUT = 90
@@ -127,6 +129,23 @@ def words_from_alignment(alignment: dict[str, Any]) -> list[dict[str, Any]]:
 
 # ---------------------------------------------------------------- the API
 
+def _record_balance(sub: dict) -> None:
+    usage.voice_balance(int(sub.get("character_count", 0)), int(sub.get("character_limit", 0)),
+                        sub.get("next_character_count_reset_unix"))
+
+
+def refresh_balance(http=None) -> str:
+    """Reads this month's characters for the board. Makes no voice and costs nothing."""
+    key = (os.environ.get("ELEVENLABS_API_KEY") or "").strip()
+    if not key:
+        return "ElevenLabs: no key set"
+    r = (http or requests).get(f"{API}/user/subscription", headers={"xi-api-key": key}, timeout=TIMEOUT)
+    if r.status_code != 200:
+        usage.voice_error("no_permission" if "user_read" in r.text else "balance_unreadable")
+        return f"ElevenLabs: balance not readable (HTTP {r.status_code})"
+    _record_balance(r.json())
+    return "ElevenLabs: balance saved"
+
 class Session:
     """One video's worth of calls: one model, one voice, credits checked each time."""
 
@@ -176,8 +195,10 @@ class Session:
             self.credits_checked = False
             self.credit_error = f"HTTP {r.status_code}: {r.text[:200]}"
             print(f"[voice] could not read ElevenLabs credits ({self.credit_error})")
+            usage.voice_error("no_permission" if "user_read" in r.text else "balance_unreadable")
             return None
         sub = r.json()
+        _record_balance(sub)
         return int(sub.get("character_limit", 0)) - int(sub.get("character_count", 0))
 
     def ensure_credits(self, characters: int) -> int | None:
@@ -219,9 +240,17 @@ class Session:
             self.model_id = FALLBACK_MODEL  # e.g. the newer model has no timestamps yet
             r = self._post(text)
         if r.status_code == 401 and "quota" in r.text.lower():
+            usage.voice_error("low_credits")
             raise Unavailable("low_credits", "ElevenLabs says the quota is used up")
         if r.status_code != 200:
+            usage.voice_error(f"HTTP {r.status_code}")
             raise Unavailable("error", f"ElevenLabs HTTP {r.status_code}: {r.text[:200]}")
+        # ElevenLabs names the cost in a response header; the text length is the fallback.
+        try:
+            cost = int((getattr(r, "headers", None) or {}).get("character-cost"))
+        except (TypeError, ValueError):
+            cost = len(text)
+        usage.voice_call(cost)
         data = r.json()
         audio = base64.b64decode(data.get("audio_base64") or "")
         words = words_from_alignment(data.get("alignment") or {})
@@ -238,3 +267,7 @@ class Session:
     def synth(self, *, text: str, voice: str = "", out_mp3: Path, rate: str = "") -> dict[str, Any]:
         """Same signature as voice_generator.generate_scene_audio."""
         return self.speak(text, out_mp3)
+
+
+if __name__ == "__main__":
+    print(refresh_balance())

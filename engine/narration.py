@@ -26,7 +26,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from engine import voice_generator
+from engine import usage, voice_generator
 
 # Free Microsoft Edge voices. Override in settings.json -> "cheatsheet_voice".
 DEFAULT_VOICES = {
@@ -130,6 +130,7 @@ def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] 
             raise
         except Exception as exc:  # noqa: BLE001 - keys, credits, network
             raise VoiceUnavailable(getattr(exc, "reason", "error"), str(exc) or exc.__class__.__name__) from exc
+        usage.voice_video()
         result["voice_used"] = {"engine": "elevenlabs", "name": "your voice clone", "model": session.model_id,
                                 "characters": session.characters_used}
         print(f"[voice] ElevenLabs clone ({session.model_id}), {session.characters_used} characters, "
@@ -257,6 +258,7 @@ def scene_audio(*, scenes: list[dict], voice: dict, work_dir: Path) -> dict:
             scene.update(audio_path=str(out), duration_seconds=info["duration_seconds"], words=info["words"])
     except Exception as exc:  # noqa: BLE001
         raise VoiceUnavailable(getattr(exc, "reason", "error"), str(exc) or exc.__class__.__name__) from exc
+    usage.voice_video()
     return {"engine": "elevenlabs", "name": "your voice clone", "model": session.model_id,
             "characters": session.characters_used}
 

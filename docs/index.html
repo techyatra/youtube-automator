@@ -356,6 +356,31 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 .hints dt { font-weight: 700; } .hints dd { margin: 0; }
 @media (max-width: 560px) { .hints dl { grid-template-columns: 1fr; gap: 0; } .hints dd { margin-bottom: 8px; } }
 #dlgBody select + .meta { margin: 6px 0 0; }
+/* AI status */
+.aitop, .aigrid { display: grid; gap: 14px; }
+.aitop { grid-template-columns: 1fr 1fr; }
+.aitop .card, .aigrid .card { margin: 0; min-width: 0; }
+.aibig { font-size: 28px; font-weight: 800; line-height: 1.25; margin: 2px 0 4px; }
+.ailbl { color: var(--muted); font-size: 13px; font-weight: 600; }
+.aitop .meta, .aicard .meta { margin: 0; }
+.aibarline { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin: 14px 0 0; }
+.aibarline p { margin: 0; }
+.aigroup { font-size: 16px; margin: 22px 0 10px; }
+.aigrid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.aicard { display: flex; flex-direction: column; gap: 9px; padding: 15px; }
+.aihead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.aihead h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.aibar { height: 9px; border-radius: 9px; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; }
+.aibar i { display: block; height: 100%; background: var(--green); }
+.aibar.low i { background: var(--accent); } .aibar.full i { background: var(--red); }
+.aibar.na { background: repeating-linear-gradient(45deg, #eef1f6 0 6px, #dfe4ee 6px 12px); }
+.aicard dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 10px; margin: 0; font-size: 13px; }
+.aicard dt { color: var(--muted); } .aicard dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.aierr { font-size: 13px; background: #fdecec; color: #8f1d1d; border-radius: 8px; padding: 7px 9px; }
+.aicard summary { cursor: pointer; font-weight: 600; font-size: 13px; min-height: 44px; display: flex; align-items: center; }
+.aicard ol { margin: 0; padding-left: 20px; font-size: 13px; }
+.ailink { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; }
+@media (max-width: 640px) { .aitop, .aigrid { grid-template-columns: 1fr; } }
 </style>
 
 </head>
@@ -380,6 +405,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   <button data-tab="queue">Queue<span class="count" id="qCount">0</span></button>
   <button data-tab="activity">In progress<span class="count" id="aCount">0</span></button>
   <button data-tab="uploaded">Uploaded</button>
+  <button data-tab="aistatus">AI status</button>
   <button data-tab="learnings">Learnings</button>
   <button data-tab="feedback">Feedback</button>
   <button data-tab="settings">Settings</button>
@@ -592,6 +618,12 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
       <p class="hint">A day and three days after each Short goes public, the app checks its numbers, says why, and what to try next. "Used in next videos" means it is one of your notes, so every new script follows it.</p>
       <div id="learnList"><div class="empty">Nothing loaded yet.</div></div>
     </div>
+  </section>
+
+  <section id="aistatus">
+    <div class="aitop" id="aiSummary" aria-live="polite"></div>
+    <div class="aibarline"><p class="meta" id="aiUpdated">Reading the numbers…</p><button class="btn ghost small" id="aiRefresh" type="button">Refresh now</button></div>
+    <div id="aiCards"></div>
   </section>
 
   <section id="uploaded">
@@ -1992,6 +2024,207 @@ $("#aiPill").onclick = async () => {
      <p class="meta">A Short takes about 2 to 4 requests (script, check, sometimes a retry). The daily ideas take 1, each upload check takes 1, and the weekly report 1. Google doesn't share the exact number left, so this counts what the runs asked for.</p></div>`, true);
 };
 
+// ---------------------------------------------------------------- AI status
+// Everything here comes from data/usage (what the runs recorded), the settings files and
+// GitHub's own API. No other key is used in the page. A number that cannot be read is
+// shown as "not available" or marked "estimate".
+const AI_GEMINI = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"];
+const AI_GROQ = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
+const GROQ_DOC_LIMIT = 100; // console.groq.com/docs/rate-limits; replaced by the number Groq sends with a reply
+const VOICE_PER_VIDEO = 1700; // estimate from the runs of 26 Dec 2026, until the runs record enough
+const ASKS_PER_VIDEO = 4; // estimate: script, check and retries
+const AI_FILES = new Map(); // a usage file is read again only when it changes
+let AI = null;
+const aiNum = (n) => Number(n).toLocaleString("en-IN");
+const newer = (a, b) => (b && (!a || b.at > a.at) ? b : a);
+
+async function loadAiStatus() {
+  const today = pacificDay(), weekAgo = pacificDay(new Date(Date.now() - 7 * 864e5));
+  const list = await gh(`/repos/{repo}/contents/data/usage?ref=main`, { allow404: true }) || [];
+  const files = (Array.isArray(list) ? list : []).filter((f) => /\.json$/.test(f.name) && f.name.slice(0, 10) >= weekAgo);
+  const docs = await Promise.all(files.map(async (f) => {
+    const key = f.name + ":" + f.sha;
+    if (!AI_FILES.has(key)) {
+      const r = await readFile("data/usage/" + f.name).catch(() => null);
+      if (!r) return null;
+      AI_FILES.set(key, JSON.parse(r.text));
+    }
+    return { today: f.name.startsWith(today + "_"), d: AI_FILES.get(key) };
+  }));
+  const a = { models: {}, voice: { today: null, chars: 0, videos: 0, balance: null, error: null }, yt: { units: 0, uploads: 0, searches: 0, seen: false, error: null }, at: null };
+  for (const { today: isToday, d } of docs.filter(Boolean)) {
+    for (const [name, c] of Object.entries(d.models || {})) {
+      const m = a.models[name] || (a.models[name] = { ok: 0, failed: 0, tokens: null, sent: 0, out: 0, limit: null, limitAt: "", hit: false, error: null, rate: null });
+      if (c.daily_limit && (c.limit_hit_at || "") >= m.limitAt) { m.limit = c.daily_limit; m.limitAt = c.limit_hit_at || ""; }
+      m.error = newer(m.error, c.last_error || (c.last && !c.last.ok ? c.last : null));
+      m.rate = newer(m.rate, c.rate);
+      for (const x of [c.last, c.rate]) if (x && (!a.at || x.at > a.at)) a.at = x.at;
+      if (!isToday) continue;
+      m.ok += c.ok || 0; m.failed += c.failed || 0;
+      if (c.tokens) { m.tokens = (m.tokens || 0) + c.tokens; m.sent += c.prompt_tokens || 0; m.out += c.output_tokens || 0; }
+      if (c.daily_limit) m.hit = true;
+    }
+    const v = d.elevenlabs;
+    if (v) {
+      a.voice.chars += v.characters || 0; a.voice.videos += v.videos || 0;
+      a.voice.balance = newer(a.voice.balance, v.balance);
+      a.voice.error = newer(a.voice.error, v.last_error);
+      if (v.balance && (!a.at || v.balance.at > a.at)) a.at = v.balance.at;
+      if (isToday) a.voice.today = (a.voice.today || 0) + (v.characters || 0);
+    }
+    const y = d.youtube;
+    if (y) {
+      a.yt.error = newer(a.yt.error, y.last_error);
+      if (isToday) { a.yt.seen = true; a.yt.units += y.units || 0; a.yt.uploads += y.uploads || 0; a.yt.searches += y.searches || 0; }
+    }
+  }
+  const settings = async () => {
+    for (const path of ["config/settings.json", "config/settings.example.json"]) {
+      const f = await readFile(path); if (f) return JSON.parse(f.text);
+    }
+    return {};
+  };
+  const since = new Date(Date.now() - 864e5).toISOString().slice(0, 19) + "Z";
+  const [cfg, state, runs, rate] = await Promise.all([
+    settings().catch(() => null),
+    readFile("data/state.json").then((f) => (f ? JSON.parse(f.text) : null)).catch(() => null),
+    gh(`/repos/{repo}/actions/runs?per_page=100&created=${encodeURIComponent(">=" + since)}`).catch(() => null),
+    gh(`/rate_limit`).catch(() => null),
+  ]);
+  AI = { ...a, cfg, state, runs, rate: rate && rate.resources && rate.resources.core };
+  renderAiStatus();
+}
+
+// What one card shows: {name, state: [pill class, words], pct, rows, error, extra}
+function aiCard(c) {
+  const bar = c.pct == null ? '<div class="aibar na" aria-hidden="true"></div>'
+    : `<div class="aibar${c.pct >= 100 ? " full" : c.pct >= 75 ? " low" : ""}" aria-hidden="true"><i style="width:${Math.min(100, Math.round(c.pct))}%"></i></div>`;
+  return `<div class="card aicard"><div class="aihead"><h3>${esc(c.name)}</h3><span class="pill ${c.state[0]}">${esc(c.state[1])}</span></div>${bar}
+    <dl>${c.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    ${c.error ? `<div class="aierr">Last error: ${esc(c.error.error)}, ${esc(istTime(c.error.at))}</div>` : ""}${c.extra || ""}</div>`;
+}
+const aiLink = (href, text) => `<a class="ailink" href="${href}" target="_blank" rel="noopener">${text}</a>`;
+function modelCard(label, key, m, docLimit) {
+  m = m || { ok: 0, failed: 0, tokens: null, limit: null, hit: false, error: null, rate: null };
+  const groq = key.startsWith("groq:"), r = m.rate;
+  // Groq says how many requests are left and in how long the count refills.
+  const wait = r && /^(?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)s)?/.exec(r.reset || "");
+  const refill = r ? new Date(r.at).getTime() + 1000 * ((+wait[1] || 0) * 3600 + (+wait[2] || 0) * 60 + (+wait[3] || 0)) : 0;
+  const live = r && refill > Date.now();
+  const limit = live ? r.limit : m.limit || (r && r.limit) || docLimit || null;
+  const left = m.hit ? 0 : live ? r.remaining : limit == null ? null : Math.max(0, limit - m.ok);
+  const pct = left == null || !limit ? null : 100 * (1 - left / limit);
+  const used = `${aiNum(m.ok)} request${m.ok === 1 ? "" : "s"}${m.failed ? `, ${aiNum(m.failed)} failed` : ""}`;
+  const tokens = m.tokens ? `${aiNum(m.tokens)} (in ${aiNum(m.sent)}, out ${aiNum(m.out)})` : m.ok ? "not recorded" : "0";
+  return {
+    name: label, left, limit,
+    state: left === 0 ? ["bad", "Used up"] : m.ok ? ["ok", "Working"] : m.failed ? ["off", "Not answering"] : ["", "Not used today"],
+    pct, error: m.error,
+    rows: [["Used today", used], ["Tokens today", tokens],
+      ["Daily limit", limit == null ? "not available" : aiNum(limit) + (live ? "" : m.limit ? " (as last reported)" : r ? "" : groq ? " (Groq docs, check)" : " (Google's number on 21 Dec)")],
+      ["Left", left == null ? "not available" : aiNum(left) + (m.hit || live ? "" : " (estimate)")],
+      ["Resets", live ? istTime(refill) : groq ? "not available" : nextReset()]],
+  };
+}
+function voiceCard(a) {
+  const v = a.voice, b = v.balance, left = b ? Math.max(0, b.limit - b.used) : null;
+  const measured = v.videos >= 3 ? Math.round(v.chars / v.videos) : null;
+  const denied = v.error && v.error.error === "no_permission" && (!b || v.error.at > b.at);
+  const help = !b || denied ? `<details open><summary>How to switch on the balance</summary><ol>
+      <li>Open ${aiLink("https://elevenlabs.io/app/developers/api-keys", "ElevenLabs API keys")}</li>
+      <li>Press Edit on the key this app uses.</li><li>Find <b>User</b>. Choose <b>Read</b> (or <b>Access</b>).</li>
+      <li>Save. The key stays the same, so GitHub needs no change.</li><li>Press <b>Refresh now</b> above.</li></ol></details>` : "";
+  return {
+    name: "ElevenLabs (your voice)", left, perVideo: measured || VOICE_PER_VIDEO, measured, denied,
+    state: denied ? ["off", "Needs permission"] : left == null ? ["", "Balance not read yet"] : left < (measured || VOICE_PER_VIDEO) ? ["bad", "Used up"] : ["ok", "Working"],
+    pct: b && b.limit ? 100 * b.used / b.limit : null, error: v.error, extra: help,
+    rows: [["Used today", v.today == null ? "not recorded yet" : aiNum(v.today) + " characters"],
+      ["Used this month", b ? aiNum(b.used) + " characters" : "not available"],
+      ["Monthly limit", b ? aiNum(b.limit) : "not available"], ["Left", b ? aiNum(left) : "not available"],
+      ["Per video", `about ${aiNum(measured || VOICE_PER_VIDEO)} (estimate)`],
+      ["Resets", b && b.reset_unix ? istTime(b.reset_unix * 1000) : "not available"],
+      ["Balance read", b ? istTime(b.at) : "not yet"]],
+  };
+}
+function otherCards(a) {
+  const y = a.yt, used = (n, of) => (y.seen ? `${aiNum(n)} of ${aiNum(of)}` : `0 recorded (limit ${aiNum(of)})`);
+  const youtube = { name: "YouTube Data API", error: y.error,
+    pct: y.seen ? 100 * Math.max(y.uploads / 100, y.searches / 100, y.units / 10000) : null,
+    state: y.uploads >= 100 || y.units >= 10000 ? ["bad", "Used up"] : ["ok", "Fine"],
+    rows: [["Uploads today", used(y.uploads, 100)], ["Searches today", used(y.searches, 100)], ["Other units today", used(y.units, 10000)],
+      ["Left", y.seen ? `${aiNum(100 - y.uploads)} uploads (estimate)` : "not available"], ["Resets", nextReset()]],
+    extra: '<p class="meta">YouTube does not report what is left, so this counts the calls the runs made.</p>' };
+  const runs = a.runs && a.runs.workflow_runs;
+  const mins = runs && runs.reduce((s, r) => s + Math.max(0, new Date(r.updated_at || r.run_started_at) - new Date(r.run_started_at)) / 6e4, 0);
+  const g = a.rate;
+  const actions = { name: "GitHub Actions", state: ["ok", "Free, no limit"], pct: null,
+    rows: [["Runs, last 24 h", runs ? aiNum(a.runs.total_count ?? runs.length) : "not available"],
+      ["Run time, last 24 h", runs ? `about ${aiNum(Math.round(mins))} min (estimate)` : "not available"],
+      ["Daily limit", "none (public repository)"],
+      ["Board's API calls", g ? `${aiNum(g.remaining)} of ${aiNum(g.limit)} left` : "not available"],
+      ["Calls reset", g ? istTime(g.reset * 1000) : "not available"]] };
+  const on = a.cfg && Object.entries(a.cfg.crosspost || {}).filter(([, v]) => v).map(([k]) => k);
+  const names = { linkedin: "LinkedIn", facebook: "Facebook", instagram: "Instagram" };
+  const posts = !a.cfg ? [{ name: "Cross-posting", state: ["", "Unknown"], pct: null, rows: [["Status", "not available"]] }]
+    : !on.length ? [{ name: "LinkedIn, Facebook, Instagram", state: ["", "Off"], pct: null, rows: [["Status", "turned off in settings"]] }]
+    : on.map((k) => {
+      const all = ((a.state && a.state.videos) || []).filter((v) => v.crosspost && v.crosspost[k]);
+      const today = all.filter((v) => v.crossposted_at && pacificDay(new Date(v.crossposted_at)) === pacificDay() && v.crosspost[k].status === "posted");
+      const bad = all.filter((v) => v.crosspost[k].status === "failed" && v.crossposted_at).pop();
+      return { name: names[k] || k, state: ["ok", "On"], pct: null, error: bad && { at: bad.crossposted_at, error: "post failed" },
+        rows: [["Posted today", a.state ? aiNum(today.length) : "not available"], ["Daily limit", "not available"], ["Left", "not available"]] };
+    });
+  return [youtube, actions, ...posts];
+}
+const OWN_TOOLS = [
+  { name: "GitHub Copilot", state: ["", "Link only"], pct: null, rows: [["Used", "not available"], ["Left", "not available"]],
+    extra: `<p class="meta">GitHub can report usage only for a Copilot plan you bought yourself, and it needs a token with more access than this board's key. This app does not use Copilot.</p>${aiLink("https://github.com/settings/copilot", "Open Copilot usage")}` },
+  { name: "Claude", state: ["", "Link only"], pct: null, rows: [["Used", "not available"], ["Left", "not available"]],
+    extra: `<p class="meta">There is no official way to read a Pro or Max plan's usage with a token. This app does not use Claude.</p>${aiLink("https://claude.ai/settings/usage", "Open Claude usage")}` },
+];
+function renderAiStatus() {
+  if (!AI) return;
+  const voice = voiceCard(AI);
+  const extraGemini = Object.keys(AI.models).filter((m) => !m.startsWith("groq:") && !AI_GEMINI.includes(m));
+  const gemini = [...AI_GEMINI, ...extraGemini].map((m) => modelCard(m.replace(/^gemini-/, "Gemini ").replace(/-flash/, " Flash").replace(/-lite/, "-Lite"), m, AI.models[m], m === AI_GEMINI[0] ? FREE_LIMIT : null));
+  const extraGroq = Object.keys(AI.models).filter((m) => m.startsWith("groq:")).map((m) => m.slice(5)).filter((m) => !AI_GROQ.includes(m));
+  const groq = [...AI_GROQ, ...extraGroq].map((m) => modelCard("Groq " + m.split("/").pop(), "groq:" + m, AI.models["groq:" + m], GROQ_DOC_LIMIT));
+  // Videos left: the voice and the AI writers each allow some number; the smaller one wins.
+  const writers = [...gemini, ...groq];
+  const asks = writers.reduce((s, c) => s + (c.left || 0), 0), some = writers.some((c) => c.left == null);
+  const byAsks = Math.floor(asks / ASKS_PER_VIDEO);
+  const byVoice = voice.left == null ? null : Math.floor(voice.left / voice.perVideo);
+  let videos, why, first, firstWhy;
+  if (byVoice == null) {
+    videos = byAsks || some ? "Can't say yet" : "None";
+    why = voice.denied ? "ElevenLabs does not let your key read the balance. Switch it on once (steps below)." : "The voice balance has not been read yet. Press Refresh now.";
+    first = byAsks ? "Probably ElevenLabs" : "AI writing";
+    firstWhy = byAsks ? "A guess: your voice is paid by the month, and the AI writers still have room today." : "The AI writers have no known requests left today.";
+  } else {
+    const n = Math.min(byVoice, some ? byVoice : byAsks);
+    videos = `About ${aiNum(n)}`;
+    why = `Estimate: ${aiNum(voice.left)} voice characters left, about ${aiNum(voice.perVideo)} per video.`;
+    const voiceFirst = byVoice <= byAsks || some;
+    first = voiceFirst ? "ElevenLabs" : "AI writing";
+    firstWhy = voiceFirst ? "Your voice characters run out before the AI writers do." : `Gemini and Groq have about ${aiNum(asks)} requests left, about ${ASKS_PER_VIDEO} per video.`;
+  }
+  $("#aiSummary").innerHTML = `<div class="card"><div class="ailbl">Videos you can still make today</div><div class="aibig">${esc(videos)}</div><p class="meta">${esc(why)}</p></div>
+    <div class="card"><div class="ailbl">What runs out first</div><div class="aibig">${esc(first)}</div><p class="meta">${esc(firstWhy)}</p></div>`;
+  $("#aiUpdated").textContent = AI.at ? `Numbers from the runs, newest ${istTime(AI.at)} India time.` : "No run has recorded anything in the last 7 days.";
+  const group = (title, cards) => `<h2 class="aigroup">${title}</h2><div class="aigrid">${cards.map(aiCard).join("")}</div>`;
+  $("#aiCards").innerHTML = group("Voice", [voice]) + group("Gemini (writes the scripts)", gemini) + group("Groq (backup writer)", groq)
+    + group("Other services", otherCards(AI)) + group("Your own tools (this app does not use them)", OWN_TOOLS);
+}
+$("#aiRefresh").onclick = async () => {
+  const b = $("#aiRefresh"); b.disabled = true;
+  try {
+    await gh(`/repos/{repo}/actions/workflows/channel-stats.yml/dispatches`, { method: "POST", body: { ref: "main" } });
+    toast("Reading the voice balance. The numbers update in about 2 minutes.");
+    watchRun("channel-stats.yml", Date.now(), () => loadAiStatus().catch((e) => toast(e.message, true)));
+  } catch (e) { toast(e.message, true); }
+  finally { b.disabled = false; }
+};
+
 // ---------------------------------------------------------------- daily status
 async function loadDaily() {
   const f = await readFile("data/schedule.json");
@@ -2042,6 +2275,7 @@ function show(tab) {
   const cur = $(`nav button[data-tab="${tab}"]`); if (cur) $("#curTab").textContent = cur.firstChild.textContent.trim();
   document.body.classList.remove("nav-open");
   $$("section").forEach((s) => s.classList.toggle("on", s.id === tab));
+  if (tab === "aistatus" && AI) loadAiStatus().catch((e) => ($("#aiUpdated").textContent = e.message));
   if (tab === "designs" && !DESIGNS) loadDesigns().catch((e) => ($("#dGrid").innerHTML = `<div class="empty">${esc(e.message)}</div>`));
 }
 $$("nav button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
@@ -2092,6 +2326,7 @@ async function refreshAll() {
     loadProjects().catch((e) => ($("#projList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadNext().catch((e) => ($("#nextList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadUsage().catch(() => { $("#aiPill").textContent = "Gemini: –"; }),
+    loadAiStatus().catch((e) => ($("#aiUpdated").textContent = e.message)),
   ];
   await Promise.all(jobs);
   renderUploaded(UPLOADED); renderLearnings();
@@ -2173,8 +2408,10 @@ function demoApi(path, opts) {
     { id: "s4", at: new Date(Date.now() - 6 * 864e5).toISOString(), source: "Weekly report Dec 5 to Dec 11", status: "approved", decided_at: new Date(Date.now() - 5 * 864e5).toISOString(), kind: "note", title: "Use one real code example per Short" },
   ] })) });
   if (/contents\/data\/usage\?/.test(path)) return Promise.resolve([{ name: pacificDay() + "_1.json" }, { name: pacificDay() + "_2.json" }]);
-  if (/data\/usage\/.+_1\.json/.test(path)) return Promise.resolve({ sha: "u1", content: b64encode(JSON.stringify({ workflow: "Ideas for the board", models: { "gemini-3.8-flash": { ok: 1, failed: 0 } } })) });
-  if (/data\/usage\/.+_2\.json/.test(path)) return Promise.resolve({ sha: "u2", content: b64encode(JSON.stringify({ workflow: "Make videos (no upload)", models: { "gemini-3.8-flash": { ok: 3, failed: 1 }, "groq:openai/gpt-oss-120b": { ok: 0, failed: 1, last: { at: new Date().toISOString(), ok: false, error: "key refused" } } } })) });
+  if (/data\/usage\/.+_1\.json/.test(path)) return Promise.resolve({ sha: "u1", content: b64encode(JSON.stringify({ workflow: "Ideas for the board", models: { "gemini-3.8-flash": { ok: 1, failed: 0, tokens: 4200, prompt_tokens: 3100, output_tokens: 1100 } }, youtube: { units: 12, uploads: 1, searches: 4 } })) });
+  if (/data\/usage\/.+_2\.json/.test(path)) return Promise.resolve({ sha: "u2", content: b64encode(JSON.stringify({ workflow: "Make videos (no upload)", models: { "gemini-3.8-flash": { ok: 3, failed: 1 }, "groq:openai/gpt-oss-120b": { ok: 0, failed: 1, last: { at: new Date().toISOString(), ok: false, error: "key refused" } } }, elevenlabs: { characters: 3900, calls: 36, videos: 3, balance: { used: 41200, limit: 100000, reset_unix: Math.floor(Date.now() / 1000) + 19 * 86400, at: new Date().toISOString() } } })) });
+  if (/^\/rate_limit/.test(path)) return Promise.resolve({ resources: { core: { limit: 5000, remaining: 4890, reset: Math.floor(Date.now() / 1000) + 1800 } } });
+  if (/settings(\.example)?\.json/.test(path)) return Promise.resolve({ sha: "c", content: b64encode(JSON.stringify({ crosspost: { linkedin: false, facebook: false, instagram: false } })) });
   if (/schedule\.json/.test(path)) return Promise.resolve({ sha: "d", content: b64encode(JSON.stringify({ daily_upload: true })) });
   if (/goal\.json/.test(path)) return Promise.resolve({ sha: "g", content: b64encode(JSON.stringify({ target: 10000, by: "2027-02-01", start_subscribers: 3810, plan: ["Two long tutorials a week on topics people search for", "Remake the best old .NET 7 videos for .NET 10 and 11", "One Short a day that links to the matching long video", "Chapters, end screens and a playlist on every long video"] })) });
   if (/latest\.json/.test(path)) return Promise.resolve({ sha: "l", content: b64encode(JSON.stringify({

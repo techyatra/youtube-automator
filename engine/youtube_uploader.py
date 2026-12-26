@@ -19,6 +19,8 @@ import os
 from pathlib import Path
 from typing import Any, Iterable
 
+from engine import usage
+
 SCOPES: tuple[str, ...] = (
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube",
@@ -57,7 +59,36 @@ def youtube_client() -> Any:
     """Builds an authorized client from the YOUTUBE_* environment variables."""
     from googleapiclient.discovery import build
 
-    return build("youtube", "v3", credentials=credentials_from_env(), cache_discovery=False)
+    return build("youtube", "v3", credentials=credentials_from_env(), cache_discovery=False,
+                 requestBuilder=_counting_request())
+
+
+def _counting_request() -> Any:
+    """A request class that counts each YouTube call once, for the board's "AI status" tab."""
+    from googleapiclient.errors import HttpError
+    from googleapiclient.http import HttpRequest
+
+    class Counted(HttpRequest):
+        _counted = False
+
+        def _run(self, call, *args, **kwargs):
+            if not self._counted:  # a big upload is sent in many pieces but costs one call
+                self._counted = True
+                usage.youtube_call(self.methodId or "")
+            try:
+                return call(*args, **kwargs)
+            except HttpError as exc:
+                usage.youtube_error("quota used up" if "quota" in str(exc).lower()
+                                    else f"HTTP {exc.resp.status}")
+                raise
+
+        def execute(self, *args, **kwargs):
+            return self._run(super().execute, *args, **kwargs)
+
+        def next_chunk(self, *args, **kwargs):
+            return self._run(super().next_chunk, *args, **kwargs)
+
+    return Counted
 
 
 def has_credentials() -> bool:
