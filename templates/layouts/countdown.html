@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Top 3 countdown: number 3, then 2, then 1 open one at a time; number 1 stays locked until
+     the end. spec.picks = [3 x {name, why, code}] in rank order (number 1 first);
+     step.phase = three | two | one. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  .c-card { position: absolute; left: 0; width: 1000px; height: 272px; overflow: hidden; }
+  .c-rank { position: absolute; left: 24px; top: 0; width: 150px; height: 266px; display: flex; align-items: center; justify-content: center; font-size: 120px; font-weight: 900; color: var(--acc); }
+  .c-body { position: absolute; left: 190px; top: 18px; width: 784px; }
+  .c-name { font-size: 54px; font-weight: 900; white-space: nowrap; overflow: hidden; }
+  .c-why { font-size: 42px; font-weight: 700; color: var(--muted); height: 104px; overflow: hidden; line-height: 1.2; }
+  .c-code { margin-top: 8px; padding: 4px 18px; border-radius: 14px; background: var(--code-bg); color: var(--code-ink); font-size: 40px; white-space: pre; overflow: hidden; }
+  .c-lock { position: absolute; left: 190px; top: 0; width: 784px; height: 266px; display: flex; align-items: center; justify-content: center; font-size: 72px; font-weight: 900; color: var(--muted); }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/banner.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+function build(spec, stage, plan) {
+  let picks = Kit.list(spec.picks).slice(0, 3);
+  if (picks.length < 3) picks = Kit.ideas(spec, 3).reverse().map((name) => ({ name }));
+  stage.innerHTML = picks.map((p, i) => `<div class="c-card card" style="top:${i * 296}px"><div class="c-rank">${i + 1}</div>
+    <div class="c-body"><div class="c-name">${Kit.esc(p.name)}</div><div class="c-why">${Kit.esc(p.why || "")}</div>
+    ${p.code ? `<div class="c-code mono">${Kit.highlight(p.code)}</div>` : ""}</div><div class="c-lock">? ? ?</div></div>`).join("");
+  const cards = [...stage.querySelectorAll(".c-card")];
+  stage.querySelectorAll(".c-name").forEach((e) => Kit.fit(e));
+  const phase = spec.steps.map((s, i) => s.phase || ["three", "two", "one"][Math.min(2, i)]);
+  const span = plan.outro_start - plan.hook_end;
+  // openAt[i] is when card i (number i+1) opens.
+  const openAt = ["one", "two", "three"].map((p, i) => {
+    const k = phase.indexOf(p);
+    return k >= 0 ? plan.steps[k].cue : plan.hook_end + span * ((2 - i) / 3);
+  });
+  const first = phase.indexOf("one");
+  // The opening shows 3 and 2 with number 1 still locked.
+  return { cards, openAt, peek: (first >= 0 ? plan.steps[first].start : openAt[0]) - 0.05 };
+}
+
+Kit.layout({
+  build,
+  render(t, { plan, state }) {
+    const { cards, openAt } = state;
+    cards.forEach((card, i) => {
+      const a = Kit.easeOut(Kit.prog(t, plan.hook_end + (2 - i) * 0.12, 0.4));
+      const open = Kit.ease(Kit.prog(t, openAt[i], 0.45));
+      // The newest open card is the lit one.
+      const next = i > 0 ? openAt[i - 1] : Infinity;
+      const lit = open > 0 && t < next;
+      card.style.opacity = a;
+      card.style.transform = `translateX(${(1 - a) * 90}px) scale(${1 + (lit ? 0.02 * Kit.back(open) : 0)})`;
+      card.style.borderColor = lit ? "var(--acc)" : "var(--line)";
+      card.style.boxShadow = lit ? "0 0 46px color-mix(in srgb, var(--acc) 55%, transparent)" : "";
+      Kit.$(".c-body", card).style.opacity = open;
+      Kit.$(".c-body", card).style.transform = `translateY(${(1 - open) * 30}px)`;
+      const lock = Kit.$(".c-lock", card);
+      lock.style.opacity = 1 - open;
+      lock.style.transform = `scale(${1 + 0.05 * Kit.pulse(t, 0, 1.2)})`;
+    });
+  },
+});
+</script>
+</body>
+</html>

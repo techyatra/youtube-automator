@@ -1,0 +1,55 @@
+{
+  "format": "story",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "seconds_per_step": 4,
+  "outro": "Aise hi concepts ke liye Tech Yatra subscribe karo",
+  "cta": "Save karo, kaam aayega",
+  "layout": "countdown",
+  "title": "Top 3 LINQ methods",
+  "description": "Top 3 LINQ methods #Shorts",
+  "tags": [
+    "LINQ"
+  ],
+  "title_top": "TOP 3 LINQ",
+  "title_bottom": "METHODS",
+  "hook": "Number 1 LINQ method kaunsa hai?",
+  "picks": [
+    {
+      "name": "GroupBy",
+      "why": "Data ko ek hi line mein groups mein baanto",
+      "code": "orders.GroupBy(o => o.City)"
+    },
+    {
+      "name": "Select",
+      "why": "Sirf wahi fields nikalo jo chahiye",
+      "code": "users.Select(u => u.Name)"
+    },
+    {
+      "name": "Where",
+      "why": "Condition se rows filter karo",
+      "code": "users.Where(u => u.Age > 18)"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Number 3: Where",
+      "say": "Number teen, Where. Condition se data filter karta hai.",
+      "cue": "Where",
+      "phase": "three"
+    },
+    {
+      "caption": "Number 2: Select",
+      "say": "Number do, Select. Sirf zaroori fields nikalta hai.",
+      "cue": "Select",
+      "phase": "two"
+    },
+    {
+      "caption": "Number 1: GroupBy",
+      "say": "Aur number ek, GroupBy. Reports isi se banti hain.",
+      "cue": "GroupBy",
+      "phase": "one"
+    }
+  ]
+}
