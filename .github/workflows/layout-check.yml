@@ -2,7 +2,9 @@ name: Layout check (temporary, nothing posted)
 # Renders the specs in scripts/layout_check/ as they are (no AI, free voice)
 # and puts the videos on the throwaway branch claude/layout-check-out.
 on:
-  workflow_dispatch:
+  push:
+    branches: [claude/layout-checks]
+    paths: ['scripts/layout_check/**', 'templates/**', '.github/workflows/layout-check.yml']
 jobs:
   render:
     runs-on: ubuntu-latest
