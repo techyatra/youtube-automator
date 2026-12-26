@@ -11,7 +11,7 @@ from array import array
 from pathlib import Path
 
 RATE = 44100
-TARGET_DB = -18.0  # average level of the spoken parts of every line
+TARGET_DB = -15.5  # average level of the spoken parts of every line
 FLOOR_DB = -40.0   # quieter than this is silence
 LEAD, TAIL = 0.04, 0.12  # silence kept around the words
 # Evens out loud and soft words inside one line.
