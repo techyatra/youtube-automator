@@ -1,0 +1,157 @@
+{
+  "title": "SQL sargable query explain: Index ignore kyun hua? ⚡",
+  "description": "SQL sargable query seekhein aur samjhein kaise function lagane se index scan ho jata hai.\nSQL index seek vs scan, SQL query optimization, database indexing best practices.\n\n#Shorts #TechYatra #coding #hindi #programming #dotnet #sql",
+  "tags": [
+    "sql sargable query",
+    "sql index not working",
+    "sql performance tuning",
+    "index seek vs index scan",
+    "sql query optimization",
+    "database indexing interview questions",
+    "sql where year slow",
+    "sql interview questions"
+  ],
+  "title_top": "SQL INDEX",
+  "title_bottom": "SARGABLE QUERY",
+  "cta": "Save karo, SQL interview me kaam aayega",
+  "hook": "Index hone ke baad bhi query slow kyun hai?",
+  "hook_voice": "Index होने के बाद भी query slow क्यों है?",
+  "outro": "Aise production tips ke liye Tech Yatra follow karo.",
+  "outro_voice": "ऐसे production tips के लिए Tech Yatra follow करो।",
+  "nodes": [
+    {
+      "id": "client",
+      "icon": "browser",
+      "label": "Client App",
+      "col": 0,
+      "row": 0
+    },
+    {
+      "id": "api",
+      "icon": "api",
+      "label": "Orders API",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "db",
+      "icon": "db",
+      "label": "SQL Server",
+      "col": 0,
+      "row": 2
+    }
+  ],
+  "links": [
+    [
+      "client",
+      "api"
+    ],
+    [
+      "api",
+      "db"
+    ]
+  ],
+  "steps": [
+    {
+      "caption": "API SQL query bhejti hai",
+      "say": "Client order data maangta hai aur API SQL Server ko query bhejti hai.",
+      "voice": "Client order data मांगता है और API SQL Server को query भेजती है।",
+      "cue": "query",
+      "path": [
+        "client",
+        "api",
+        "db"
+      ],
+      "fail": false
+    },
+    {
+      "caption": "YEAR() se index scan hua",
+      "say": "WHERE YEAR CreatedAt par function lagane se index bypass hoke full table scan hota hai.",
+      "voice": "WHERE YEAR CreatedAt पर function लगाने से index bypass होके full table scan होता है।",
+      "cue": "scan",
+      "path": [
+        "api",
+        "db"
+      ],
+      "fail": true
+    },
+    {
+      "caption": "Sargable range query lagao",
+      "say": "Isko range query me rewrite karo, CreatedAt greater than equal to January twenty twenty four.",
+      "voice": "इसको range query में rewrite करो, CreatedAt greater than equal to January twenty twenty four।",
+      "cue": "rewrite",
+      "path": [
+        "api",
+        "db"
+      ],
+      "fail": false
+    },
+    {
+      "caption": "Instant Index Seek mila!",
+      "say": "Ab SQL Server directly index seek karega aur million rows seconds ke badle milliseconds me aayengi.",
+      "voice": "अब SQL Server directly index seek करेगा और million rows seconds के बदले milliseconds में आएंगी।",
+      "cue": "seek",
+      "path": [
+        "client",
+        "api",
+        "db"
+      ],
+      "fail": false
+    }
+  ],
+  "layout": "archmap",
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "topic": "Why WHERE YEAR(CreatedAt) = 2024 kills your SQL index performance",
+  "look": {
+    "name": "orange",
+    "label": "Warm orange",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #93390a 0%, #5c2106 55%, #2a0e03 100%)",
+    "surface": "#3d1705",
+    "ink": "#fff8f1",
+    "muted": "#ffdcbc",
+    "accent": "#ffc163",
+    "accent2": "#ffe58f",
+    "success": "#9ff2b8",
+    "danger": "#ffbcbc",
+    "code": {
+      "bg": "#1f0c04",
+      "bar": "#2e1207",
+      "line": "#6b3417",
+      "ink": "#fff1e6",
+      "num": "#c29a80",
+      "kw": "#ff9b85",
+      "ty": "#ffd479",
+      "st": "#c5ef9f",
+      "cm": "#c4a08a",
+      "nu": "#ffbb70"
+    },
+    "panel": "#3d1705",
+    "panel_ink": "#fff8f1",
+    "card": "#3d1705",
+    "disc": "#5a2408",
+    "ground": "#2a1005",
+    "rim": "#fdba74",
+    "backdrop": "spotlight",
+    "beam": true
+  },
+  "voice_used": {
+    "engine": "edge-tts",
+    "name": "hi-IN-MadhurNeural",
+    "reason": "missing_keys"
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "hi-IN-MadhurNeural",
+    "provider": "edge-tts",
+    "fallback": "missing_keys",
+    "speech_seconds": 23.9,
+    "seconds": 34.7,
+    "checked_at": "2026-12-26T04:31:54Z"
+  }
+}
