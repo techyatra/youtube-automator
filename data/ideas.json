@@ -47,15 +47,6 @@
       "id": "20261226-06"
     },
     {
-      "title": "Docker or Kubernetes for .NET Microservices?",
-      "area": "DevOps",
-      "why": "Docker vs Kubernetes debate is popular; a short video on this got 16,806 views in a similar dev video this week",
-      "best_as": "short",
-      "search_term": "Docker vs Kubernetes .NET",
-      "heat": 4,
-      "id": "20261226-07"
-    },
-    {
       "title": "Anthropic’s Rattle Language – Can It Replace C#?",
       "area": "AI agents and tools",
       "why": "Anthropic’s Rattle language video got 184,246 views/day this week, showing strong interest",
@@ -111,6 +102,11 @@
       "id": "20261226-05",
       "title": "Claude Code vs GitHub Copilot: Code Quality Showdown",
       "at": "2026-12-26T08:19:10Z"
+    },
+    {
+      "id": "20261226-07",
+      "title": "Docker or Kubernetes for .NET Microservices?",
+      "at": "2026-12-26T08:19:29Z"
     }
   ],
   "top_youtube": [
