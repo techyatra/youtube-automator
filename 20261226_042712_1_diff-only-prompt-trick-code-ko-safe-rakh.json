@@ -1,0 +1,103 @@
+{
+  "title": "diff only prompt trick – code ko safe rakho",
+  "description": "diff only prompt trick se aapko milta hai clean git diff without hallucination.\nLLM prompting, git diff generation, code rewrite prevention\n\n#Shorts #TechYatra #coding #hindi #AI #ChatGPT #machinelearning",
+  "tags": [
+    "diff only prompt trick",
+    "diff only prompt",
+    "prompt only diff",
+    "LLM prompt diff",
+    "git diff prompt trick",
+    "AI code diff only",
+    "prompt engineering diff",
+    "code diff without rewrite"
+  ],
+  "title_top": "BETTER PROMPTS",
+  "title_bottom": "DIFF TRICK",
+  "cta": "Save karo, next interview me kaam aayega",
+  "hook": "Code rewrite ho raha hai? Diff only ka trick jaane?",
+  "hook_voice": "कोड रीराइट हो रहा है? डिफ़ ओन्ली का ट्रिक जानें?",
+  "outro": "Tech Yatra ko follow karo for more AI hacks",
+  "outro_voice": "टेक यात्रा को फॉलो करो फ़र मोर एआई हैक्स",
+  "prompt": "Show me only the diff for this change, no full file rewrite.",
+  "reply": "@@ -12,7 +12,7 @@ - console.log('old value'); + console.log('new value');",
+  "highlight": "console.log('new value');",
+  "steps": [
+    {
+      "caption": "Prompt likho",
+      "say": "Apna prompt aise likho: give me only the diff, no full file rewrite.",
+      "voice": "अपना प्रॉम्प्ट ऐसे लिखो: गिव मी ओनली द डिफ़, नो फुल फ़ाइल रीराइट।",
+      "cue": "diff",
+      "phase": "prompt"
+    },
+    {
+      "caption": "Assistant ka reply",
+      "say": "Here’s the exact git diff with only changed lines, no extra code added.",
+      "voice": "हीयर’स द एक्सेक्ट गिट डिफ़ विथ ओनली चेंज्ड लाइन्स, नो एक्स्ट्रा कोड अडेड।",
+      "cue": "git",
+      "phase": "reply"
+    },
+    {
+      "caption": "Key part dekho",
+      "say": "Yeh line hi aapke changes ko git diff me dikhata hai.",
+      "voice": "यह लाइन ही आपके चेंजेज़ को गिट डिफ़ में दिखाता है।",
+      "cue": "line",
+      "phase": "highlight"
+    }
+  ],
+  "app": "AI Assistant",
+  "layout": "chat",
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "ai",
+  "brand": "Tech Yatra",
+  "topic": "Stop AI Rewriting Everything: The Diff-Only Prompt Trick",
+  "look": {
+    "name": "indigo",
+    "label": "Indigo",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #3730a3 0%, #231f66 55%, #100e2e 100%)",
+    "surface": "#1e1b4b",
+    "ink": "#ffffff",
+    "muted": "#c7cafc",
+    "accent": "#67e8f9",
+    "accent2": "#d0c3ff",
+    "success": "#6ee7b7",
+    "danger": "#ffb0bb",
+    "code": {
+      "bg": "#14122f",
+      "bar": "#1d1a45",
+      "line": "#3b3782",
+      "ink": "#eceeff",
+      "num": "#9497d6",
+      "kw": "#ff9db0",
+      "ty": "#7ee7f5",
+      "st": "#b9f2c8",
+      "cm": "#a3a6d9",
+      "nu": "#ffc58a"
+    },
+    "panel": "#1e1b4b",
+    "panel_ink": "#ffffff",
+    "card": "#1e1b4b",
+    "disc": "#2d2880",
+    "ground": "#1a1745",
+    "rim": "#a5b4fc",
+    "backdrop": "glow",
+    "beam": false
+  },
+  "voice_used": {
+    "engine": "edge-tts",
+    "name": "hi-IN-MadhurNeural",
+    "reason": "missing_keys"
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "hi-IN-MadhurNeural",
+    "provider": "edge-tts",
+    "fallback": "missing_keys",
+    "speech_seconds": 13.6,
+    "seconds": 23.4,
+    "checked_at": "2026-12-26T04:31:49Z"
+  }
+}
