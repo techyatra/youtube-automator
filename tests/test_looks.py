@@ -56,6 +56,16 @@ class LooksTest(unittest.TestCase):
             self.assertNotIn(looks.pick("ai", ["light", "dark"], avoid="ocean", seed=i)["name"],
                              {"light", "dark", "indigo"})
 
+    def test_suggestion_rules_name_real_looks(self):
+        # The board suggests a look from these, so every subject must rank all four and labels must exist.
+        for subject, order in looks.SUBJECT_LOOKS.items():
+            with self.subTest(subject=subject):
+                self.assertEqual(sorted(order), sorted(looks.LOOKS))
+        self.assertEqual(set(looks._RULES["look_labels"]), set(looks.LOOKS))
+        self.assertTrue(set(looks.ALIASES.values()) <= set(looks.LOOKS))
+        subjects = {r["subject"] for r in looks._RULES["subjects"]} | {looks._RULES["subject_fallback"]}
+        self.assertEqual(subjects, set(looks.SUBJECT_LOOKS))
+
     def test_old_names_still_work(self):
         self.assertEqual(looks.by_name("midnight")["name"], "dark")
         self.assertEqual(looks.recent_looks({"videos": [{"look": "sand"}]}, [{"look": "paper"}]), ["orange", "light"])
