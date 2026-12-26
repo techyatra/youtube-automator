@@ -13,6 +13,7 @@ from typing import Any
 ICONS = ("client", "browser", "phone", "user", "api", "server", "db", "cache", "queue", "cloud", "container")
 ICON_ALIASES = {"client": "browser"}
 SHAPES = ("box", "circle", "db", "cloud", "diamond", "text")
+COUNTDOWN = 5.0  # seconds of the quiz ring
 
 _HEAD = """You write a YouTube Short for "{{channel}}" ({{audience}}).
 {intro}
@@ -210,6 +211,103 @@ def clean_chat(spec: dict) -> dict:
     return spec
 
 
+def _number(value: Any, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
+def clean_quiz(spec: dict) -> dict:
+    question = _text(spec.get("question"), 90)
+    options = [_text(o, 34) for o in spec.get("options") or [] if str(o or "").strip()][:4] if isinstance(spec.get("options"), list) else []
+    answer = _number(spec.get("answer"))
+    # A quiz with a guessed answer would teach something wrong, so there is no fallback for it.
+    if not question or len(options) != 4 or len(set(options)) != 4 or not 1 <= answer <= 4:
+        raise ValueError("Gemini didn't return a question, four different options and the answer's number")
+    steps = _phases(_steps(spec, lambda raw: {"phase": str(raw.get("phase") or ""),
+                                              "cues": [_text(c, 30) for c in raw.get("cues") or []][:4]}),
+                    ("ask", "think", "answer", "reason"))
+    for step in steps:
+        if step["phase"] == "think":
+            step["hold"] = COUNTDOWN + 0.4  # the step lasts long enough for the whole countdown
+    spec.update(question=question, options=options, answer=answer, reason=_text(spec.get("reason"), 80), steps=steps)
+    return spec
+
+
+def clean_mythfact(spec: dict) -> dict:
+    cards = [{"myth": _text(c.get("myth"), 60), "fact": _text(c.get("fact"), 70)} for c in _dicts(spec.get("cards"))]
+    cards = [c for c in cards if c["myth"] and c["fact"]][:4]
+    if len(cards) < 3:
+        raise ValueError("Gemini returned fewer than 3 myth and fact cards")
+    steps = _steps(spec, lambda raw: {"card": _number(raw.get("card"))})
+    named = [s["card"] for s in steps if s["card"]]
+    if named != list(range(1, len(cards) + 1)):
+        for i, s in enumerate(steps):
+            s["card"] = i + 1 if i < len(cards) else 0
+    spec.update(cards=cards, steps=steps)
+    return spec
+
+
+def clean_timeline(spec: dict) -> dict:
+    items = [{"label": _text(n.get("label"), 14), "date": _text(n.get("date"), 9), "note": _text(n.get("note"), 38)}
+             for n in _dicts(spec.get("items"))]
+    items = [n for n in items if n["label"]][:5]
+    if len(items) < 3:
+        raise ValueError("Gemini returned fewer than 3 timeline points")
+    steps = _steps(spec, lambda raw: {"show": _number(raw.get("show"))})
+    if not any(1 <= s["show"] <= len(items) for s in steps):
+        for i, s in enumerate(steps):
+            s["show"] = min(i + 1, len(items))
+    spec.update(items=items, steps=steps)
+    return spec
+
+
+def clean_stats(spec: dict) -> dict:
+    chart = spec.get("chart") if isinstance(spec.get("chart"), dict) else {}
+    kind = "line" if str(chart.get("type") or "").lower() == "line" else "bar"
+    points = []
+    for raw in _dicts(chart.get("points")):
+        try:
+            value = float(raw.get("value"))
+        except (TypeError, ValueError):
+            continue
+        label = _text(raw.get("label"), 7 if kind == "line" else 22)
+        if label and 0 <= value < 1e12:
+            points.append({"label": label, "value": int(value) if value.is_integer() else round(value, 2)})
+    points = points[:6]
+    if len(points) < 3 or not any(p["value"] for p in points):
+        raise ValueError("Gemini returned fewer than 3 usable chart points")
+    steps = _steps(spec, lambda raw: {"show": [n for n in map(_number, raw.get("show") or []) if 1 <= n <= len(points)]
+                                      if isinstance(raw.get("show"), list) else []})
+    if not any(s["show"] for s in steps):
+        for i, s in enumerate(steps):
+            s["show"] = [n + 1 for n in range(len(points)) if n * len(steps) // len(points) == i]
+    # Gemini's figures can't be checked, so they are never shown as sourced data.
+    spec.pop("source", None)
+    spec.pop("real", None)
+    spec.update(chart={"type": kind, "unit": _text(chart.get("unit"), 28), "points": points}, steps=steps)
+    return spec
+
+
+def clean_mindmap(spec: dict) -> dict:
+    branches = []
+    for raw in _dicts(spec.get("branches")):
+        label = _text(raw.get("label"), 15)
+        leaves = raw.get("leaves") if isinstance(raw.get("leaves"), list) else []
+        if label:
+            branches.append({"label": label, "leaves": [t for t in (_text(x, 17) for x in leaves) if t][:2]})
+    branches = branches[:4]
+    if len(branches) < 3:
+        raise ValueError("Gemini returned fewer than 3 mind map branches")
+    steps = _steps(spec, lambda raw: {"branch": _number(raw.get("branch"), -1)})
+    if not all(0 <= s["branch"] <= len(branches) for s in steps) or not any(s["branch"] for s in steps):
+        for i, s in enumerate(steps):
+            s["branch"] = i + 1 if i < len(branches) else 0
+    spec.update(center=_text(spec.get("center") or spec.get("title_top") or "Topic", 16), branches=branches, steps=steps)
+    return spec
+
+
 # name: (prompt, title example, cleaner)
 LAYOUTS: dict[str, tuple[str, str, Any]] = {
     "whiteboard": (_prompt(
@@ -282,7 +380,72 @@ LLMs behave. The assistant has no brand name.""",
   "highlight" for the key part).""",
         example='"prompt": "...", "reply": "...", "highlight": "...",\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "prompt"}]',
     ), '"BETTER PROMPTS"', clean_chat),
+    "quiz": (_prompt(
+        intro="""It is a QUIZ: a question with four options, a five second countdown ring while the viewer
+thinks, then the correct option glows with a one-line reason. Best for output guesses and
+interview questions.""",
+        fields="""- question: <= 80 characters, with exactly one clearly correct option.
+- options: exactly 4 different short answers, each <= 30 characters.
+- answer: the number (1 to 4) of the correct option. Check it twice.
+- reason: one line saying why it is correct, <= 70 characters.
+- Nothing before the answer step may give the answer away.""",
+        step_count="exactly 4",
+        step_fields=""", phase ("ask" reads the question and the options, then "think", then
+  "answer", then "reason", in that order). The "ask" step also has cues: four words
+  copied from its say, one per option in order, so each option appears as it is read
+  (words that appear only once in that say).
+  The "think" step's say is at most 6 words.""",
+        example='"question": "...", "options": ["...", "...", "...", "..."], "answer": 2, "reason": "...",\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "ask", "cues": ["...", "...", "...", "..."]}]',
+    ), '"C# QUIZ"', clean_quiz),
+    "mythfact": (_prompt(
+        intro="""It busts MYTHS: cards showing a common belief flip over to show the fact.""",
+        fields="""- cards: 3 or 4. Each: myth (something developers really believe, <= 50 characters) and
+  fact (the correction, <= 60 characters, precise and true).""",
+        step_count="one per card, in card order",
+        step_fields=""", card (the card's number, from 1). Its say states the myth first and then the
+  fact; cue is the first word of the fact part (the card flips there), a word not used
+  earlier in that say.""",
+        example='"cards": [{"myth": "...", "fact": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "card": 1}]',
+    ), '"ASYNC MYTHS"', clean_mythfact),
+    "timeline": (_prompt(
+        intro="""It tells a HISTORY on a timeline: version nodes appear one by one along a line.""",
+        fields="""- items: 3 to 5 points, oldest first. Each: label (<= 12 characters, e.g. ".NET 8"), date
+  (<= 8 characters, e.g. "Nov 2023") and note (the headline change, <= 34 characters).
+  Only real releases with dates and features you are certain of.""",
+        step_count="one per item, in order",
+        step_fields=", show (the item's number, from 1). cue is the version or name in its say.",
+        example='"items": [{"label": "...", "date": "...", "note": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": 1}]',
+    ), '".NET HISTORY"', clean_timeline),
+    "stats": (_prompt(
+        intro="""It COMPARES NUMBERS with an animated chart: bars or a line grow while their values count up.
+The screen labels them "illustrative numbers".""",
+        fields="""- chart.type: "bar" (compare things) or "line" (how something grows).
+- chart.unit: what the numbers are, <= 26 characters (e.g. "comparisons to find one").
+- chart.points: 3 to 6, each {label, value}: label <= 18 characters for bars, <= 6 for a
+  line; value a non-negative number.
+- Use numbers that follow from how the thing works (operations, round trips, bytes) or a
+  plainly made-up example. NEVER survey, market share, salary, popularity or benchmark
+  figures, and never name a source. In say, present them as an example ("maan lo").""",
+        step_count="3 or 4",
+        step_fields=""", show (numbers, from 1, of the points this step reveals; every point exactly
+  once).""",
+        example='"chart": {"type": "bar", "unit": "...", "points": [{"label": "...", "value": 10}]},\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": [1]}]',
+    ), '"BIG O"', clean_stats),
+    "mindmap": (_prompt(
+        intro="""It is a MIND MAP: branches grow from the centre and the camera zooms to the branch being
+explained. Best for an overview of one topic.""",
+        fields="""- center: the topic, <= 14 characters.
+- branches: 3 or 4. Each: label (<= 13 characters) and leaves (exactly 2, each <= 15
+  characters).""",
+        step_count="one per branch in order, then one last step with the takeaway",
+        step_fields=", branch (the branch's number from 1; 0 for the last step, which shows the whole map).",
+        example='"center": "...", "branches": [{"label": "...", "leaves": ["...", "..."]}],\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "branch": 1}]',
+    ), '"C# MEMORY"', clean_mindmap),
 }
 
 # The parts of a spec that only these layouts put on screen, so the safety and accuracy check reads them.
-SCREEN_KEYS = ("draw", "nodes", "file", "bad", "fixed", "error", "output", "before", "after", "note", "prompt", "reply")
+SCREEN_KEYS = ("draw", "nodes", "file", "bad", "fixed", "error", "output", "before", "after", "note", "prompt", "reply",
+               "question", "options", "answer", "reason", "cards", "items", "chart", "center", "branches")

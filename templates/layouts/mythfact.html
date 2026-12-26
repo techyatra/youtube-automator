@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Myth vs fact: a stack of cards; each shows the myth, then flips to the fact.
+     spec.cards = [{myth, fact}]; step.card = the card's number (0 for a closing line). -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  .m-card { position: absolute; left: 0; width: 1000px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 34px; overflow: hidden; }
+  .m-tag { flex: none; font-size: 42px; font-weight: 900; line-height: 1.2; white-space: nowrap; }
+  .m-text { flex: 0 1 auto; max-height: 130px; overflow: hidden; font-size: 48px; font-weight: 800; line-height: 1.2; }
+  .m-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 56px; font-weight: 900; color: var(--muted); }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+function build(spec, stage, plan) {
+  let cards = Kit.list(spec.cards).filter((c) => c && (c.myth || c.fact)).slice(0, 4);
+  const own = cards.length > 0;
+  if (!own) cards = Kit.ideas(spec).map((x) => ({ fact: x }));
+  const n = cards.length, gap = 20, h = Math.min(250, (880 - (n - 1) * gap) / n), top = (880 - n * h - (n - 1) * gap) / 2;
+  // Cards made up from the captions carry no label: a caption isn't a myth or a fact.
+  const face = (kind, text) => !own ? `<div class="m-text">${Kit.esc(text)}</div>` : `<div class="m-tag" style="color:var(${kind === "MYTH" ? "--bad" : "--ok"})">${kind === "MYTH" ? "✕" : "✓"} ${kind}</div><div class="m-text">${Kit.esc(text)}</div>`;
+  stage.innerHTML = cards.map((c, i) => `<div class="m-card card" style="top:${top + i * (h + gap)}px;height:${h}px"></div>`).join("");
+  const els = [...stage.querySelectorAll(".m-card")];
+  // Fit both faces once, so the flip only swaps them.
+  const faces = cards.map((c, i) => {
+    const make = (kind, text) => { els[i].innerHTML = face(kind, text); Kit.fit(Kit.$(".m-text", els[i])); return els[i].innerHTML; };
+    return { myth: c.myth ? make("MYTH", c.myth) : "", fact: make("FACT", c.fact || "") };
+  });
+  els.forEach((e) => (e.innerHTML = ""));
+
+  const stepOf = cards.map((_, i) => { const k = spec.steps.findIndex((s) => s.card === i + 1); return k >= 0 ? k : Math.min(i, spec.steps.length - 1); });
+  const times = stepOf.map((si) => {
+    const w = plan.steps[si];
+    const flip = w.cue > w.start + 0.6 ? w.cue : w.start + Math.max(0.8, (w.end - w.start) * 0.45);
+    return { show: w.start, flip: Math.min(flip, Math.max(w.start + 0.5, w.end - 0.7)) };
+  });
+  return { els, faces, times, stepOf, plain: !own };
+}
+
+Kit.layout({
+  build,
+  render(t, { plan, si, state }) {
+    state.els.forEach((el, i) => {
+      const { show, flip } = state.times[i], f = state.faces[i];
+      const born = Kit.easeOut(Kit.prog(t, plan.hook_end - 0.3 + i * 0.1, 0.35));
+      const u = Kit.prog(t, flip - 0.1, 0.45), turned = !f.myth || u >= 0.5;
+      const open = t >= show;
+      Kit.html(el, !open ? `<div class="m-wait">MYTH ${i + 1} ?</div>` : turned ? f.fact : f.myth);
+      const enter = Kit.prog(t, show, 0.35), now = state.stepOf[i] === si;
+      // Turning over: the card closes to a line and opens again with the other face.
+      const flipY = f.myth && u > 0 && u < 1 ? Math.abs(Math.cos(Math.PI * Kit.ease(u))) : 1;
+      const lift = now ? 1 + 0.015 * Kit.back(enter) : 1;
+      el.style.opacity = born * (open ? 1 : 0.55);
+      el.style.transform = `translateX(${(1 - born) * 80}px) scale(${lift}, ${lift * Math.max(0.02, flipY)})`;
+      el.style.borderColor = !open || state.plain ? "var(--line)" : turned ? "var(--ok)" : "var(--bad)";
+      el.style.background = turned && open && !state.plain ? "color-mix(in srgb, var(--ok) 12%, var(--surface))" : "var(--surface)";
+    });
+  },
+});
+</script>
+</body>
+</html>

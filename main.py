@@ -362,6 +362,16 @@ def format_for_topic(topic: str) -> str:
     import re
 
     low = topic.lower()
+    if re.search(r"\bquiz\b|\bguess the (output|answer)\b|\boutput kya\b", low):
+        return "quiz"
+    if re.search(r"\bmyths?\b|\bmisconceptions?\b|\bfact or fiction\b", low):
+        return "mythfact"
+    if re.search(r"\btimeline\b|\bhistory of\b|\bevolution of\b|\bversion history\b", low):
+        return "timeline"
+    if re.search(r"\bmind ?map\b|\broadmap\b|\boverview of\b|\becosystem\b|\btypes of\b", low):
+        return "mindmap"
+    if re.search(r"\bchart\b|\b(bar|line) graph\b|\bbig[- ]?o\b|\bby the numbers\b|\bgrowth rate\b", low):
+        return "stats"
     if re.search(r"\b(top|best)\s+\d+|\b\d+\s+(tips|tools|ways|mistakes|commands|features|things|reasons|algorithms|patterns|principles)\b", low):
         return "spotlight"
     if re.search(r"cheat ?sheet|commands|shortcuts|at a glance|in one screen", low):

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Mind map: branches grow out of the centre and the camera moves to the one being talked about.
+     spec.center, spec.branches = [{label, leaves: [..]}]; step.branch = its number (0 = the whole map). -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  #stage { overflow: hidden; }
+  .n-world { position: absolute; left: 0; top: 0; width: 1000px; height: 880px; transform-origin: 0 0; }
+  .n-world svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  .n-box { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 16px; border-radius: 26px; border: 4px solid var(--line); background: var(--surface); }
+  .n-box span { width: 100%; max-height: 100%; overflow: hidden; white-space: nowrap; line-height: 1.15; font-weight: 800; font-size: 44px; }
+  .n-head span { font-size: 52px; font-weight: 900; }
+  .n-mid { left: 350px; top: 375px; width: 300px; height: 130px; border-radius: 65px; border: 0; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--acc-ink); }
+  .n-mid span { font-size: 50px; font-weight: 900; white-space: normal; }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+// Where a branch sits: centre x, its pill and its two leaves.
+const upper = (x) => ({ x, pill: 245, leaves: [150, 57] });
+const lower = (x) => ({ x, pill: 635, leaves: [730, 823] });
+const SPOTS = { 1: [upper(500)], 2: [upper(230), upper(770)], 3: [upper(230), upper(770), lower(500)], 4: [upper(230), upper(770), lower(230), lower(770)] };
+const WHOLE = { s: 1, x: 0, y: 0 };
+
+function build(spec, stage, plan) {
+  let branches = Kit.list(spec.branches).filter((b) => b && b.label).slice(0, 4);
+  if (!branches.length) branches = Kit.ideas(spec).map((label) => ({ label }));
+  const spots = SPOTS[branches.length];
+  const box = (cls, x, y, w, h, text) => `<div class="n-box ${cls}" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"><span>${Kit.esc(text)}</span></div>`;
+  stage.innerHTML = `<div class="n-world"><svg width="1000" height="880"></svg>${branches.map((b, i) => {
+    const s = spots[i], leaves = Kit.list(b.leaves).slice(0, 2);
+    return `<div class="n-branch">${box("n-head", s.x, s.pill, 440, 96, b.label)}${leaves.map((l, k) => box("n-leaf", s.x, s.leaves[k], 410, 80, l)).join("")}</div>`;
+  }).join("")}<div class="n-box n-mid"><span>${Kit.esc(spec.center || spec.title_top || "")}</span></div></div>`;
+  stage.querySelectorAll(".n-box span").forEach((e) => Kit.fit(e));
+
+  const NS = "http://www.w3.org/2000/svg", svg = Kit.$("svg", stage);
+  const wires = branches.map((b, i) => {
+    const s = spots[i], far = Kit.list(b.leaves).length ? s.leaves[Math.min(2, b.leaves.length) - 1] : s.pill;
+    const p = document.createElementNS(NS, "path");
+    const attrs = { d: `M500 440 C500 ${(440 + s.pill) / 2} ${s.x} ${(440 + s.pill) / 2} ${s.x} ${s.pill} L${s.x} ${far}`, fill: "none", stroke: "var(--acc)", "stroke-width": 9, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": "1 1" };
+    for (const [k, v] of Object.entries(attrs)) p.setAttribute(k, v);
+    svg.appendChild(p);
+    return p;
+  });
+
+  const focus = spec.steps.map((s, i) => { const b = Number.isInteger(s.branch) ? s.branch : i + 1; return b >= 1 && b <= branches.length ? b - 1 : -1; });
+  const born = branches.map((_, i) => { const k = focus.indexOf(i); return k >= 0 ? plan.steps[k].cue : Infinity; });
+  const whole = focus.indexOf(-1);
+  born.forEach((b, i) => { if (b === Infinity) born[i] = (whole >= 0 ? plan.steps[whole].cue : plan.steps[plan.steps.length - 1].cue) + i * 0.15; });
+
+  // The area of a branch, and the camera that frames it together with the centre.
+  const areas = spots.slice(0, branches.length).map((s, i) => {
+    const ys = [s.pill, ...s.leaves.slice(0, Kit.list(branches[i].leaves).length)];
+    return { x0: s.x - 220, x1: s.x + 220, y0: Math.min(...ys) - 48, y1: Math.max(...ys) + 48 };
+  });
+  const frame = (a) => {
+    const x0 = Math.min(a.x0, 350), x1 = Math.max(a.x1, 650), y0 = Math.min(a.y0, 375), y1 = Math.max(a.y1, 505);
+    const s = Math.min(1.45, 1000 / (x1 - x0 + 24), 880 / (y1 - y0 + 24));
+    return { s, x: 500 - (s * (x0 + x1)) / 2, y: 440 - (s * (y0 + y1)) / 2 };
+  };
+  // Other branches are hidden whenever the camera would cut them off.
+  const inside = (a, c) => a.x0 * c.s + c.x >= -1 && a.x1 * c.s + c.x <= 1001 && a.y0 * c.s + c.y >= -1 && a.y1 * c.s + c.y <= 881;
+  const shots = focus.map((f, i) => {
+    const cam = f < 0 ? WHOLE : frame(areas[f]);
+    return { at: plan.steps[i].cue - 0.3, cam, see: areas.map((a, b) => (f < 0 || b === f ? 1 : inside(a, cam) ? 0.3 : 0)) };
+  });
+  shots.push({ at: plan.outro_start - 0.6, cam: WHOLE, see: areas.map(() => 1) });
+  return { world: Kit.$(".n-world", stage), groups: [...stage.querySelectorAll(".n-branch")], mid: Kit.$(".n-mid", stage), wires, born, shots, focus };
+}
+
+Kit.layout({
+  build,
+  render(t, { plan, si, state }) {
+    const { world, groups, mid, wires, born, shots, focus } = state;
+    let cam = WHOLE, see = groups.map(() => 1);
+    shots.forEach((shot) => {
+      const u = Kit.ease(Kit.prog(t, shot.at, 0.7));
+      if (u <= 0) return;
+      cam = { s: Kit.lerp(cam.s, shot.cam.s, u), x: Kit.lerp(cam.x, shot.cam.x, u), y: Kit.lerp(cam.y, shot.cam.y, u) };
+      // Branches leave before the camera reaches them, and return after it has pulled back.
+      see = see.map((v, i) => Kit.lerp(v, shot.see[i], shot.see[i] < v ? Kit.clamp(u * 3) : Kit.clamp(u * 3 - 2)));
+    });
+    world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`;
+    const hello = Kit.prog(t, plan.hook_end - 0.3, 0.45);
+    mid.style.transform = `scale(${hello > 0 ? 0.6 + 0.4 * Kit.back(hello) : 0.6})`;
+    mid.style.opacity = hello;
+    groups.forEach((g, i) => {
+      const grow = Kit.ease(Kit.prog(t, born[i] - 0.1, 0.45));
+      wires[i].style.strokeDashoffset = 1 - grow;
+      wires[i].style.visibility = grow > 0 ? "visible" : "hidden";
+      wires[i].style.opacity = see[i];
+      [...g.children].forEach((el, k) => {
+        const a = Kit.prog(t, born[i] + 0.1 + k * 0.22, 0.4);
+        el.style.opacity = Math.min(1, a * 2) * see[i];
+        el.style.transform = `scale(${a > 0 ? 0.6 + 0.4 * Kit.back(a) : 0.6})`;
+      });
+      g.children[0].style.borderColor = focus[si] === i ? "var(--acc)" : "var(--line)";
+    });
+  },
+});
+</script>
+</body>
+</html>

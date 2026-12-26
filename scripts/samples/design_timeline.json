@@ -1,0 +1,77 @@
+{
+  "format": "story",
+  "layout": "timeline",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": ".NET TIMELINE",
+  "description": ".NET TIMELINE #Shorts",
+  "tags": [
+    ".NET"
+  ],
+  "title_top": ".NET",
+  "title_bottom": "TIMELINE",
+  "hook": "Aap kaunse .NET par atke ho?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "items": [
+    {
+      "label": ".NET 6",
+      "date": "Nov 2021",
+      "note": "Minimal APIs, LTS"
+    },
+    {
+      "label": ".NET 7",
+      "date": "Nov 2022",
+      "note": "Built-in rate limiting"
+    },
+    {
+      "label": ".NET 8",
+      "date": "Nov 2023",
+      "note": "Native AOT in ASP.NET Core, LTS"
+    },
+    {
+      "label": ".NET 9",
+      "date": "Nov 2024",
+      "note": "Built-in OpenAPI documents"
+    },
+    {
+      "label": ".NET 10",
+      "date": "Nov 2025",
+      "note": "dotnet run app.cs, LTS"
+    }
+  ],
+  "steps": [
+    {
+      "caption": ".NET 6: LTS",
+      "say": "2021 mein .NET 6 aaya, minimal APIs ke saath.",
+      "cue": ".NET",
+      "show": 1
+    },
+    {
+      "caption": ".NET 7",
+      "say": ".NET 7 ne built in rate limiting di.",
+      "cue": "7",
+      "show": 2
+    },
+    {
+      "caption": ".NET 8: LTS",
+      "say": ".NET 8 mein Native AOT ASP.NET Core tak pahuncha.",
+      "cue": "8",
+      "show": 3
+    },
+    {
+      "caption": ".NET 9",
+      "say": ".NET 9 ne built in OpenAPI document diya.",
+      "cue": "9",
+      "show": 4
+    },
+    {
+      "caption": ".NET 10: LTS",
+      "say": "Aur .NET 10 mein ek single C sharp file seedha run hoti hai.",
+      "cue": "10",
+      "show": 5
+    }
+  ]
+}

@@ -54,9 +54,11 @@ def plan(spec: dict) -> dict[str, Any]:
     per = float(spec.get("seconds_per_step") or 4)
     hook_end = float(tm.get("hook_end", HOOK_SECONDS if spec.get("hook") else 0.4))
     starts = list(tm.get("steps") or [])
+    # Without a voice every step gets the same time, unless it asks to be held longer.
+    lengths = [max(per, float(s.get("hold") or 0)) for s in steps]
     if len(starts) != len(steps):
-        starts = [hook_end + i * per for i in range(len(steps))]
-    outro_start = float(tm.get("outro_start", hook_end + len(steps) * per))
+        starts = [hook_end + sum(lengths[:i]) for i in range(len(steps))]
+    outro_start = float(tm.get("outro_start", hook_end + sum(lengths)))
     end = float(tm.get("end", outro_start + (OUTRO_SECONDS if spec.get("outro") else 1.0)))
     said = tm.get("steps_said") or []
     out = []
@@ -65,8 +67,13 @@ def plan(spec: dict) -> dict[str, Any]:
         stop = float(starts[i + 1]) if i + 1 < len(steps) else outro_start
         heard = said[i] if i < len(said) else None
         spoken_for = float((heard or {}).get("end") or (stop - start))
-        offset = cue_offset(step, heard, spoken_for)
-        cue = start + max(0.0, offset - CUE_LEAD)
-        out.append({"start": round(start, 3), "end": round(stop, 3),
-                    "cue": round(min(cue, max(start, stop - 0.6)), 3)})
+
+        def at(word: dict) -> float:
+            cue = start + max(0.0, cue_offset(word, heard, spoken_for) - CUE_LEAD)
+            return round(min(cue, max(start, stop - 0.6)), 3)
+
+        entry = {"start": round(start, 3), "end": round(stop, 3), "cue": at(step)}
+        if step.get("cues"):  # several things in one step, e.g. the quiz options
+            entry["cues"] = [at({**step, "cue": word}) for word in step["cues"]]
+        out.append(entry)
     return {"hook_end": round(hook_end, 3), "outro_start": round(outro_start, 3), "end": round(end, 3), "steps": out}
