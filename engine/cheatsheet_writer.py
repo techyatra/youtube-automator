@@ -308,10 +308,15 @@ def lengthen(spec: dict, common: dict, api_key: str | None) -> dict:
     extra = _ask(prompt, ("extra",), api_key).get("extra") or []
     if len(extra) != len(lines):
         return spec
-    for line, more in zip(lines, extra):
+    # Shortest lines first, and only until the script is long enough: models often write
+    # more than they were asked for.
+    for line, more in sorted(zip(lines, extra), key=lambda pair: len(str(pair[0]["say"]).split())):
+        total = word_count(spec)
+        if total >= MIN_WORDS + 3:
+            break
         more = more if isinstance(more, dict) else {"say": more}
         added = str(more.get("say") or "").strip()
-        if not added:
+        if not added or total + len(added.split()) > MAX_WORDS:
             continue
         if line.get("voice"):  # the narrator reads this copy, so it has to grow too
             line["voice"] = f"{line['voice']} {str(more.get('voice') or added).strip()}"

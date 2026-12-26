@@ -67,7 +67,7 @@ class LengthTest(unittest.TestCase):
             made = cheatsheet_writer.write_cheatsheet(format="story", topic="t", angle="t",
                                                       niche_config={"audience": "devs"})
         self.assertEqual(cheatsheet_writer.word_count(made), 157)
-        self.assertIn("was rejected", prompts[1])
+        self.assertIn("was rejected", prompts[-1])  # prompts[1] asks for longer lines
         with mock.patch("engine.gemini_client.generate_json", lambda *a, **k: answer(6)):
             with self.assertRaises(cheatsheet_writer.BadScript):
                 cheatsheet_writer.write_cheatsheet(format="story", topic="t", angle="t",
