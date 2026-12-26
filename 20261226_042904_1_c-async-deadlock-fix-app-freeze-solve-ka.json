@@ -1,0 +1,118 @@
+{
+  "title": "c# async deadlock fix: app freeze solve karein",
+  "description": "c# async deadlock fix sikhein aur jaanein kaise .Result ki jagah await use karke app freeze hone se bachayein.\nLearn C# Task.Result deadlock, async await best practices, and .NET UI thread blocking.\n\n#Shorts #TechYatra #coding #hindi #programming #dotnet #sql",
+  "tags": [
+    "c# async deadlock",
+    "c# async deadlock fix",
+    "c# task result deadlock",
+    "async await c#",
+    "c# ui thread freeze",
+    "dotnet async await interview question",
+    "c# async await hindi"
+  ],
+  "title_top": "C# ASYNC",
+  "title_bottom": "DEADLOCK FIX",
+  "cta": "Save karo, .NET interview mein kaam aayega!",
+  "hook": "C# mein .Result use karke app freeze ho gaya?",
+  "hook_voice": "C sharp में dot Result use करके app freeze हो गया?",
+  "outro": "Aise C# tips ke liye Tech Yatra follow karo!",
+  "outro_voice": "ऐसे C sharp tips के लिए Tech Yatra follow करो!",
+  "before": {
+    "label": "DOT RESULT",
+    "code": [
+      "var data =",
+      "  GetDataAsync().Result;",
+      "UpdateUI(data);"
+    ],
+    "ms": 5000
+  },
+  "after": {
+    "label": "ASYNC FIX",
+    "code": [
+      "var data =",
+      "  await GetDataAsync();",
+      "UpdateUI(data);"
+    ],
+    "ms": 45
+  },
+  "note": "illustrative numbers",
+  "steps": [
+    {
+      "caption": ".Result blocks UI thread",
+      "say": ".Result call karte hi UI thread block ho jata hai aur deadlock ban jata hai.",
+      "voice": "dot Result call करते ही UI thread block हो जाता है और deadlock बन जाता है।",
+      "cue": "deadlock",
+      "phase": "before"
+    },
+    {
+      "caption": "Use await instead",
+      "say": "Isko fix karne ke liye method ko async banao aur await keyword use karo.",
+      "voice": "इसको fix करने के लिए method को async बनाओ और await keyword use करो।",
+      "cue": "await",
+      "phase": "after"
+    },
+    {
+      "caption": "Non-blocking smooth UI",
+      "say": "Await thread ko release karta hai jisse UI freeze nahi hoti aur response fast milta hai.",
+      "voice": "Await thread को release करता है जिससे UI freeze नहीं होती और response fast मिलता है।",
+      "cue": "release",
+      "phase": "race"
+    }
+  ],
+  "unit": "ms",
+  "layout": "beforeafter",
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "topic": "C# async deadlock with .Result in UI thread",
+  "look": {
+    "name": "orange",
+    "label": "Warm orange",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #93390a 0%, #5c2106 55%, #2a0e03 100%)",
+    "surface": "#3d1705",
+    "ink": "#fff8f1",
+    "muted": "#ffdcbc",
+    "accent": "#ffc163",
+    "accent2": "#ffe58f",
+    "success": "#9ff2b8",
+    "danger": "#ffbcbc",
+    "code": {
+      "bg": "#1f0c04",
+      "bar": "#2e1207",
+      "line": "#6b3417",
+      "ink": "#fff1e6",
+      "num": "#c29a80",
+      "kw": "#ff9b85",
+      "ty": "#ffd479",
+      "st": "#c5ef9f",
+      "cm": "#c4a08a",
+      "nu": "#ffbb70"
+    },
+    "panel": "#3d1705",
+    "panel_ink": "#fff8f1",
+    "card": "#3d1705",
+    "disc": "#5a2408",
+    "ground": "#2a1005",
+    "rim": "#fdba74",
+    "backdrop": "spotlight",
+    "beam": true
+  },
+  "voice_used": {
+    "engine": "edge-tts",
+    "name": "hi-IN-MadhurNeural",
+    "reason": "missing_keys"
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "hi-IN-MadhurNeural",
+    "provider": "edge-tts",
+    "fallback": "missing_keys",
+    "speech_seconds": 16.8,
+    "seconds": 26.2,
+    "checked_at": "2026-12-26T04:32:42Z"
+  }
+}
