@@ -291,6 +291,38 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 .qa details > div ul, .qa details > div ol { margin: 0 0 8px 20px; padding: 0; }
 .qa h3.qgroup { margin: 18px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #555); }
 .qa svg { max-width: 100%; height: auto; }
+/* How it works: workflow, architecture and step notes */
+.hw-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 40px auto; column-gap: 40px; margin-top: 6px; }
+.hw-stage { position: relative; background: color-mix(in srgb, var(--ph) 7%, var(--panel)); border: 1px solid color-mix(in srgb, var(--ph) 30%, var(--line)); border-top: 4px solid var(--ph); border-radius: 12px; padding: 12px 14px; }
+.hw-stage ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; } .hw-stage li { margin: 3px 0; }
+.hw-top { display: flex; gap: 10px; align-items: flex-start; } .hw-top b { display: block; font-size: 15px; } .hw-top small { display: block; color: var(--muted); font-size: 12px; }
+.hw-n { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ph); color: #fff; font-weight: 800; font-size: 13px; }
+.hw-stage::after { position: absolute; top: 50%; transform: translateY(-50%); font-size: 22px; font-weight: 700; color: var(--muted); }
+.s1 { grid-area: 1 / 1; } .s2 { grid-area: 1 / 2; } .s3 { grid-area: 1 / 3; } .s4 { grid-area: 3 / 3; } .s5 { grid-area: 3 / 2; } .s6 { grid-area: 3 / 1; }
+.s1::after, .s2::after { content: "\2192"; right: -31px; } .s4::after, .s5::after { content: "\2190"; left: -31px; }
+.hw-down, .hw-up { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 22px; font-weight: 700; color: var(--muted); }
+.hw-down { grid-area: 2 / 3; } .hw-up { grid-area: 2 / 1; color: #d64545; } .hw-up span { font-size: 12px; font-weight: 600; }
+.hw-loop { margin: 14px 0 0; padding: 10px 12px; border: 1px dashed #d64545; border-radius: 10px; font-size: 14px; background: color-mix(in srgb, #d64545 5%, var(--panel)); }
+.hw-loop b { color: #d64545; font-size: 17px; margin-right: 4px; }
+.hw-arch { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1.25fr) 96px minmax(0, 1fr); align-items: stretch; }
+.hw-col { display: flex; flex-direction: column; gap: 8px; } .hw-col h3 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.hw-gh { padding: 10px; border: 1.5px dashed color-mix(in srgb, #7c4ddb 45%, var(--line)); border-radius: 14px; }
+.hw-box { background: color-mix(in srgb, var(--ph) 7%, var(--panel)); border: 1px solid color-mix(in srgb, var(--ph) 30%, var(--line)); border-left: 4px solid var(--ph); border-radius: 10px; padding: 8px 10px; }
+.hw-box b { display: block; font-size: 14px; } .hw-box small { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.hw-link { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: 12px; padding: 0 6px; }
+.hw-link::before { content: "\21C4"; font-size: 26px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+.hw-notes h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 16px 0 4px; } .hw-notes h3:first-of-type { margin-top: 4px; }
+.hw-notes ul { margin: 0; padding-left: 20px; } .hw-notes li { margin: 5px 0; line-height: 1.5; }
+@media (max-width: 1060px) {
+  .hw-arch { grid-template-columns: minmax(0, 1fr); } .hw-link { flex-direction: row; gap: 8px; padding: 8px 0; }
+  .hw-link::before { content: "\21C5"; margin: 0; } .hw-link br { display: none; }
+}
+@media (max-width: 760px) {
+  .hw-flow { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 30px; }
+  .s1, .s2, .s3, .s4, .s5, .s6 { grid-area: auto; } .hw-down, .hw-up { display: none; }
+  .hw-stage::after { content: "\2193" !important; top: auto; bottom: -29px; left: 50% !important; right: auto !important; transform: translateX(-50%); }
+  .s6::after { content: none !important; }
+}
 </style>
 
 </head>
@@ -317,6 +349,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   <button data-tab="learnings">Learnings</button>
   <button data-tab="feedback">Feedback</button>
   <button data-tab="settings">Settings</button>
+  <button data-tab="howitworks">How it works</button>
   <button data-tab="questions">Questions</button>
   <button data-tab="projects">My other projects</button>
 </nav>
@@ -555,6 +588,117 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
         <textarea id="noteText" aria-label="Feedback note" placeholder="e.g. Use real project examples, not foo and bar"></textarea>
         <div class="actions"><button class="btn" id="noteBtn">Save note</button></div>
       </div>
+    </div>
+  </section>
+
+  <section id="howitworks">
+    <div class="card">
+      <h2>How it works: the journey of one video</h2>
+      <p class="hint">From picking the topic to the feedback that shapes the next video. Times are India time.</p>
+      <div class="hw-flow" role="list" aria-label="Workflow of one video, in six steps that loop back to the start">
+        <div class="hw-stage s1" role="listitem" style="--ph:#2563eb">
+          <div class="hw-top"><span class="hw-n">1</span><div><b>Pick the topic</b><small>Ideas at 6:15 AM, or your pick</small></div></div>
+          <ul><li>Trends from YouTube, Hacker News, GitHub</li><li>Code picks format and subject</li><li>AI call 1 writes the topic</li></ul>
+        </div>
+        <div class="hw-stage s2" role="listitem" style="--ph:#7c4ddb">
+          <div class="hw-top"><span class="hw-n">2</span><div><b>Make the video</b><small>Make videos, or the daily run</small></div></div>
+          <ul><li>AI call 2: script, title, tags</li><li>Look and layout picked</li><li>Voice: your clone or free voice</li><li>Chrome draws it, ffmpeg joins it</li></ul>
+        </div>
+        <div class="hw-stage s3" role="listitem" style="--ph:#c2410c">
+          <div class="hw-top"><span class="hw-n">3</span><div><b>Check and queue</b><small>Right after it is made</small></div></div>
+          <ul><li>Voice check listens for speech</li><li>AI call 3: safety check</li><li>AI call 4: social captions</li><li>Waits in the Queue for you</li></ul>
+        </div>
+        <div class="hw-down" aria-hidden="true">&#8595;</div>
+        <div class="hw-up" aria-hidden="true">&#8593;<span>feeds the next video</span></div>
+        <div class="hw-stage s4" role="listitem" style="--ph:#15935d">
+          <div class="hw-top"><span class="hw-n">4</span><div><b>Upload</b><small>6:10 AM run, or Upload now</small></div></div>
+          <ul><li>YouTube: public, scheduled or private</li><li>Goes public in the evening slot</li><li>Cross-posts to LinkedIn, Instagram, Facebook</li></ul>
+        </div>
+        <div class="hw-stage s5" role="listitem" style="--ph:#0f766e">
+          <div class="hw-top"><span class="hw-n">5</span><div><b>Analyse</b><small>Daily 6:45 PM, Sunday report</small></div></div>
+          <ul><li>Views, likes, comments refreshed</li><li>Checks on day 1 and day 3</li><li>Weekly report on Sunday</li></ul>
+        </div>
+        <div class="hw-stage s6" role="listitem" style="--ph:#d64545">
+          <div class="hw-top"><span class="hw-n">6</span><div><b>Learn from feedback</b><small>When you approve</small></div></div>
+          <ul><li>Suggestions wait for your OK</li><li>Notes guide every new script</li><li>Settings and code changes</li></ul>
+        </div>
+      </div>
+      <p class="hw-loop"><b>&#8635;</b> What step 6 learns goes back into step 1, so every new video follows your latest notes.</p>
+    </div>
+
+    <div class="card">
+      <h2>Architecture: what talks to what</h2>
+      <p class="hint">The board only talks to GitHub. GitHub runs the jobs, and the jobs call the outside services.</p>
+      <div class="hw-arch">
+        <div class="hw-col">
+          <h3>You</h3>
+          <div class="hw-box" style="--ph:#2563eb"><b>This board</b><small>On GitHub Pages, in your browser. Your GitHub key stays in the browser.</small></div>
+          <div class="hw-box" style="--ph:#2563eb"><b>Your choices</b><small>Make this, pick a design, approve, redo, Upload now, approve suggestions</small></div>
+        </div>
+        <div class="hw-link" aria-hidden="true"><span>buttons start jobs<br>and read the data</span></div>
+        <div class="hw-col hw-gh">
+          <h3>GitHub (free)</h3>
+          <div class="hw-box" style="--ph:#7c4ddb"><b>Jobs (GitHub Actions)</b><small>Daily Short 6:10 AM &middot; Ideas 6:15 AM &middot; Sweep 6:45 PM &middot; Weekly report Sunday 9:50 AM &middot; Make videos and Upload now when you press</small></div>
+          <div class="hw-box" style="--ph:#7c4ddb"><b>Video maker</b><small>Python code, headless Chrome (Playwright) and ffmpeg, run inside the jobs</small></div>
+          <div class="hw-box" style="--ph:#7c4ddb"><b>Repository</b><small>Code and data files: ideas, notes, suggestions, settings, upload records, channel numbers</small></div>
+          <div class="hw-box" style="--ph:#7c4ddb"><b>Queue</b><small>Each finished video waits in a private draft release until upload day</small></div>
+        </div>
+        <div class="hw-link" aria-hidden="true"><span>jobs call these<br>with your secret keys</span></div>
+        <div class="hw-col">
+          <h3>Outside services</h3>
+          <div class="hw-box" style="--ph:#c2410c"><b>AI writing</b><small>Gemini 3.8 Flash, then Gemini backups, then Groq</small></div>
+          <div class="hw-box" style="--ph:#c2410c"><b>Voice</b><small>ElevenLabs clone of your voice, or the free Edge voice</small></div>
+          <div class="hw-box" style="--ph:#15935d"><b>YouTube</b><small>Upload, view counts and Analytics</small></div>
+          <div class="hw-box" style="--ph:#15935d"><b>Social</b><small>LinkedIn, Instagram, Facebook, where keys are set</small></div>
+          <div class="hw-box" style="--ph:#0f766e"><b>Trends</b><small>YouTube, Hacker News, GitHub</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hw-notes">
+      <h2>Step by step</h2>
+      <p class="hint">The same journey in plain words.</p>
+      <h3 style="--ph:#2563eb"><span class="hw-n">1</span>Pick the topic</h3>
+      <ul>
+        <li>Every morning at about 6:15 AM the Ideas job reads what is trending on YouTube, Hacker News and GitHub and fills the Ideas tab.</li>
+        <li>You can press Make this on an idea, type your own topic in New videos, or leave it to the app.</li>
+        <li>When the app chooses, code picks the format (story, grid, spotlight, explainer) and the subject (programming, AI, DevOps, cloud) from your Settings, and never uses the same format three days running.</li>
+        <li>AI call 1 writes the topic. It reads your newest 15 notes and skips the last 20 topics, so there are no repeats.</li>
+      </ul>
+      <h3 style="--ph:#7c4ddb"><span class="hw-n">2</span>Make the video</h3>
+      <ul>
+        <li>AI call 2 writes the Hinglish script plus the YouTube title, description and tags, again following your notes.</li>
+        <li>Code picks a colour look and a layout that suit the topic and differ from recent videos, unless you chose one in Designs.</li>
+        <li>The voice is your ElevenLabs clone. If that can't run, the free Microsoft Edge voice speaks instead.</li>
+        <li>Headless Chrome (Playwright) draws every frame and ffmpeg joins them with the voice and music into the video and its poster.</li>
+        <li>AI writing uses Gemini 3.8 Flash first. When it is busy or used up, it tries the backup Gemini models, then Groq.</li>
+      </ul>
+      <h3 style="--ph:#c2410c"><span class="hw-n">3</span>Check and queue</h3>
+      <ul>
+        <li>The voice check listens to the finished video. If no voice is heard, the video is held and won't post until it is remade.</li>
+        <li>AI call 3 checks the script is safe to post, and AI call 4 writes the captions for LinkedIn, Instagram and Facebook. Both are saved with the video.</li>
+        <li>The video goes into the Queue with a posting date. There you can watch it, change the date, remake it or remove it.</li>
+      </ul>
+      <h3 style="--ph:#15935d"><span class="hw-n">4</span>Upload</h3>
+      <ul>
+        <li>The daily run at about 6:10 AM takes the earliest video that is due. You can also press Upload now on any queued video.</li>
+        <li>If the safety check passed, the video is uploaded private and goes public at the evening time set in Settings (6 PM by default). If it failed, it stays private for you to look at.</li>
+        <li>Once it is public, it is cross-posted to LinkedIn, Instagram and Facebook where those keys are set.</li>
+        <li>The video then leaves the Queue and its upload record is saved.</li>
+      </ul>
+      <h3 style="--ph:#0f766e"><span class="hw-n">5</span>Analyse</h3>
+      <ul>
+        <li>Every evening at about 6:45 PM the Sweep job refreshes views, likes and comments, and the channel numbers on the Channel tab.</li>
+        <li>One day and three days after a video goes public, it is compared with your other videos and one thing to try next is suggested.</li>
+        <li>Every Sunday at about 9:50 AM the weekly report looks at the past week and suggests up to 3 changes.</li>
+      </ul>
+      <h3 style="--ph:#d64545"><span class="hw-n">6</span>Learn from feedback</h3>
+      <ul>
+        <li>Every suggestion waits in the Suggestions tab until you approve or skip it. Nothing changes on its own.</li>
+        <li>An approved note joins your notes, and the newest 15 notes go into every topic pick and script. Your own feedback on a video is added the same way.</li>
+        <li>An approved setting (like posting time or video length) is used from the next video.</li>
+        <li>A change that needs new code is listed as a Change to make, for Claude to build as a pull request you merge.</li>
+      </ul>
     </div>
   </section>
 

@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output" / "_smoke_frames"
-TABS = ["channel", "goal", "ideas", "suggestions", "create", "queue", "activity", "uploaded", "feedback", "settings", "questions", "learnings"]
+TABS = ["channel", "goal", "ideas", "suggestions", "create", "queue", "activity", "uploaded", "feedback", "settings", "howitworks", "questions", "learnings"]
 SIZES = {"desk": (1280, 900), "phone": (390, 844)}
 # The Designs tab reads stills from a branch; runs on claude/ branches show the preview stills.
 STILLS = os.environ.get("DESIGNS_STILLS") or ("claude/designs-preview" if os.environ.get("GITHUB_REF_NAME", "").startswith("claude/") else "designs-stills")
@@ -27,6 +27,12 @@ def main() -> None:
                 page.goto(f"{page_url}?demo=1&tab={tab}")
                 page.wait_for_timeout(700)
                 page.screenshot(path=str(OUT / f"board_{tab}_{size}.png"), full_page=True)
+            # How it works in the other looks, to check its colours follow the board's design.
+            for look in ("theme=command&palette=indigo", "theme=command&palette=orange", "theme=studio", "theme=vivid"):
+                page.goto(f"{page_url}?demo=1&tab=howitworks&{look}")
+                page.wait_for_timeout(500)
+                name = look.replace("theme=", "").replace("&palette=", "-")
+                page.screenshot(path=str(OUT / f"board_howitworks_{name}_{size}.png"), full_page=True)
             page.goto(f"{page_url}?demo=1&tab=questions")
             page.wait_for_timeout(500)
             page.evaluate("document.querySelectorAll('#qaList details').forEach((d, i) => { if (i < 3) d.open = true; })")
