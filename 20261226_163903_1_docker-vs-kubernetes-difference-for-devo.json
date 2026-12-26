@@ -1,0 +1,129 @@
+{
+  "title": "Docker vs Kubernetes difference for DevOps freshers",
+  "description": "Docker vs Kubernetes difference explained simply for DevOps engineers.\nDocker vs Kubernetes interview questions, container orchestration.\n\n#Shorts #TechYatra #coding #hindi #DevOps #Docker #Kubernetes",
+  "tags": [
+    "Docker vs Kubernetes",
+    "Docker vs Kubernetes difference",
+    "Kubernetes vs Docker",
+    "DevOps interview questions",
+    "Docker tutorial",
+    "Kubernetes tutorial",
+    "container orchestration"
+  ],
+  "title_top": "Docker vs",
+  "title_bottom": "Kubernetes",
+  "cta": "Save this before your next interview",
+  "hook": "Docker aur Kubernetes mein actual difference kya hai?",
+  "hook_voice": "Docker aur Kubernetes mein actual difference kya hai?",
+  "outro": "Subscribe to Tech Yatra for more DevOps tips.",
+  "outro_voice": "Subscribe to Tech Yatra for more DevOps tips.",
+  "versus": {
+    "left": "Docker",
+    "right": "Kubernetes"
+  },
+  "steps": [
+    {
+      "caption": "Setup Complexity",
+      "say": "Docker ko setup karna bilkul easy hai. Kubernetes setup karne meinafi complexity aati hai. Docker ko setup karna bilkul easy hai.",
+      "voice": "Docker ko setup karna bilkul easy hai. Kubernetes setup karne meinafi complexity aati hai. Docker को setup करना बिल्कुल easy है।",
+      "left": "Single host setup",
+      "right": "Multi node cluster"
+    },
+    {
+      "caption": "Resource Usage",
+      "say": "Docker containers bahut kam memory lete hain. Kubernetes clusters ko chalane ke liye heavy resources chahiye. Docker containers bahut kam memory lete hain.",
+      "voice": "Docker containers bahut kam memory lete hain. Kubernetes clusters ko chalane ke liye heavy resources chahiye. Docker containers बहुत कम memory लेते हैं।",
+      "left": "Low resource usage",
+      "right": "High resource usage"
+    },
+    {
+      "caption": "Scaling Feature",
+      "say": "Docker mein scaling manual karni padti hai. Kubernetes traffic ke hisab se automatic scale karta hai. Docker mein scaling manual karni padti hai.",
+      "voice": "Docker mein scaling manual karni padti hai. Kubernetes traffic ke hisab se automatic scale karta hai. Docker में scaling manual करनी पड़ती है।",
+      "left": "Manual scaling",
+      "right": "Auto scaling pods"
+    },
+    {
+      "caption": "Load Balancing",
+      "say": "Docker mein port mapping se kaam chal jata hai. Kubernetes traffic ko automatically distribute karta hai. Docker mein port mapping se kaam chal jata hai.",
+      "voice": "Docker mein port mapping se kaam chal jata hai. Kubernetes traffic ko automatically distribute karta hai. Docker में port mapping से काम चल जाता है।",
+      "left": "Basic port mapping",
+      "right": "Built in balancing"
+    },
+    {
+      "caption": "Learning Curve",
+      "say": "Docker freshers ke liye shuru karna aasan hai. Kubernetes sikhne mein months ki practice lagti hai. Docker freshers ke liye shuru karna aasan hai.",
+      "voice": "Docker freshers ke liye shuru karna aasan hai. Kubernetes sikhne mein months ki practice lagti hai. Docker freshers के लिए शुरू करना आसान है।",
+      "left": "Beginner friendly",
+      "right": "Steep learning curve"
+    },
+    {
+      "caption": "Best Use Case",
+      "say": "Docker chote projects ke liye best choice hai. Kubernetes bade enterprise applications ko manage karta hai.",
+      "voice": "Docker chote projects ke liye best choice hai. Kubernetes bade enterprise applications ko manage karta hai.",
+      "left": "Small apps & testing",
+      "right": "Large production apps"
+    },
+    {
+      "caption": "Final Verdict",
+      "say": "Single server apps ke liye Docker use karo. Jab scale karna ho tab Kubernetes par shift ho jao.",
+      "voice": "Single server apps ke liye Docker use karo. Jab scale karna ho tab Kubernetes par shift ho jao.",
+      "side": "both",
+      "point": "Use Docker for single server apps and Kubernetes for large production clusters"
+    }
+  ],
+  "layout": "versus",
+  "seconds_per_step": 4,
+  "format": "story",
+  "language": "hinglish",
+  "subject": "devops",
+  "brand": "Tech Yatra",
+  "topic": "Docker vs Kubernetes",
+  "look": {
+    "name": "orange",
+    "label": "Warm orange",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #93390a 0%, #5c2106 55%, #2a0e03 100%)",
+    "surface": "#3d1705",
+    "ink": "#fff8f1",
+    "muted": "#ffdcbc",
+    "accent": "#ffc163",
+    "accent2": "#ffe58f",
+    "success": "#9ff2b8",
+    "danger": "#ffbcbc",
+    "code": {
+      "bg": "#1f0c04",
+      "bar": "#2e1207",
+      "line": "#6b3417",
+      "ink": "#fff1e6",
+      "num": "#c29a80",
+      "kw": "#ff9b85",
+      "ty": "#ffd479",
+      "st": "#c5ef9f",
+      "cm": "#c4a08a",
+      "nu": "#ffbb70"
+    },
+    "panel": "#3d1705",
+    "panel_ink": "#fff8f1",
+    "card": "#3d1705",
+    "disc": "#5a2408",
+    "ground": "#2a1005",
+    "rim": "#fdba74",
+    "backdrop": "spotlight",
+    "beam": true
+  },
+  "voice_used": {
+    "engine": "elevenlabs",
+    "name": "your voice clone",
+    "model": "eleven_multilingual_v2",
+    "characters": 966
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "your voice clone",
+    "provider": "elevenlabs",
+    "speech_seconds": 38.7,
+    "seconds": 52.6,
+    "checked_at": "2026-12-26T16:40:36Z"
+  }
+}
