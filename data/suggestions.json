@@ -64,11 +64,12 @@
       "at": "2026-12-23T18:52:45Z",
       "source": "Weekly report 2026-12-15 to 2026-12-21",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Capitalize on your 63% YouTube search traffic share by titling upcoming Shorts around high-volume developer queries rather than niche topics like \"Top 10 MCP Servers Every Developer Should Use,\" which generated 0 views.",
       "kind": "note",
       "title": "Target high-volume search queries in video titles",
-      "text": "Title Shorts using high-volume developer search terms rather than niche topics."
+      "text": "Title Shorts using high-volume developer search terms rather than niche topics.",
+      "decided_at": "2026-12-26T07:57:49Z"
     },
     {
       "id": "163bfefc98",
