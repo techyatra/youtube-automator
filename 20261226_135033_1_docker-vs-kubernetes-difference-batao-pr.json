@@ -1,0 +1,137 @@
+{
+  "title": "Docker vs Kubernetes difference batao, production mein kaun sa use karein?",
+  "description": "Docker vs Kubernetes difference sikho aur production environment ke liye sahi container tool chuno. Docker vs K8s comparison aur orchestration tools.\n\nDocker vs Kubernetes, K8s architecture, container management Hindi\n\n#Shorts #TechYatra #coding #hindi #DevOps #Docker #Kubernetes",
+  "tags": [
+    "Docker vs Kubernetes",
+    "Kubernetes vs Docker",
+    "Docker vs Kubernetes difference",
+    "Docker vs K8s",
+    "DevOps interview question",
+    "container orchestration Hindi",
+    "Docker tutorial Hindi",
+    "Kubernetes basics Hindi"
+  ],
+  "title_top": "Docker vs",
+  "title_bottom": "Kubernetes",
+  "cta": "Save karo, interview se pehle kaam aayega",
+  "hook": "Docker aur Kubernetes mein asli difference kya hota hai?",
+  "hook_voice": "Docker aur Kubernetes mein asli difference kya hota hai?",
+  "outro": "Tech Yatra ko subscribe karo aise aur videos ke liye.",
+  "outro_voice": "Tech Yatra ko subscribe karo aise aur videos ke liye.",
+  "versus": {
+    "left": "Docker",
+    "right": "Kubernetes"
+  },
+  "steps": [
+    {
+      "caption": "Setup Complexity",
+      "say": "Docker ko install karna aur chalana ekdum aasan hota hai. Kubernetes ka cluster setup karna thoda tough hota hai.",
+      "voice": "Docker ko install karna aur chalana ekdum aasan hota hai. Kubernetes ka cluster setup karna thoda tough hota hai.",
+      "left": "Bahut simple aur asani se chalta h",
+      "right": "Complex configuration aur cluster "
+    },
+    {
+      "caption": "Resource Usage",
+      "say": "Docker containers bahut kam system resources ko consume karte hain. Kubernetes master nodes extra RAM aur CPU consume karte hain.",
+      "voice": "Docker containers bahut kam system resources ko consume karte hain. Kubernetes master nodes extra RAM aur CPU consume karte hain.",
+      "left": "Kam memory aur CPU use karta hai",
+      "right": "Zyada overhead aur resource leta h"
+    },
+    {
+      "caption": "Scaling Feature",
+      "say": "Docker sirf ek machine par containers ko run karta hai. Kubernetes multi node cluster par automatic scaling handle karta hai.",
+      "voice": "Docker sirf ek machine par containers ko run karta hai. Kubernetes multi node cluster par automatic scaling handle karta hai.",
+      "left": "Single host par containers manage ",
+      "right": "Automatically multiple servers par"
+    },
+    {
+      "caption": "Load Balancing",
+      "say": "Docker mein traffic routing ke liye basic rules hote hain. Kubernetes internal services ke liye advanced load balancing deta hai.",
+      "voice": "Docker mein traffic routing ke liye basic rules hote hain. Kubernetes internal services ke liye advanced load balancing deta hai.",
+      "left": "Basic port mapping se kaam chalata",
+      "right": "Advanced built in load balancer de"
+    },
+    {
+      "caption": "Learning Curve",
+      "say": "Docker ke basic commands ek din mein sikh sakte hain. Kubernetes ke concepts samajhne mein kafi time lagta hai.",
+      "voice": "Docker ke basic commands ek din mein sikh sakte hain. Kubernetes ke concepts samajhne mein kafi time lagta hai.",
+      "left": "Freshers ke liye sikhna bahut easy",
+      "right": "Master karne mein mahino lag jaate"
+    },
+    {
+      "caption": "High Availability",
+      "say": "Docker mein container band hone par manual intervention chahiye. Kubernetes kharab ho chuke pods ko khud hi restart karta hai.",
+      "voice": "Docker mein container band hone par manual intervention chahiye. Kubernetes kharab ho chuke pods ko khud hi restart karta hai.",
+      "left": "Container crash hone par khud nahi",
+      "right": "Failed pods ko automatically repla"
+    },
+    {
+      "caption": "Best Use Case",
+      "say": "Chote apps ke liye Docker bilkul perfect choice hai. Badi companies ke production apps Kubernetes par chalte hain.",
+      "voice": "Chote apps ke liye Docker bilkul perfect choice hai. Badi companies ke production apps Kubernetes par chalte hain.",
+      "left": "Chote projects aur local developme",
+      "right": "Large scale enterprise microservic"
+    },
+    {
+      "caption": "Final Verdict",
+      "say": "Chote projects ke liye Docker use karo bina kisi tension ke. Jab scale badh jaye tab Kubernetes par shift ho jao.",
+      "voice": "Chote projects ke liye Docker use karo bina kisi tension ke. Jab scale badh jaye tab Kubernetes par shift ho jao.",
+      "side": "both",
+      "point": "Chote apps ke liye Docker, bade production cluster ke liye Kubernetes "
+    }
+  ],
+  "layout": "versus",
+  "seconds_per_step": 4,
+  "format": "story",
+  "language": "hinglish",
+  "subject": "devops",
+  "brand": "Tech Yatra",
+  "topic": "Docker vs Kubernetes",
+  "look": {
+    "name": "orange",
+    "label": "Warm orange",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #93390a 0%, #5c2106 55%, #2a0e03 100%)",
+    "surface": "#3d1705",
+    "ink": "#fff8f1",
+    "muted": "#ffdcbc",
+    "accent": "#ffc163",
+    "accent2": "#ffe58f",
+    "success": "#9ff2b8",
+    "danger": "#ffbcbc",
+    "code": {
+      "bg": "#1f0c04",
+      "bar": "#2e1207",
+      "line": "#6b3417",
+      "ink": "#fff1e6",
+      "num": "#c29a80",
+      "kw": "#ff9b85",
+      "ty": "#ffd479",
+      "st": "#c5ef9f",
+      "cm": "#c4a08a",
+      "nu": "#ffbb70"
+    },
+    "panel": "#3d1705",
+    "panel_ink": "#fff8f1",
+    "card": "#3d1705",
+    "disc": "#5a2408",
+    "ground": "#2a1005",
+    "rim": "#fdba74",
+    "backdrop": "spotlight",
+    "beam": true
+  },
+  "voice_used": {
+    "engine": "elevenlabs",
+    "name": "your voice clone",
+    "model": "eleven_multilingual_v2",
+    "characters": 1016
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "your voice clone",
+    "provider": "elevenlabs",
+    "speech_seconds": 37.3,
+    "seconds": 55.8,
+    "checked_at": "2026-12-26T13:52:13Z"
+  }
+}
