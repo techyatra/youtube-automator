@@ -112,6 +112,20 @@ def _say(text: str, voice: dict, out: Path, synth, words: list | None = None,
     return float(info["duration_seconds"])
 
 
+def _per_shown_word(shown: str, voiced: str, starts: list, texts: list, say_as: dict | None) -> tuple[list, list]:
+    """One start time for each word on screen. The voice reads terms spelled out
+    ("API" is three words), so matching by position alone drifts."""
+    from engine.elevenlabs_voice import spoken_text
+
+    source, screen = voiced.split(), shown.split()
+    counts = [max(1, len(spoken_text(w, say_as).split())) for w in source]
+    if not screen or sum(counts) != len(starts):
+        return starts, texts
+    first = [sum(counts[:i]) for i in range(len(source))]
+    index = [first[min(len(source) - 1, j * len(source) // len(screen))] for j in range(len(screen))]
+    return [starts[i] for i in index], [texts[i] for i in index]
+
+
 def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] | None:
     """Synthesizes every spoken line and returns
     {"clips": [{"path", "start"}], "timing": {...}, "voice_used": {...}}.
@@ -229,6 +243,8 @@ def _plan(spec: dict, voice: dict, work_dir: Path, synth=None, strict: bool = Fa
                     words: list = []
                     texts: list = []
                     d = _say(row.get("voice") or row["say"], voice, out, synth, words, texts)
+                    words, texts = _per_shown_word(row["say"], row.get("voice") or row["say"], words, texts,
+                                                   (voice.get("settings") or {}).get("say_as"))
                     lines[i] = (out, d, words, texts)
         elif spec.get("narration"):
             d = _say(spec.get("narration_voice") or spec["narration"], voice, audio / "narration.mp3", synth)

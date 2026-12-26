@@ -38,7 +38,7 @@ class LengthTest(unittest.TestCase):
     def test_script_budget(self):
         self.assertIsNone(cheatsheet_writer.budget_problem(spec()))  # 8 steps, 157 words
         self.assertIn("words", cheatsheet_writer.budget_problem(spec(words=10)))
-        self.assertIn("words", cheatsheet_writer.budget_problem(spec(words=22)))
+        self.assertIn("words", cheatsheet_writer.budget_problem(spec(words=23)))
         self.assertIn("steps", cheatsheet_writer.budget_problem(spec(steps=5, words=27)))
 
     def test_short_script_is_written_again(self):

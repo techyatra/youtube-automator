@@ -12,7 +12,7 @@ from engine import accuracy, gemini_client
 from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
 
 # The spoken budget of a 50 to 60 second Short (hook and every line; about 2.5 words a second).
-MIN_WORDS, MAX_WORDS = 145, 170  # fewer words would stretch the pauses between lines
+MIN_WORDS, MAX_WORDS = 150, 175  # fewer words would stretch the pauses between lines
 ATTEMPTS = 4  # how often a script outside the budget is written again
 
 
