@@ -1,0 +1,125 @@
+{
+  "title": "SQL SARGable Query: Fix slow SQL queries 🚀",
+  "description": "SQL SARGable query trick se production database queries ko fast banayein aur index scan avoid karein.\nLearn SQL index seek, non-sargable query fixes, and database optimization.\n\n#Shorts #TechYatra #coding #hindi #programming #dotnet #sql",
+  "tags": [
+    "sql sargable query",
+    "sargable query sql server",
+    "sql query optimization",
+    "sql index seek vs scan",
+    "sql slow query fix",
+    "sql interview questions",
+    "sql performance tuning hindi"
+  ],
+  "title_top": "SQL PERFORMANCE",
+  "title_bottom": "SARGABLE QUERY",
+  "cta": "Save karo, SQL interviews mein kaam aayega!",
+  "hook": "Aapki SQL query itni slow kyun chal rahi hai?",
+  "hook_voice": "आपकी SQL query इतनी slow क्यों चल रही है?",
+  "outro": "Aise performance tricks ke liye Tech Yatra follow karo!",
+  "outro_voice": "ऐसे performance tricks के लिए Tech Yatra follow करो!",
+  "file": "GetOrders.sql",
+  "bad": [
+    "SELECT OrderId, Amount",
+    "FROM Orders",
+    "WHERE YEAR(OrderDate) = 2024;"
+  ],
+  "fixed": [
+    "SELECT OrderId, Amount",
+    "FROM Orders",
+    "WHERE OrderDate >= '2024-01-01'",
+    "  AND OrderDate < '2025-01-01';"
+  ],
+  "error": "Index ignored: Table Scan",
+  "output": {
+    "bad": "Table Scan: 52,000 reads, 850ms execution time",
+    "good": "Index Seek: 14 reads, 2ms execution time"
+  },
+  "steps": [
+    {
+      "caption": "YEAR() in WHERE clause",
+      "say": "Production mein date filter karte waqt YEAR function mat use karo.",
+      "voice": "Production में date filter करते वक्त YEAR function मत use करो।",
+      "cue": "YEAR",
+      "phase": "show"
+    },
+    {
+      "caption": "Table scan causes lag",
+      "say": "Column pe function lagane se SQL index ignore karke full table scan karta hai.",
+      "voice": "Column पे function लगाने से SQL index ignore करके full table scan करता है।",
+      "cue": "index",
+      "phase": "error"
+    },
+    {
+      "caption": "Make query SARGable",
+      "say": "Isko date range mein rewrite karo taaki query SARGable ban jaye.",
+      "voice": "इसको date range में rewrite करो ताकि query SARGable बन जाए।",
+      "cue": "SARGable",
+      "phase": "fix"
+    },
+    {
+      "caption": "Fast index seek output",
+      "say": "Ab query index seek karegi aur execution time seconds se milliseconds ho jayega.",
+      "voice": "अब query index seek करेगी और execution time seconds से milliseconds हो जाएगा।",
+      "cue": "seek",
+      "phase": "output"
+    }
+  ],
+  "bad_lines": [
+    3
+  ],
+  "layout": "bugfix",
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "topic": "SQL SARGable Query Trick: Stop using functions inside WHERE clauses",
+  "look": {
+    "name": "orange",
+    "label": "Warm orange",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #93390a 0%, #5c2106 55%, #2a0e03 100%)",
+    "surface": "#3d1705",
+    "ink": "#fff8f1",
+    "muted": "#ffdcbc",
+    "accent": "#ffc163",
+    "accent2": "#ffe58f",
+    "success": "#9ff2b8",
+    "danger": "#ffbcbc",
+    "code": {
+      "bg": "#1f0c04",
+      "bar": "#2e1207",
+      "line": "#6b3417",
+      "ink": "#fff1e6",
+      "num": "#c29a80",
+      "kw": "#ff9b85",
+      "ty": "#ffd479",
+      "st": "#c5ef9f",
+      "cm": "#c4a08a",
+      "nu": "#ffbb70"
+    },
+    "panel": "#3d1705",
+    "panel_ink": "#fff8f1",
+    "card": "#3d1705",
+    "disc": "#5a2408",
+    "ground": "#2a1005",
+    "rim": "#fdba74",
+    "backdrop": "spotlight",
+    "beam": true
+  },
+  "voice_used": {
+    "engine": "edge-tts",
+    "name": "hi-IN-MadhurNeural",
+    "reason": "missing_keys"
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "hi-IN-MadhurNeural",
+    "provider": "edge-tts",
+    "fallback": "missing_keys",
+    "speech_seconds": 19.6,
+    "seconds": 29.7,
+    "checked_at": "2026-12-26T04:29:30Z"
+  }
+}
