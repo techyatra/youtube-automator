@@ -1,0 +1,130 @@
+{
+  "title": "debug code with AI: 3-line prompt formula ⚡",
+  "description": "Debug code with AI faster using this simple 3-line formula jo pehli baar me exact fix deta hai.\nRelated searches: ChatGPT code debugging, AI prompts for developers, prompt engineering Hindi.\n\n#Shorts #TechYatra #coding #hindi #AI #ChatGPT #machinelearning",
+  "tags": [
+    "debug code with AI",
+    "ChatGPT code debugging",
+    "how to debug with ChatGPT",
+    "AI prompt engineering coding",
+    "debug code with ChatGPT",
+    "ChatGPT prompt for error fix",
+    "AI debugging interview question",
+    "prompt engineering hindi"
+  ],
+  "title_top": "AI DEBUGGING",
+  "title_bottom": "PROMPT FORMULA",
+  "cta": "Save karo, agle bug par kaam aayega!",
+  "hook": "ChatGPT se galat code milta hai?",
+  "hook_voice": "ChatGPT से गलत code मिलता है?",
+  "outro": "Aise practical AI tips ke liye Tech Yatra follow karo!",
+  "outro_voice": "ऐसे practical AI tips के लिए Tech Yatra follow करो!",
+  "center": "Debug Prompt",
+  "branches": [
+    {
+      "label": "1. Context",
+      "leaves": [
+        "Tech Stack",
+        "Expected Goal"
+      ]
+    },
+    {
+      "label": "2. The Error",
+      "leaves": [
+        "Code Snippet",
+        "Raw Error Log"
+      ]
+    },
+    {
+      "label": "3. Constraint",
+      "leaves": [
+        "No New Libs",
+        "Only Code Diff"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Line 1: Context aur Goal",
+      "say": "Pehle line me apna stack aur expected behavior clear specify karo.",
+      "voice": "पहली line में अपना stack और expected behavior clear specify करो।",
+      "cue": "stack",
+      "branch": 1
+    },
+    {
+      "caption": "Line 2: Error aur Code",
+      "say": "Dusri line me exact error message aur minimum failing code paste karo.",
+      "voice": "दूसरी line में exact error message और minimum failing code paste करो।",
+      "cue": "error",
+      "branch": 2
+    },
+    {
+      "caption": "Line 3: Hard Constraints",
+      "say": "Teesri line me constraints do jaise no new libraries aur direct fix.",
+      "voice": "तीसरी line में constraints दो जैसे no new libraries और direct fix।",
+      "cue": "constraints",
+      "branch": 3
+    },
+    {
+      "caption": "First Try Par Perfect Fix",
+      "say": "Is formula se AI bina generic gyaan diye seedha working solution dega.",
+      "voice": "इस formula से AI बिना generic ज्ञान दिए सीधा working solution देगा।",
+      "cue": "solution",
+      "branch": 0
+    }
+  ],
+  "layout": "mindmap",
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "ai",
+  "brand": "Tech Yatra",
+  "topic": "The 3-Line Prompt Formula to Debug Code with AI Faster",
+  "look": {
+    "name": "indigo",
+    "label": "Indigo",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #3730a3 0%, #231f66 55%, #100e2e 100%)",
+    "surface": "#1e1b4b",
+    "ink": "#ffffff",
+    "muted": "#c7cafc",
+    "accent": "#67e8f9",
+    "accent2": "#d0c3ff",
+    "success": "#6ee7b7",
+    "danger": "#ffb0bb",
+    "code": {
+      "bg": "#14122f",
+      "bar": "#1d1a45",
+      "line": "#3b3782",
+      "ink": "#eceeff",
+      "num": "#9497d6",
+      "kw": "#ff9db0",
+      "ty": "#7ee7f5",
+      "st": "#b9f2c8",
+      "cm": "#a3a6d9",
+      "nu": "#ffc58a"
+    },
+    "panel": "#1e1b4b",
+    "panel_ink": "#ffffff",
+    "card": "#1e1b4b",
+    "disc": "#2d2880",
+    "ground": "#1a1745",
+    "rim": "#a5b4fc",
+    "backdrop": "glow",
+    "beam": false
+  },
+  "voice_used": {
+    "engine": "edge-tts",
+    "name": "hi-IN-MadhurNeural",
+    "reason": "missing_keys"
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "hi-IN-MadhurNeural",
+    "provider": "edge-tts",
+    "fallback": "missing_keys",
+    "speech_seconds": 18.2,
+    "seconds": 28.3,
+    "checked_at": "2026-12-26T04:31:48Z"
+  }
+}
