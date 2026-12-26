@@ -1,0 +1,181 @@
+{
+  "title": "Stack vs Heap in C# seekho fast 💡",
+  "description": "Stack vs Heap in C# seekho aur samjho memory kaise kaam karti hai.\nC# memory management reference types value types garbage collection\n\n#Shorts #TechYatra #coding #hindi #programming #dotnet #sql",
+  "tags": [
+    "Stack vs Heap in C#",
+    "csharp stack vs heap",
+    "dotnet memory management",
+    "value types vs reference types c#",
+    "c# stack vs heap interview question",
+    "csharp garbage collection"
+  ],
+  "title_top": "STACK VS HEAP",
+  "title_bottom": "C# MEMORY VISUALIZED",
+  "cta": "Save karo, interview se pehle kaam aayega",
+  "hook": "C sharp stack vs heap memory me confused ho?",
+  "hook_voice": "C sharp stack vs heap memory में confused हो?",
+  "outro": "Dot net learning ke liye Tech Yatra subscribe karo.",
+  "outro_voice": "dot net learning के लिए Tech Yatra subscribe करो।",
+  "steps": [
+    {
+      "caption": "Int stack par store hua",
+      "say": "C sharp me int variable age stack memory par store hota hai. Ye instant access deta hai.",
+      "voice": "C sharp में int variable age stack memory पर store होता है। यह instant access देता है।",
+      "cue": "stack",
+      "ops": [
+        {
+          "do": "value",
+          "name": "age",
+          "value": "25"
+        }
+      ],
+      "note": "Value type stack par store hua"
+    },
+    {
+      "caption": "Heap par new object bana",
+      "say": "User class ka object dynamic heap memory me allocate hota hai. Pointer stack par rehta hai.",
+      "voice": "User class का object dynamic heap memory में allocate होता है। Pointer stack पर रहता है।",
+      "cue": "heap",
+      "ops": [
+        {
+          "do": "new",
+          "name": "user",
+          "type": "User"
+        }
+      ],
+      "note": "Object heap par aur ref stack par"
+    },
+    {
+      "caption": "Value type stack par add hua",
+      "say": "Ek aur value variable pin stack frame me add hota hai. Ye code speed fast rakhta hai.",
+      "voice": "एक और value variable pin stack frame में add होता है। यह code speed fast रखता है।",
+      "cue": "stack",
+      "ops": [
+        {
+          "do": "value",
+          "name": "pin",
+          "value": "1234"
+        }
+      ],
+      "note": "Pin variable stack par aaya"
+    },
+    {
+      "caption": "Reference copy ho gaya",
+      "say": "Admin reference me user copy karne par naya object nahi banta. Dono same heap point karte hain.",
+      "voice": "Admin reference में user copy करने पर नया object नहीं बनता। दोनों same heap point करते हैं।",
+      "cue": "reference",
+      "ops": [
+        {
+          "do": "ref",
+          "name": "admin",
+          "from": "user"
+        }
+      ],
+      "note": "Dono reference same object ko point karein"
+    },
+    {
+      "caption": "User reference null ho gaya",
+      "say": "User reference ko null assign karne par link break hota hai. Heap object abhi exist karta hai.",
+      "voice": "User reference को null assign करने पर link break होता है। Heap object अभी exist करता है।",
+      "cue": "null",
+      "ops": [
+        {
+          "do": "null",
+          "name": "user"
+        }
+      ],
+      "note": "User reference null ho gaya"
+    },
+    {
+      "caption": "Admin reference bhi null hua",
+      "say": "Admin reference bhi null assign hote hi connection loss hota hai. Heap object orphaned ho gaya.",
+      "voice": "Admin reference भी null assign होते ही connection loss होता है। Heap object orphaned हो गया।",
+      "cue": "null",
+      "ops": [
+        {
+          "do": "null",
+          "name": "admin"
+        }
+      ],
+      "note": "Admin bhi null, object reference loss"
+    },
+    {
+      "caption": "Garbage collector sweep kiya",
+      "say": "Dot net garbage collector run karta hai. Ye unused heap object clean karke space free karta hai.",
+      "voice": "dot net garbage collector run करता है। यह unused heap object clean करके space free करता है।",
+      "cue": "collector",
+      "ops": [
+        {
+          "do": "gc"
+        }
+      ],
+      "note": "Garbage Collector ne memory clean ki"
+    },
+    {
+      "caption": "Stack frame complete clear",
+      "say": "Method finish hote hi entire stack frame pop ho jata hai. Memory completely clean ho gayi.",
+      "voice": "Method finish होते ही entire stack frame pop हो जाता है। Memory completely clean हो गयी।",
+      "cue": "stack",
+      "ops": [
+        {
+          "do": "return"
+        }
+      ],
+      "note": "Method return hone par stack clear"
+    }
+  ],
+  "layout": "memory",
+  "seconds_per_step": 4,
+  "format": "story",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "topic": "Stack vs heap in C#",
+  "look": {
+    "name": "light",
+    "label": "Light",
+    "dark": false,
+    "bg": "radial-gradient(ellipse 75% 50% at 50% 45%, #fdfcf9 0%, #f7f4ed 60%, #efeae0 100%)",
+    "surface": "#ffffff",
+    "ink": "#161a23",
+    "muted": "#4b5362",
+    "accent": "#1d4ed8",
+    "accent2": "#a64b06",
+    "success": "#146c34",
+    "danger": "#b3181f",
+    "code": {
+      "bg": "#ffffff",
+      "bar": "#f3f5f9",
+      "line": "#d8dee6",
+      "ink": "#1f2937",
+      "num": "#667085",
+      "kw": "#b31d28",
+      "ty": "#0550ae",
+      "st": "#0a3069",
+      "cm": "#57606a",
+      "nu": "#8a3b00"
+    },
+    "panel": "#ffffff",
+    "panel_ink": "#161a23",
+    "card": "#ffffff",
+    "disc": "#e7e0d2",
+    "ground": "#cfc6b4",
+    "rim": "#ffffff",
+    "backdrop": "dots",
+    "beam": false
+  },
+  "voice_used": {
+    "engine": "elevenlabs",
+    "name": "your voice clone",
+    "model": "eleven_multilingual_v2",
+    "characters": 750
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "your voice clone",
+    "provider": "elevenlabs",
+    "speech_seconds": 28.3,
+    "seconds": 50.3,
+    "checked_at": "2026-12-26T10:27:52Z"
+  }
+}

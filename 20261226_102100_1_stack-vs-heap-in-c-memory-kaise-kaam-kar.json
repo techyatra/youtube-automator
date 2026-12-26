@@ -1,0 +1,168 @@
+{
+  "title": "Stack vs Heap in C#: Memory kaise kaam karti hai? 🚀",
+  "description": "Stack vs Heap in C# seekhiye aur samjhiye visual memory allocation bilkul aasan tareeqe se.\nC# memory management, dot net interview questions, garbage collector in dot net.\n\n#Shorts #TechYatra #coding #hindi #programming #dotnet #sql",
+  "tags": [
+    "stack vs heap in c#",
+    "c# memory management",
+    "c# stack vs heap in hindi",
+    "c# interview questions",
+    "garbage collection in c#",
+    "dot net memory allocation",
+    "c# value type vs reference type"
+  ],
+  "title_top": "STACK VS HEAP",
+  "title_bottom": "IN C SHARP",
+  "cta": "Save karo, interview se pehle kaam aayega",
+  "hook": "C# mein memory leak kaise hoti hai?",
+  "hook_voice": "C sharp में memory leak कैसे होती है?",
+  "outro": "Subscribe kijiye Tech Yatra ko aise concepts ke liye.",
+  "outro_voice": "Subscribe कीजिए Tech Yatra को ऐसे concepts के लिए।",
+  "steps": [
+    {
+      "caption": "int value stack par",
+      "say": "Pehle stack par int value store hoti hai. Yeh fast memory direct allocate karti hai.",
+      "voice": "पहले stack पर int value store होती है। यह fast memory direct allocate करती है।",
+      "cue": "stack",
+      "ops": [
+        {
+          "do": "value",
+          "name": "age",
+          "value": "24"
+        }
+      ],
+      "note": "Value types stack par store hote hain"
+    },
+    {
+      "caption": "new object heap par",
+      "say": "Ab heap par new User object banta hai. Stack par sirf uska memory reference rehta hai.",
+      "voice": "अब heap पर new User object बनता है। stack पर सिर्फ उसका memory reference रहता है।",
+      "cue": "heap",
+      "ops": [
+        {
+          "do": "new",
+          "name": "u1",
+          "type": "User"
+        }
+      ],
+      "note": "Heap par object stack par reference"
+    },
+    {
+      "caption": "u2 points to u1",
+      "say": "Reference copy karne par naya object nahi banta. Dono variables same heap object point karte hain.",
+      "voice": "Reference copy करने पर नया object नहीं बनता। दोनों variables same heap object point करते हैं।",
+      "cue": "copy",
+      "ops": [
+        {
+          "do": "ref",
+          "name": "u2",
+          "from": "u1"
+        }
+      ],
+      "note": "Dono variables same object point karte"
+    },
+    {
+      "caption": "Naya integer stack par",
+      "say": "Ek aur integer aane par stack direct grow hota hai. Yeh memory execution ke sath chalti hai.",
+      "voice": "एक और integer आने पर stack direct grow होता है। यह memory execution के साथ चलती है।",
+      "cue": "integer",
+      "ops": [
+        {
+          "do": "value",
+          "name": "score",
+          "value": "99"
+        }
+      ],
+      "note": "Stack LIFO order follow karta hai"
+    },
+    {
+      "caption": "u1 reference null",
+      "say": "Jab pehla reference null hota hai tab object delete nahi hota. Doosra pointer abhi bhi connected hai.",
+      "voice": "जब पहला reference null होता है तब object delete नहीं होता। दूसरा pointer अभी भी connected है।",
+      "cue": "null",
+      "ops": [
+        {
+          "do": "null",
+          "name": "u1"
+        }
+      ],
+      "note": "Doosra reference abhi bhi active hai"
+    },
+    {
+      "caption": "u2 reference null",
+      "say": "Doosra reference bhi null hote hi heap object orphan banta hai. Koi pointer ab bacha nahi.",
+      "voice": "दूसरा reference भी null होते ही heap object orphan बनता है। कोई pointer अब बचा नहीं।",
+      "cue": "orphan",
+      "ops": [
+        {
+          "do": "null",
+          "name": "u2"
+        }
+      ],
+      "note": "Object par koi reference nahi bacha"
+    },
+    {
+      "caption": "Garbage Collector run hua",
+      "say": "Background mein Garbage Collector trigger hota hai. Yeh unused heap memory ko safely sweep karta hai.",
+      "voice": "Background में Garbage Collector trigger होता है। यह unused heap memory को safely sweep करता है।",
+      "cue": "Collector",
+      "ops": [
+        {
+          "do": "gc"
+        }
+      ],
+      "note": "Garbage Collector unreferenced object hatata"
+    },
+    {
+      "caption": "Method return hua",
+      "say": "Method return hote hi stack memory instantly clear hoti hai. Heap objects collector par chhod dete hain.",
+      "voice": "Method return होते ही stack memory instantly clear होती है। heap objects collector पर छोड़ देते हैं।",
+      "cue": "return",
+      "ops": [
+        {
+          "do": "return"
+        }
+      ],
+      "note": "Stack frame return par khatam hota hai"
+    }
+  ],
+  "layout": "memory",
+  "seconds_per_step": 4,
+  "format": "story",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "topic": "Stack vs heap in C#",
+  "look": {
+    "name": "light",
+    "label": "Light",
+    "dark": false,
+    "bg": "radial-gradient(ellipse 75% 50% at 50% 45%, #fdfcf9 0%, #f7f4ed 60%, #efeae0 100%)",
+    "surface": "#ffffff",
+    "ink": "#161a23",
+    "muted": "#4b5362",
+    "accent": "#1d4ed8",
+    "accent2": "#a64b06",
+    "success": "#146c34",
+    "danger": "#b3181f",
+    "code": {
+      "bg": "#ffffff",
+      "bar": "#f3f5f9",
+      "line": "#d8dee6",
+      "ink": "#1f2937",
+      "num": "#667085",
+      "kw": "#b31d28",
+      "ty": "#0550ae",
+      "st": "#0a3069",
+      "cm": "#57606a",
+      "nu": "#8a3b00"
+    },
+    "panel": "#ffffff",
+    "panel_ink": "#161a23",
+    "card": "#ffffff",
+    "disc": "#e7e0d2",
+    "ground": "#cfc6b4",
+    "rim": "#ffffff",
+    "backdrop": "dots",
+    "beam": false
+  }
+}
