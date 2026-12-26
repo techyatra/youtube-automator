@@ -1076,7 +1076,8 @@ def cmd_comment(state: dict, settings: dict, issue: int, body: str) -> str:
     return run_command(state, settings, word, rest, queued=queued, record=record, issue=issue)
 
 
-def cmd_board(state: dict, settings: dict, command: str, target: str, note: str) -> str:
+def cmd_board(state: dict, settings: dict, command: str, target: str, note: str,
+              layout: str = "", language: str = "") -> str:
     """A command from the board's buttons. target is a queue id or a YouTube video id."""
     word = "/" + command.strip().lstrip("/").lower()
     queued = next((m for m in video_queue.items() if m.get("id") == target), None)
@@ -1084,11 +1085,12 @@ def cmd_board(state: dict, settings: dict, command: str, target: str, note: str)
     if not (queued or record):
         raise SystemExit(f"No queued or uploaded video has the id {target!r}.")
     return run_command(state, settings, word, (note or "").strip(), queued=queued, record=record,
-                       issue=(queued or record).get("issue"))
+                       issue=(queued or record).get("issue"), layout=layout, language=language)
 
 
 def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: dict | None,
-                record: dict | None, issue: int | None) -> str:
+                record: dict | None, issue: int | None, layout: str = "", language: str = "") -> str:
+    """layout and language: the choices in the board's Remake dialog; empty keeps the usual ones."""
     if word == "/approve":
         cmd_approve(state, settings, issue, record)
     elif word == "/reject":
@@ -1138,12 +1140,12 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
         note = rest or "Make it clearer and more visual."
         out_dir = OUTPUT_DIR / "redo" / now_utc().strftime("%Y%m%d_%H%M%S")
         if queued:
-            # "new style" (the board's Remake in new style button) remakes an older queued video in
+            # "new style" (typed as /redo new style) remakes an older queued video in
             # Hinglish with the layout its topic gets today, instead of its original language and format.
             fresh = note.lower().startswith("new style")
             q_topic = queued.get("topic") or queued["title"]
-            q_fmt = format_for_topic(q_topic) if fresh else (queued.get("format") or "story")
-            q_lang = "hinglish" if fresh else queued.get("language")
+            q_fmt = layout or (format_for_topic(q_topic) if fresh else (queued.get("format") or "story"))
+            q_lang = language or ("hinglish" if fresh else queued.get("language"))
             spec = remake(settings, topic=q_topic, fmt=q_fmt,
                           subject=queued.get("subject"), language=q_lang,
                           note=note, out_dir=out_dir, seed=queued.get("redo_count", 0) + 7,
@@ -1163,8 +1165,8 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
                 github_api.comment(issue, "This video is already public, so I won't replace it. Your note is saved as feedback instead.")
                 feedback.add(note, issue=issue, title=record.get("title"))
                 return word
-            spec = remake(settings, topic=record["topic"], fmt=record.get("format") or "story", subject=record.get("subject"),
-                          language=settings.get("language"), note=note,
+            spec = remake(settings, topic=record["topic"], fmt=layout or record.get("format") or "story",
+                          subject=record.get("subject"), language=language or settings.get("language"), note=note,
                           out_dir=out_dir, seed=len(state["videos"]) + 7,
                           old_look=record.get("look"), look_recent=recent_looks(state))
             item = video_queue.add(out_dir, spec=spec, topic=record["topic"], subject=record.get("subject"),
@@ -1219,6 +1221,8 @@ def main() -> None:
     board.add_argument("--cmd", required=True, choices=["approve", "reject", "feedback", "redo", "date", "remove", "priority"])
     board.add_argument("--target", required=True, help="queue id or YouTube video id")
     board.add_argument("--note", default="")
+    board.add_argument("--layout", default="", help="remake with this layout")
+    board.add_argument("--language", default="", choices=["", "english", "hinglish"], help="remake in this language")
     sub.add_parser("suggest-latest", help="turn the latest weekly report's advice into suggestions on the board")
     sub.add_parser("queue", help="list the upload queue")
     com = sub.add_parser("comment", help="act on an issue comment; the text comes from COMMENT_BODY")
@@ -1273,7 +1277,7 @@ def run(args: argparse.Namespace) -> None:
     elif command == "ideas":
         cmd_ideas()
     elif command == "board":
-        cmd_board(state, settings, args.cmd, args.target, args.note)
+        cmd_board(state, settings, args.cmd, args.target, args.note, args.layout, args.language)
     elif command == "suggest-latest":
         from engine import suggestions
 
