@@ -87,7 +87,10 @@ function build(spec, stage, plan) {
       return prev;
     });
   }
-  return { rows, reqs, logs, steps, appear, first, errors };
+  // Open on the broken page, not on the fixed one.
+  const broken = steps.map((s) => s.page).lastIndexOf("error");
+  const peek = broken < 0 ? undefined : (steps[broken + 1] ? steps[broken + 1].at : plan.outro_start) - 0.05;
+  return { rows, reqs, logs, steps, appear, first, errors, peek };
 }
 
 Kit.layout({

@@ -11,7 +11,7 @@ import re
 from typing import Any
 
 HOOK_SECONDS = 2.4
-OUTRO_SECONDS = 2.6
+OUTRO_SECONDS = 1.0  # a short hold on the finished picture; there is no end card
 CUE_LEAD = 0.1  # start the reveal a touch early, so it has landed as the word is heard
 
 
@@ -59,7 +59,7 @@ def plan(spec: dict) -> dict[str, Any]:
     if len(starts) != len(steps):
         starts = [hook_end + sum(lengths[:i]) for i in range(len(steps))]
     outro_start = float(tm.get("outro_start", hook_end + sum(lengths)))
-    end = float(tm.get("end", outro_start + (OUTRO_SECONDS if spec.get("outro") else 1.0)))
+    end = float(tm.get("end", outro_start + OUTRO_SECONDS))
     said = tm.get("steps_said") or []
     out = []
     for i, step in enumerate(steps):

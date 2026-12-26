@@ -23,18 +23,18 @@
   body.clay #beam { display: none; }
   canvas { position: absolute; left: 0; top: 0; }
   .ov { position: absolute; left: 0; width: 1080px; box-sizing: border-box; text-align: center; }
-  #title { top: 92px; }
+  #title { top: 200px; }
   #title .t1 { font-size: 78px; font-weight: 900; letter-spacing: 1px; line-height: 1.02; }
   #title .t2 { font-size: 78px; font-weight: 900; letter-spacing: 1px; line-height: 1.02; color: #ffc83d; }
   body.clay #title .t2 { color: #d9822b; }
-  #step { top: 318px; }
+  #step { top: 374px; }
   #dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 18px; }
   #dots i { width: 46px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.18); }
   body.clay #dots i { background: rgba(38,50,72,.15); }
   #dots i.done { background: #ffc83d; }
   body.clay #dots i.done { background: #d9822b; }
   #caption { font-size: 54px; font-weight: 800; padding: 0 60px; line-height: 1.15; min-height: 130px; }
-  #code { top: 1596px; display: flex; justify-content: center; }
+  #code { bottom: 350px; display: flex; justify-content: center; }
   #code div { min-width: 860px; max-width: 980px; padding: 26px 40px; border-radius: 26px; font-size: 40px; line-height: 1.3;
     font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; font-weight: 700; text-align: left;
     background: rgba(8,12,20,.78); border: 2px solid rgba(255,255,255,.12); box-shadow: 0 20px 60px rgba(0,0,0,.45);
@@ -43,7 +43,7 @@
   .kw { color: #7cb7ff; } .ty { color: #5fe0b4; } .st { color: #ffcf7a; } .cm { color: #8a96ab; } .nu { color: #ff9f80; }
   body.clay .kw { color: #2f6fd6; } body.clay .ty { color: #13946a; } body.clay .st { color: #b86b00; } body.clay .cm { color: #8a8f99; } body.clay .nu { color: #d1495b; }
   /* Spoken words as big captions, a few words at a time */
-  #subs { top: 470px; padding: 0 70px; }
+  #subs { top: 570px; padding: 0 70px; }
   #subs span { display: inline-block; font-size: 72px; font-weight: 900; line-height: 1.12; color: #fff;
     -webkit-text-stroke: 10px rgba(0,0,0,.85); paint-order: stroke fill; text-shadow: 0 8px 24px rgba(0,0,0,.45); }
   #subs span b { color: #ffd53d; font-weight: 900; }
@@ -54,25 +54,11 @@
   #code div::before { content: ""; position: absolute; left: 30px; top: 26px; width: 92px; height: 22px;
     background: radial-gradient(circle at 11px 11px, #ff5f57 10px, transparent 11px), radial-gradient(circle at 46px 11px, #febc2e 10px, transparent 11px), radial-gradient(circle at 81px 11px, #28c840 10px, transparent 11px); }
   #code div::after { content: attr(data-file); position: absolute; left: 0; right: 0; top: 20px; text-align: center; font-size: 26px; font-weight: 700; opacity: .55; }
-  #foot { top: 1792px; }
-  #foot .brand { font-size: 46px; font-weight: 900; }
-  #foot .brand b { color: #ff9a3d; }
-  #foot .cta { font-size: 32px; font-weight: 700; opacity: .75; margin-top: 6px; }
-  #hook { top: 0; height: 1920px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-  #hook div { font-size: 82px; font-weight: 900; line-height: 1.1; padding: 50px 70px; margin: 0 60px; border-radius: 40px;
+  #hook { top: 192px; height: 290px; z-index: 20; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  #hook div { font-size: 68px; font-weight: 900; line-height: 1.12; padding: 28px 44px; margin: 0 40px; border-radius: 36px;
     background: rgba(7,9,15,.72); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
   body.clay #hook div { background: rgba(255,255,255,.88); }
   #hook em { font-style: normal; color: #ffc83d; }
-  #outro { top: 0; height: 1920px; display: flex; align-items: center; justify-content: center; }
-  #outro .card { width: 820px; padding: 64px 40px; border-radius: 48px; background: linear-gradient(160deg, #1d2740, #0c111c);
-    border: 3px solid rgba(255,200,61,.6); box-shadow: 0 40px 100px rgba(0,0,0,.6); }
-  body.clay #outro .card { background: linear-gradient(160deg, #ffffff, #f4ece0); }
-  #outro .logo { width: 170px; height: 170px; border-radius: 50%; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center;
-    font-size: 70px; font-weight: 900; background: linear-gradient(135deg, #ffc83d, #ff7a3d); color: #111; }
-  #outro .big { font-size: 66px; font-weight: 900; }
-  #outro .small { font-size: 38px; font-weight: 700; opacity: .8; margin-top: 16px; }
-  #outro .btn { display: inline-block; margin-top: 40px; padding: 22px 60px; border-radius: 60px; background: #ff3d3d; color: #fff;
-    font-size: 44px; font-weight: 900; }
   .tag { position: absolute; transform: translate(-50%, -50%); font-size: 34px; font-weight: 900; padding: 8px 20px; border-radius: 16px;
     background: rgba(8,12,20,.85); color: #fff; border: 2px solid rgba(255,255,255,.2); white-space: nowrap; }
   body.clay .tag { background: rgba(255,255,255,.95); color: #263248; border-color: rgba(38,50,72,.15); }
@@ -86,10 +72,8 @@
 <div id="step" class="ov"><div id="dots"></div><div id="caption"></div></div>
 <div id="subs" class="ov"><span></span></div>
 <div id="code" class="ov"><div></div></div>
-<div id="foot" class="ov"><div class="brand"></div><div class="cta"></div></div>
 <div id="tags"></div>
 <div id="hook" class="ov"><div></div></div>
-<div id="outro" class="ov"><div class="card"><div class="logo"></div><div class="big"></div><div class="small"></div><div class="btn">FOLLOW</div></div></div>
 <script src="shared/look.js"></script>
 <script type="module">
 // When caption chunk k starts, in seconds from the step's start. With the voice's word
@@ -129,6 +113,8 @@ const COLOR_ORDER = ["green", "blue", "purple", "orange", "teal", "pink", "yello
 const renderer = new THREE.WebGLRenderer({ canvas: $("#c"), antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
+// The stage sits a little high on screen, leaving room for the code box above YouTube's buttons.
+const LIFT = 110;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -136,6 +122,7 @@ renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, W / H, 0.1, 200);
+camera.setViewOffset(W, H, 0, LIFT, W, H);
 
 let SPEC = null, PAL = PALETTES.studio, ZONES = {}, OBJS = {}, LINKS = [], SENDS = [], STEPS = [], T = {};
 const DROP = 0.65, MOVE = 0.8, DIE = 0.55;
@@ -306,7 +293,7 @@ function planTimes() {
   const per = SPEC.seconds_per_step || 4;
   const starts = tm.steps || SPEC.steps.map((_, i) => hookEnd + i * per);
   const outroStart = tm.outro_start ?? (hookEnd + n * per);
-  const end = tm.end ?? (outroStart + (SPEC.outro ? 2.6 : 1.0));
+  const end = tm.end ?? (outroStart + 1.0);
   return { hookEnd, starts, outroStart, end };
 }
 
@@ -444,10 +431,7 @@ function applyLook(L) {
     #code div, body.clay #code div { background: ${L.code.bg} !important; color: ${L.code.ink} !important; border-color: ${L.code.line} !important; }
     ${["kw", "ty", "st", "cm", "nu"].map((k) => `.${k}, body.clay .${k} { color: ${L.code[k]} !important; }`).join(" ")}
     .tag, body.clay .tag { background: ${L.panel} !important; color: ${L.panel_ink} !important; }
-    #outro .card, body.clay #outro .card { background: ${L.card} !important; border-color: ${L.accent} !important; }
-    #outro .logo { background: linear-gradient(135deg, ${L.accent}, ${L.accent2}) !important; color: ${inkOn(L.accent)} !important; }
-    body.clay #subs span b { color: ${L.accent2} !important; }
-    #foot .brand b { color: ${L.accent2} !important; }`;
+    body.clay #subs span b { color: ${L.accent2} !important; }`;
   document.head.appendChild(st);
 }
 const toInt = (c, d) => (typeof c === "string" && c.startsWith("#")) ? parseInt(c.slice(1), 16) : d;
@@ -461,13 +445,8 @@ function setSpec(spec) {
   if (L) applyLook(L);
   $("#title .t1").textContent = spec.title_top || "";
   $("#title .t2").textContent = spec.title_bottom || "";
-  $("#foot .brand").innerHTML = esc(spec.brand || "Tech Yatra").replace(/(\S+)$/, "<b>$1</b>");
-  $("#foot .cta").textContent = spec.cta || "";
   const words = String(spec.hook || "").split(" ");
   $("#hook div").innerHTML = words.map((w, i) => i >= words.length - 2 ? `<em>${esc(w)}</em>` : esc(w)).join(" ");
-  $("#outro .logo").textContent = (spec.brand || "Tech Yatra").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  $("#outro .big").textContent = `Follow ${spec.brand || "Tech Yatra"}`;
-  $("#outro .small").textContent = spec.follow_line || "One concept, explained visually, every day";
   $("#dots").innerHTML = spec.steps.map(() => "<i></i>").join("");
 
   // Lights and floor
@@ -491,12 +470,19 @@ function setSpec(spec) {
   renderFrame(0);
 }
 
-function renderFrame(t) {
+// How many things are on the stage at time t.
+const onStage = (t) => Object.values(OBJS).filter((o) => t >= o.birth && t < o.death).length;
+
+function renderFrame(now) {
   if (!SPEC) return;
+  // While the hook is spoken, show the fullest finished moment; then build it from the start.
+  const intro = !!SPEC.hook && now < T.hookEnd;
+  let t = now;
+  if (intro) t = STEPS.map((s) => s.end - 0.05).reduce((best, x) => (onStage(x) >= onStage(best) ? x : best), T.outroStart - 0.05);
   // Camera: slow push-in and drift, so the stage never sits still.
   const d = camera.userData.dist || 17;
   const push = 1 - 0.06 * ease(t / 6);
-  camera.position.set(Math.sin(t * 0.22) * 0.5, 7.4 * push + 0.6, d * push);
+  camera.position.set(Math.sin(t * 0.22) * 0.5, 7.4 * push + 0.6, d * push * 1.08);
   camera.lookAt(0, 2.05, 0);
 
   // Items
@@ -540,27 +526,24 @@ function renderFrame(t) {
   // Server LEDs
   scene.traverse((o) => { if (o.userData.blink !== undefined) o.visible = Math.sin(t * 6 + o.userData.blink * 9) > -0.3; });
 
-  // Overlay: hook, step caption, code, outro
-  const hookA = SPEC.hook ? clamp(1 - (t - (T.hookEnd - 0.35)) / 0.35) * clamp(t / 0.25) : 0;
+  // Overlay: hook, step caption, code
+  const hookA = SPEC.hook ? clamp(1 - (now - (T.hookEnd - 0.25)) / 0.25) : 0;
   $("#hook").style.opacity = hookA;
-  $("#hook div").style.transform = `scale(${0.92 + 0.08 * ease(t / 0.4)})`;
+  $("#hook div").style.transform = `scale(${0.94 + 0.06 * ease(now / 0.4)})`;
   let si = -1; STEPS.forEach((s, i) => { if (t >= s.t) si = i; });
-  const outroA = SPEC.outro !== "" ? ease((t - T.outroStart) / 0.45) : 0;
-  $("#outro").style.opacity = outroA;
-  $("#outro .card").style.transform = `translateY(${(1 - outroA) * 120}px)`;
   const st = STEPS[si];
   [...document.querySelectorAll("#dots i")].forEach((el, i) => el.classList.toggle("done", i <= si));
   const capA = st ? ease((t - st.t) / 0.35) : 0;
   const cap = $("#caption");
   if (cap.dataset.i !== String(si)) { cap.dataset.i = String(si); cap.textContent = st ? st.caption || "" : ""; }
-  cap.style.opacity = capA * (1 - outroA); cap.style.transform = `translateY(${(1 - capA) * 24}px)`;
+  cap.style.opacity = capA; cap.style.transform = `translateY(${(1 - capA) * 24}px)`;
   const code = $("#code div");
   const ct = st && st.code ? st.code : "";
   const n = Math.floor(ct.length * clamp((t - (st ? st.t : 0)) / 0.9));
   const shown = ct.slice(0, n);
   if (code.dataset.k !== shown) { code.dataset.k = shown; code.innerHTML = highlight(shown) || "&nbsp;"; }
   code.dataset.file = SPEC.code_file || (/(class|var|public|=>|async)/.test(ct) ? "Program.cs" : /select|from|where/i.test(ct) ? "query.sql" : "main");
-  $("#code").style.opacity = (ct ? 1 : 0) * (1 - outroA) * (st ? 1 : 0);
+  $("#code").style.opacity = (ct ? 1 : 0) * (1 - hookA) * (st ? 1 : 0);
   $("#step").style.opacity = 1 - hookA;
   // Captions: the narrator's words, three or four at a time, the key word in colour.
   const subs = $("#subs span");
@@ -579,7 +562,10 @@ function renderFrame(t) {
   }
   if (subs.dataset.k !== line) { subs.dataset.k = line; subs.innerHTML = line; }
   subs.style.transform = `scale(${1 + 0.08 * pop})`;
-  $("#subs").style.opacity = (1 - outroA) * (1 - hookA) * (line ? 1 : 0);
+  $("#subs").style.opacity = (1 - hookA) * (line ? 1 : 0);
+  $("#title").style.opacity = 1 - hookA;
+  // A quick dip hides the cut from the preview back to the start.
+  $("#c").style.opacity = SPEC.hook ? clamp(Math.abs(now - T.hookEnd) / 0.2) : 1;
   renderer.render(scene, camera);
 }
 

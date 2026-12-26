@@ -125,7 +125,10 @@ function build(spec, host, plan) {
   beam.castShadow = beam.receiveShadow = false;
   const beamTag = W3.label("head", "GC", 130, 72);
   const note = W3.label("note", "", 990, 114);
-  return { W3, ...sim, parts, pipeFor, pipes, beam, beamTag, note, heads };
+  // Open on the fullest memory: the finished picture may be empty after a collect.
+  const fullest = sim.snaps.slice(1).reduce((best, s, i) => (s.size >= sim.snaps[best + 1].size ? i : best), 0);
+  const peek = plan.steps[fullest] ? plan.steps[fullest].end - 0.05 : undefined;
+  return { W3, ...sim, parts, pipeFor, pipes, beam, beamTag, note, heads, peek };
 }
 
 const at = (W3, e) => e && { ...e, ...(e.kind === "stack" ? W3.onWall(STACK_X, STACK_Y(e.slot)) : W3.onWall(...HEAP[e.slot])), z: 0 };

@@ -84,7 +84,7 @@ twice in a row.
 **Language:** English by default, set by `language` in
 `config/settings.example.json`, the `--language english|hinglish` flag, or the
 workflow's `language` input. Story, grid and spotlight videos get a voice-over
-for the hook, every step and the closing line, with the animation timed to the
+for the hook and every step (no follow card at the end), with the animation timed to the
 voice: `en-IN-PrabhatNeural` for English, `hi-IN-MadhurNeural` for Hinglish
 (change them under `cheatsheet_voice`). Turn the voice off with `--no-voice`,
 the workflow's `voice` box, or `"cheatsheet_voiceover": false`; the music bed
@@ -188,7 +188,7 @@ workflow's `format` input.
 
 | Format | Looks like | Length | Audio |
 |---|---|---|---|
-| `story` | 3D studio stage that teaches one concept in 4 to 6 steps: a hook question, then blocks drop into a stack, objects appear on a heap, glowing arrows link them, packets fly between a laptop and a server, and so on. Each step has a caption, a line of code and a spoken sentence, and it ends on a follow card | 25 to 40 s | English voice + music |
+| `story` | 3D studio stage that teaches one concept in 4 to 6 steps: a hook question, then blocks drop into a stack, objects appear on a heap, glowing arrows link them, packets fly between a laptop and a server, and so on. Each step has a caption, a line of code and a spoken sentence, and it ends on the finished picture, which is also what the video opens on behind the hook | 25 to 40 s | English voice + music |
 | `grid` | Light pastel cheat sheet that fills the screen: big two-line title, 8 to 16 tiles, each tile with a small looping animation and a short Hinglish caption. Loops cleanly, so Shorts replays look seamless | 12 s | Music bed |
 | `spotlight` | Dark screen with 3 to 5 rows; one row glows at a time (about 3 s each) with its meaning and a line of code | 10 to 16 s | Music bed |
 | `explainer` | The original voiced Shorts: Hindi narration, word-by-word captions, code and comparison cards | 35 to 60 s | Hindi voice |

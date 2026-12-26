@@ -55,7 +55,8 @@ function build(spec, stage, plan) {
     shown.push(Math.min(ringAt - 0.3 + i * 0.05, Math.max(said, i ? shown[i - 1] + 0.25 : 0)));
   });
   const whyAt = why ? why.cue : answerAt + 0.8;
-  return { rows, right, shown, ringAt, ringEnd, answerAt, whyAt };
+  // The opening shows the question and options, never the answer.
+  return { rows, right, shown, ringAt, ringEnd, answerAt, whyAt, peek: ringAt - 0.15 };
 }
 
 Kit.layout({

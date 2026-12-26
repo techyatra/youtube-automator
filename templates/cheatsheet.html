@@ -23,7 +23,7 @@
   /* Colours come from the look (engine/looks.py), set as variables by setSpec. */
   body { background: var(--bg-solid); color: var(--ink); }
   #stage { position: relative; width: 1080px; height: 1920px; }
-  .head { position: absolute; top: 150px; left: 48px; right: 48px; text-align: center; }
+  .head { position: absolute; top: 200px; left: 48px; right: 48px; text-align: center; }
   .t1 { font-size: 78px; font-weight: 900; letter-spacing: -1px; line-height: 1.02; color: var(--ink); }
   .t2 { font-size: 78px; font-weight: 900; letter-spacing: -1px; line-height: 1.02; color: var(--acc); }
   .sub { font-size: 32px; font-weight: 500; color: var(--muted); margin-top: 18px; }
@@ -36,10 +36,6 @@
     letter-spacing: 0.5px; color: #1f2a44; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
   .tile .cap { margin-top: 8px; font-size: 21px; font-weight: 600; color: var(--muted); text-align: center;
     line-height: 1.2; max-width: 100%; }
-  .foot { position: absolute; left: 0; right: 0; text-align: center; }
-  .brand { font-size: 36px; font-weight: 900; color: var(--ink); letter-spacing: 1px; }
-  .brand b { color: var(--acc); }
-  .cta { font-size: 27px; color: var(--muted); margin-top: 6px; font-weight: 600; }
   .ent { will-change: transform, opacity; }
 
   /* ---------- spotlight (one row lit at a time) ---------- */
@@ -430,11 +426,6 @@ function head(spec, top) {
   return `<div class="head" style="top:${top}px"><div class="t1">${esc(spec.title_top)}</div>
     <div class="t2">${esc(spec.title_bottom || "")}</div><div class="sub">${esc(spec.subtitle || "")}</div></div>`;
 }
-function foot(spec, top) {
-  const brand = esc(spec.brand || "Tech Yatra").replace(/ (\S+)$/, " <b>$1</b>");
-  return `<div class="foot" style="top:${top}px"><div class="brand">${brand}</div><div class="cta">${esc(spec.cta || "")}</div></div>`;
-}
-
 function buildGrid(spec) {
   const tiles = spec.tiles || [];
   const n = tiles.length;
@@ -442,7 +433,7 @@ function buildGrid(spec) {
   const rows = Math.ceil(n / cols);
   const width = (984 - 18 * (cols - 1)) / cols;
   // Fill the space between the title and the footer, like a printed cheat sheet.
-  const AREA_TOP = 430, AREA_BOTTOM = 1510, ROW_GAP = 26, EXTRA = 66;
+  const AREA_TOP = 480, AREA_BOTTOM = 1560, ROW_GAP = 26, EXTRA = 66;
   const artH = Math.max(120, Math.min(width * 0.95, (AREA_BOTTOM - AREA_TOP - ROW_GAP * (rows - 1)) / rows - EXTRA));
   const html = tiles.map((t, i) => {
     const k = i % PASTEL.length;
@@ -452,13 +443,11 @@ function buildGrid(spec) {
       ${t.caption ? `<div class="cap">${esc(t.caption)}</div>` : ""}</div>`;
   }).join("");
   const stage = document.getElementById("stage");
-  stage.innerHTML = head(spec, 150) +
+  stage.innerHTML = head(spec, 200) +
     `<div id="grid" style="top:${AREA_TOP}px;row-gap:${ROW_GAP}px;grid-template-columns:repeat(${cols}, 1fr)">${html}</div>`;
   const grid = document.getElementById("grid");
   const h = grid.getBoundingClientRect().height;
   grid.style.top = `${AREA_TOP + Math.max(0, (AREA_BOTTOM - AREA_TOP - h) * 0.35)}px`;
-  const gridBottom = grid.getBoundingClientRect().bottom;
-  stage.insertAdjacentHTML("beforeend", foot(spec, Math.max(gridBottom + 40, 1560)));
 }
 
 function buildSpotlight(spec) {
@@ -472,13 +461,11 @@ function buildSpotlight(spec) {
       ${r.code ? `<div class="code mono">${esc(r.code)}</div>` : ""}</div></div>`;
   }).join("");
   const stage = document.getElementById("stage");
-  const AREA_TOP = 410, AREA_BOTTOM = 1520;
-  stage.innerHTML = head(spec, 140) + `<div id="rows" style="top:${AREA_TOP}px;gap:${rows.length <= 3 ? 30 : 18}px">${html}</div>`;
+  const AREA_TOP = 470, AREA_BOTTOM = 1560;
+  stage.innerHTML = head(spec, 200) + `<div id="rows" style="top:${AREA_TOP}px;gap:${rows.length <= 3 ? 30 : 18}px">${html}</div>`;
   const box = document.getElementById("rows");
   const h = box.getBoundingClientRect().height;
   box.style.top = `${AREA_TOP + Math.max(0, (AREA_BOTTOM - AREA_TOP - h) * 0.4)}px`;
-  const bottom = box.getBoundingClientRect().bottom;
-  stage.insertAdjacentHTML("beforeend", foot(spec, Math.max(bottom + 36, 1560)));
 }
 
 function setSpec(spec) {
@@ -524,7 +511,8 @@ function renderFrame(t) {
     const idx = starts
       ? starts.reduce((k, s, i) => (t >= s ? i : k), -1)
       : Math.min(rows.length - 1, Math.floor(t / per));
-    rows.forEach((r, i) => r.classList.toggle("on", i === idx));
+    // Before the first row is spoken every row is lit: the opening shows the whole list.
+    rows.forEach((r, i) => r.classList.toggle("on", idx < 0 || i === idx));
   }
 }
 window.setSpec = setSpec;

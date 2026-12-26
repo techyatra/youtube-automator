@@ -152,7 +152,7 @@ const Kit = (() => {
       spec = { ...given, steps: list(given.steps).map((s) => s || {}) };
       // The renderer always sends _plan; this is only for opening a template by hand.
       plan = spec._plan || {
-        hook_end: spec.hook ? 2.4 : 0.4, outro_start: (spec.hook ? 2.4 : 0.4) + spec.steps.length * 4, end: (spec.hook ? 2.4 : 0.4) + spec.steps.length * 4 + 2.6,
+        hook_end: spec.hook ? 2.4 : 0.4, outro_start: (spec.hook ? 2.4 : 0.4) + spec.steps.length * 4, end: (spec.hook ? 2.4 : 0.4) + spec.steps.length * 4 + 1,
         steps: spec.steps.map((_, i) => ({ start: (spec.hook ? 2.4 : 0.4) + i * 4, end: (spec.hook ? 2.4 : 0.4) + (i + 1) * 4, cue: (spec.hook ? 2.4 : 0.4) + i * 4 })),
       };
       const L = spec.look, C = L.code;
@@ -167,41 +167,40 @@ const Kit = (() => {
       document.body.classList.toggle("light", !L.dark);
       document.body.style.background = backdropCss(L);
       const words = String(spec.hook || "").split(" ");
-      const brand = spec.brand || "Tech Yatra";
       document.body.innerHTML = `
         <div id="title"><div class="t1">${esc(spec.title_top)}</div><div class="t2">${esc(spec.title_bottom)}</div></div>
         <div id="stepcap"></div><div id="stage"></div><div id="subs"><span></span></div>
-        <div id="hook" class="overlay"><div class="card">${words.map((w, i) => (i >= words.length - 2 ? `<em>${esc(w)}</em>` : esc(w))).join(" ")}</div></div>
-        <div id="outro" class="overlay"><div class="card"><div class="logo">${esc(brand.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase())}</div>
-          <div class="big">Follow ${esc(brand)}</div><div class="small">${esc(spec.cta || "One concept, explained visually, every day")}</div></div></div>`;
+        <div id="hook"><div class="card">${words.map((w, i) => (i >= words.length - 2 ? `<em>${esc(w)}</em>` : esc(w))).join(" ")}</div></div>`;
       document.querySelectorAll("#title div").forEach((e) => { e.style.width = "1000px"; e.style.overflow = "hidden"; fit(e, 40, false); });
       // A very long unbroken word shrinks the hook (then breaks) instead of leaving its card.
-      fit($("#hook .card"), 52);
+      fit($("#hook .card"), 48);
       state = build(spec, $("#stage"), plan) || {};
       window.renderFrame(0);
     };
     window.renderFrame = (t) => {
       if (!spec) return;
-      let si = -1; plan.steps.forEach((s, i) => { if (t >= s.start) si = i; });
-      // The hook is on screen from the very first frame.
-      const hookA = spec.hook ? 1 - ease(prog(t, plan.hook_end - 0.35, 0.35)) : 0;
-      const outroA = spec.outro !== "" ? ease(prog(t, plan.outro_start, 0.45)) : 0;
+      // While the hook is spoken, the stage already shows the result (state.peek, or the
+      // finished picture), then rewinds to build it. The video ends on that same picture.
+      const intro = !!spec.hook && t < plan.hook_end;
+      const at = intro ? (state.peek ?? plan.outro_start - 0.05) : t;
+      let si = -1; plan.steps.forEach((s, i) => { if (at >= s.start) si = i; });
+      // The hook is on screen from the very first frame, above the picture.
+      const hookA = spec.hook ? 1 - ease(prog(t, plan.hook_end - 0.25, 0.25)) : 0;
       $("#hook").style.opacity = hookA;
       $("#hook .card").style.transform = `scale(${0.94 + 0.06 * back(prog(t, 0, 0.5))})`;
-      $("#outro").style.opacity = outroA;
-      $("#outro .card").style.transform = `translateY(${(1 - outroA) * 120}px)`;
       const cap = $("#stepcap"), step = spec.steps[si];
       const text = step ? step.caption || "" : "";
       if (cap.__t !== text) { cap.__t = text; cap.textContent = text; cap.style.fontSize = ""; cap.style.whiteSpace = ""; fit(cap); }
       const capA = step ? easeOut(prog(t, plan.steps[si].start, 0.3)) : 0;
-      cap.style.opacity = capA * (1 - outroA);
+      cap.style.opacity = capA * (1 - hookA);
       cap.style.transform = `translateY(${(1 - capA) * 20}px)`;
-      $("#stage").style.opacity = (1 - outroA) * (1 - hookA);
-      $("#title").style.opacity = 1 - outroA;
-      const line = subtitles(spec, plan, t, si);
+      // A quick dip hides the cut from the preview back to the start.
+      $("#stage").style.opacity = spec.hook ? clamp(Math.abs(t - plan.hook_end) / 0.2) : 1;
+      $("#title").style.opacity = 1 - hookA;
+      const line = intro ? "" : subtitles(spec, plan, t, si);
       html($("#subs span"), line);
-      $("#subs").style.opacity = line ? (1 - outroA) * (1 - hookA) : 0;
-      render(t, { spec, plan, si, state });
+      $("#subs").style.opacity = line ? 1 - hookA : 0;
+      render(at, { spec, plan, si, state });
     };
     window.__ready = true;
   }
