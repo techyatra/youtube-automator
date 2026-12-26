@@ -21,6 +21,10 @@ class _ServerError(_APIError):
     pass
 
 
+class _ReadTimeout(Exception):
+    pass
+
+
 def _install_fake_genai(answers: dict):
     """answers maps a model name to a list of results; an int is an error code."""
     calls: list[str] = []
@@ -30,12 +34,14 @@ def _install_fake_genai(answers: dict):
             calls.append(model)
             queue = answers.get(model, [404])
             result = queue.pop(0) if len(queue) > 1 else queue[0]
+            if result == "timeout":
+                raise _ReadTimeout("timed out")
             if isinstance(result, int):
                 raise (_ServerError if result >= 500 else _ClientError)(result)
             return types.SimpleNamespace(text=result)
 
     class Client:
-        def __init__(self, api_key):
+        def __init__(self, api_key, **kwargs):
             self.models = Models()
 
     errors = types.SimpleNamespace(APIError=_APIError, ClientError=_ClientError, ServerError=_ServerError)
@@ -54,6 +60,7 @@ class ModelOrderTest(unittest.TestCase):
         from engine import gemini_client
         self.gc = gemini_client
         self.gc._SKIP_THIS_RUN.clear()
+        self.gc._BUSY_THIS_RUN.clear()
         self.env = mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}, clear=False)
         self.env.start()
         for name in ("GEMINI_MODEL", "GEMINI_FALLBACK_MODEL", "GROQ_MODEL", "GROQ_API_KEY", "GITHUB_RUN_ID"):
@@ -113,6 +120,24 @@ class ModelOrderTest(unittest.TestCase):
             calls, out = self.run_with({"gemini-3.8-flash": [429]}, prompts=2)
         self.assertEqual(out, ["groq", "groq"])
         self.assertEqual(seen, ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "qwen/qwen3.8-27b"])
+
+
+class BusyAndTimeoutTest(ModelOrderTest):
+    def test_busy_model_gets_one_retry_then_a_single_try(self):
+        with mock.patch.object(self.gc.time, "sleep") as sleep:
+            calls, out = self.run_with({"gemini-3.8-flash": [503], "gemini-3.6-flash": ["ok"]}, prompts=2)
+        self.assertEqual(out, ["ok", "ok"])
+        self.assertEqual(calls, ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-3.6-flash",
+                                 "gemini-3.8-flash", "gemini-3.6-flash"])
+        sleep.assert_called_once_with(6)
+
+    def test_timeout_moves_on_to_the_next_model(self):
+        with mock.patch.object(self.gc.time, "sleep") as sleep:
+            calls, out = self.run_with({"gemini-3.8-flash": ["timeout"], "gemini-3.6-flash": ["timeout"],
+                                        "gemini-3.5-flash-lite": ["ok"]})
+        self.assertEqual(out, ["ok"])
+        self.assertEqual(calls, ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"])
+        sleep.assert_not_called()
 
 
 if __name__ == "__main__":
