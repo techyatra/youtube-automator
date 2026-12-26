@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Stats chart: horizontal bars or a line, with the numbers counting up.
+     spec.chart = {type: bar|line, unit, points: [{label, value}]}; step.show = [point numbers].
+     Unless the spec is marked real and names its source, the chart says the numbers are illustrative. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  .s-unit { position: absolute; left: 0; top: 0; width: 1000px; height: 70px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .s-row { position: absolute; left: 0; width: 1000px; }
+  .s-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; height: 64px; }
+  .s-label { flex: 1; min-width: 0; font-size: 46px; font-weight: 800; line-height: 1.3; white-space: nowrap; overflow: hidden; }
+  .s-val { flex: none; font-size: 52px; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .s-track { height: 34px; margin-top: 6px; border-radius: 17px; background: var(--chip); overflow: hidden; }
+  .s-fill { height: 100%; border-radius: 17px; }
+  .s-svg { position: absolute; left: 0; top: 80px; overflow: visible; }
+  .s-svg text { font-size: 42px; font-weight: 800; fill: var(--ink); text-anchor: middle; }
+  .s-note { position: absolute; left: 0; top: 808px; width: 1000px; height: 70px; display: flex; align-items: center; justify-content: center; }
+  .s-note span { max-width: 1000px; font-size: 42px; font-weight: 700; line-height: 1.3; padding: 4px 28px; border-radius: 34px; border: 3px dashed var(--line); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+const COLOURS = ["var(--acc)", "var(--acc2)", "var(--ok)", "var(--bad)", "var(--ink)", "var(--muted)"];
+
+function build(spec, stage, plan) {
+  const chart = spec.chart || {};
+  let points = Kit.list(chart.points).filter((p) => p && Number.isFinite(Number(p.value)) && Number(p.value) >= 0).slice(0, 6)
+    .map((p) => ({ label: String(p.label ?? ""), value: Number(p.value) }));
+  const kind = chart.type === "line" && points.length > 1 ? "line" : "bar";
+  const max = Math.max(1e-9, ...points.map((p) => p.value));
+  const note = spec.real && spec.source ? `Source: ${spec.source}` : "Illustrative numbers";
+  const digits = (v) => (Number.isInteger(v) ? 0 : v < 10 ? 2 : 1);
+  const full = (v, d) => v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const short = (v, d) => (v >= 10000 ? v.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 }) : full(v, d));
+  let body = "";
+  // No figures of its own: show the ideas as a list of bars without numbers.
+  const bare = !points.length;
+  if (bare) points = Kit.ideas(spec).map((label) => ({ label, value: 0 }));
+  const rowH = Math.min(150, 700 / points.length), top = 90 + (700 - rowH * points.length) / 2;
+  if (kind === "bar") {
+    body = points.map((p, i) => `<div class="s-row" style="top:${top + i * rowH}px"><div class="s-top"><div class="s-label">${Kit.esc(p.label)}</div><div class="s-val"></div></div>
+      <div class="s-track"><div class="s-fill" style="background:${COLOURS[i]}"></div></div></div>`).join("");
+  } else {
+    const x = (i) => 90 + (i * 820) / (points.length - 1), y = (v) => 600 - (v / max) * 510;
+    body = `<svg class="s-svg" width="1000" height="710"><path d="M20 600H980" stroke="var(--line)" stroke-width="5"/>
+      ${points.map((p, i) => (i ? `<path class="s-seg" d="M${x(i - 1)} ${y(points[i - 1].value)} L${x(i)} ${y(p.value)}" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/>` : "")).join("")}
+      ${points.map((p, i) => `<g class="s-pt"><circle cx="${x(i)}" cy="${y(p.value)}" r="17" fill="var(--acc)"/><text class="s-v" x="${x(i)}" y="${y(p.value) - 36}"></text><text x="${x(i)}" y="668">${Kit.esc(p.label)}</text></g>`).join("")}</svg>`;
+  }
+  stage.innerHTML = `<div class="s-unit">${Kit.esc(chart.unit || "")}</div>${body}${bare ? "" : `<div class="s-note"><span>${Kit.esc(note)}</span></div>`}`;
+  Kit.fit(Kit.$(".s-unit", stage));
+  stage.querySelectorAll(".s-label").forEach((e) => Kit.fit(e));
+
+  const stepOf = points.map((_, i) => spec.steps.findIndex((s) => Kit.list(s.show).includes(i + 1)));
+  const unnamed = stepOf.every((s) => s < 0);
+  stepOf.forEach((s, i) => { if (s < 0) stepOf[i] = unnamed ? Math.min(i, spec.steps.length - 1) : spec.steps.length - 1; });
+  const at = [];
+  stepOf.forEach((s, i) => at.push(Math.max(plan.steps[s].cue, i && kind === "line" ? at[i - 1] + 0.3 : 0, i && stepOf[i - 1] === s ? at[i - 1] + 0.3 : 0)));
+  return { points, kind, max, at, bare, digits, full, short };
+}
+
+Kit.layout({
+  build,
+  render(t, { plan, state }) {
+    const { points, kind, max, at, bare, digits, full, short } = state;
+    const born = Kit.easeOut(Kit.prog(t, plan.hook_end - 0.3, 0.4));
+    Kit.$(".s-unit").style.opacity = born;
+    const note = Kit.$(".s-note");
+    if (note) note.style.opacity = born;
+    if (kind === "bar") {
+      document.querySelectorAll(".s-row").forEach((row, i) => {
+        const a = Kit.prog(t, at[i], 0.9), d = digits(points[i].value);
+        row.style.opacity = born * (0.35 + 0.65 * Kit.prog(t, at[i], 0.25));
+        Kit.$(".s-val", row).textContent = bare || a <= 0 ? "" : full(a >= 1 ? points[i].value : points[i].value * Kit.easeOut(a), d);
+        Kit.$(".s-fill", row).style.width = a > 0 && !bare ? `${Math.max(1.2, (100 * points[i].value) / max) * Kit.easeOut(a)}%` : "0%";
+      });
+      return;
+    }
+    Kit.$(".s-svg").style.opacity = born;
+    document.querySelectorAll(".s-seg").forEach((seg, i) => {
+      const u = Kit.ease(Kit.prog(t, at[i + 1] - 0.25, 0.5));
+      seg.style.strokeDashoffset = 1 - u; seg.style.visibility = u > 0 ? "visible" : "hidden";
+    });
+    document.querySelectorAll(".s-pt").forEach((g, i) => {
+      const a = Kit.prog(t, at[i], 0.7), v = points[i].value;
+      g.style.opacity = Math.min(1, a * 3);
+      Kit.$(".s-v", g).textContent = short(a >= 1 ? v : digits(v) ? v * Kit.easeOut(a) : Math.round(v * Kit.easeOut(a)), digits(v));
+    });
+  },
+});
+</script>
+</body>
+</html>

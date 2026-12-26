@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Quiz: a question and four options, a five second countdown ring, then the right option glows.
+     spec.question, spec.options = [4], spec.answer = 1..4, spec.reason;
+     step.phase = ask | think | answer | reason; step.cues = a spoken word per option. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  .q-ask { position: absolute; left: 0; top: 0; width: 1000px; height: 228px; display: flex; align-items: center; justify-content: center; padding: 18px 36px; text-align: center; }
+  .q-ask span { width: 100%; max-height: 100%; overflow: hidden; font-size: 52px; font-weight: 900; line-height: 1.22; }
+  .q-opt { position: absolute; left: 0; width: 1000px; height: 108px; display: flex; align-items: center; gap: 24px; padding: 0 22px; border-radius: 30px; }
+  .q-opt i { flex: none; width: 70px; height: 70px; border-radius: 50%; background: var(--chip); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 42px; font-weight: 900; }
+  .q-opt span { flex: 1; min-width: 0; max-height: 104px; overflow: hidden; white-space: nowrap; font-size: 48px; font-weight: 800; line-height: 1.18; }
+  .q-ring { position: absolute; left: 430px; top: 736px; width: 140px; height: 140px; }
+  .q-ring svg { position: absolute; transform: rotate(-90deg); }
+  .q-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 70px; font-weight: 900; }
+  .q-why { position: absolute; left: 0; top: 736px; width: 1000px; height: 144px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .q-why span { width: 100%; max-height: 100%; overflow: hidden; font-size: 46px; font-weight: 800; line-height: 1.25; color: var(--ok); }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+const R = 60, ROUND = 2 * Math.PI * R;
+
+function build(spec, stage, plan) {
+  let options = Kit.list(spec.options).map(String).slice(0, 4);
+  const own = options.length >= 2;
+  if (!own) options = Kit.ideas(spec);
+  // Without a real answer nothing is marked correct.
+  const right = own && Number(spec.answer) >= 1 && Number(spec.answer) <= options.length ? Number(spec.answer) - 1 : -1;
+  const reason = String(spec.reason || "");
+  stage.innerHTML = `<div class="q-ask card"><span>${Kit.esc(spec.question || spec.hook || spec.title_top || "")}</span></div>` +
+    options.map((o, i) => `<div class="q-opt card" style="top:${252 + i * 122}px"><i>${"ABCD"[i]}</i><span>${Kit.esc(o)}</span></div>`).join("") +
+    `<div class="q-ring"><svg width="140" height="140"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--chip)" stroke-width="14"/>
+     <circle class="q-arc" cx="70" cy="70" r="${R}" fill="none" stroke="var(--acc)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${ROUND}"/></svg><b></b></div>
+     <div class="q-why"><span>${Kit.esc(reason)}</span></div>`;
+  Kit.fit(Kit.$(".q-ask span", stage));
+  const rows = [...stage.querySelectorAll(".q-opt")];
+  rows.forEach((r) => Kit.fit(Kit.$("span", r)));
+  Kit.fit(Kit.$(".q-why span", stage));
+
+  const phase = spec.steps.map((s, i) => s.phase || ["ask", "think", "answer", "reason"][Math.min(3, i)]);
+  const at = (p) => { const i = phase.indexOf(p); return i >= 0 ? plan.steps[i] : null; };
+  const ask = at("ask") || plan.steps[0], think = at("think"), answer = at("answer"), why = at("reason");
+  const answerAt = answer ? answer.cue : Math.max(plan.hook_end + 5, plan.outro_start - 2.5);
+  const ringEnd = answer ? answer.start : answerAt;
+  const ringAt = Math.max(think ? think.start : plan.hook_end, ringEnd - 5);
+  // Each option when it is read; spread out if the voice gives no usable moments.
+  const shown = [];
+  options.forEach((_, i) => {
+    const said = ask?.cues?.[i] ?? (ask ? ask.start + 0.4 + i * 0.45 : plan.hook_end + i * 0.45);
+    shown.push(Math.min(ringAt - 0.3 + i * 0.05, Math.max(said, i ? shown[i - 1] + 0.25 : 0)));
+  });
+  const whyAt = why ? why.cue : answerAt + 0.8;
+  return { rows, right, shown, ringAt, ringEnd, answerAt, whyAt };
+}
+
+Kit.layout({
+  build,
+  render(t, { plan, state }) {
+    const { rows, right, shown, ringAt, ringEnd, answerAt, whyAt } = state;
+    const q = Kit.$(".q-ask"), qa = Kit.easeOut(Kit.prog(t, plan.hook_end - 0.3, 0.4));
+    q.style.opacity = qa; q.style.transform = `translateY(${(1 - qa) * -30}px)`;
+    const done = right >= 0 ? Kit.ease(Kit.prog(t, answerAt, 0.45)) : 0;
+    rows.forEach((row, i) => {
+      const a = Kit.prog(t, shown[i], 0.4), win = i === right;
+      const pop = win ? done * (0.025 + 0.012 * Kit.pulse(t, answerAt)) : 0;
+      row.style.opacity = Math.min(1, a * 2) * (win ? 1 : 1 - 0.6 * done);
+      row.style.transform = `translateX(${(1 - Kit.easeOut(a)) * 90}px) scale(${1 + pop})`;
+      row.style.borderColor = win && done > 0 ? "var(--ok)" : "var(--line)";
+      row.style.background = win ? `color-mix(in srgb, var(--ok) ${Math.round(28 * done)}%, var(--surface))` : "var(--surface)";
+      row.style.boxShadow = win && done > 0 ? `0 0 ${Math.round(done * (24 + 30 * Kit.pulse(t, answerAt)))}px color-mix(in srgb, var(--ok) 70%, transparent)` : "";
+      const badge = Kit.$("i", row);
+      badge.textContent = win && done > 0.5 ? "✓" : "ABCD"[i];
+      badge.style.background = win && done > 0.5 ? "var(--ok)" : "var(--chip)";
+      badge.style.color = win && done > 0.5 ? "var(--surface)" : "var(--ink)";
+    });
+    const ring = Kit.$(".q-ring"), left = Math.max(0, ringEnd - t);
+    const ra = Kit.easeOut(Kit.prog(t, ringAt - 0.1, 0.25)) * (1 - Kit.prog(t, ringEnd - 0.05, 0.25));
+    ring.style.opacity = ra;
+    ring.style.transform = `scale(${0.8 + 0.2 * ra + (left > 0 ? 0.05 * Math.pow(left % 1, 6) : 0)})`;
+    Kit.$(".q-arc").style.strokeDashoffset = ROUND * (1 - Kit.clamp(left / Math.max(0.1, ringEnd - ringAt)));
+    Kit.$(".q-ring b").textContent = Math.max(1, Math.ceil(left - 0.001));
+    const why = Kit.$(".q-why"), w = Kit.easeOut(Kit.prog(t, Math.max(whyAt, answerAt + 0.2), 0.45));
+    why.style.opacity = w; why.style.transform = `translateY(${(1 - w) * 30}px)`;
+  },
+});
+</script>
+</body>
+</html>

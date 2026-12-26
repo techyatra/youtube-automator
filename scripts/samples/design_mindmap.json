@@ -1,0 +1,81 @@
+{
+  "format": "story",
+  "layout": "mindmap",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "C# MEMORY MIND MAP",
+  "description": "C# MEMORY MIND MAP #Shorts",
+  "tags": [
+    "C# MEMORY"
+  ],
+  "title_top": "C# MEMORY",
+  "title_bottom": "MIND MAP",
+  "hook": "Memory interview mein fas jaate ho?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "center": "C# MEMORY",
+  "branches": [
+    {
+      "label": "Stack",
+      "leaves": [
+        "Local values",
+        "Method frames"
+      ]
+    },
+    {
+      "label": "Heap",
+      "leaves": [
+        "Objects",
+        "Arrays"
+      ]
+    },
+    {
+      "label": "GC",
+      "leaves": [
+        "Gen 0, 1, 2",
+        "Auto cleanup"
+      ]
+    },
+    {
+      "label": "IDisposable",
+      "leaves": [
+        "using block",
+        "Files, DB"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Stack",
+      "say": "Stack par local value types aur method calls rehte hain.",
+      "cue": "Stack",
+      "branch": 1
+    },
+    {
+      "caption": "Heap",
+      "say": "Heap par objects aur arrays bante hain.",
+      "cue": "Heap",
+      "branch": 2
+    },
+    {
+      "caption": "GC",
+      "say": "Garbage collector generations mein purane objects saaf karta hai.",
+      "cue": "Garbage",
+      "branch": 3
+    },
+    {
+      "caption": "IDisposable",
+      "say": "Files aur connections ke liye Dispose ya using lagao.",
+      "cue": "Dispose",
+      "branch": 4
+    },
+    {
+      "caption": "Poori picture",
+      "say": "Ab poora map ek saath dekho aur yaad rakho.",
+      "cue": "map",
+      "branch": 0
+    }
+  ]
+}

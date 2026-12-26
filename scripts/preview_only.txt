@@ -1,1 +1,1 @@
-whiteboard_light,whiteboard_indigo,archmap_dark,archmap_light,bugfix_dark,bugfix_orange,beforeafter_indigo,beforeafter_light,chat_dark,chat_orange
+quiz_indigo,quiz_light,mythfact_dark,mythfact_orange,timeline_light,timeline_indigo,stats_dark,stats_light,mindmap_orange,mindmap_indigo
