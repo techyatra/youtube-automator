@@ -43,6 +43,7 @@ LABELS = {
     "datatable": "Data table",
     "layers": "3D layer stack", "packet": "3D packet journey", "memory": "3D memory",
     "pods": "3D containers and pods", "datastruct": "3D data structures", "cloudcity": "3D cloud city",
+    "breakfix": "Break it, fix it", "countdown": "Top 3 countdown",
 }
 
 

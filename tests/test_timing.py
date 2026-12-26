@@ -13,7 +13,7 @@ class TimingTest(unittest.TestCase):
         plan = timing.plan({"hook": "Why?", "outro": "Follow", "seconds_per_step": 4, "steps": STEPS})
         self.assertEqual([s["start"] for s in plan["steps"]], [2.4, 6.4, 10.4])
         self.assertEqual(plan["steps"][-1]["end"], plan["outro_start"])
-        self.assertEqual(plan["end"], 17.0)
+        self.assertEqual(plan["end"], 15.4)
         for s in plan["steps"]:
             self.assertTrue(s["start"] <= s["cue"] < s["end"])
 

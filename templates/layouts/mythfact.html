@@ -14,6 +14,7 @@
 </head>
 <body>
 <script src="../shared/look.js"></script>
+<script src="../shared/banner.js"></script>
 <script src="../shared/kit.js"></script>
 <script>
 function build(spec, stage, plan) {
@@ -38,7 +39,8 @@ function build(spec, stage, plan) {
     const flip = w.cue > w.start + 0.6 ? w.cue : w.start + Math.max(0.8, (w.end - w.start) * 0.45);
     return { show: w.start, flip: Math.min(flip, Math.max(w.start + 0.5, w.end - 0.7)) };
   });
-  return { els, faces, times, stepOf, plain: !own };
+  // The opening shows the first myth before it flips to the fact.
+  return { els, faces, times, stepOf, plain: !own, peek: own && times[0] ? times[0].flip - 0.05 : undefined };
 }
 
 Kit.layout({

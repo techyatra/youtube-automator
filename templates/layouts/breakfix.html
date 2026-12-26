@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Break it, fix it: requests flow through three parts, one breaks and requests pile up, a fix
+     drops in front of it and they flow again. spec.parts = [3 x {icon, label}], spec.broken = 1..3,
+     spec.error, spec.fix = {icon, label, note}, spec.metric = {label, bad, good};
+     step.phase = run | break | fix | result. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  .b-node { position: absolute; left: 190px; width: 620px; height: 150px; display: flex; align-items: center; gap: 30px; padding: 0 40px; }
+  .b-node i { flex: none; display: flex; color: var(--acc); }
+  .b-node span { flex: 1; min-width: 0; max-height: 120px; overflow: hidden; white-space: nowrap; font-size: 52px; font-weight: 900; }
+  .b-node em { position: absolute; right: -24px; top: -28px; width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: var(--bad); color: #fff; font-style: normal; font-size: 46px; font-weight: 900; opacity: 0; }
+  .b-dot { position: absolute; width: 34px; height: 34px; border-radius: 50%; }
+  .b-line { position: absolute; left: 497px; width: 6px; background: var(--line); }
+  .b-tag { position: absolute; left: 0; top: 662px; width: 1000px; height: 84px; display: flex; align-items: center; justify-content: center; }
+  .b-tag span { max-width: 1000px; padding: 10px 36px; border-radius: 50px; white-space: nowrap; overflow: hidden; font-size: 44px; font-weight: 900; color: #fff; }
+  .b-metric { position: absolute; left: 190px; top: 764px; width: 620px; height: 112px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; }
+  .b-metric span { font-size: 42px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .b-metric b { font-size: 62px; font-weight: 900; white-space: nowrap; margin-left: 20px; }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/banner.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+const Y = [0, 250, 500];  // top of each part
+const H = 150;
+
+function build(spec, stage, plan) {
+  let parts = Kit.list(spec.parts).slice(0, 3);
+  if (parts.length < 3) parts = Kit.ideas(spec, 3).map((label) => ({ icon: "server", label }));
+  const broken = Kit.clamp((Number(spec.broken) || 3) - 1, 0, parts.length - 1);
+  const fix = spec.fix || {}, metric = spec.metric || {};
+  stage.innerHTML = parts.slice(1).map((_, i) => `<div class="b-line" style="top:${Y[i] + H}px;height:${Y[i + 1] - Y[i] - H}px"></div>`).join("") +
+    Array.from({ length: 6 }, () => '<div class="b-dot"></div>').join("") +
+    parts.map((p, i) => `<div class="b-node card" style="top:${Y[i]}px"><i>${Kit.icon(p.icon, 90)}</i><span>${Kit.esc(p.label)}</span><em>!</em></div>`).join("") +
+    `<div class="b-node b-fix card" style="height:110px;z-index:2"><i>${Kit.icon(fix.icon || "cache", 74)}</i><span>${Kit.esc(fix.label || "")}</span></div>` +
+    `<div class="b-tag"><span></span></div>` +
+    (metric.label ? `<div class="b-metric card"><span>${Kit.esc(metric.label)}</span><b></b></div>` : "");
+  const nodes = [...stage.querySelectorAll(".b-node:not(.b-fix)")];
+  stage.querySelectorAll(".b-node span").forEach((e) => Kit.fit(e));
+
+  const phase = spec.steps.map((s, i) => s.phase || ["run", "break", "fix", "result"][Math.min(3, i)]);
+  const at = (p) => { const i = phase.indexOf(p); return i >= 0 ? plan.steps[i] : null; };
+  const span = plan.outro_start - plan.hook_end;
+  const breakAt = at("break")?.cue ?? plan.hook_end + span * 0.25;
+  const fixStep = at("fix");
+  const fixAt = Math.max(breakAt + 0.8, fixStep?.cue ?? plan.hook_end + span * 0.55);
+  // The opening shows the system broken, never the fix.
+  return { nodes, broken, fix, metric, parts, breakAt, fixAt, peek: Math.max(breakAt, (fixStep?.start ?? fixAt) - 0.05) };
+}
+
+Kit.layout({
+  build,
+  render(t, { spec, plan, state }) {
+    const { nodes, broken, fix, metric, breakAt, fixAt } = state;
+    const down = Kit.ease(Kit.prog(t, breakAt, 0.35)) * (1 - Kit.ease(Kit.prog(t, fixAt + 0.3, 0.5)));
+    const fixed = Kit.ease(Kit.prog(t, fixAt, 0.5));
+    nodes.forEach((n, i) => {
+      const a = Kit.easeOut(Kit.prog(t, plan.hook_end + i * 0.15, 0.4)), sick = i === broken ? down : 0;
+      n.style.opacity = a;
+      n.style.transform = `translateX(${sick * Math.sin(t * 45) * 9}px) translateY(${(1 - a) * 40}px)`;
+      n.style.borderColor = sick > 0.1 ? "var(--bad)" : i === broken && fixed > 0.9 ? "var(--ok)" : "var(--line)";
+      n.style.background = sick > 0 ? `color-mix(in srgb, var(--bad) ${Math.round(30 * sick)}%, var(--surface))` : "var(--surface)";
+      Kit.$("em", n).style.opacity = sick;
+    });
+    // The fix slides in from the side, just in front of the part it protects.
+    const box = Kit.$(".b-fix"), top = broken > 0 ? Y[broken] - 105 : Y[0] + H + -5;
+    box.style.top = `${top}px`;
+    box.style.opacity = fix.label ? fixed : 0;
+    box.style.transform = `translateX(${(1 - fixed) * 700}px)`;
+    box.style.borderColor = "var(--ok)";
+    // Dots flow down; while broken they stop and pile up above the broken part.
+    const stuck = down > 0.5, stop = Math.max(0, Y[broken] - 40), end = Y[2] + H / 2;
+    [...document.querySelectorAll(".b-dot")].forEach((d, i) => {
+      const u = ((t * 0.55 + i / 6) % 1 + 1) % 1;
+      const y = stuck ? Math.max(0, stop - (i % 3) * 30) : 40 + u * (end - 40);
+      const x = stuck ? 483 + (i < 3 ? -1 : 1) * (340 + (i % 3) * 4) : 483;
+      d.style.left = `${x}px`; d.style.top = `${y}px`;
+      d.style.background = stuck ? "var(--bad)" : fixed > 0.9 ? "var(--ok)" : "var(--acc)";
+      d.style.opacity = t > plan.hook_end + 0.3 ? 1 : 0;
+    });
+    const tag = Kit.$(".b-tag span"), good = t >= fixAt;
+    const text = good ? fix.note || fix.label || "" : spec.error || "";
+    const show = Kit.easeOut(Kit.prog(t, good ? fixAt + 0.2 : breakAt, 0.3));
+    tag.textContent = text;
+    tag.style.background = good ? "#15803d" : "#c62828";
+    tag.style.opacity = text ? show : 0;
+    tag.style.transform = `scale(${0.85 + 0.15 * Kit.back(show)})`;
+    const m = Kit.$(".b-metric");
+    if (m) {
+      const bad = t >= breakAt && t < fixAt + 0.4, v = Kit.$("b", m);
+      v.textContent = (bad ? metric.bad : metric.good) || "";
+      v.style.color = bad ? "var(--bad)" : "var(--ok)";
+      m.style.opacity = Kit.prog(t, plan.hook_end + 0.3, 0.4);
+    }
+  },
+});
+</script>
+</body>
+</html>

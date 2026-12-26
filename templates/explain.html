@@ -15,16 +15,16 @@
   html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
   body { font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; background: #0f1420; color: #fff; position: relative; }
   .ov { position: absolute; left: 0; width: 1080px; box-sizing: border-box; text-align: center; }
-  #title { top: 70px; }
+  #title { top: 200px; }
   #title .t1 { font-size: 66px; font-weight: 900; line-height: 1.02; }
   #title .t2 { font-size: 66px; font-weight: 900; line-height: 1.02; color: var(--acc); }
-  #stepcap { top: 252px; font-size: 44px; font-weight: 800; padding: 0 70px; line-height: 1.15; }
-  #dots { top: 222px; display: flex; justify-content: center; gap: 12px; }
+  #stepcap { top: 372px; font-size: 44px; font-weight: 800; padding: 0 70px; line-height: 1.15; }
+  #dots { top: 346px; display: flex; justify-content: center; gap: 12px; }
   #dots i { width: 40px; height: 9px; border-radius: 6px; background: var(--faint); }
   #dots i.done { background: var(--acc); }
 
   /* Editor */
-  #editor { position: absolute; left: 40px; top: 360px; width: 1000px; border-radius: 30px; overflow: hidden;
+  #editor { position: absolute; left: 40px; top: 450px; width: 1000px; border-radius: 30px; overflow: hidden;
     background: var(--ed-bg); box-shadow: 0 40px 100px rgba(0,0,0,.45); border: 2px solid var(--ed-line); display: none; }
   #editor .bar { height: 76px; display: flex; align-items: center; gap: 14px; padding: 0 28px; background: var(--ed-bar); border-bottom: 2px solid var(--ed-line); }
   #editor .bar i { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
@@ -39,8 +39,8 @@
   #callout::before { content: ""; position: absolute; left: 50%; top: -16px; margin-left: -16px; border: 16px solid transparent; border-bottom-color: var(--acc); border-top: 0; width: 0; height: 0; }
 
   /* Versus */
-  #versus { position: absolute; left: 40px; top: 360px; width: 1000px; height: 1030px; display: none; }
-  #versus .col { position: absolute; top: 0; width: 470px; height: 1030px; border-radius: 30px; background: var(--panel); border: 3px solid var(--line);
+  #versus { position: absolute; left: 40px; top: 460px; width: 1000px; height: 900px; display: none; }
+  #versus .col { position: absolute; top: 0; width: 470px; height: 900px; border-radius: 30px; background: var(--panel); border: 3px solid var(--line);
     box-shadow: 0 30px 80px rgba(0,0,0,.3); overflow: hidden; }
   #versus .col.l { left: 0; } #versus .col.r { right: 0; }
   #versus .head { padding: 30px 20px; font-size: 52px; font-weight: 900; text-align: center; color: #fff; }
@@ -55,7 +55,7 @@
     font-size: 40px; font-weight: 900; text-align: center; display: none; z-index: 3; }
 
   /* Flowchart */
-  #flow { position: absolute; left: 40px; top: 380px; width: 1000px; display: none; }
+  #flow { position: absolute; left: 40px; top: 470px; width: 1000px; display: none; }
   #flow svg { position: absolute; left: 0; top: 0; overflow: visible; }
   #flow path.e { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
   #flow .node { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
@@ -74,7 +74,7 @@
     background: var(--bg-solid); color: var(--ink-strong); border: 3px solid var(--line-strong); white-space: nowrap; }
 
   /* Terminal (always a dark shell, like a real one) */
-  #term { position: absolute; left: 40px; top: 360px; width: 1000px; border-radius: 30px; overflow: hidden; background: #0b0f14;
+  #term { position: absolute; left: 40px; top: 450px; width: 1000px; border-radius: 30px; overflow: hidden; background: #0b0f14;
     box-shadow: 0 40px 100px rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.08); display: none; }
   #term .bar { height: 76px; display: flex; align-items: center; gap: 14px; padding: 0 28px; background: #161b22; border-bottom: 2px solid rgba(255,255,255,.08); }
   #term .bar i { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
@@ -89,26 +89,16 @@
   #term .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: -0.18em; background: #f0f6fc; margin-left: 2px; }
 
   /* Spoken words */
-  #subs { top: 1440px; padding: 0 70px; }
-  body.editor #subs { top: 1580px; }
-  body.editor #foot { top: 1810px; }
+  #subs { top: 1410px; padding: 0 70px; }
   #subs span { display: inline-block; font-size: 70px; font-weight: 900; line-height: 1.12; color: #fff;
     -webkit-text-stroke: 10px rgba(0,0,0,.85); paint-order: stroke fill; text-shadow: 0 8px 24px rgba(0,0,0,.45); }
   #subs span b { color: #ffd53d; }
   body.light #subs span { color: #111; -webkit-text-stroke: 10px rgba(255,255,255,.95); text-shadow: 0 6px 18px rgba(80,60,30,.25); }
   body.light #subs span b { color: var(--acc2); }
-  #foot { top: 1790px; }
-  #foot .brand { font-size: 44px; font-weight: 900; } #foot .brand b { color: var(--acc2); }
-  #foot .cta { font-size: 30px; font-weight: 700; opacity: .75; margin-top: 4px; }
 
-  #hook { top: 0; height: 1920px; display: flex; align-items: center; justify-content: center; }
-  #hook div { font-size: 84px; font-weight: 900; line-height: 1.1; padding: 54px 70px; margin: 0 60px; border-radius: 40px; background: var(--panel); color: var(--panel-ink); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  #hook { top: 192px; height: 290px; z-index: 20; display: flex; align-items: center; justify-content: center; }
+  #hook div { font-size: 68px; font-weight: 900; line-height: 1.12; padding: 28px 44px; margin: 0 40px; border-radius: 36px; background: var(--panel); color: var(--panel-ink); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
   #hook em { font-style: normal; color: var(--acc); }
-  #outro { top: 0; height: 1920px; display: flex; align-items: center; justify-content: center; }
-  #outro .card { width: 820px; padding: 64px 40px; border-radius: 48px; background: var(--card); color: var(--panel-ink); border: 3px solid var(--acc); box-shadow: 0 40px 100px rgba(0,0,0,.5); }
-  #outro .logo { width: 170px; height: 170px; border-radius: 50%; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center; font-size: 70px; font-weight: 900; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--acc-ink); }
-  #outro .big { font-size: 66px; font-weight: 900; } #outro .small { font-size: 38px; font-weight: 700; opacity: .8; margin-top: 16px; }
-  #outro .btn { display: inline-block; margin-top: 40px; padding: 22px 60px; border-radius: 60px; background: #ff3d3d; color: #fff; font-size: 44px; font-weight: 900; }
   .kw { color: var(--kw); } .ty { color: var(--ty); } .st { color: var(--st); } .cm { color: var(--cm); } .nu { color: var(--nu); }
 </style>
 </head>
@@ -122,10 +112,9 @@
 <div id="flow"><svg></svg><div class="nodes"></div></div>
 <div id="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="tab"></span></div><div class="screen"></div></div>
 <div id="subs" class="ov"><span></span></div>
-<div id="foot" class="ov"><div class="brand"></div><div class="cta"></div></div>
 <div id="hook" class="ov"><div></div></div>
-<div id="outro" class="ov"><div class="card"><div class="logo"></div><div class="big"></div><div class="small"></div><div class="btn">&#9654; SUBSCRIBE</div></div></div>
 <script src="shared/look.js"></script>
+<script src="shared/banner.js"></script>
 <script>
 // When caption chunk k starts, in seconds from the step's start. With the voice's word
 // timings, chunk k starts when the voice reaches the same share of its words, so captions
@@ -161,7 +150,7 @@ function planTimes() {
   const per = SPEC.seconds_per_step || 4;
   const starts = tm.steps || SPEC.steps.map((_, i) => hookEnd + i * per);
   const outroStart = tm.outro_start ?? (hookEnd + n * per);
-  const end = tm.end ?? (outroStart + (SPEC.outro ? 2.6 : 1.0));
+  const end = tm.end ?? (outroStart + 1.0);
   return { hookEnd, starts, outroStart, end };
 }
 
@@ -188,13 +177,11 @@ function setSpec(spec) {
   for (const [k, v] of Object.entries(vars)) r.setProperty(k, v);
   $("#title .t1").textContent = spec.title_top || "";
   $("#title .t2").textContent = spec.title_bottom || "";
-  $("#foot .brand").innerHTML = esc(spec.brand || "Tech Yatra").replace(/(\S+)$/, "<b>$1</b>");
-  $("#foot .cta").textContent = spec.cta || "";
   const words = String(spec.hook || "").split(" ");
   $("#hook div").innerHTML = words.map((w, i) => i >= words.length - 2 ? `<em>${esc(w)}</em>` : esc(w)).join(" ");
-  $("#outro .logo").textContent = (spec.brand || "Tech Yatra").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  $("#outro .big").textContent = `Subscribe to ${spec.brand || "Tech Yatra"}`;
-  $("#outro .small").textContent = spec.follow_line || "One concept, explained visually, every day";
+  // A long hook shrinks to two lines, so it never covers the picture below.
+  const box = $("#hook div"); box.style.fontSize = "";
+  for (let px = 68; box.offsetHeight > 240 && px > 46; px -= 2) box.style.fontSize = `${px - 2}px`;
   $("#dots").innerHTML = spec.steps.map(() => "<i></i>").join("");
   T = planTimes();
   STEPS = spec.steps.map((s, i) => ({ ...s, t: T.starts[i], end: i + 1 < spec.steps.length ? T.starts[i + 1] : T.outroStart, said: ((spec._timing || {}).steps_said || [])[i] || null }));
@@ -216,6 +203,8 @@ function setSpec(spec) {
     const NUMS = ed.nums || [];
     $("#editor .tab").textContent = ed.file || "Program.cs";
     $("#editor .code").innerHTML = LINES.map((l, i) => `<div class="ln"><span class="n">${NUMS[i] !== undefined ? NUMS[i] : i + 1}</span><span class="t"></span></div>`).join("");
+    // A long snippet gets smaller text, so the note and captions below stay on screen.
+    $("#editor .code").style.fontSize = `${Math.min(38, Math.floor(720 / (Math.max(1, LINES.length) * 1.55)))}px`;
   }
 }
 
@@ -227,8 +216,8 @@ function setupFlow(f) {
   const rows = Math.max(1, ...nodes.map((n) => (n.row ?? 0) + 1));
   const cols = new Set(nodes.map((n) => n.col ?? 1));
   const linear = cols.size === 1;
-  const W = 1000, H = Math.min(1040, rows * 220);
-  const rowH = H / rows, boxH = Math.min(140, rowH - 60);
+  const W = 1000, H = Math.min(800, rows * 220);
+  const rowH = H / rows, boxH = Math.min(140, rowH - 44);
   const boxW = linear ? 640 : 266;
   const pad = 40, inner = W - 2 * pad;  // room on the sides for an arrow that loops back up
   const big = linear ? 1 : 0;
@@ -321,7 +310,7 @@ function renderFlow(t, si) {
 let TERM = { rows: [], max: 14 };
 function setupTerm(tm) {
   TERM.rows = (tm.rows || []).slice(0, 40);
-  TERM.max = Math.min(14, TERM.rows.length + 1);
+  TERM.max = Math.min(12, TERM.rows.length + 1);
   $("#term").style.display = "block";
   $("#term .tab").textContent = tm.title || "bash";
   $("#term .screen").style.height = `${TERM.max * 1.5 * 36}px`;
@@ -372,7 +361,7 @@ function showNote(t, st, under) {
   if (st && st.note) {
     const box = under.getBoundingClientRect();
     c.style.display = "block"; c.textContent = st.note;
-    c.style.top = `${box.bottom + 34}px`;
+    c.style.top = `${box.bottom + 20}px`;
     const a = ease((t - st.t - 0.4) / 0.3);
     c.style.opacity = a;
     c.style.transform = `translateX(-50%) translateY(${(1 - a) * 20}px)`;
@@ -403,7 +392,7 @@ function renderEditor(t, si) {
     // The note sits just under the editor, so it never covers code.
     const box = $("#editor").getBoundingClientRect();
     c.style.display = "block"; c.textContent = st.note;
-    c.style.top = `${box.bottom + 34}px`;
+    c.style.top = `${box.bottom + 20}px`;
     const a = ease((t - st.t - 0.4) / 0.3);
     c.style.opacity = a;
     c.style.transform = `translateX(-50%) translateY(${(1 - a) * 20}px)`;
@@ -429,27 +418,29 @@ function renderVersus(t, si) {
   v.style.display = verdict ? "block" : "none"; v.textContent = verdict;
 }
 
-function renderFrame(t) {
-  const hookA = SPEC.hook ? clamp(1 - (t - (T.hookEnd - 0.35)) / 0.35) * clamp(t / 0.2) : 0;
+function renderFrame(now) {
+  // While the hook is spoken, the finished picture is already on screen; then it builds.
+  const intro = !!SPEC.hook && now < T.hookEnd;
+  const t = intro ? T.outroStart - 0.05 : now;
+  const hookA = SPEC.hook ? clamp(1 - (now - (T.hookEnd - 0.25)) / 0.25) : 0;
   $("#hook").style.opacity = hookA;
-  $("#hook div").style.transform = `scale(${0.92 + 0.08 * ease(t / 0.4)})`;
+  $("#hook div").style.transform = `scale(${0.94 + 0.06 * ease(now / 0.4)})`;
+  drawBanner(now, SPEC.outro !== "" ? Math.max(T.hookEnd, T.outroStart - 1) : null, SPEC.brand);
   let si = -1; STEPS.forEach((s, i) => { if (t >= s.t) si = i; });
-  const outroA = SPEC.outro !== "" ? ease((t - T.outroStart) / 0.45) : 0;
-  $("#outro").style.opacity = outroA;
-  $("#outro .card").style.transform = `translateY(${(1 - outroA) * 120}px)`;
-  $("#outro .btn").style.transform = `scale(${1 + 0.06 * (0.5 - 0.5 * Math.cos(Math.max(0, t - T.outroStart - 0.45) * 7.5))})`;
   const st = STEPS[si];
   [...document.querySelectorAll("#dots i")].forEach((el, i) => el.classList.toggle("done", i <= si));
   const cap = $("#stepcap");
   const ct = st ? st.caption || "" : "";
   if (cap.dataset.k !== ct) { cap.dataset.k = ct; cap.textContent = ct; }
   const capA = st ? ease((t - st.t) / 0.3) : 0;
-  cap.style.opacity = capA * (1 - outroA);
-  const body = 1 - outroA;
-  if (SPEC.layout === "versus") { renderVersus(t, si); $("#versus").style.opacity = body * (1 - hookA * 0.7); }
-  else if (SPEC.layout === "flowchart") { renderFlow(t, si); $("#flow").style.opacity = body * (1 - hookA * 0.7); $("#callout").style.opacity *= body; }
-  else if (SPEC.layout === "terminal") { renderTerm(t, si); $("#term").style.opacity = body * (1 - hookA * 0.7); $("#callout").style.opacity *= body; }
-  else { renderEditor(t, si); $("#editor").style.opacity = body * (1 - hookA * 0.7); $("#callout").style.opacity *= body; }
+  cap.style.opacity = capA * (1 - hookA);
+  // A quick dip hides the cut from the preview back to the start.
+  const body = SPEC.hook ? clamp(Math.abs(now - T.hookEnd) / 0.2) : 1;
+  $("#title").style.opacity = $("#dots").style.opacity = 1 - hookA;
+  if (SPEC.layout === "versus") { renderVersus(t, si); $("#versus").style.opacity = body; }
+  else if (SPEC.layout === "flowchart") { renderFlow(t, si); $("#flow").style.opacity = body; $("#callout").style.opacity *= body * (1 - hookA); }
+  else if (SPEC.layout === "terminal") { renderTerm(t, si); $("#term").style.opacity = body; $("#callout").style.opacity *= body * (1 - hookA); }
+  else { renderEditor(t, si); $("#editor").style.opacity = body; $("#callout").style.opacity *= body * (1 - hookA); }
   // Spoken words, three or four at a time, key word in colour.
   const subs = $("#subs span"); let line = "", pop = 0;
   if (st && st.say && SPEC.captions !== false) {
@@ -465,7 +456,7 @@ function renderFrame(t) {
   }
   if (subs.dataset.k !== line) { subs.dataset.k = line; subs.innerHTML = line; }
   subs.style.transform = `scale(${1 + 0.08 * pop})`;
-  $("#subs").style.opacity = body * (1 - hookA) * (line ? 1 : 0);
+  $("#subs").style.opacity = (1 - hookA) * (line ? 1 : 0);
 }
 
 window.setSpec = setSpec;

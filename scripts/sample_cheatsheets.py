@@ -316,6 +316,7 @@ for _layout, _looks in {"whiteboard": ("light", "indigo"), "archmap": ("dark", "
                         "stats": ("dark", "light"), "mindmap": ("orange", "indigo"),
                         "mobile": ("light", "indigo"), "devtools": ("dark", "orange"), "datatable": ("indigo", "light"),
                         "layers": ("indigo", "light"), "packet": ("dark", "orange"), "memory": ("dark", "light"),
-                        "pods": ("indigo", "orange"), "datastruct": ("orange", "light"), "cloudcity": ("indigo", "dark")}.items():
+                        "pods": ("indigo", "orange"), "datastruct": ("orange", "light"), "cloudcity": ("indigo", "dark"),
+                        "breakfix": ("dark", "light"), "countdown": ("indigo", "orange")}.items():
     for _look in _looks:
         ALL[f"{_layout}_{_look}"] = _with_look(_sample(f"design_{_layout}"), _look)
