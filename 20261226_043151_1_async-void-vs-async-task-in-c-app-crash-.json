@@ -1,0 +1,152 @@
+{
+  "title": "async void vs async Task in C#: App crash kyun?",
+  "description": "async void vs async Task in C# samjho aur production app crash hone se bachao. ASP.NET Core error handling, async await best practices, C# threading.\n\n#Shorts #TechYatra #coding #hindi #programming #dotnet #sql",
+  "tags": [
+    "async void vs async Task",
+    "async void crash c#",
+    "c# async await interview questions",
+    "asp net core process crash",
+    "c# exception handling async",
+    "dotnet async best practices",
+    "c sharp async void"
+  ],
+  "title_top": "C# ASYNC VOID",
+  "title_bottom": "CRASH FIX",
+  "cta": "Save karo, dot net interview mein kaam aayega",
+  "hook": "ASP.NET Core app achanak crash kyun ho gaya?",
+  "hook_voice": "ASP dot net Core app अचानक crash क्यों हो गया?",
+  "outro": "Aise aur dot net tips ke liye Tech Yatra follow karo!",
+  "outro_voice": "ऐसे और dot net tips के लिए Tech Yatra follow करो!",
+  "app": "CloudPay API",
+  "screens": [
+    {
+      "title": "Server Status",
+      "items": [
+        {
+          "label": "Background Task",
+          "note": "async void Fire()"
+        },
+        {
+          "label": "Status: Killed",
+          "note": "Process Terminated"
+        }
+      ],
+      "button": "View Crash Log",
+      "toast": "Log loaded"
+    },
+    {
+      "title": "Crash Details",
+      "items": [
+        {
+          "label": "AppDomain Crash",
+          "note": "Unhandled Exception"
+        },
+        {
+          "label": "Root Cause",
+          "note": "Cannot catch void"
+        }
+      ],
+      "button": "Apply Fix",
+      "toast": "Fix applied"
+    },
+    {
+      "title": "Server Online",
+      "items": [
+        {
+          "label": "Background Task",
+          "note": "async Task Fire()"
+        },
+        {
+          "label": "Status: 200 OK",
+          "note": "Error handled safe"
+        }
+      ],
+      "button": "Restart Server",
+      "toast": "Server running"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Production server down",
+      "say": "Jab aap async void method run karte ho aur exception aata hai, try catch use catch nahi kar pata.",
+      "voice": "जब आप async void method run करते हो और exception आता है, try catch उसे catch नहीं कर पाता.",
+      "cue": "exception",
+      "screen": 1,
+      "tap": -1
+    },
+    {
+      "caption": "AppDomain crash error",
+      "say": "Error seedhe AppDomain level par chala jata hai aur pura dot net process terminate ho jata hai.",
+      "voice": "Error सीधे AppDomain level पर चला जाता है और पूरा dot net process terminate हो जाता है.",
+      "cue": "process",
+      "screen": 2,
+      "tap": 1
+    },
+    {
+      "caption": "Switch to async Task",
+      "say": "Fix simple hai: hamesha async Task use karo taaki runtime exception ko capture karke safe handle kare.",
+      "voice": "Fix simple है: हमेशा async Task use करो ताकि runtime exception को capture करके safe handle करे.",
+      "cue": "runtime",
+      "screen": 2,
+      "tap": -1
+    },
+    {
+      "caption": "Server safe and online",
+      "say": "Async Task se process crash nahi hota aur middleware safely error response return karta hai.",
+      "voice": "Async Task से process crash नहीं होता और middleware safely error response return करता है.",
+      "cue": "middleware",
+      "screen": 3,
+      "tap": 0
+    }
+  ],
+  "layout": "mobile",
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "topic": "Why async void crashes your ASP.NET Core app and the fix",
+  "look": {
+    "name": "orange",
+    "label": "Warm orange",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #93390a 0%, #5c2106 55%, #2a0e03 100%)",
+    "surface": "#3d1705",
+    "ink": "#fff8f1",
+    "muted": "#ffdcbc",
+    "accent": "#ffc163",
+    "accent2": "#ffe58f",
+    "success": "#9ff2b8",
+    "danger": "#ffbcbc",
+    "code": {
+      "bg": "#1f0c04",
+      "bar": "#2e1207",
+      "line": "#6b3417",
+      "ink": "#fff1e6",
+      "num": "#c29a80",
+      "kw": "#ff9b85",
+      "ty": "#ffd479",
+      "st": "#c5ef9f",
+      "cm": "#c4a08a",
+      "nu": "#ffbb70"
+    },
+    "panel": "#3d1705",
+    "panel_ink": "#fff8f1",
+    "card": "#3d1705",
+    "disc": "#5a2408",
+    "ground": "#2a1005",
+    "rim": "#fdba74",
+    "backdrop": "spotlight",
+    "beam": true
+  },
+  "_voice": {
+    "status": "missing",
+    "name": "hi-IN-MadhurNeural",
+    "provider": "edge-tts",
+    "speech_seconds": 0.0,
+    "seconds": 21.0,
+    "reason": "the voice service failed: The service closed the connection before sending any audio (close code 1006, received: turn.start, response). This is us",
+    "checked_at": "2026-12-26T04:35:29Z"
+  }
+}
