@@ -1,0 +1,116 @@
+{
+  "title": "Docker vs Kubernetes difference kya hai? 🚀",
+  "description": "Docker vs Kubernetes difference samjho simple Hindi mein production deployment ke liye. Container orchestration aur Docker Swarm interview questions.\n\n#Shorts #TechYatra #coding #hindi #DevOps #Docker #Kubernetes",
+  "tags": [
+    "Docker vs Kubernetes",
+    "Docker vs Kubernetes in Hindi",
+    "difference between Docker and Kubernetes",
+    "Kubernetes vs Docker",
+    "Docker interview questions",
+    "Kubernetes interview questions",
+    "DevOps roadmap Hindi",
+    "Docker tutorial Hindi"
+  ],
+  "title_top": "Docker vs",
+  "title_bottom": "Kubernetes",
+  "cta": "Save karo, DevOps interview mein kaam aayega",
+  "hook": "Docker aur Kubernetes mein real difference kya hai?",
+  "hook_voice": "Docker और Kubernetes में real difference क्या है?",
+  "outro": "DevOps aur cloud seekhne ke liye Tech Yatra subscribe karo.",
+  "outro_voice": "DevOps और cloud सीखने के लिए Tech Yatra subscribe करो.",
+  "versus": {
+    "left": "Docker",
+    "right": "Kubernetes"
+  },
+  "steps": [
+    {
+      "caption": "Primary Role",
+      "say": "Docker single app ko containerize karta hai. Kubernetes un sabhi containers ko cluster par manage karta hai.",
+      "voice": "Docker single app को containerize करता है. Kubernetes उन सभी containers को cluster पर manage करता है.",
+      "left": "Container banata hai",
+      "right": "Containers manage karta hai"
+    },
+    {
+      "caption": "Scaling",
+      "say": "Docker mein containers manually scale hote hain. Kubernetes traffic badhne par automatically pods ko scale karta hai.",
+      "voice": "Docker में containers manually scale होते हैं. Kubernetes traffic बढ़ने पर automatically pods को scale करता है.",
+      "left": "Manual ya Compose se",
+      "right": "Auto-scaling rules ke sath"
+    },
+    {
+      "caption": "Self Healing",
+      "say": "Docker container crash hone par restart karta hai. Kubernetes unhealthy pods ko kill karke naye pods banata hai.",
+      "voice": "Docker container crash होने पर restart करता है. Kubernetes unhealthy pods को kill करके नए pods बनाता है.",
+      "left": "Basic restart policy",
+      "right": "Auto replace dead pods"
+    },
+    {
+      "caption": "Load Balancing",
+      "say": "Docker mein Nginx jaisa reverse proxy lagana padta hai. Kubernetes internal Service se traffic distribute karta hai.",
+      "voice": "Docker में Nginx जैसा reverse proxy लगाना पड़ता है. Kubernetes internal Service से traffic distribute करता है.",
+      "left": "External proxy chahiye",
+      "right": "Built-in Service feature"
+    },
+    {
+      "caption": "Zero Downtime Deploy",
+      "say": "Docker mein update ke waqt extra setup lagta hai. Kubernetes readiness check ke sath rolling update deta hai.",
+      "voice": "Docker में update के वक़्त extra setup लगता है. Kubernetes readiness check के साथ rolling update देता है.",
+      "left": "Complex scripting chahiye",
+      "right": "Rolling update out-of-box"
+    },
+    {
+      "caption": "Setup Complexity",
+      "say": "Docker kuch minutes mein run ho jata hai. Kubernetes setup aur configuration sikhne mein kaafi time lagta hai.",
+      "voice": "Docker कुछ minutes में run हो जाता है. Kubernetes setup और configuration सीखने में काफी time लगता है.",
+      "left": "Easy, laptop par ready",
+      "right": "High, cluster setup mushkil"
+    },
+    {
+      "caption": "Verdict",
+      "say": "Dono competitors nahi hain. Docker se container package karo aur production mein Kubernetes se unhe run karo.",
+      "voice": "दोनों competitors नहीं हैं. Docker से container package करो और production में Kubernetes से उन्हें run करो.",
+      "side": "both",
+      "point": "Docker build karega, Kubernetes scale karega"
+    }
+  ],
+  "layout": "versus",
+  "seconds_per_step": 4,
+  "format": "story",
+  "language": "hinglish",
+  "subject": "devops",
+  "brand": "Tech Yatra",
+  "topic": "Docker vs Kubernetes",
+  "look": {
+    "name": "dark",
+    "label": "Dark",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 70% 45% at 50% 47%, #1c202a 0%, #101217 55%, #08090b 100%)",
+    "surface": "#171a21",
+    "ink": "#ffffff",
+    "muted": "#aab2bf",
+    "accent": "#ffc83d",
+    "accent2": "#ff8a3d",
+    "success": "#4ade80",
+    "danger": "#ff7373",
+    "code": {
+      "bg": "#0d1117",
+      "bar": "#161b22",
+      "line": "#30363d",
+      "ink": "#e6edf3",
+      "num": "#848d97",
+      "kw": "#ff7b72",
+      "ty": "#79c0ff",
+      "st": "#a5d6ff",
+      "cm": "#8b949e",
+      "nu": "#ffa657"
+    },
+    "panel": "#171a21",
+    "panel_ink": "#ffffff",
+    "card": "#171a21",
+    "disc": "#1d212a",
+    "ground": "#1a1d24",
+    "rim": "#8fb4ff",
+    "backdrop": "grid",
+    "beam": false
+  }
+}
