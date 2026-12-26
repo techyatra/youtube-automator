@@ -13,8 +13,10 @@ The daily run takes, in order:
 and leaves videos with a future date alone. Only the daily run uploads, so
 there is never more than one upload a day.
 
-A video whose voice check failed (meta["hold"]) is held: the daily run skips it
-until it is remade with /redo. The owner can still pick it with Upload now.
+A video is held (hold_reason) when it is not in the owner's ElevenLabs voice,
+when no voice was heard in it, or when it is not 50 to 60 seconds long: the daily
+run skips it until it is remade with /redo. Upload now still refuses a video that
+is not in the owner's voice; one that is only the wrong length can be picked.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from engine import github_api, voice_check
+from engine.narration import MAX_SECONDS, MIN_SECONDS
 
 TAG_PREFIX = "queue-"
 QUEUE_LABEL = "short-queue"
@@ -55,6 +58,27 @@ def parse_date(text: str | None) -> date | None:
     raise ValueError(f"Could not read the date {text!r}. Use YYYY-MM-DD, for example 2026-12-25.")
 
 
+def voice_problem(meta: dict) -> str | None:
+    """Why this video may not be posted because of its voice, or None."""
+    voice = meta.get("voice") or {}
+    if voice.get("status") == "missing":
+        return f"no voice, {voice.get('reason') or 'no speech found'}"
+    if voice.get("status") != "ok" or voice.get("provider") != "elevenlabs":
+        return "not in your voice"
+    return None
+
+
+def hold_reason(meta: dict) -> str | None:
+    """Why the daily run must skip this video, or None."""
+    problem = voice_problem(meta)
+    if problem:
+        return problem
+    seconds = (meta.get("voice") or {}).get("seconds")
+    if seconds and not MIN_SECONDS - 0.1 <= float(seconds) <= MAX_SECONDS + 0.1:
+        return f"{float(seconds):.0f} s long, not {MIN_SECONDS:.0f} to {MAX_SECONDS:.0f} s"
+    return meta.get("hold")
+
+
 def _body(meta: dict) -> str:
     when = meta.get("date") or "the next free day"
     lines = [
@@ -62,11 +86,11 @@ def _body(meta: dict) -> str:
         "",
         f"- Posts on: **{when}** (the daily run uploads one video a day)",
         f"- Topic: {meta.get('topic', '')}",
-        f"- Style: {meta.get('format', '')}, length: {meta.get('length', 'short')}, language: {meta.get('language', 'english')}",
+        f"- Style: {meta.get('format', '')}, language: {meta.get('language', 'english')}",
         f"- {voice_check.label(meta.get('voice'))}",
     ]
-    if meta.get("hold"):
-        lines.append(f"- **Held, won't post:** {meta['hold']}. Remake it with /redo.")
+    if hold_reason(meta):
+        lines.append(f"- **Held, won't post:** {hold_reason(meta)}. Remake it with /redo.")
     if meta.get("issue"):
         lines.append(f"- To change the date, remake or remove it, comment on issue #{meta['issue']}")
     if meta.get("redo_note"):
@@ -112,8 +136,8 @@ def next_due(today: date | None = None, min_age_hours: float = 0) -> dict | None
     today = today or today_ist()
     now = datetime.now(timezone.utc)
     for m in items():
-        if m.get("hold"):
-            print(f"[queue] {m.get('title')!r} is held: {m['hold']}")
+        if hold_reason(m):
+            print(f"[queue] {m.get('title')!r} is held: {hold_reason(m)}")
             continue
         if m.get("date") and date.fromisoformat(m["date"]) > today:
             continue
@@ -156,7 +180,6 @@ def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_da
         "topic": topic,
         "subject": subject or spec.get("subject"),
         "format": spec.get("layout") or spec.get("format"),  # editor/versus/flowchart/terminal are stored as story + layout
-        "length": spec.get("length", "short"),
         "language": spec.get("language", "english"),
         "date": post_date,
         "created_at": made_at,
@@ -240,11 +263,11 @@ def issue_body(meta: dict, release: dict | None) -> str:
         "",
         f"- Posts on: **{when}**",
         f"- Topic: {meta.get('topic', '')}",
-        f"- Style: {meta.get('format', '')}, length {meta.get('length', 'short')}, {meta.get('language', 'english')}",
+        f"- Style: {meta.get('format', '')}, {meta.get('language', 'english')}",
         f"- {voice_check.label(meta.get('voice'))}",
     ]
-    if meta.get("hold"):
-        lines.append(f"- **Held, won't post:** {meta['hold']}. Comment `/redo` to make it again.")
+    if hold_reason(meta):
+        lines.append(f"- **Held, won't post:** {hold_reason(meta)}. Comment `/redo` to make it again.")
     if url:
         lines.append(f"- Watch: download `video.mp4` from the [draft release]({url}) (only you can see it)")
     if meta.get("redo_note"):
@@ -266,7 +289,7 @@ def posting_plan(queue: list[dict], first_day: date | None = None) -> list[tuple
     """Plays the daily run forward, one video a day, and returns (day, video) in posting order."""
     now = datetime.now(IST)
     day = first_day or (now.date() if now.hour < 6 else now.date() + timedelta(days=1))
-    rest, out = [m for m in queue if not m.get("hold")], []
+    rest, out = [m for m in queue if not hold_reason(m)], []
     for _ in range(800):
         if not rest:
             break
@@ -287,6 +310,6 @@ def summary(queue: list[dict]) -> str:
         kind = "set date" if m.get("date") else "next free day"
         rows.append(f"| {i} | {day} ({kind}) | {m.get('title', '')} | #{m.get('issue', '')} |")
     for m in queue:
-        if m.get("hold"):
-            rows.append(f"| - | held: {m['hold']} | {m.get('title', '')} | #{m.get('issue', '')} |")
+        if hold_reason(m):
+            rows.append(f"| - | held: {hold_reason(m)} | {m.get('title', '')} | #{m.get('issue', '')} |")
     return "\n".join(rows)

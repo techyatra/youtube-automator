@@ -6,7 +6,7 @@
   "Visual cheat sheet" formats, rendered frame by frame like scene.html.
   - grid:      one screen, a title and 6-16 labelled tiles, each tile a small
                looping animation of the concept (LINQ Where, SQL JOIN, git push...)
-  - spotlight: 3-5 rows; one row at a time lights up with a coloured glow
+  - spotlight: 3-9 rows; one row at a time lights up with a coloured glow
                while the rest stay dim.
   Python calls setSpec(spec) once and renderFrame(t) for every frame.
   CSS animations are paused and seeked to t, so frames are deterministic.
@@ -53,6 +53,12 @@
   .row .code { margin-top: 10px; font-size: 23px; color: var(--code-ink); background: var(--code-bg); border: 2px solid var(--code-line); border-radius: 12px;
     padding: 8px 14px; white-space: pre; overflow: hidden; }
   .row .badge { position: absolute; }
+  /* Seven to nine rows: small pictures and no code, so the whole list stays on screen. */
+  #rows.many .row { padding: 6px 18px; }
+  #rows.many .row .pic { flex-basis: 130px; }
+  #rows.many .row .name { font-size: 36px; line-height: 1.2; }
+  #rows.many .row .mean { font-size: 26px; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #rows.many .row .code { display: none; }
 
   /* ---------- animation primitives ---------- */
   .a { animation-duration: var(--p, 3s); animation-iteration-count: infinite;
@@ -453,7 +459,8 @@ function buildGrid(spec) {
 
 function buildSpotlight(spec) {
   const rows = spec.rows || [];
-  const picH = rows.length <= 3 ? 230 : rows.length === 4 ? 200 : 172;
+  const many = rows.length > 5;
+  const picH = many ? 92 : rows.length <= 3 ? 230 : rows.length === 4 ? 200 : 172;
   const html = rows.map((r, i) => {
     const c = (spec.look.dark ? NEON : DEEP)[i % NEON.length];
     return `<div class="row" style="--c:${c}">
@@ -463,7 +470,7 @@ function buildSpotlight(spec) {
   }).join("");
   const stage = document.getElementById("stage");
   const AREA_TOP = 470, AREA_BOTTOM = 1560;
-  stage.innerHTML = head(spec, 200) + `<div id="rows" style="top:${AREA_TOP}px;gap:${rows.length <= 3 ? 30 : 18}px">${html}</div>`;
+  stage.innerHTML = head(spec, 200) + `<div id="rows" class="${many ? "many" : ""}" style="top:${AREA_TOP}px;gap:${many ? 9 : rows.length <= 3 ? 30 : 18}px">${html}</div>`;
   const box = document.getElementById("rows");
   const h = box.getBoundingClientRect().height;
   box.style.top = `${AREA_TOP + Math.max(0, (AREA_BOTTOM - AREA_TOP - h) * 0.4)}px`;

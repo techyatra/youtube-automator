@@ -97,6 +97,7 @@
   input:focus, select:focus, textarea:focus { outline: 2px solid #ffd76a; border-color: var(--accent); }
   .steps li { margin-bottom: 6px; }
   code { background: var(--panel2); padding: 1px 6px; border-radius: 5px; }
+  .demo.alert { background: #fdecec; color: #a11; padding: 10px 14px; }
   .demo { background: #fff6dc; color: #7a5200; text-align: center; padding: 6px; font-size: 13px; font-weight: 600; }
   .logo img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; display: block; }
   .chHead { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -344,6 +345,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 </head>
 <body>
 <div id="demoBar" class="demo" hidden>Demo mode: sample data, nothing is sent to GitHub</div>
+<div id="voiceAlert" class="demo alert" role="alert" hidden></div>
 <header>
   <button id="menuBtn" type="button" aria-label="Open the menu" aria-expanded="false">&#9776;</button>
   <div class="logo" id="logo">CR</div>
@@ -519,19 +521,12 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
           <div><b id="dPickName">Design: picked for each video</b><div class="meta" id="dPickMeta">Layout from Style, look picked to suit the subject.</div></div>
           <div class="acts"><button class="btn small ghost" id="dPickBtn" type="button">Choose from gallery</button><button class="btn small ghost" id="dPickClear" type="button" hidden>Clear</button></div>
         </div>
-        <label>Length</label>
-        <div class="seg" id="lengthSeg">
-          <button data-v="" class="on">Auto<small>Gemini decides</small></button>
-          <button data-v="short">Short<small>~30 s</small></button>
-          <button data-v="medium">Medium<small>~60 s</small></button>
-          <button data-v="long">Long<small>~90 s</small></button>
-        </div>
         <div class="row3">
           <div><label for="count">How many</label><select id="count"><option>1</option><option>2</option><option>3</option><option>5</option></select></div>
           <div><label for="language">Language</label><select id="language"><option value="hinglish" selected>Hinglish</option><option value="english">English</option></select></div>
           <div><label for="firstDate">Post from</label><input id="firstDate" type="date"></div>
         </div>
-        <label class="check"><input id="voice" type="checkbox" checked> Voice-over</label>
+        <p class="hint">Every video is 50 to 60 seconds, in your ElevenLabs voice.</p>
         <label class="check"><input id="queue" type="checkbox" checked> Add to the upload queue (posted one a day)</label>
         <div class="actions"><button class="btn" id="makeBtn">Make videos</button></div>
       </div>
@@ -618,7 +613,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
         </div>
         <div class="hw-stage s2" role="listitem" style="--ph:#7c4ddb;--phs:#f6f3fc;--phl:#c3b8e9">
           <div class="hw-top"><span class="hw-n">2</span><div><b>Make the video</b><small>Make videos, or the daily run</small></div></div>
-          <ul><li>AI call 2: script, title, tags</li><li>Look and layout picked</li><li>Voice: your clone or free voice</li><li>Chrome draws it, ffmpeg joins it</li></ul>
+          <ul><li>AI call 2: script, title, tags</li><li>Look and layout picked</li><li>Voice: your clone, or no video</li><li>Chrome draws it, ffmpeg joins it</li></ul>
         </div>
         <div class="hw-stage s3" role="listitem" style="--ph:#c2410c;--phs:#fbf2ee;--phl:#d8b4ab">
           <div class="hw-top"><span class="hw-n">3</span><div><b>Check and queue</b><small>Right after it is made</small></div></div>
@@ -670,7 +665,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
         <div class="hw-col">
           <h3>Outside services</h3>
           <div class="hw-box" style="--ph:#c2410c;--phs:#fbf2ee;--phl:#d8b4ab"><b>AI writing</b><small>Gemini 3.8 Flash, then Gemini backups, then Groq</small></div>
-          <div class="hw-box" style="--ph:#c2410c;--phs:#fbf2ee;--phl:#d8b4ab"><b>Voice</b><small>ElevenLabs clone of your voice, or the free Edge voice</small></div>
+          <div class="hw-box" style="--ph:#c2410c;--phs:#fbf2ee;--phl:#d8b4ab"><b>Voice</b><small>ElevenLabs clone of your voice</small></div>
           <div class="hw-box" style="--ph:#047857;--phs:#edf6f3;--phl:#9fc5c1"><b>YouTube</b><small>Upload, view counts and Analytics</small></div>
           <div class="hw-box" style="--ph:#047857;--phs:#edf6f3;--phl:#9fc5c1"><b>Social</b><small>LinkedIn, Instagram, Facebook, where keys are set</small></div>
           <div class="hw-box" style="--ph:#0f766e;--phs:#eef5f5;--phl:#a2c4c8"><b>Trends</b><small>YouTube, Hacker News, GitHub</small></div>
@@ -699,7 +694,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
       <ul>
         <li>AI call 2 writes the Hinglish script plus the YouTube title, description and tags, again following your notes.</li>
         <li>Code picks a colour look and a layout that suit the topic and differ from recent videos, unless you chose one in Designs.</li>
-        <li>The voice is your ElevenLabs clone. If that can't run, the free Microsoft Edge voice speaks instead.</li>
+        <li>The voice is your ElevenLabs clone. If that can't run, no video is made and this page says why. A Short is 50 to 60 seconds.</li>
         <li>Headless Chrome (Playwright) draws every frame and ffmpeg joins them with the voice and music into the video and its poster.</li>
         <li>AI writing uses Gemini 3.8 Flash first. When it is busy or used up, it tries the backup Gemini models, then Groq.</li>
       </ul>
@@ -742,7 +737,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 <details><summary>How does it work?</summary><div><p>Three parts work together:</p>
 <ol><li><b>The board</b> in your browser. Its buttons tell GitHub what to do. Your GitHub key stays in your browser.</li>
 <li><b>Your GitHub repository.</b> It holds the program, the data files (ideas, notes, numbers, upload records) and the queue of finished videos. GitHub Actions gives free computers that run the jobs, either on a timer or when you press a button.</li>
-<li><b>Outside services</b> the jobs use: Gemini writes the words, Microsoft Edge's free voice speaks them, YouTube's API uploads and returns views and analytics, and YouTube, Hacker News and GitHub show what's trending.</li></ol>
+<li><b>Outside services</b> the jobs use: Gemini writes the words, your ElevenLabs voice clone speaks them, YouTube's API uploads and returns views and analytics, and YouTube, Hacker News and GitHub show what's trending.</li></ol>
 <figure><svg viewBox="0 0 760 330" role="img" aria-label="Architecture: the board in your browser talks only to GitHub. GitHub holds the code, the data files and the queue, and runs the jobs. The jobs talk to Gemini, the free voice, YouTube and the trend sources." font-family="inherit" font-size="13">
 <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
 <g fill="none" stroke="currentColor" stroke-width="1.5">
@@ -762,7 +757,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 <text x="355" y="160" font-weight="700">Queue</text><text x="355" y="178" font-size="12">draft releases with videos</text>
 <text x="355" y="240" font-weight="700">GitHub Actions</text><text x="355" y="258" font-size="12">free computers run the jobs</text><text x="355" y="276" font-size="12">on a timer or a button</text>
 <text x="655" y="44" font-weight="700">Gemini</text><text x="655" y="61" font-size="12">scripts, ideas, advice</text>
-<text x="655" y="112" font-weight="700">Edge voice</text><text x="655" y="129" font-size="12">free text to speech</text>
+<text x="655" y="112" font-weight="700">ElevenLabs</text><text x="655" y="129" font-size="12">your voice clone</text>
 <text x="655" y="180" font-weight="700">YouTube APIs</text><text x="655" y="197" font-size="12">upload, views, analytics</text>
 <text x="655" y="248" font-weight="700">Trend sources</text><text x="655" y="265" font-size="12">YouTube, Hacker News, GitHub</text>
 <text x="204" y="142" font-size="11">buttons</text><text x="204" y="194" font-size="11">reads</text>
@@ -791,7 +786,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 <text x="275" y="44" font-weight="700">GitHub Actions</text><text x="275" y="62">starts a free computer</text>
 <text x="485" y="44" font-weight="700">Gemini</text><text x="485" y="62">writes script as JSON</text>
 <text x="680" y="44" font-weight="700">Check</text><text x="680" y="62">safety and facts</text>
-<text x="680" y="154" font-weight="700">Voice</text><text x="680" y="172">free Edge voice</text>
+<text x="680" y="154" font-weight="700">Voice</text><text x="680" y="172">your voice clone</text>
 <text x="485" y="154" font-weight="700">Chrome draws</text><text x="485" y="172">3D animation, frame by frame</text>
 <text x="275" y="154" font-weight="700">FFmpeg joins</text><text x="275" y="172">video, voice, music</text>
 <text x="75" y="154" font-weight="700">Queue</text><text x="75" y="172">waits for you</text>
@@ -803,7 +798,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 <li>It picks the style from the topic: a list topic becomes a spotlight list, a cheat sheet becomes a grid, everything else a 3D story. It also picks a colour look that fits the subject and differs from the last two videos.</li>
 <li>Gemini writes the script as data: title, steps, code lines, the voice line for each step, tags and description. Your feedback notes go into this request.</li>
 <li>Gemini checks the script for safety and wrong facts.</li>
-<li>The free Edge voice reads each line, in Hinglish or English.</li>
+<li>Your ElevenLabs voice clone reads each line, in Hinglish or English.</li>
 <li>A headless Chrome plays the HTML animation (three.js 3D) frame by frame at 1080 x 1920. FFmpeg joins the frames, the voice and soft music into an MP4, and saves a poster frame for the thumbnail.</li>
 <li>The video, poster and script go into the Queue (a draft release in GitHub). It takes about 8 to 12 minutes in all.</li>
 <li>You watch it on the board and press Upload now, or let the daily switch upload one each morning.</li></ol></div></details>
@@ -833,9 +828,9 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 <li>Playlists, chapters and end screens on every long video.</li></ol>
 <p>The app helps by making the Shorts, finding searched topics, and showing what works each week. Long videos are the next thing to build.</p></div></details>
 <h3 class="qgroup">Costs, AI keys and Claude</h3>
-<details><summary>What does it cost to run?</summary><div><p>Nothing today. GitHub Actions is free for a public repository, Gemini has a free daily allowance, and the Edge voice is free.</p>
+<details><summary>What does it cost to run?</summary><div><p>Nothing today. GitHub Actions is free for a public repository, Gemini has a free daily allowance, and your voice uses your ElevenLabs plan's characters (about 850 a video).</p>
 <p>The catch: Gemini's free key gives about 20 requests a day per model. A Short uses 2 to 4. The <b>Gemini</b> pill at the top shows what's left today. It starts again at about 1:30 PM India time (midnight in California).</p></div></details>
-<details><summary>What if I don't have Claude Duet credits, but I have a Claude Code subscription?</summary><div><p>Nothing changes for the app. It doesn't use Claude when it runs: it uses GitHub, Gemini and the free voice. Claude is only how new features and fixes get built. With Claude Code you open the same repository and ask for changes the same way.</p></div></details>
+<details><summary>What if I don't have Claude Duet credits, but I have a Claude Code subscription?</summary><div><p>Nothing changes for the app. It doesn't use Claude when it runs: it uses GitHub, Gemini and ElevenLabs. Claude is only how new features and fixes get built. With Claude Code you open the same repository and ask for changes the same way.</p></div></details>
 <details><summary>What if I have neither?</summary><div><p>The app keeps running exactly as it is: the timers, the board, the uploads. Only new changes would need someone to write code, for example you in Cursor.</p></div></details>
 <details><summary>Can I make Gemini keys on two more accounts and use them?</summary><div><p>I suggest not. Google's API terms say you must not try to get around their usage limits, and spreading the work over extra accounts' free keys is that. Google can turn off the keys or the accounts.</p>
 <p>Allowed ways to get more:</p>
@@ -994,6 +989,13 @@ function ago(iso) {
 }
 
 // ---------------------------------------------------------------- queue
+// Why the last video could not be made (data/voice_status.json, written by main.py).
+const VOICE_HELP = { low_credits: "ElevenLabs credits ran out.", bad_key: "ElevenLabs refused the API key.", missing_keys: "The ElevenLabs secrets are not set.", length: "The video was not 50 to 60 seconds.", script: "No script of the right length could be written." };
+async function loadVoiceStatus() {
+  const f = await readFile("data/voice_status.json"), s = f ? JSON.parse(f.text) : null, el = $("#voiceAlert");
+  el.hidden = !s || s.ok;
+  if (!el.hidden) el.textContent = `No video was made (${s.what}, ${ago(s.at)}). ${VOICE_HELP[s.reason] || "Your voice could not be used."} Details: ${s.message}. The queue is unchanged.`;
+}
 function orderKey(m) { const f = m.priority ? 0 : 1; return m.date ? `0${m.date}${f}${m.created_at || ""}` : `1${f}${m.created_at || ""}`; }
 async function loadQueue() {
   const releases = await gh(`/repos/{repo}/releases?per_page=100`);
@@ -1019,6 +1021,18 @@ function waitLine(m) {
 // The Voice label on each queue card, from the voice check saved with the video.
 // Why a video used the free voice instead of the ElevenLabs clone (saved by the voice check).
 const VOICE_WHY = { missing_keys: "ElevenLabs key not set", bad_key: "ElevenLabs key refused", low_credits: "ElevenLabs credits ran out", error: "ElevenLabs call failed" };
+// The same rules as engine/video_queue.py: only your voice may post, and only 50 to 60 seconds.
+function voiceProblem(m) {
+  const v = m.voice || {};
+  if (v.status === "missing") return `no voice, ${v.reason || "no speech found"}`;
+  return v.status === "ok" && v.provider === "elevenlabs" ? null : "not in your voice";
+}
+function holdReason(m) {
+  const p = voiceProblem(m); if (p) return p;
+  const s = Number((m.voice || {}).seconds);
+  if (s && (s < 49.9 || s > 60.1)) return `${Math.round(s)} s long, not 50 to 60 s`;
+  return m.hold || null;
+}
 function voiceTag(m) {
   const v = m.voice;
   if (!v) return `<span class="tag voice-unknown" title="Made before the voice check. The next queue check listens to it.">Voice: not checked</span>`;
@@ -1030,7 +1044,7 @@ function voiceTag(m) {
   return `<span class="tag voice-ok" title="${esc((v.name || "") + (v.provider ? " via " + v.provider : "") + (v.speech_seconds ? ", " + v.speech_seconds + " s of speech" : ""))}">Voice: ${esc(who)}${v.provider ? " · " + esc(v.provider) : ""}</span>`;
 }
 function postingPlan(items) {
-  const rest = items.filter((m) => !m.hold), out = []; let day = firstRunDay();
+  const rest = items.filter((m) => !holdReason(m)), out = []; let day = firstRunDay();
   for (let guard = 0; rest.length && guard < 800; guard++, day = addDays(day, 1)) {
     const dated = rest.filter((m) => m.date && m.date <= day).sort((a, b) => orderKey(a).localeCompare(orderKey(b)))[0];
     const pick = dated || rest.filter((m) => !m.date).sort((a, b) => orderKey(a).localeCompare(orderKey(b)))[0];
@@ -1041,23 +1055,24 @@ function postingPlan(items) {
 let DAILY_ON = false, QUEUE_RAW = [];
 function renderQueue(raw) {
   QUEUE_RAW = raw;
-  // Held videos (no voice found) never post on their own, so they sit after the plan.
+  // Held videos never post on their own, so they sit after the plan.
+  raw = raw.map((m) => ({ ...m, hold: holdReason(m) }));
   const items = postingPlan(raw).concat(raw.filter((m) => m.hold).map((m) => ({ ...m, expected: null })));
   $("#qCount").textContent = items.length; $("#sQueued").textContent = items.length;
   const due = items[0] && !items[0].hold ? items[0] : null;
   const when = (m) => new Date(m.expected + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
   $("#nextUp").innerHTML = due
-    ? `<h3 style="margin:6px 0 2px">${esc(due.title)}</h3><div class="meta">${DAILY_ON ? "Uploads " + esc(when(due)) + " at 6:00 AM, public at 6:00 PM" : "Posts at the first daily run, once the daily upload is on"} · ${esc(due.length || "short")} ${esc(due.format || "")}</div>`
-    : `<div class="meta">The queue is empty, so the daily run will make a fresh video.</div>`;
+    ? `<h3 style="margin:6px 0 2px">${esc(due.title)}</h3><div class="meta">${DAILY_ON ? "Uploads " + esc(when(due)) + " at 6:00 AM, public at 6:00 PM" : "Posts at the first daily run, once the daily upload is on"} · ${esc(due.format || "")}</div>`
+    : `<div class="meta">${items.length ? "Every queued video is held" : "The queue is empty"}, so the daily run will make a fresh video.</div>`;
   if (!items.length) { $("#queueList").innerHTML = `<div class="empty">The queue is empty. Make videos with "Add to the upload queue" ticked.</div>`; return; }
   const note = DAILY_ON ? "" : `<p class="meta" style="margin:0 0 6px">The daily upload is off, so these dates are when each video would go out once it's on.</p>`;
   $("#queueList").innerHTML = note + items.map((m, i) => {
     const d = m.hold ? { big: "Held", small: "won't post" } : fmtDay(m.expected);
     return `<div class="item">
-      <div class="date ${i === 0 && !m.hold ? "next" : ""}"><b>${esc(d.big)}</b><span>${esc(d.small)}</span><span style="display:block;font-size:10px">${m.hold ? "no voice" : m.date ? "set date" : "next free day"}</span></div>
+      <div class="date ${i === 0 && !m.hold ? "next" : ""}"><b>${esc(d.big)}</b><span>${esc(d.small)}</span><span style="display:block;font-size:10px">${m.hold ? "see why" : m.date ? "set date" : "next free day"}</span></div>
       <div>
         <h3>${esc(m.title)}</h3>
-        <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag ${esc(m.length)}">${esc(m.length || "short")}</span><span class="tag">${esc(m.language || "english")}</span>${voiceTag(m)}${esc(m.topic || "")}</div>
+        <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag">${esc(m.language || "english")}</span>${voiceTag(m)}${esc(m.topic || "")}</div>
         ${m.hold ? `<div class="meta" style="color:var(--red)"><b>Held:</b> ${esc(m.hold)}. The daily run skips it. Remake it to try again.</div>` : ""}
         ${isOldStyle(m) ? `<div class="meta"><b>Older style:</b> made ${esc(ago(m.updated_at || m.created_at))}, before Hinglish voice, captions and the new layouts.</div>` : ""}
         ${m.redo_note ? `<div class="meta">Remade with: ${esc(m.redo_note)}</div>` : ""}
@@ -1101,7 +1116,8 @@ async function queueAction(act, m) {
     const ist = new Date(Date.now() + 5.5 * 36e5 + 5 * 6e4).toISOString().slice(0, 16);
     const html = `<label>Goes public on YouTube at (India time)</label><input type="datetime-local" id="dlgIn" value="${ist}">
       <p class="meta" style="margin-top:8px">It uploads as private first and goes public at this time. A time that has already passed makes it public as soon as it's up.</p>`;
-    const held = m.hold ? ` It is held because the voice check found ${m.voice && m.voice.status === "missing" ? "no voice" : "a problem"}: ${m.hold}. Watch it first.` : "";
+    if (voiceProblem(m)) return toast(`Not uploaded: ${voiceProblem(m)}. Remake it first.`);
+    const held = m.hold ? ` It is held: ${m.hold}. Watch it first.` : "";
     const v = await ask(`Upload "${m.title}" now?`, "This posts it publicly on your YouTube channel at the time you pick." + held, html, false, "Upload");
     if (v === null) return;
     try {
@@ -1489,7 +1505,7 @@ async function dropIdea(i) {
 async function makeIdea(i) {
   if (!i) return;
   const html = `<div class="pick">
-      <label><input type="radio" name="fmt" value="short" checked><span><b>Short</b><small>About 45 to 60 seconds, upright, with voice. Goes into the Queue.</small></span></label>
+      <label><input type="radio" name="fmt" value="short" checked><span><b>Short</b><small>50 to 60 seconds, upright, in your voice. Goes into the Queue.</small></span></label>
       <label class="off"><input type="radio" name="fmt" value="long" disabled><span><b>Long video</b><small>8 to 12 minutes in chapters. Coming soon.</small></span></label>
     </div>
     <div class="pick" style="margin-top:10px">
@@ -1519,7 +1535,7 @@ async function makeIdea(i) {
   const langPick = $("input[name=lang]:checked");
   const lang = langPick ? langPick.value : "hinglish";
   if (fmt !== "short") { toast("Long videos aren't ready yet.", true); return; }
-  const inputs = { topic: i.title, subject: AREA_SUBJECT[i.area] || "", format: chosenLayout, look: chosenLook, language: lang, voice: "true", count: "1", length: "", queue: "true", first_date: "" };
+  const inputs = { topic: i.title, subject: AREA_SUBJECT[i.area] || "", format: chosenLayout, look: chosenLook, language: lang, count: "1", queue: "true", first_date: "" };
   try {
     await gh(`/repos/{repo}/actions/workflows/make-videos.yml/dispatches`, { method: "POST", body: { ref: "main", inputs } });
     toast(`Making the ${lang === "hinglish" ? "Hinglish" : "English"} Short now. Follow it in In progress.`);
@@ -1558,7 +1574,7 @@ $("#ideaRefresh").onclick = async () => {
 };
 
 // ---------------------------------------------------------------- suggestions
-const SETTING_NAMES = { publish_hours_ist: "Go-public times", length: "Video length", video_length_seconds_target: "Short length in seconds", formats: "Mix of video styles", subjects: "Mix of subjects" };
+const SETTING_NAMES = { publish_hours_ist: "Go-public times", video_length_seconds_target: "Short length in seconds", formats: "Mix of video styles", subjects: "Mix of subjects" };
 const showVal = (k, v) => v == null ? "not set" : k === "publish_hours_ist" ? v.map((h) => (h % 12 || 12) + (h < 12 ? " AM" : " PM")).join(", ") : typeof v === "object" ? Object.entries(v).map(([a, b]) => `${a} ${b}`).join(", ") : String(v);
 let SUGG = [];
 // ---------------------------------------------------------------- next steps
@@ -1806,13 +1822,12 @@ $("#topic").addEventListener("input", () => {
 });
 
 // ---------------------------------------------------------------- make videos
-$$("#lengthSeg button").forEach((b) => (b.onclick = () => { $$("#lengthSeg button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); }));
 $("#firstDate").min = todayIST();
 $("#makeBtn").onclick = async () => {
   const inputs = {
     topic: $("#topic").value.trim(), subject: $("#subject").value, format: $("#format").value,
-    language: $("#language").value, voice: String($("#voice").checked), count: $("#count").value,
-    length: $(".on", $("#lengthSeg")).dataset.v, queue: String($("#queue").checked), first_date: $("#firstDate").value,
+    language: $("#language").value, count: $("#count").value,
+    queue: String($("#queue").checked), first_date: $("#firstDate").value,
   };
   if (PICK) inputs.look = PICK.look; // from the Designs gallery; the layout goes in as the Style
   const sug = !inputs.format && suggestLayout(inputs.topic);
@@ -1916,6 +1931,7 @@ async function toggleDaily() {
     await putFile("data/schedule.json", JSON.stringify({ daily_upload: next }, null, 2) + "\n", `switch the daily upload ${next ? "on" : "off"}`);
     await loadDaily(); toast(next ? "Daily upload is on." : "Daily upload is off.");
     loadQueue().then(renderQueue).catch(() => {});
+    loadVoiceStatus().catch(() => {});
   } catch (e) { toast(e.message, true); }
 }
 
@@ -1975,6 +1991,7 @@ async function refreshAll() {
   await loadDaily().catch(() => {});
   const jobs = [
     loadQueue().then(renderQueue).catch((e) => ($("#queueList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
+    loadVoiceStatus().catch(() => {}),
     refreshRuns(),
     loadUploaded().then(renderUploaded).catch((e) => ($("#upList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadNotes().then(renderNotes).catch((e) => ($("#noteList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),

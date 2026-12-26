@@ -13,8 +13,11 @@
     python main.py queue               # list the upload queue
     python main.py comment --issue 12  # act on a /feedback, /redo, /date or /remove comment (COMMENT_BODY)
 
-create: topic (steered by past views) -> Hinglish script -> Hindi voice ->
+create: topic (steered by past views) -> Hinglish script -> the owner's voice clone ->
 render -> thumbnail -> safety + accuracy check -> upload -> review issue.
+
+Every video is 50 to 60 seconds and spoken by the ElevenLabs clone. When that
+can't be done, nothing is made or queued and data/voice_status.json says why.
 
 publish_mode in config/settings.json decides what happens after upload:
   window  (default) upload private with publishAt = now + review_window_hours.
@@ -38,7 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from engine import cheatsheet_writer, content_safety_check, feedback, github_api, looks, script_writer, social  # noqa: E402
 from engine import channel_insights, channel_report, channel_snapshot, video_queue, video_review  # noqa: E402
-from engine.cheatsheet_renderer import render_cheatsheet  # noqa: E402
+from engine.cheatsheet_renderer import probe_seconds, render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_check, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
 from engine.scene_renderer import render_video  # noqa: E402
@@ -48,6 +51,9 @@ CONFIG_DIR = ROOT / "config"
 DATA_DIR = ROOT / "data"
 OUTPUT_DIR = ROOT / "output"
 STATE_PATH = DATA_DIR / "state.json"
+VOICE_STATUS_PATH = DATA_DIR / "voice_status.json"  # why the last video could not be made (the board shows it)
+# The failures that mean "no video", as opposed to a bug.
+NO_VIDEO = (narration.VoiceUnavailable, narration.WrongLength, cheatsheet_writer.BadScript)
 
 REVIEW_LABEL = "short-review"
 ATTENTION_LABEL = "needs-attention"
@@ -87,6 +93,19 @@ def load_state() -> dict:
 def save_state(state: dict) -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     STATE_PATH.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def set_voice_status(problem: Exception | None, what: str = "") -> None:
+    """Records why no video could be made, or clears it once one is made again."""
+    if problem is None:
+        if not VOICE_STATUS_PATH.is_file() or json.loads(VOICE_STATUS_PATH.read_text(encoding="utf-8")).get("ok"):
+            return
+        status = {"ok": True, "at": iso(now_utc())}
+    else:
+        reason = getattr(problem, "reason", "length" if isinstance(problem, narration.WrongLength) else "script")
+        status = {"ok": False, "at": iso(now_utc()), "what": what, "reason": reason, "message": str(problem)[:300]}
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    VOICE_STATUS_PATH.write_text(json.dumps(status, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def find_by_issue(state: dict, issue: int) -> dict:
@@ -500,18 +519,19 @@ def cmd_create(
         queued = next((m for m in video_queue.items() if m.get("id") == queue_id), None)
         if not queued:
             raise SystemExit(f"No queued video has the id {queue_id!r}.")
-        if queued.get("hold"):
-            print(f"[queue] {queue_id} is held ({queued['hold']}), uploading anyway because you picked it.")
+        if not queued.get("voice"):
+            check_queued_voice(queued, OUTPUT_DIR / "voice-check" / queued["id"])
+        if video_queue.voice_problem(queued):
+            raise SystemExit(f"[voice] Not uploading {queue_id}: {video_queue.voice_problem(queued)}. "
+                             "Remake it first. Nothing was posted.")
+        if video_queue.hold_reason(queued):
+            print(f"[queue] {queue_id} is held ({video_queue.hold_reason(queued)}), uploading anyway because you picked it.")
     elif not (manual_topic or forced_format or forced_subject) and github_api.has_github():
         try:
-            for _ in range(10):
-                queued = video_queue.next_due(min_age_hours=float(settings.get("min_preview_hours", 12)))
-                if not queued or queued.get("voice"):
-                    break
-                # Made before the voice check: listen to it now, and hold it if it has no voice.
-                if check_queued_voice(queued, OUTPUT_DIR / "voice-check" / queued["id"]).get("ok"):
-                    break
-                queued = None
+            for m in video_queue.items():  # made before the voice check: listen to them now
+                if not m.get("voice"):
+                    check_queued_voice(m, OUTPUT_DIR / "voice-check" / m["id"])
+            queued = video_queue.next_due(min_age_hours=float(settings.get("min_preview_hours", 12)))
         except Exception as exc:  # noqa: BLE001
             print(f"[queue] could not read the upload queue: {exc}")
     if queued is None and not dry_run and settings.get("upload_only_from_queue", True) and github_api.has_github():
@@ -579,13 +599,32 @@ def cmd_create(
             thumbnail = None
         print(f"[2-5/8] Took the finished video from the queue: {final_mp4}")
     elif fmt in cheatsheet_writer.FORMATS:
-        spec = cheatsheet_writer.write_cheatsheet(
-            format=fmt, topic=topic["topic"], angle=topic["angle"], niche_config=niche, subject=subject,
-            channel_name=channel, language=settings.get("language", "english"),
-            length=settings.get("length", "short"), owner_notes=notes,
-        )
-        spec["look"] = looks.pick(subject, recent_looks(state))
-        print(f"[look] {spec['look']['name']}")
+        cs_voice = cheatsheet_voice(settings)
+        narration.open_session(cs_voice)  # no keys: stop before asking for a script
+        look = looks.pick(subject, recent_looks(state))
+        print(f"[look] {look['name']}")
+        thumbnail = work_dir / "thumbnails" / "poster.png"
+        report: dict = {}
+
+        def write(note: str | None) -> dict:
+            made = cheatsheet_writer.write_cheatsheet(
+                format=fmt, topic=topic["topic"], angle=topic["angle"], niche_config=niche, subject=subject,
+                channel_name=channel, language=settings.get("language", "english"),
+                owner_notes=notes, redo_note=note,
+            )
+            made["look"] = look
+            return made
+
+        def draw(made: dict) -> Path:
+            print(f"[2/8] Script: {len(made.get('tiles') or made.get('steps') or made.get('rows'))} items, title={made['title']!r}")
+            print("[3/8] Voice: your ElevenLabs clone")
+            return render_cheatsheet(
+                spec=made, work_dir=work_dir / "render", out_mp4=work_dir / "final.mp4",
+                fps=settings.get("fps", 30), seed=len(state["videos"]), poster_png=thumbnail,
+                voice=cs_voice, report=report,
+            )
+
+        spec, final_mp4 = right_length(write, draw)
         script = {
             "title": spec["title"],
             "description": spec["description"],
@@ -593,38 +632,23 @@ def cmd_create(
             "scenes": cheatsheet_writer.as_scenes(spec),
         }
         (work_dir / "script.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"[2/8] Cheat sheet: {len(spec.get('tiles') or spec.get('rows'))} items, title={spec['title']!r}")
-        cs_voice = cheatsheet_voice(settings, spec["language"])
-        print(f"[3/8] Voice: {(cs_voice or {}).get('engine', 'edge-tts') if cs_voice else 'none'}: {cs_voice['name'] if cs_voice else 'music bed'}")
-        thumbnail = work_dir / "thumbnails" / "poster.png"
-        report: dict = {}
-        final_mp4 = render_cheatsheet(
-            spec=spec,
-            work_dir=work_dir / "render",
-            out_mp4=work_dir / "final.mp4",
-            fps=settings.get("fps", 30),
-            seed=len(state["videos"]),
-            poster_png=thumbnail,
-            voice=cs_voice,
-            report=report,
-        )
         print(f"[4/8] Rendered: {final_mp4}")
         heard = voice_gate(spec, work_dir / "script.json", final_mp4, cs_voice, report)
-        if not heard["ok"] and not dry_run:
-            raise SystemExit(f"[voice] Not uploading: {heard['reason']}. Nothing was posted.")
+        finished_check(heard, final_mp4)
+        set_voice_status(None)
         print(f"[5/8] Thumbnail: {thumbnail}")
     else:
         script = script_writer.write_script(
             topic=topic["topic"],
             angle=topic["angle"],
             niche_config=niche,
-            target_seconds=settings.get("video_length_seconds_target", 50),
+            target_seconds=settings.get("video_length_seconds_target", 55),
             channel_name=channel,
         )
         print(f"[2/8] Script: {len(script['scenes'])} scenes, title={script['title']!r}")
         (work_dir / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
         voice_used = narration.scene_audio(
-            scenes=script["scenes"], voice=narration.with_clone(settings["voice"], settings), work_dir=work_dir / "audio"
+            scenes=script["scenes"], voice=narration.clone(settings), work_dir=work_dir / "audio"
         )
         print(f"[3/8] Voice: {voice_used}")
         final_mp4 = render_video(
@@ -636,6 +660,8 @@ def cmd_create(
             brand=channel,
         )
         print(f"[4/8] Rendered: {final_mp4}")
+        finished_check({"ok": True}, final_mp4)
+        set_voice_status(None)
         thumbs = thumbnail_generator.generate_thumbnails(
             variant_texts=[script["title"]], out_dir=work_dir / "thumbnails", badge=channel
         )
@@ -781,12 +807,35 @@ def _slug(text: str) -> str:
     return "-".join(filter(None, out.split("-")))[:40] or "video"
 
 
-def cheatsheet_voice(settings: dict, language: str, enabled: bool = True) -> dict | None:
-    """The ElevenLabs clone (free edge-tts voice as fallback) for the cheat-sheet formats,
-    or None for music only."""
-    if not enabled or settings.get("cheatsheet_voiceover", True) is False:
-        return None
-    return narration.with_clone(narration.voice_for(language, settings), settings)
+def cheatsheet_voice(settings: dict, enabled: bool = True) -> dict | None:
+    """The owner's voice clone, or None for a music-only test render (never queued or posted)."""
+    return narration.clone(settings) if enabled else None
+
+
+def right_length(write, draw, attempts: int = 2) -> tuple[dict, Path]:
+    """write(note) -> spec, draw(spec) -> video. A script that would not make a 50 to 60 second
+    video is written once more (draw stops before any frame is drawn)."""
+    note = None
+    for attempt in range(1, attempts + 1):
+        spec = write(note)
+        try:
+            return spec, draw(spec)
+        except narration.WrongLength as exc:
+            if attempt == attempts:
+                raise
+            change = "longer: use more words, near 148" if exc.seconds < narration.MIN_SECONDS else "shorter: use fewer words, near 132"
+            note = f"The last script made a {exc.seconds:.0f} second video. Make the spoken lines {change}."
+            print(f"[length] {exc}; writing the script again")
+    raise AssertionError("unreachable")
+
+
+def finished_check(heard: dict, video: Path) -> None:
+    """The last gate on a finished video: your voice is in it and it is 50 to 60 seconds long."""
+    if not heard.get("ok"):
+        raise narration.VoiceUnavailable("missing", f"your voice can't be heard in the video: {heard.get('reason')}")
+    seconds = probe_seconds(video)
+    if not narration.MIN_SECONDS - 0.1 <= seconds <= narration.MAX_SECONDS + 0.1:
+        raise narration.WrongLength(seconds)
 
 
 def cmd_make(
@@ -800,7 +849,6 @@ def cmd_make(
     spec_path: str | None,
     language: str | None = None,
     voice_on: bool = True,
-    length: str | None = None,
     queue: bool = False,
     first_date: str | None = None,
     look: str | None = None,
@@ -815,7 +863,11 @@ def cmd_make(
     look_recent = recent_looks(state)
     fake_state = {"videos": list(state["videos"])}
     notes = owner_notes(settings)
-    length = cheatsheet_writer.normalize_length(length) if length else "auto"
+    cs_voice = cheatsheet_voice(settings, voice_on)
+    if queue and not cs_voice:
+        raise SystemExit("A queued video needs your voice: drop --no-voice or --queue.")
+    if cs_voice:
+        narration.open_session(cs_voice)  # no keys: stop before asking for a script
     if queue and not github_api.has_github():
         print("[make] The upload queue lives on GitHub; run this from the Make videos workflow to queue videos.")
         queue = False
@@ -824,16 +876,16 @@ def cmd_make(
         dates = video_queue.assign_dates(video_queue.parse_date(first_date), max(1, count), video_queue.taken_dates())
     for i in range(max(1, count)):
         if spec_path:
-            spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
-            spec.setdefault("brand", channel)
-            spec.setdefault("format", "story" if spec.get("steps") else "spotlight" if spec.get("rows") else "grid")
-            if spec["format"] == "grid":
-                spec.setdefault("seconds", 12)
-            elif spec["format"] == "story":
-                spec.setdefault("seconds_per_step", 4)
+            given = json.loads(Path(spec_path).read_text(encoding="utf-8"))
+            given.setdefault("brand", channel)
+            given.setdefault("format", "story" if given.get("steps") else "spotlight" if given.get("rows") else "grid")
+            if given["format"] == "grid":
+                given.setdefault("seconds", 12)
+            elif given["format"] == "story":
+                given.setdefault("seconds_per_step", 4)
             else:
-                spec.setdefault("seconds_per_row", 3)
-            title = spec.get("title") or f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}"
+                given.setdefault("seconds_per_row", 3)
+            this_subject = given.get("subject")
         else:
             this_fmt = fmt or (format_for_topic(topic) if topic else None) or choose_format(fake_state, {**settings, "formats": {
                 k: v for k, v in settings.get("formats", {}).items() if k in cheatsheet_writer.FORMATS} or {"story": 1}}, None)
@@ -846,38 +898,47 @@ def cmd_make(
                     channel_name=channel, owner_notes=notes,
                 )
             print(f"[make {i + 1}/{count}] {this_fmt} / {this_subject}: {t['topic']}")
-            spec = cheatsheet_writer.write_cheatsheet(
+        # chosen on the board's Designs gallery, else picked for the subject
+        this_look = looks.by_name(look) if look else (spec_path and given.get("look")) or looks.pick(
+            this_subject, look_recent, seed=len(state["videos"]) + i)
+
+        def write(note: str | None) -> dict:
+            if spec_path:
+                return {**given, "look": this_look}
+            made_spec = cheatsheet_writer.write_cheatsheet(
                 format=this_fmt, topic=t["topic"], angle=t["angle"], niche_config=niche,
                 subject=this_subject, channel_name=channel, language=language,
-                length=length, owner_notes=notes,
+                owner_notes=notes, redo_note=note,
             )
-            spec["topic"] = t["topic"]
-            title = spec["title"]
+            made_spec.update(topic=t["topic"], look=this_look)
+            return made_spec
+
+        report: dict = {}
+        out: dict = {}
+
+        def draw(spec: dict) -> Path:
+            title = spec.get("title") or f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}"
+            out_dir = OUTPUT_DIR / "made" / f"{now_utc().strftime('%Y%m%d_%H%M%S')}_{i + 1}_{_slug(title)}"
+            out_dir.mkdir(parents=True, exist_ok=True)
+            out.update(dir=out_dir, title=title)
+            print(f"[look] {spec['look']['name']}")
+            (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+            return render_cheatsheet(
+                spec=spec, work_dir=out_dir / "render", out_mp4=out_dir / "video.mp4",
+                fps=settings.get("fps", 30), seed=len(state["videos"]) + i,
+                poster_png=out_dir / "poster.png", voice=cs_voice, report=report,
+            )
+
+        spec, video = right_length(write, draw, attempts=1 if spec_path else 2)
+        out_dir, title = out["dir"], out["title"]
+        if not spec_path:
             recent.append(t["topic"])
             fake_state["videos"].append({"topic": t["topic"], "format": this_fmt, "subject": this_subject})
-        if look:  # chosen on the board's Designs gallery
-            spec["look"] = looks.by_name(look)
-        if not spec.get("look"):
-            spec["look"] = looks.pick(spec.get("subject") or this_subject if not spec_path else spec.get("subject"),
-                                      look_recent, seed=len(state["videos"]) + i)
         look_recent.append(spec["look"]["name"])
-        print(f"[look] {spec['look']['name']}")
-        out_dir = OUTPUT_DIR / "made" / f"{now_utc().strftime('%Y%m%d_%H%M%S')}_{i + 1}_{_slug(title)}"
-        out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
-        cs_voice = cheatsheet_voice(settings, spec.get("language", language), voice_on)
-        report: dict = {}
-        video = render_cheatsheet(
-            spec=spec,
-            work_dir=out_dir / "render",
-            out_mp4=out_dir / "video.mp4",
-            fps=settings.get("fps", 30),
-            seed=len(state["videos"]) + i,
-            poster_png=out_dir / "poster.png",
-            voice=cs_voice,
-            report=report,
-        )
         heard = voice_gate(spec, out_dir / "spec.json", video, cs_voice, report)
+        if cs_voice:
+            finished_check(heard, video)
+            set_voice_status(None)
         if spec.get("description"):
             (out_dir / "youtube.txt").write_text(
                 f"{spec.get('title', '')}\n\n{spec['description']}\n\nTags: {', '.join(spec.get('tags', []))}\n",
@@ -889,11 +950,9 @@ def cmd_make(
             spec = precheck(spec, out_dir, settings.get("channel_name", "Tech Yatra"))
             item = video_queue.add(
                 out_dir, spec=spec, topic=spec.get("topic") or title, subject=spec.get("subject"),
-                post_date=dates[i], made_at=iso(now_utc()), voice=heard, hold=hold_reason(heard),
+                post_date=dates[i], made_at=iso(now_utc()), voice=heard,
             )
             print(f"[queue] Added {item['id']} for {item['date'] or 'the next free day'}")
-            if item.get("hold"):
-                print(f"[queue] Held {item['id']}: {item['hold']}. It won't post until it is remade.")
         if spec_path:
             break
     return made
@@ -941,14 +1000,8 @@ def voice_gate(spec: dict, spec_file: Path, video: Path, voice: dict | None, rep
     """Listens to a finished video for its voice-over and saves the result in its spec
     (spec["_voice"]). Returns voice_check.check()'s answer; "ok" is False when the video
     was meant to have a voice and none is heard."""
-    used = spec.get("voice_used") or {}
-    if voice and used.get("engine") == "elevenlabs":
+    if voice:
         voice = {"name": "your voice clone", "provider": "elevenlabs"}
-    elif voice and used.get("engine") == "edge-tts":
-        # The free voice; "fallback" says why the clone wasn't used (no keys, credits, a failed call).
-        voice = {"name": used.get("name"), "provider": "edge-tts", "fallback": used.get("reason")}
-    elif voice:
-        voice = {**(voice.get("fallback") or voice), "provider": "edge-tts"}
     heard = voice_check.check(video, voice=voice, report=report)
     spec["_voice"] = video_queue.voice_meta(heard)
     spec_file.write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -957,47 +1010,59 @@ def voice_gate(spec: dict, spec_file: Path, video: Path, voice: dict | None, rep
     return heard
 
 
-def hold_reason(heard: dict | None) -> str | None:
-    if heard and heard.get("status") == "missing":
-        return f"no voice, {heard.get('reason') or 'no speech found'}"
-    return None
-
-
 def check_queued_voice(m: dict, work_dir: Path) -> dict:
     """Listens to a queued video made before the voice check existed and saves the result on it."""
     video = video_queue.download_video(m, work_dir)
     if not video:
         return {"status": "missing", "ok": False, "reason": "the queued video file is missing"}
-    voice = narration.voice_for(m.get("language") or "english")
-    heard = voice_check.check(video, voice={**voice, "provider": "edge-tts"})
+    # Its spec says which voice it was made with; without that it counts as the free voice.
+    used: dict = {}
+    spec_asset = m.get("_assets", {}).get("spec.json")
+    if spec_asset:
+        spec_file = github_api.download_release_asset(spec_asset, work_dir / "spec.json")
+        used = json.loads(spec_file.read_text(encoding="utf-8")).get("voice_used") or {}
+    if used.get("engine") == "elevenlabs":
+        voice = {"name": "your voice clone", "provider": "elevenlabs"}
+    else:
+        voice = {**narration.voice_for(m.get("language") or "english"), "provider": "edge-tts"}
+    heard = voice_check.check(video, voice=voice)
     video_queue.set_voice(m, heard)
     video_queue.save(m)
     print(f"[queue] {m.get('id')}: {voice_check.label(heard)}")
     return heard
 
 
-def remake(settings: dict, *, topic: str, fmt: str, subject: str | None, length: str | None,
+def remake(settings: dict, *, topic: str, fmt: str, subject: str | None,
            language: str | None, note: str, out_dir: Path, seed: int, old_look: str | None = None,
            look_recent: list[str] | None = None) -> dict:
     """Makes a video again from the same topic, following the owner's note."""
     niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
-    spec = cheatsheet_writer.write_cheatsheet(
-        format=fmt if fmt in cheatsheet_writer.FORMATS else "story", topic=topic, angle=topic,
-        niche_config=niche, subject=subject, channel_name=settings.get("channel_name", "Tech Yatra"),
-        language=language or settings.get("language"), length=length, owner_notes=owner_notes(settings),
-        redo_note=note,
-    )
-    spec["topic"] = topic
-    spec["look"] = looks.pick(subject, look_recent, avoid=old_look, seed=seed)
+    cs_voice = cheatsheet_voice(settings)
+    narration.open_session(cs_voice)  # no keys: stop before asking for a script
+    look = looks.pick(subject, look_recent, avoid=old_look, seed=seed)
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
-    cs_voice = cheatsheet_voice(settings, spec.get("language", "english"))
     report: dict = {}
-    video = render_cheatsheet(
-        spec=spec, work_dir=out_dir / "render", out_mp4=out_dir / "video.mp4", fps=settings.get("fps", 30),
-        seed=seed, poster_png=out_dir / "poster.png", voice=cs_voice, report=report,
-    )
-    voice_gate(spec, out_dir / "spec.json", video, cs_voice, report)
+
+    def write(length_note: str | None) -> dict:
+        made = cheatsheet_writer.write_cheatsheet(
+            format=fmt if fmt in cheatsheet_writer.FORMATS else "story", topic=topic, angle=topic,
+            niche_config=niche, subject=subject, channel_name=settings.get("channel_name", "Tech Yatra"),
+            language=language or settings.get("language"), owner_notes=owner_notes(settings),
+            redo_note=f"{note}\n- {length_note}" if length_note else note,
+        )
+        made.update(topic=topic, look=look)
+        return made
+
+    def draw(made: dict) -> Path:
+        (out_dir / "spec.json").write_text(json.dumps(made, indent=2, ensure_ascii=False), encoding="utf-8")
+        return render_cheatsheet(
+            spec=made, work_dir=out_dir / "render", out_mp4=out_dir / "video.mp4", fps=settings.get("fps", 30),
+            seed=seed, poster_png=out_dir / "poster.png", voice=cs_voice, report=report,
+        )
+
+    spec, video = right_length(write, draw)
+    finished_check(voice_gate(spec, out_dir / "spec.json", video, cs_voice, report), video)
+    set_voice_status(None)
     return precheck(spec, out_dir, settings.get("channel_name", "Tech Yatra"))
 
 
@@ -1059,7 +1124,9 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
             return word
         queued.update(priority=True, date=video_queue.today_ist().isoformat())
         video_queue.save(queued)
-        github_api.comment(issue, "Moved to the front. It skips the wait and goes up at the next daily run.")
+        held = video_queue.hold_reason(queued)
+        github_api.comment(issue, f"Moved to the front, but it is held ({held}) so it won't post. Remake it with `/redo`."
+                           if held else "Moved to the front. It skips the wait and goes up at the next daily run.")
     elif word == "/remove":
         if not queued:
             github_api.comment(issue, "This video isn't in the queue any more.")
@@ -1078,7 +1145,7 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
             q_fmt = format_for_topic(q_topic) if fresh else (queued.get("format") or "story")
             q_lang = "hinglish" if fresh else queued.get("language")
             spec = remake(settings, topic=q_topic, fmt=q_fmt,
-                          subject=queued.get("subject"), length=queued.get("length"), language=q_lang,
+                          subject=queued.get("subject"), language=q_lang,
                           note=note, out_dir=out_dir, seed=queued.get("redo_count", 0) + 7,
                           old_look=queued.get("look"), look_recent=recent_looks(state))
             video_queue.replace_files(queued, out_dir)
@@ -1097,12 +1164,12 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
                 feedback.add(note, issue=issue, title=record.get("title"))
                 return word
             spec = remake(settings, topic=record["topic"], fmt=record.get("format") or "story", subject=record.get("subject"),
-                          length=settings.get("length", "short"), language=settings.get("language"), note=note,
+                          language=settings.get("language"), note=note,
                           out_dir=out_dir, seed=len(state["videos"]) + 7,
                           old_look=record.get("look"), look_recent=recent_looks(state))
             item = video_queue.add(out_dir, spec=spec, topic=record["topic"], subject=record.get("subject"),
                                    post_date=video_queue.today_ist().isoformat(), made_at=iso(now_utc()),
-                                   voice=spec.get("_voice"), hold=hold_reason(spec.get("_voice")))
+                                   voice=spec.get("_voice"))
             item["redo_note"] = note
             video_queue.save(item)
             if record.get("video_id"):
@@ -1138,9 +1205,7 @@ def main() -> None:
     make.add_argument("--spec", default=None, help="render this JSON spec as is (no Gemini needed)")
     make.add_argument("--language", choices=["english", "hinglish"], default=None,
                       help="on-screen text and voice-over (default: settings, else english)")
-    make.add_argument("--no-voice", action="store_true", help="music only, no voice-over")
-    make.add_argument("--length", choices=["auto", "short", "medium", "long"], default=None,
-                      help="story length: short ~30 s, medium ~60 s, long ~90 s (default: auto, Gemini decides)")
+    make.add_argument("--no-voice", action="store_true", help="music-only test render, never queued")
     make.add_argument("--queue", action="store_true", help="add the videos to the upload queue (GitHub only)")
     make.add_argument("--first-date", default=None, help="queue from this day (YYYY-MM-DD), one video a day")
     make.add_argument("--look", type=looks.canonical, choices=sorted(looks.LOOKS), default=None, help="colour look for every video (default: picked per video)")
@@ -1166,6 +1231,18 @@ def main() -> None:
     parser.add_argument("--topic", default=None, help=argparse.SUPPRESS)
     args = parser.parse_args()
 
+    try:
+        run(args)
+    except NO_VIDEO as exc:
+        command = args.command or "create"
+        set_voice_status(exc, {"create": "today's video", "make": "Make videos", "board": "a remake", "comment": "a remake"}.get(command, command))
+        issue = getattr(args, "issue", None)
+        if issue:
+            gh(github_api.comment, issue, f"No video was made, and the queue is unchanged: {exc}")
+        raise SystemExit(f"[no video] {exc}. Nothing was queued or posted.")
+
+
+def run(args: argparse.Namespace) -> None:
     settings = load_settings()
     if getattr(args, "language", None) and args.command == "create":
         settings["language"] = args.language
@@ -1183,7 +1260,7 @@ def main() -> None:
             state, settings, topic=args.topic, fmt=args.format, subject=args.subject,
             count=min(max(args.count, 1), 10), spec_path=args.spec,
             language=args.language, voice_on=not args.no_voice,
-            length=args.length, queue=args.queue, first_date=args.first_date, look=args.look,
+            queue=args.queue, first_date=args.first_date, look=args.look,
         )
     elif command == "sweep":
         cmd_sweep(state, settings)

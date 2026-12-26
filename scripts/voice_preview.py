@@ -48,7 +48,7 @@ def main() -> None:
         print(json.dumps(report, indent=2))
         return
     spec = dict(sample_cheatsheets.ALL[name])
-    voice = narration.with_clone(narration.voice_for(spec.get("language", "hinglish"), settings), settings)
+    voice = narration.clone(settings)
     cheatsheet_renderer.render_cheatsheet(spec=spec, work_dir=out / "render", out_mp4=out / "preview.mp4",
                                           poster_png=out / "preview.png", voice=voice)
     report["voice_used"] = spec.get("voice_used")

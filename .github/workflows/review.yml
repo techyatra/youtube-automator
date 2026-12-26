@@ -88,6 +88,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/state.json; git add data/usage 2>/dev/null || true
+          git add data/voice_status.json 2>/dev/null || true
           if [ -f data/feedback.json ]; then git add data/feedback.json; fi
           git diff --staged --quiet && exit 0
           git commit -m "chore: video command ${ISSUE:+on issue #$ISSUE}"
@@ -169,6 +170,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/state.json; git add data/usage 2>/dev/null || true
+          git add data/voice_status.json 2>/dev/null || true
           if [ -f data/feedback.json ]; then git add data/feedback.json; fi
           git diff --staged --quiet && exit 0
           git commit -m "chore: remake ${ISSUE:+on issue #$ISSUE}"

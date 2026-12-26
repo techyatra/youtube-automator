@@ -9,8 +9,9 @@ YouTube and cross-posts to LinkedIn, Facebook and Instagram.
 
 Everything it uses is free: Gemini's free API tier for the writing, HTML and
 SVG animations plus a three.js 3D stage rendered by Playwright and ffmpeg, a
-free Microsoft neural voice (edge-tts), a generated music bed, and
-GitHub Actions minutes (free for a public repo).
+generated music bed, and GitHub Actions minutes (free for a public repo). The
+one paid part is the voice: your own ElevenLabs clone, about 850 characters a
+Short.
 
 **Audience:** Hindi-speaking B.Tech, BCA and MCA students, freshers looking
 for their first developer job, and junior developers in India. Each video is
@@ -18,7 +19,7 @@ one concept, in English by default (Hinglish is an option).
 
 ## The board (one web page for everything)
 
-`docs/index.html` is the **ConceptReel board**: make videos (topic, length, how
+`docs/index.html` is the **ConceptReel board**: make videos (topic, how
 many, start date), see the upload queue in posting order, watch, re-date,
 remake or remove queued videos, follow runs in progress, publish or keep
 private uploaded Shorts, and add or remove feedback notes. It runs in your
@@ -39,11 +40,12 @@ Open `docs/index.html?demo=1` to try the board with sample data.
 
 ## Make videos now (no YouTube setup needed)
 
-Only the free Gemini key is needed (step 1 of Setup below).
+It needs the Gemini key (step 1 of Setup below) and the two ElevenLabs secrets,
+`ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`.
 
 **On GitHub:** Actions → **Make videos (no upload)** → Run workflow (GitHub lists it
 once this code is on the `main` branch). Pick a
-subject, a format, a length and how many, or type your own topic. When it finishes,
+subject, a format and how many, or type your own topic. When it finishes,
 download the `videos-…` artifact: each folder has `video.mp4`, `poster.png`
 (thumbnail), `spec.json` (what is on screen) and `youtube.txt` (title,
 description and tags to paste). This workflow never uploads or posts; with
@@ -56,11 +58,13 @@ daily run (see below).
 pip install -r requirements.txt
 playwright install chromium
 set GEMINI_API_KEY=your-key            (Windows; use export on Mac/Linux)
+set ELEVENLABS_API_KEY=your-key
+set ELEVENLABS_VOICE_ID=your-voice-id
 python main.py make                                         # Gemini picks subject, format and topic
 python main.py make --subject devops --format grid --count 3
 python main.py make --subject ai --format spotlight --topic "How RAG works"
-python main.py make --format story --topic "Stack vs heap in C#"   # 3D story, English voice
-python main.py make --language hinglish --no-voice          # Hinglish text, music only
+python main.py make --format story --topic "Stack vs heap in C#"   # 3D story, English
+python main.py make --language hinglish --no-voice          # music-only test render, never queued
 python main.py make --spec my_sheet.json                    # your own content, no Gemini at all
 ```
 
@@ -83,21 +87,24 @@ twice in a row.
 
 **Language:** English by default, set by `language` in
 `config/settings.example.json`, the `--language english|hinglish` flag, or the
-workflow's `language` input. Story, grid and spotlight videos get a voice-over
-for the hook and every step (the video ends on the finished picture under a silent subscribe banner), with the animation timed to the
-voice: `en-IN-PrabhatNeural` for English, `hi-IN-MadhurNeural` for Hinglish
-(change them under `cheatsheet_voice`). Turn the voice off with `--no-voice`,
-the workflow's `voice` box, or `"cheatsheet_voiceover": false`; the music bed
-stays either way. If the voice service fails, the video is made with music only.
-The older `explainer` format keeps its Hindi narration.
+workflow's `language` input.
 
-## Length, the upload queue and feedback
+## Length and voice
 
-**Length** (story videos): `short` is 4 to 6 steps (about 30 s), `medium` 7 to 9
-(about 60 s) and `long` 10 to 12 (about 90 s). Leave it empty on Make videos and
-Gemini picks by how much the topic needs. The daily run uses `length` in
-`config/settings.example.json` (default `short`). A long video takes about 40
-minutes to draw on GitHub; it still costs nothing.
+Every Short is **50 to 60 seconds** and spoken by **your ElevenLabs voice
+clone**, at speed 0.95 with a short pause between lines (about 2.5 words a
+second). A script has 7 to 9 steps and 130 to 150 spoken words; one outside
+that is written again, and a video that would fall outside 50 to 60 seconds is
+not kept.
+
+There is no other voice. If the clone can't run (no keys, no credits, a failed
+call), nothing is made or queued, the queue stays as it is, and the board shows
+the reason (`data/voice_status.json`). The free Microsoft voice is used only by
+the test renders in `scripts/smoke_test.py`, which are never posted.
+
+A queued video that is not in your voice, or not 50 to 60 seconds long, is
+**held**: the daily run skips it until you remake it. Upload now refuses one
+that is not in your voice.
 
 **How many:** the "How many videos" box on Make videos (1, 2, 3 or 5). The daily
 run always makes or posts one.
@@ -147,8 +154,8 @@ for those directly. To drop a note, delete its line in `data/feedback.json`.
            1. sweep: refresh views/likes of earlier Shorts, cross-post any that went public
            (if a queued video is due, it is uploaded as is and steps 2-6 are skipped)
            2. topic  (Gemini, steered by which earlier Shorts got the most and least views)
-           3. script (Gemini, Hinglish, 5-7 scenes)
-           4. voice  (edge-tts Hindi, word timings)
+           3. script (Gemini, Hinglish, 7-9 steps, 130-150 words)
+           4. voice  (your ElevenLabs clone, word timings)
            5. render (HTML scenes -> Playwright frames -> ffmpeg, 1080x1920)
            6. thumbnail
            7. check  (Gemini: YouTube policy risk + technical accuracy)

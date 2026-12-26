@@ -39,33 +39,23 @@
     "cloud": 1
   },
   "language": "hinglish",
-  "length": "short",
   "make_when_queue_empty": true,
   "feedback_notes_used": 15,
-  "cheatsheet_voiceover": true,
-  "cheatsheet_voice": {
-    "english": {"name": "en-IN-PrabhatNeural", "rate": "+15%"},
-    "hinglish": {"name": "hi-IN-MadhurNeural", "rate": "+22%"}
-  },
   "elevenlabs": {
     "enabled": true,
-    "model": "auto",
+    "model": "eleven_multilingual_v2",
     "stability": 0.5,
     "similarity": 0.75,
     "style": 0.0,
     "speaker_boost": true,
-    "speed": 1.08,
+    "speed": 0.95,
     "output_format": "mp3_44100_192"
   },
-  "video_length_seconds_target": 50,
+  "video_length_seconds_target": 55,
   "fps": 30,
   "resolution": {
     "width": 1080,
     "height": 1920
-  },
-  "voice": {
-    "name": "hi-IN-MadhurNeural",
-    "rate": "+8%"
   },
   "youtube": {
     "category_id": "28",

@@ -1,4 +1,4 @@
-"""Voice-over for the cheat-sheet formats: the owner's ElevenLabs clone, else free edge-tts.
+"""Voice-over: the owner's ElevenLabs voice clone, and only that voice.
 
 The spec can carry spoken lines:
   hook   - first line, said in the first ~2 seconds
@@ -11,13 +11,13 @@ The spec can carry spoken lines:
 plan() turns those into audio clips and a timeline. The timeline goes into
 spec["_timing"]; the template uses it to light each row exactly while its
 line is spoken, and the renderer uses its "end" as the video length.
-If the voice service can't be reached, plan() returns None and the video is
-rendered with music only, as before.
 
-with_clone() wraps a free voice so plan() first tries the ElevenLabs clone
-(engine/elevenlabs_voice.py). If the clone can't voice the whole video (no keys,
-too few credits, a failed call), the video is voiced with the free voice instead.
-plan() reports which voice it used in "voice_used"; it goes on the board.
+clone() is the voice every real video is made with. If it can't voice the whole
+video (no keys, too few credits, a failed call) plan() raises VoiceUnavailable
+and no video is made. A clone video must be MIN_SECONDS to MAX_SECONDS long:
+the pauses between lines stretch or shrink a little to get there, and past that
+plan() raises WrongLength. Plain edge-tts voice dicts are still accepted for the
+free test renders (scripts/smoke_test.py), never for a video that is posted.
 """
 
 from __future__ import annotations
@@ -34,7 +34,10 @@ DEFAULT_VOICES = {
     "hinglish": {"name": "hi-IN-MadhurNeural", "rate": "+22%"},
 }
 
-GAP = 0.18          # silence after each spoken line
+MIN_SECONDS = 50.0  # every Short is this long...
+MAX_SECONDS = 60.0  # ...to this long
+GAP = 0.35          # silence after each spoken line
+GAP_MIN, GAP_MAX = 0.15, 0.7  # how far the pause may move to land inside the length
 ROW_MIN = 2.2       # a row stays lit at least this long
 LEAD_IN = 0.25      # before the hook starts
 TAIL = 0.8          # after the last word
@@ -48,19 +51,42 @@ def voice_for(language: str, settings: dict | None = None) -> dict:
     return custom or DEFAULT_VOICES.get(language, DEFAULT_VOICES["english"])
 
 
-def with_clone(free_voice: dict, settings: dict | None = None) -> dict:
-    """The clone voice, with `free_voice` as the fallback, unless turned off in settings."""
+class VoiceUnavailable(RuntimeError):
+    """The clone can't voice this video. `reason` is a short code for the board."""
+
+    def __init__(self, reason: str, detail: str):
+        super().__init__(detail)
+        self.reason = reason
+
+
+class WrongLength(RuntimeError):
+    """The voiced video would not be MIN_SECONDS to MAX_SECONDS long."""
+
+    def __init__(self, seconds: float):
+        super().__init__(f"the video would be {seconds:.0f} s long, not {MIN_SECONDS:.0f} to {MAX_SECONDS:.0f} s")
+        self.seconds = seconds
+
+
+def clone(settings: dict | None = None) -> dict:
+    """The owner's voice clone. There is no other voice to fall back to."""
     cfg = (settings or {}).get("elevenlabs") or {}
     if cfg.get("enabled", True) is False:
-        return free_voice
-    return {"engine": "elevenlabs", "name": "elevenlabs-clone", "settings": cfg, "fallback": free_voice}
+        raise VoiceUnavailable("disabled", 'your voice is turned off in settings ("elevenlabs": {"enabled": false})')
+    return {"engine": "elevenlabs", "name": "elevenlabs-clone", "settings": cfg}
 
 
-def free_used(voice: dict, reason: str | None = None) -> dict:
-    used = {"engine": "edge-tts", "name": voice.get("name")}
-    if reason:
-        used["reason"] = reason
-    return used
+def open_session(voice: dict):
+    """One ElevenLabs session, or VoiceUnavailable saying why not."""
+    from engine import elevenlabs_voice as el
+
+    try:
+        return el.Session(voice.get("settings"))
+    except el.Unavailable as exc:
+        raise VoiceUnavailable(exc.reason, str(exc)) from exc
+
+
+def free_used(voice: dict) -> dict:
+    return {"engine": "edge-tts", "name": voice.get("name")}
 
 
 def spoken_lines(spec: dict) -> list[str]:
@@ -88,26 +114,26 @@ def _say(text: str, voice: dict, out: Path, synth, words: list | None = None,
 
 def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] | None:
     """Synthesizes every spoken line and returns
-    {"clips": [{"path", "start"}], "timing": {...}, "voice_used": {...}} or None on failure."""
+    {"clips": [{"path", "start"}], "timing": {...}, "voice_used": {...}}.
+
+    For the clone, raises VoiceUnavailable or WrongLength. A free test voice
+    returns None when the voice service fails."""
     if voice.get("engine") == "elevenlabs" and synth is None:
+        cfg = voice.get("settings") or {}
+        session = open_session(voice)
         from engine import elevenlabs_voice as el
 
         try:
-            session = el.Session(voice.get("settings"))
-            cfg = voice.get("settings") or {}
             session.ensure_credits(sum(len(el.spoken_text(x, cfg.get("say_as"))) for x in spoken_lines(spec)))
             result = _plan(spec, voice, work_dir, session.synth, strict=True)
-            result["voice_used"] = {"engine": "elevenlabs", "name": "your voice clone", "model": session.model_id,
-                                    "characters": session.characters_used}
-            print(f"[voice] ElevenLabs clone ({session.model_id}), {session.characters_used} characters")
-            return result
-        except Exception as exc:  # noqa: BLE001 - keys, credits, network: use the free voice
-            reason = getattr(exc, "reason", "error")
-            print(f"[voice] ElevenLabs clone not used ({exc}); using the free voice")
-        free = voice.get("fallback") or DEFAULT_VOICES["hinglish"]
-        result = _plan(spec, free, work_dir)
-        if result:
-            result["voice_used"] = free_used(free, reason)
+        except WrongLength:
+            raise
+        except Exception as exc:  # noqa: BLE001 - keys, credits, network
+            raise VoiceUnavailable(getattr(exc, "reason", "error"), str(exc) or exc.__class__.__name__) from exc
+        result["voice_used"] = {"engine": "elevenlabs", "name": "your voice clone", "model": session.model_id,
+                                "characters": session.characters_used}
+        print(f"[voice] ElevenLabs clone ({session.model_id}), {session.characters_used} characters, "
+              f"{result['timing']['end']:.1f} s")
         return result
     result = _plan(spec, voice, work_dir, synth)
     if result:
@@ -115,57 +141,99 @@ def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] 
     return result
 
 
+def _timeline(spec: dict, lines: dict, gap: float) -> tuple[dict, list[dict]]:
+    """Places the voiced lines one after another with `gap` seconds between them."""
+    clips: list[dict[str, Any]] = []
+    t = LEAD_IN
+    hook_end = t
+    if "hook" in lines:
+        path, d = lines["hook"]
+        clips.append({"path": path, "start": t})
+        t += d + gap
+        hook_end = t
+
+    timing: dict[str, Any] = {"hook_end": round(hook_end, 3)}
+    if spec.get("format") in ("spotlight", "story"):
+        story = spec["format"] == "story"
+        key = "steps" if story else "rows"
+        per = float(spec.get("seconds_per_step" if story else "seconds_per_row", 4 if story else 3))
+        starts, said = [], []
+        for i, row in enumerate(spec.get(key, [])):
+            starts.append(round(t, 3))
+            # A story step needs time for its actions to play out.
+            least = max(2.4, 1.0 + 0.2 * len(row.get("actions", []))) if story else ROW_MIN
+            least = max(least, float(row.get("hold") or 0))  # e.g. the quiz countdown
+            if i in lines:
+                path, d, words, texts = lines[i]
+                clips.append({"path": path, "start": t})
+                said.append({"words": words, "texts": texts, "end": round(d, 2)})
+                t += max(least, d + gap)
+            else:
+                said.append(None)
+                t += max(least, per)
+        timing[key] = starts
+        timing[key + "_said"] = said
+        timing[key + "_end"] = round(t, 3)
+    else:
+        if "narration" in lines:
+            path, d = lines["narration"]
+            clips.append({"path": path, "start": t})
+            t += d + gap
+        # Give the grid's animations time to be seen even with a short script.
+        t = max(t, float(spec.get("seconds", 12)))
+
+    timing["outro_start"] = round(t, 3)
+    timing["end"] = round(t + TAIL, 3)
+    return timing, clips
+
+
+def _fit_length(spec: dict, lines: dict) -> tuple[dict, list[dict]]:
+    """A timeline MIN_SECONDS to MAX_SECONDS long, by moving the pause between lines."""
+    timing, clips = _timeline(spec, lines, GAP)
+    gap = GAP
+    # A half second inside each limit, so rounding to frames can't step outside it.
+    low, high = MIN_SECONDS + 0.5, MAX_SECONDS - 0.5
+    for _ in range(12):
+        end = timing["end"]
+        if low <= end <= high:
+            break
+        want = low if end < low else high
+        step = (want - end) / max(1, len(clips))
+        new = min(GAP_MAX, max(GAP_MIN, gap + step + (0.005 if step > 0 else -0.005)))
+        if new == gap:
+            break
+        gap = new
+        timing, clips = _timeline(spec, lines, gap)
+    if not MIN_SECONDS <= timing["end"] <= MAX_SECONDS:
+        raise WrongLength(timing["end"])
+    return timing, clips
+
+
 def _plan(spec: dict, voice: dict, work_dir: Path, synth=None, strict: bool = False) -> dict[str, Any] | None:
+    """strict: the real clone video, so errors are raised and the length is enforced."""
     global LAST_ERROR
     LAST_ERROR = None
     synth = synth or voice_generator.generate_scene_audio
     audio = work_dir / "voice"
     audio.mkdir(parents=True, exist_ok=True)
-    clips: list[dict[str, Any]] = []
-    t = LEAD_IN
+    lines: dict[Any, tuple] = {}
     try:
-        hook_end = t
         if spec.get("hook"):
             d = _say(spec.get("hook_voice") or spec["hook"], voice, audio / "hook.mp3", synth)
-            clips.append({"path": audio / "hook.mp3", "start": t})
-            t += d + GAP
-            hook_end = t
-
-        timing: dict[str, Any] = {"hook_end": round(hook_end, 3)}
+            lines["hook"] = (audio / "hook.mp3", d)
         if spec.get("format") in ("spotlight", "story"):
-            story = spec["format"] == "story"
-            key = "steps" if story else "rows"
-            per = float(spec.get("seconds_per_step" if story else "seconds_per_row", 4 if story else 3))
-            starts, said = [], []
+            key = "steps" if spec["format"] == "story" else "rows"
             for i, row in enumerate(spec.get(key, [])):
-                starts.append(round(t, 3))
-                # A story step needs time for its actions to play out.
-                least = max(2.4, 1.0 + 0.2 * len(row.get("actions", []))) if story else ROW_MIN
-                least = max(least, float(row.get("hold") or 0))  # e.g. the quiz countdown
                 if row.get("say"):
                     out = audio / f"{key}_{i:02d}.mp3"
                     words: list = []
                     texts: list = []
                     d = _say(row.get("voice") or row["say"], voice, out, synth, words, texts)
-                    clips.append({"path": out, "start": t})
-                    said.append({"words": words, "texts": texts, "end": round(d, 2)})
-                    t += max(least, d + GAP)
-                else:
-                    said.append(None)
-                    t += max(least, per)
-            timing[key] = starts
-            timing[key + "_said"] = said
-            timing[key + "_end"] = round(t, 3)
-        else:
-            if spec.get("narration"):
-                d = _say(spec.get("narration_voice") or spec["narration"], voice, audio / "narration.mp3", synth)
-                clips.append({"path": audio / "narration.mp3", "start": t})
-                t += d + GAP
-            # Give the grid's animations time to be seen even with a short script.
-            t = max(t, float(spec.get("seconds", 12)))
-
-        timing["outro_start"] = round(t, 3)
-        timing["end"] = round(t + TAIL, 3)
+                    lines[i] = (out, d, words, texts)
+        elif spec.get("narration"):
+            d = _say(spec.get("narration_voice") or spec["narration"], voice, audio / "narration.mp3", synth)
+            lines["narration"] = (audio / "narration.mp3", d)
+        timing, clips = _fit_length(spec, lines) if strict else _timeline(spec, lines, GAP)
     except Exception as exc:  # network, voice name, empty audio...
         if strict:
             raise
@@ -176,28 +244,21 @@ def _plan(spec: dict, voice: dict, work_dir: Path, synth=None, strict: bool = Fa
 
 
 def scene_audio(*, scenes: list[dict], voice: dict, work_dir: Path) -> dict:
-    """Explainer format: voices every scene (clone first, free voice if it can't), returns voice_used."""
-    if voice.get("engine") == "elevenlabs":
-        from engine import elevenlabs_voice as el
+    """Explainer format: voices every scene with the clone, returns voice_used."""
+    session = open_session(voice)
+    from engine import elevenlabs_voice as el
 
-        try:
-            session = el.Session(voice.get("settings"))
-            session.ensure_credits(sum(len(el.spoken_text(s["narration"])) for s in scenes))
-            for i, scene in enumerate(scenes):
-                out = work_dir / f"scene_{i:02d}.mp3"
-                info = session.speak(scene["narration"], out)
-                scene.update(audio_path=str(out), duration_seconds=info["duration_seconds"], words=info["words"])
-            return {"engine": "elevenlabs", "name": "your voice clone", "model": session.model_id,
-                    "characters": session.characters_used}
-        except Exception as exc:  # noqa: BLE001
-            print(f"[voice] ElevenLabs clone not used ({exc}); using the free voice")
-            reason = getattr(exc, "reason", "error")
-        free = voice.get("fallback") or {"name": "hi-IN-MadhurNeural"}
-    else:
-        free, reason = voice, None
-    voice_generator.generate_all_scene_audio(scenes=scenes, voice=free["name"], rate=free.get("rate", "+0%"),
-                                             work_dir=work_dir)
-    return free_used(free, reason)
+    cfg = voice.get("settings") or {}
+    try:
+        session.ensure_credits(sum(len(el.spoken_text(s["narration"], cfg.get("say_as"))) for s in scenes))
+        for i, scene in enumerate(scenes):
+            out = work_dir / f"scene_{i:02d}.mp3"
+            info = session.speak(scene["narration"], out)
+            scene.update(audio_path=str(out), duration_seconds=info["duration_seconds"], words=info["words"])
+    except Exception as exc:  # noqa: BLE001
+        raise VoiceUnavailable(getattr(exc, "reason", "error"), str(exc) or exc.__class__.__name__) from exc
+    return {"engine": "elevenlabs", "name": "your voice clone", "model": session.model_id,
+            "characters": session.characters_used}
 
 
 def mix(*, clips: list[dict], music: Path | None, seconds: float, out_audio: Path) -> Path:

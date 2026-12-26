@@ -6,15 +6,15 @@ audio and when every character is said; that becomes the same word list edge-tts
 gives, so captions follow this voice exactly.
 
 Before every call the remaining credits are checked. Anything that stops the
-clone (no keys, too few credits, a failed call) raises Unavailable, and
-engine/narration.py then voices the whole video with the free edge-tts voice
-instead, so one video never mixes two voices.
+clone (no keys, too few credits, a failed call) raises Unavailable, and no video
+is made: there is no other voice.
 
 Settings (config/settings.json -> "elevenlabs", all optional):
   enabled      true
-  model        "auto" (Eleven v4 if the account has it, else Multilingual v2) or a model id
+  model        "eleven_multilingual_v2" (default), "auto" (Eleven v4 if the account has it)
+               or another model id. Only v2 takes a speed.
   stability    0.5     similarity  0.75
-  style        0.0     speaker_boost true     speed 1.08   (Multilingual v2 only)
+  style        0.0     speaker_boost true     speed 0.95   (Multilingual v2 only)
   output_format "mp3_44100_192" (falls back to 128 kbps if the plan refuses 192)
   say_as       {"Kubernetes": "kubernetes"}  extra spellings for the voice
 """
@@ -149,7 +149,7 @@ class Session:
         return self.http.get(f"{API}{path}", headers={"xi-api-key": self.key}, timeout=TIMEOUT)
 
     def _pick_model(self) -> str:
-        wanted = str(self.cfg.get("model", "auto"))
+        wanted = str(self.cfg.get("model", FALLBACK_MODEL))
         if wanted != "auto":
             return wanted
         try:
@@ -170,7 +170,7 @@ class Session:
             raise Unavailable("bad_key", "ElevenLabs refused the API key (it should start with sk_)")
         if r.status_code != 200:
             # Usually the key lacks the "User: read" permission. Carry on: a call with no
-            # credits left fails with a quota error, and the video then uses the free voice.
+            # credits left fails with a quota error, and then no video is made.
             self.credits_checked = False
             self.credit_error = f"HTTP {r.status_code}: {r.text[:200]}"
             print(f"[voice] could not read ElevenLabs credits ({self.credit_error})")
@@ -190,7 +190,7 @@ class Session:
                              "similarity_boost": float(c.get("similarity", 0.75))}
         if self.model_id == FALLBACK_MODEL:
             s.update(style=float(c.get("style", 0.0)), use_speaker_boost=bool(c.get("speaker_boost", True)),
-                     speed=float(c.get("speed", 1.08)))
+                     speed=float(c.get("speed", 0.95)))
         return s
 
     def _post(self, text: str) -> requests.Response:

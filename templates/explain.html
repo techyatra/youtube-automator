@@ -414,6 +414,14 @@ function renderVersus(t, si) {
     if (s.right) html.right.push(`<div class="pt${now}" ${pop}>${esc(s.right)}</div>`);
   });
   for (const k of ["left", "right"]) { const h = html[k].join(""); if (cols[k].dataset.k !== h) { cols[k].dataset.k = h; cols[k].innerHTML = h; } }
+  // Seven or eight points are smaller, so they stay inside their card and above the verdict.
+  const points = STEPS.filter((s) => s.side !== "both").length;
+  for (const k of ["left", "right"]) {
+    cols[k].querySelectorAll(".pt").forEach((el) => Object.assign(el.style, points > 5
+      ? { fontSize: "31px", lineHeight: "1.12", padding: "5px 14px", marginBottom: "6px" } : {}));
+    cols[k].style.paddingTop = points > 5 ? "14px" : "";
+  }
+  Object.assign($("#verdict").style, points > 5 ? { bottom: "4px", padding: "16px 24px", fontSize: "34px" } : {});
   const v = $("#verdict");
   v.style.display = verdict ? "block" : "none"; v.textContent = verdict;
 }
