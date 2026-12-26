@@ -25,13 +25,33 @@ DEFAULT_MODEL = "gemini-3.8-flash"
 # upload of a finished video sit for ten minutes on a model that stayed busy.
 MAX_ATTEMPTS = 3
 RETRY_BACKOFF_SECONDS = (8, 20)
-# Optional second model to try when the main one stays busy (for example a
-# lighter Flash model). Set GEMINI_FALLBACK_MODEL as a repository variable.
+# Other free Gemini models to try, in order, when the main one is used up or
+# stays busy. Each model has its own free daily limit on the same key, so this
+# list raises how many Shorts fit in a day. Override it with the repository
+# variable GEMINI_FALLBACK_MODEL (comma-separated; "none" turns it off).
 FALLBACK_ENV = "GEMINI_FALLBACK_MODEL"
-# Optional second provider with its own free tier (Groq). Used only after the
-# Gemini models above, and only when the GROQ_API_KEY secret is set.
+DEFAULT_FALLBACK_MODELS = (
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash-lite",
+)
+# Second provider with its own free tier (Groq). Used only after the Gemini
+# models above, and only when the GROQ_API_KEY secret is set. Each Groq model
+# also has its own free limit (about 100 requests a day), so these are tried in
+# order. Override with the repository variable GROQ_MODEL (comma-separated).
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b"
+GROQ_DEFAULT_MODELS = (
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-20b",
+)
+GROQ_DEFAULT_MODEL = GROQ_DEFAULT_MODELS[0]
+
+# Models that said "used up for today" (or don't exist for this key) during this
+# run. They are skipped for the rest of the run, so later calls don't waste a
+# request and a few seconds asking again.
+_SKIP_THIS_RUN: set[str] = set()
 
 # Each run writes how many AI requests it made to data/usage/<day>_<run>.json,
 # where <day> is the Pacific day (Gemini's free quota resets at midnight
@@ -90,6 +110,22 @@ def _quota_value(exc: Exception) -> int | None:
     return int(found.group(1)) if found else None
 
 
+def _model_list(env: str, default: tuple[str, ...]) -> list[str]:
+    raw = (os.environ.get(env) or "").strip()
+    if raw.lower() == "none":
+        return []
+    names = [m.strip() for m in raw.split(",") if m.strip()] if raw else list(default)
+    return list(dict.fromkeys(names))  # drop repeats, keep the order
+
+
+def groq_models() -> list[str]:
+    return _model_list("GROQ_MODEL", GROQ_DEFAULT_MODELS)
+
+
+def fallback_models() -> list[str]:
+    return _model_list(FALLBACK_ENV, DEFAULT_FALLBACK_MODELS)
+
+
 def _groq(prompt: str, json_mode: bool = False) -> str | None:
     # A key pasted with a space or line break is refused (401), so trim it.
     key = (os.environ.get("GROQ_API_KEY") or "").strip()
@@ -97,20 +133,29 @@ def _groq(prompt: str, json_mode: bool = False) -> str | None:
         return None
     import requests
 
-    model = os.environ.get("GROQ_MODEL") or GROQ_DEFAULT_MODEL
-    print(f"[ai] trying Groq ({model})")
-    try:
-        res = requests.post(GROQ_URL, timeout=120, headers={"Authorization": f"Bearer {key}"},
-                            json={"model": model, "messages": [{"role": "user", "content": prompt}],
-                                  **({"response_format": {"type": "json_object"}} if json_mode else {})})
-        res.raise_for_status()
-        text = res.json()["choices"][0]["message"]["content"]
-        _record(f"groq:{model}", True)
-        return text
-    except Exception as exc:  # noqa: BLE001
-        _record(f"groq:{model}", False, error=_why(exc))
-        print(f"[ai] Groq failed too: {exc}")
-        return None
+    for model in groq_models():
+        name = f"groq:{model}"
+        if name in _SKIP_THIS_RUN:
+            continue
+        print(f"[ai] trying Groq ({model})")
+        try:
+            res = requests.post(GROQ_URL, timeout=120, headers={"Authorization": f"Bearer {key}"},
+                                json={"model": model, "messages": [{"role": "user", "content": prompt}],
+                                      **({"response_format": {"type": "json_object"}} if json_mode else {})})
+            res.raise_for_status()
+            text = res.json()["choices"][0]["message"]["content"]
+            _record(name, True)
+            return text
+        except Exception as exc:  # noqa: BLE001
+            why = _why(exc)
+            _record(name, False, error=why)
+            print(f"[ai] Groq {model} failed: {exc}")
+            if why == "key refused":
+                return None  # the same key is used for every Groq model
+            code = getattr(getattr(exc, "response", None), "status_code", None)
+            if why == "quota used up" or code in (400, 404):
+                _SKIP_THIS_RUN.add(name)
+    return None
 
 
 def _model(model: str | None) -> str:
@@ -130,7 +175,8 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
     # JSON mode makes the model return valid JSON (no fences, no cut-off strings).
     config = {"response_mime_type": "application/json"} if json_mode else None
     last_exc: Exception | None = None
-    for attempt in range(MAX_ATTEMPTS):
+    main = _model(model)
+    for attempt in range(MAX_ATTEMPTS if main not in _SKIP_THIS_RUN else 0):
         try:
             response = client.models.generate_content(model=_model(model), contents=prompt, config=config)
             _record(_model(model), True)
@@ -139,10 +185,19 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
             # 429 means today's free quota for this model is used up. Waiting
             # won't help (it resets at midnight Pacific), so go straight to the
             # fallback model, which has its own quota.
-            if getattr(exc, "code", None) != 429:
+            code = getattr(exc, "code", None)
+            if code == 404:
+                # The model was retired or this key can't use it: try the others.
+                _record(main, False, error="failed")
+                _SKIP_THIS_RUN.add(main)
+                last_exc = exc
+                print(f"[gemini] {main} is not available to this key")
+                break
+            if code != 429:
                 _record(_model(model), False, error=_why(exc))
                 raise
             _record(_model(model), False, _quota_value(exc), error="quota used up")
+            _SKIP_THIS_RUN.add(main)
             last_exc = exc
             print(f"[gemini] {_model(model)} is out of today's quota")
             break
@@ -154,21 +209,28 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
                 print(f"[gemini] {exc} - retrying in {wait}s ({attempt + 1}/{MAX_ATTEMPTS})")
                 time.sleep(wait)
     # Fallbacks: other Gemini models (each has its own daily quota), then Groq.
-    for fallback in [m.strip() for m in (os.environ.get(FALLBACK_ENV) or "").split(",") if m.strip()]:
-        if fallback == _model(model):
+    for fallback in fallback_models():
+        if fallback == main or fallback in _SKIP_THIS_RUN:
             continue
-        print(f"[gemini] {_model(model)} unavailable; trying {fallback}")
+        print(f"[gemini] {main} unavailable; trying {fallback}")
         try:
             text = client.models.generate_content(model=fallback, contents=prompt, config=config).text
             _record(fallback, True)
             return text
         except genai_errors.APIError as exc:
-            _record(fallback, False, _quota_value(exc) if getattr(exc, "code", None) == 429 else None, error=_why(exc))
+            code = getattr(exc, "code", None)
+            _record(fallback, False, _quota_value(exc) if code == 429 else None, error=_why(exc))
             print(f"[gemini] {fallback} failed too: {exc}")
+            last_exc = last_exc or exc
+            # Used up today, or this key can't use the model: don't ask it again this run.
+            if code in (400, 404, 429):
+                _SKIP_THIS_RUN.add(fallback)
     text = _groq(prompt, json_mode)
     if text is not None:
         return text
-    raise last_exc  # type: ignore[misc]
+    if last_exc is None:
+        raise RuntimeError("every AI model is used up for today or unavailable")
+    raise last_exc
 
 
 JSON_ATTEMPTS = 3

@@ -665,8 +665,8 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 <details><summary>What if I have neither?</summary><div><p>The app keeps running exactly as it is: the timers, the board, the uploads. Only new changes would need someone to write code, for example you in Cursor.</p></div></details>
 <details><summary>Can I make Gemini keys on two more accounts and use them?</summary><div><p>I suggest not. Google's API terms say you must not try to get around their usage limits, and spreading the work over extra accounts' free keys is that. Google can turn off the keys or the accounts.</p>
 <p>Allowed ways to get more:</p>
-<ul><li><b>A second Gemini model.</b> Each model has its own daily limit. Set the repository variable <code>GEMINI_FALLBACK_MODEL</code> to a lighter model your key offers (AI Studio lists them). The app switches when the main one is used up.</li>
-<li><b>Groq</b>, a different company with its own free tier. Add your key as the secret <code>GROQ_API_KEY</code>; the app uses it last.</li>
+<ul><li><b>More Gemini models.</b> Each model has its own daily limit. When Gemini 3.8 Flash is used up, the app tries Gemini 3.6 Flash, 3.5 Flash-Lite, 3.1 Flash-Lite and 2.5 Flash-Lite in turn. To change that list, set the repository variable <code>GEMINI_FALLBACK_MODEL</code> (names separated by commas).</li>
+<li><b>Groq</b>, a different company with its own free tier. Add your key as the secret <code>GROQ_API_KEY</code>; the app uses it last, trying GPT-OSS 120B, Qwen 3.8 27B and GPT-OSS 20B in turn (each has its own limit). The variable <code>GROQ_MODEL</code> changes that list.</li>
 <li><b>Paid Gemini</b> on your one key, pay for what you use. Check Google's price page first.</li></ul></div></details>
 <details><summary>What other free AI services could do Gemini's work?</summary><div><ul><li><b>Gemini Flash-Lite</b> and other Gemini models: their own daily limit on your same key.</li>
 <li><b>Groq</b>: open models like GPT-OSS 120B, about 100 requests a day free (as of 19 December 2026). Supported now through <code>GROQ_API_KEY</code>.</li>
