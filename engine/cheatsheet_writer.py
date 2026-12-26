@@ -114,7 +114,7 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
 - narration: 2-3 short spoken sentences that tie the grid together, <= 45 words.
-- outro: a closing line, <= 12 words, asking viewers to follow {channel} for more.
+- outro: a closing line, <= 12 words, asking viewers to subscribe to {channel} for more.
 
 {voice_rule}{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
@@ -157,7 +157,7 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
   makes a student keep watching (e.g. {hook_ex}).
 - say (in every row): what the narrator says while that row is lit, 1-2 short
   sentences, <= 22 words. Explain the idea simply; don't just repeat the label.
-- outro: a closing line, <= 12 words, asking viewers to follow {channel} for more.
+- outro: a closing line, <= 12 words, asking viewers to subscribe to {channel} for more.
 
 {voice_rule}{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
@@ -223,7 +223,7 @@ Rules:
   plain words, no symbols), actions (1 to 5).
 - hook: first spoken line, <= 10 words, a question that makes a student keep
   watching (e.g. {hook_ex}).
-- outro: <= 10 words, asking viewers to follow {channel}.
+- outro: <= 10 words, asking viewers to subscribe to {channel}.
 - title_top: 1-3 words, the concept (e.g. "STACK vs HEAP"); title_bottom: 1-3 words
   (e.g. "IN C#", "EXPLAINED", "IN 30 SECONDS").
 - cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
@@ -370,7 +370,7 @@ Language for captions and voice: {lang_name}
   Hinglish word order, and "<topic> interview question" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
-- outro: <= 10 words, asking viewers to follow {channel}.
+- outro: <= 10 words, asking viewers to subscribe to {channel}.
 - Each step's "say": what the narrator says, 1-2 short sentences, <= 22 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
@@ -409,7 +409,7 @@ Language for captions and voice: {lang_name}
   Hinglish word order, and "<topic> interview question" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
-- outro: <= 10 words, asking viewers to follow {channel}.
+- outro: <= 10 words, asking viewers to subscribe to {channel}.
 - Each step's "say": what the narrator says, 1-2 short sentences, <= 22 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
@@ -459,7 +459,7 @@ Language for captions and voice: {lang_name}
   Hinglish word order, and "<topic> interview question" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
-- outro: <= 10 words, asking viewers to follow {channel}.
+- outro: <= 10 words, asking viewers to subscribe to {channel}.
 - Each step's "say": what the narrator says, 1-2 short sentences, <= 22 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
@@ -505,7 +505,7 @@ Language for captions and voice: {lang_name}
   Hinglish word order, and "<topic> interview question" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
-- outro: <= 10 words, asking viewers to follow {channel}.
+- outro: <= 10 words, asking viewers to subscribe to {channel}.
 - Each step's "say": what the narrator says, 1-2 short sentences, <= 22 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 

@@ -173,7 +173,8 @@ const Kit = (() => {
         <div id="stepcap"></div><div id="stage"></div><div id="subs"><span></span></div>
         <div id="hook" class="overlay"><div class="card">${words.map((w, i) => (i >= words.length - 2 ? `<em>${esc(w)}</em>` : esc(w))).join(" ")}</div></div>
         <div id="outro" class="overlay"><div class="card"><div class="logo">${esc(brand.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase())}</div>
-          <div class="big">Follow ${esc(brand)}</div><div class="small">${esc(spec.cta || "One concept, explained visually, every day")}</div></div></div>`;
+          <div class="big">Subscribe to ${esc(brand)}</div><div class="small">${esc(spec.cta || "One concept, explained visually, every day")}</div>
+          <div class="btn">&#9654; SUBSCRIBE</div></div></div>`;
       document.querySelectorAll("#title div").forEach((e) => { e.style.width = "1000px"; e.style.overflow = "hidden"; fit(e, 40, false); });
       // A very long unbroken word shrinks the hook (then breaks) instead of leaving its card.
       fit($("#hook .card"), 52);
@@ -190,6 +191,7 @@ const Kit = (() => {
       $("#hook .card").style.transform = `scale(${0.94 + 0.06 * back(prog(t, 0, 0.5))})`;
       $("#outro").style.opacity = outroA;
       $("#outro .card").style.transform = `translateY(${(1 - outroA) * 120}px)`;
+      $("#outro .btn").style.transform = `scale(${1 + 0.06 * (0.5 - 0.5 * Math.cos(Math.max(0, t - plan.outro_start - 0.45) * 7.5))})`;
       const cap = $("#stepcap"), step = spec.steps[si];
       const text = step ? step.caption || "" : "";
       if (cap.__t !== text) { cap.__t = text; cap.textContent = text; cap.style.fontSize = ""; cap.style.whiteSpace = ""; fit(cap); }
