@@ -48,6 +48,7 @@ body.light #subs b { color: var(--acc2); }
 .l3.on { border-color: var(--acc); background: var(--acc); color: var(--acc-ink); }
 .l3.bad { border-color: var(--bad); color: var(--bad); }
 .l3.bare { background: none; border: 0; box-shadow: none; }
+.l3.tight { padding: 0 4px; }
 .l3.note span { font-size: 44px; font-weight: 700; }
 .l3.head span { color: var(--acc); font-weight: 900; font-size: 48px; }
 .l3.on.head span { color: var(--acc-ink); }

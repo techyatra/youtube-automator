@@ -1,1 +1,1 @@
-layers_indigo,packet_dark,memory_light,pods_orange,datastruct_light,cloudcity_indigo
+layers_light,packet_orange,memory_dark,pods_indigo,datastruct_orange,cloudcity_dark
