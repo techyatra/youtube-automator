@@ -1,0 +1,26 @@
+{
+  "day": "2026-12-25",
+  "run": "51909956645",
+  "workflow": "Daily Short (create, upload, schedule)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 0,
+      "failed": 6,
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-26T06:36:51Z",
+      "last": {
+        "at": "2026-12-26T06:36:51Z",
+        "ok": false,
+        "error": "quota used up"
+      }
+    },
+    "groq:openai/gpt-oss-120b": {
+      "ok": 4,
+      "failed": 0,
+      "last": {
+        "at": "2026-12-26T06:36:52Z",
+        "ok": true
+      }
+    }
+  }
+}

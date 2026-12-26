@@ -38,11 +38,11 @@
       "crossposted_at": "2026-12-21T19:41:18Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 52,
-        "likes": 7,
+        "views": 57,
+        "likes": 10,
         "comments": 0
       },
-      "stats_at": "2026-12-25T19:19:17Z",
+      "stats_at": "2026-12-26T06:35:52Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -133,11 +133,11 @@
       "crossposted_at": "2026-12-23T04:10:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 73,
-        "likes": 2,
+        "views": 75,
+        "likes": 4,
         "comments": 0
       },
-      "stats_at": "2026-12-25T19:19:17Z",
+      "stats_at": "2026-12-26T06:35:52Z",
       "review": {
         "day1": {
           "at": "2026-12-24T08:33:57Z",
@@ -148,6 +148,39 @@
           "verdict": "higher",
           "why": "Views reached 51 against the day-1 baseline of 38, likely driven by strong developer interest in the Model Context Protocol (MCP), which is currently a high-trend AI tooling topic. However, with only 51 views, 1 like, and no retention metrics available, the sample size is still too small to confirm whether the grid format held viewers' attention. The morning release time aligned well with early tech browsing, but overall engagement remains low.",
           "try_next": "Focus on the top 3 MCP servers with a quick code or setup snippet instead of cramming 10 into a single Short to prevent visual clutter in the grid format."
+        },
+        "day3": {
+          "at": "2026-12-26T06:35:55Z",
+          "views": 28,
+          "avg_pct": 73.2,
+          "avg_seconds": 18,
+          "subs": 0,
+          "likes": 1,
+          "shares": 0,
+          "sources": [
+            {
+              "source": "YouTube search",
+              "share": 54
+            },
+            {
+              "source": "Shorts feed",
+              "share": 32
+            },
+            {
+              "source": "Notifications",
+              "share": 7
+            },
+            {
+              "source": "Your channel page",
+              "share": 4
+            }
+          ],
+          "baseline_views": 27,
+          "channel_shorts_avg_pct": 67.8,
+          "verdict": "usual",
+          "note": "YouTube Analytics runs 2-3 days behind, so these may still grow.",
+          "why": "The Short earned 28 views, only one more than the median baseline of 27, so its overall reach is essentially typical for the channel. Its average watch percentage (73.2%) is higher than the channel’s Shorts average (67.8%), suggesting the content kept viewers interested, likely aided by the keyword‑rich title that drove 54% of traffic from YouTube search. Because the total numbers are very small, it’s hard to draw firm conclusions about broader performance.",
+          "try_next": "Add a bold visual hook or text overlay in the first 3 seconds to capture attention quickly and improve click‑through from the Shorts feed."
         }
       }
     },
@@ -182,11 +215,11 @@
       "created_at": "2026-12-25T07:05:26Z",
       "issue": null,
       "stats": {
-        "views": 8,
-        "likes": 1,
+        "views": 44,
+        "likes": 5,
         "comments": 0
       },
-      "stats_at": "2026-12-25T19:19:17Z",
+      "stats_at": "2026-12-26T06:35:52Z",
       "published_at": "2026-12-25T14:30:00Z",
       "crosspost": {
         "linkedin": {
@@ -204,6 +237,37 @@
       },
       "crossposted_at": "2026-12-25T19:19:19Z",
       "crosspost_attempts": 1
+    },
+    {
+      "run_id": "20261226_063559",
+      "topic": "How to Build Autonomous AI Agents with Google Gemini",
+      "pool": "queue",
+      "subject": "ai",
+      "format": "story",
+      "look": "plum",
+      "title": "Build Autonomous AI Agents with Google Gemini",
+      "video_id": "srvtZ1_U354",
+      "publish_mode": "held",
+      "privacy_status": "private",
+      "publish_at": null,
+      "safety": {
+        "safe": false,
+        "concerns": [
+          "The code snippets are inaccurate or incomplete (e.g., missing chat initialization, undefined variables like chat and tool_res, incorrect attribute names such as res.function_calls, and oversimplified tool registration) which could mislead developers",
+          "The narration implies Google Gemini can act autonomously on its own, which may be misleading without emphasizing the need for external tool integration"
+        ],
+        "reasoning": "Technical inaccuracies and a potentially misleading claim could cause policy or credibility issues, so the video is not fully safe to publish"
+      },
+      "captions": {
+        "linkedin": "Can an LLM actually perform real‑world actions?\nLearn how Gemini’s function calling turns a chatbot into an autonomous agent by registering Python tools and looping until the final output.\nWatch the 50-second Short: https://youtu.be/xxxx\n#TechYatra #AI #GoogleGemini #Coding",
+        "instagram": "Google Gemini se khud se actions karna possible?\nFunction calling se chatbot ko banaye autonomous agent.\nFull channel: Tech Yatra on YouTube\n#TechYatra #AI #GoogleGemini #FunctionCalling #Coding #MachineLearning #Developers #HindiTech #Shorts #Programming #Tech #Learning",
+        "facebook": "Google Gemini khud se real actions le sakta hai?\nAap apne Python tools ko Gemini ke saath integrate karne ka best tariqa kya samajhte hain? Comment below!"
+      },
+      "artifact": "short-51909956645",
+      "queue_id": "a73ddadf",
+      "dry_run": false,
+      "created_at": "2026-12-26T06:36:57Z",
+      "issue": null
     }
   ]
 }
