@@ -10,9 +10,12 @@ from __future__ import annotations
 
 import functools
 import math
+import multiprocessing
 import os
 import subprocess
 import threading
+import time
+from concurrent.futures import ProcessPoolExecutor
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -24,6 +27,14 @@ TEMPLATE_PATH = TEMPLATES_DIR / "cheatsheet.html"
 STORY_TEMPLATE = "story.html"
 BANNER_SECONDS = 2.0  # the subscribe banner takes the last 2 s of a grid or spotlight
 EXPLAIN_TEMPLATE = "explain.html"  # story steps drawn as a code editor, a versus split, a flowchart or a terminal
+# Frames are drawn by this many browsers at once, each taking its own stretch of the video.
+# renderFrame(t) depends only on t, so the stretches join up exactly. A GitHub runner has
+# 4 cores; RENDER_WORKERS overrides it (1 = the old one-browser loop).
+MAX_WORKERS = 4
+MIN_FRAMES_PER_WORKER = 90  # a short clip isn't worth starting extra browsers for
+# Every frame is saved as high-quality JPEG: encoding a 1080x1920 PNG took longer than
+# drawing the frame, and x264 (crf 20) can't tell the difference. The poster stays PNG.
+FRAME_EXT, FRAME_SHOT = "jpg", {"type": "jpeg", "quality": 95}
 
 
 class _Quiet(SimpleHTTPRequestHandler):
@@ -59,6 +70,67 @@ def spec_duration(spec: dict) -> float:
     return float(spec.get("seconds", 12))
 
 
+def render_workers(frames: int) -> int:
+    env = os.environ.get("RENDER_WORKERS", "").strip()
+    if env.isdigit() and int(env) > 0:
+        wanted = int(env)
+    else:
+        wanted = min(MAX_WORKERS, os.cpu_count() or 1)
+    return max(1, min(wanted, frames // MIN_FRAMES_PER_WORKER or 1))
+
+
+def split_frames(frames: int, workers: int) -> list[range]:
+    """Contiguous stretches of frame numbers, one per browser, together covering 0..frames-1."""
+    workers = max(1, min(workers, frames or 1))
+    size, extra = divmod(frames, workers)
+    out, start = [], 0
+    for w in range(workers):
+        end = start + size + (1 if w < extra else 0)
+        out.append(range(start, end))
+        start = end
+    return out
+
+
+def _capture(job: dict[str, Any]) -> list[str]:
+    """Opens one browser and saves the frames in job["frames"]. Runs in its own process, so
+    several of these draw at once. Returns the page errors it saw."""
+    from playwright.sync_api import sync_playwright
+
+    errors: list[str] = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(**job["launch"])
+        page = browser.new_page(viewport={"width": 1080, "height": 1920})
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(job["url"])
+        if job["story"]:
+            page.wait_for_function("window.__ready === true || window.__failed", timeout=30000)
+        page.wait_for_function("window.setSpec !== undefined")
+        page.evaluate("document.fonts.ready")
+        page.evaluate("setSpec", job["spec"])
+        if errors:
+            browser.close()
+            return errors
+        frames_dir, fps = Path(job["frames_dir"]), job["fps"]
+        for i in job["frames"]:
+            page.evaluate(f"renderFrame({i / fps})")
+            page.screenshot(path=str(frames_dir / f"frame_{i:05d}.{FRAME_EXT}"), **FRAME_SHOT)
+        if job.get("poster_png"):
+            page.evaluate(f"renderFrame({job['poster_t']})")
+            Path(job["poster_png"]).parent.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=str(job["poster_png"]))
+        browser.close()
+    return errors
+
+
+def capture_frames(jobs: list[dict[str, Any]]) -> list[str]:
+    if len(jobs) == 1:
+        return _capture(jobs[0])
+    # "spawn": each worker starts clean, with no copy of this process's threads (the template server).
+    with ProcessPoolExecutor(max_workers=len(jobs), mp_context=multiprocessing.get_context("spawn")) as pool:
+        results = list(pool.map(_capture, jobs))
+    return [e for errs in results for e in errs]
+
+
 def render_cheatsheet(
     *,
     spec: dict[str, Any],
@@ -72,7 +144,6 @@ def render_cheatsheet(
 ) -> Path:
     """voice: {"name": edge-tts voice, "rate": "+5%"} to narrate the spec's
     spoken lines, or None for music only."""
-    from playwright.sync_api import sync_playwright
 
     caller_spec = spec
     spec = dict(spec)
@@ -100,10 +171,6 @@ def render_cheatsheet(
     if own_page:
         spec["_plan"] = timing.plan(spec)
         seconds = spec["_plan"]["end"]
-    # The 3D layouts save their frames as high-quality JPEG: encoding a PNG took three times
-    # longer than drawing the frame, and x264 can't tell the difference.
-    three_d = bool(own_page) and "scene3d.js" in (TEMPLATES_DIR / own_page).read_text(encoding="utf-8")
-    ext, shot = ("jpg", {"type": "jpeg", "quality": 95}) if three_d else ("png", {})
     frames_dir = work_dir / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
     launch: dict[str, Any] = {}
@@ -119,37 +186,30 @@ def render_cheatsheet(
         # WebGL in headless Chromium without a GPU: the SwiftShader software renderer.
         launch["args"] = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
         server = _serve_templates()
+        page_name = own_page or (EXPLAIN_TEMPLATE if spec.get("layout") in ("editor", "versus", "flowchart", "terminal") else STORY_TEMPLATE)
+        url = f"http://127.0.0.1:{server.server_address[1]}/{page_name}"
+    else:
+        url = TEMPLATE_PATH.as_uri()
 
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(**launch)
-        page = browser.new_page(viewport={"width": 1080, "height": 1920})
-        errors: list[str] = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        if story:
-            page_name = own_page or (EXPLAIN_TEMPLATE if spec.get("layout") in ("editor", "versus", "flowchart", "terminal") else STORY_TEMPLATE)
-            page.goto(f"http://127.0.0.1:{server.server_address[1]}/{page_name}")
-            page.wait_for_function("window.__ready === true || window.__failed", timeout=30000)
-        else:
-            page.goto(TEMPLATE_PATH.as_uri())
-        page.wait_for_function("window.setSpec !== undefined")
-        page.evaluate("document.fonts.ready")
-        page.evaluate("setSpec", spec)
-        if errors:
-            raise RuntimeError(f"template error: {errors[0]}")
-        for i in range(math.ceil(seconds * fps)):
-            page.evaluate(f"renderFrame({i / fps})")
-            page.screenshot(path=str(frames_dir / f"frame_{i:05d}.{ext}"), **shot)
-        if poster_png:
-            # The thumbnail is the opening: the hook over the finished picture, without
-            # the half sentence a mid-video frame would carry.
-            page.evaluate(f"renderFrame({1.0 if spec.get('hook') or not story else round(seconds * 0.62, 2)})")
-            poster_png.parent.mkdir(parents=True, exist_ok=True)
-            page.screenshot(path=str(poster_png))
-        browser.close()
-    if server:
-        server.shutdown()
+    total = math.ceil(seconds * fps)
+    parts = split_frames(total, render_workers(total))
+    jobs = [{"url": url, "story": story, "launch": launch, "spec": spec, "fps": fps,
+             "frames_dir": str(frames_dir), "frames": part} for part in parts]
+    if poster_png:
+        jobs[0]["poster_png"] = str(poster_png)
+        # The thumbnail is the opening: the hook over the finished picture, without
+        # the half sentence a mid-video frame would carry.
+        jobs[0]["poster_t"] = 1.0 if spec.get("hook") or not story else round(seconds * 0.62, 2)
+    started = time.monotonic()
+    try:
+        errors = capture_frames(jobs)
+    finally:
+        if server:
+            server.shutdown()
     if errors:
         raise RuntimeError(f"template error: {errors[0]}")
+    took = time.monotonic() - started
+    print(f"[render] {total} frames in {took:.0f} s with {len(jobs)} browser(s), {took / max(total, 1):.2f} s a frame")
 
     track = music.pick_music(seconds, work_dir, seed=seed)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -164,7 +224,7 @@ def render_cheatsheet(
     result = subprocess.run(
         [
             "ffmpeg", "-y",
-            "-framerate", str(fps), "-i", str(frames_dir / f"frame_%05d.{ext}"),
+            "-framerate", str(fps), "-i", str(frames_dir / f"frame_%05d.{FRAME_EXT}"),
             *audio_in,
             "-t", f"{seconds:.2f}",
             *audio_filter,

@@ -70,6 +70,9 @@ jobs:
     needs: switch
     if: needs.switch.outputs.on == 'true'
     runs-on: ubuntu-latest
+    env:
+      # Print each log line as it happens, so the log's timestamps show where a run spends its time.
+      PYTHONUNBUFFERED: '1'
     timeout-minutes: 45
     permissions:
       contents: write
@@ -88,7 +91,15 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono fonts-comic-neue
           pip install -r requirements.txt
-          playwright install --with-deps chromium
+          echo "PLAYWRIGHT_VERSION=$(pip show playwright | sed -n 's/^Version: //p')" >> "$GITHUB_ENV"
+      # The Chromium download is kept between runs, one copy per Playwright version.
+      - name: Reuse the Chromium download
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+      - name: Install Chromium
+        run: playwright install --with-deps chromium
 
       - name: Create today's Short
         env:
