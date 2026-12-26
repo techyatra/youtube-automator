@@ -91,6 +91,7 @@
 <body class="grid">
 <div id="stage"></div>
 <script src="shared/look.js"></script>
+<script src="shared/banner.js"></script>
 <script>
 const COLORS = ["#3b82f6", "#ef4444", "#22c55e", "#f59e0b", "#a855f7", "#06b6d4"];
 const PASTEL = ["#dbeafe", "#fde2e2", "#dcfce7", "#fef3c7", "#ede9fe", "#cffafe"];
@@ -490,6 +491,7 @@ function setSpec(spec) {
 
 function renderFrame(t) {
   if (!SPEC) return;
+  drawBanner(t, SPEC.outro && typeof SPEC._outro_start === "number" ? SPEC._outro_start : null, SPEC.brand);
   const period = 3;
   document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t * 1000; });
   for (const m of window.__movers || []) {

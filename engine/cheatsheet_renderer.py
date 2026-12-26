@@ -22,6 +22,7 @@ from engine import looks, music, narration, timing
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_PATH = TEMPLATES_DIR / "cheatsheet.html"
 STORY_TEMPLATE = "story.html"
+BANNER_SECONDS = 2.0  # the subscribe banner takes the last 2 s of a grid or spotlight
 EXPLAIN_TEMPLATE = "explain.html"  # story steps drawn as a code editor, a versus split, a flowchart or a terminal
 
 
@@ -110,6 +111,9 @@ def render_cheatsheet(
         launch["executable_path"] = os.environ["PLAYWRIGHT_CHROMIUM_PATH"]
 
     story = spec.get("format") == "story"
+    if not story and spec.get("outro"):
+        # The subscribe banner covers the heading for the last moments.
+        spec["_outro_start"] = max(0.0, seconds - BANNER_SECONDS)
     server = None
     if story:
         # WebGL in headless Chromium without a GPU: the SwiftShader software renderer.

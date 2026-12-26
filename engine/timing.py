@@ -11,7 +11,7 @@ import re
 from typing import Any
 
 HOOK_SECONDS = 2.4
-OUTRO_SECONDS = 1.0  # a short hold on the finished picture; there is no end card
+OUTRO_SECONDS = 1.0  # a short hold on the finished picture, under the subscribe banner
 CUE_LEAD = 0.1  # start the reveal a touch early, so it has landed as the word is heard
 
 

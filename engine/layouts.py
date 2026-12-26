@@ -40,7 +40,7 @@ Language for captions and voice: {{lang_name}}
   Hinglish word order, and "<topic> interview question" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {{hook_ex}}). Shown big on screen for the first two seconds.
-- outro: <= 10 words, asking viewers to follow {{channel}}.
+- outro: <= 10 words, asking viewers to subscribe to {{channel}}.
 - Every statement and every line of code must be technically correct.
 
 {{voice_rule}}{{owner_notes}}

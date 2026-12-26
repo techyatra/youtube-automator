@@ -188,6 +188,7 @@ const Kit = (() => {
       const hookA = spec.hook ? 1 - ease(prog(t, plan.hook_end - 0.25, 0.25)) : 0;
       $("#hook").style.opacity = hookA;
       $("#hook .card").style.transform = `scale(${0.94 + 0.06 * back(prog(t, 0, 0.5))})`;
+      drawBanner(t, spec.outro !== "" ? Math.max(plan.hook_end, plan.outro_start - 1) : null, spec.brand);
       const cap = $("#stepcap"), step = spec.steps[si];
       const text = step ? step.caption || "" : "";
       if (cap.__t !== text) { cap.__t = text; cap.textContent = text; cap.style.fontSize = ""; cap.style.whiteSpace = ""; fit(cap); }

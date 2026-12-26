@@ -84,7 +84,7 @@ twice in a row.
 **Language:** English by default, set by `language` in
 `config/settings.example.json`, the `--language english|hinglish` flag, or the
 workflow's `language` input. Story, grid and spotlight videos get a voice-over
-for the hook and every step (no follow card at the end), with the animation timed to the
+for the hook and every step (the video ends on the finished picture under a silent subscribe banner), with the animation timed to the
 voice: `en-IN-PrabhatNeural` for English, `hi-IN-MadhurNeural` for Hinglish
 (change them under `cheatsheet_voice`). Turn the voice off with `--no-voice`,
 the workflow's `voice` box, or `"cheatsheet_voiceover": false`; the music bed

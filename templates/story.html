@@ -75,6 +75,7 @@
 <div id="tags"></div>
 <div id="hook" class="ov"><div></div></div>
 <script src="shared/look.js"></script>
+<script src="shared/banner.js"></script>
 <script type="module">
 // When caption chunk k starts, in seconds from the step's start. With the voice's word
 // timings, chunk k starts when the voice reaches the same share of its words, so captions
@@ -427,7 +428,8 @@ function applyLook(L) {
     #title .t2, body.clay #title .t2, #hook em { color: ${L.accent} !important; }
     #dots i.done, body.clay #dots i.done { background: ${L.accent} !important; }
     #dots i, body.clay #dots i { background: ${L.dark ? "rgba(255,255,255,.18)" : "rgba(0,0,0,.12)"} !important; }
-    #hook div, body.clay #hook div { background: ${L.surface} !important; color: ${L.ink} !important; }
+    #hook div, body.clay #hook div, #banner { background: ${L.surface} !important; color: ${L.ink} !important; }
+    #banner { border-color: ${L.accent} !important; }
     #code div, body.clay #code div { background: ${L.code.bg} !important; color: ${L.code.ink} !important; border-color: ${L.code.line} !important; }
     ${["kw", "ty", "st", "cm", "nu"].map((k) => `.${k}, body.clay .${k} { color: ${L.code[k]} !important; }`).join(" ")}
     .tag, body.clay .tag { background: ${L.panel} !important; color: ${L.panel_ink} !important; }
@@ -447,6 +449,9 @@ function setSpec(spec) {
   $("#title .t2").textContent = spec.title_bottom || "";
   const words = String(spec.hook || "").split(" ");
   $("#hook div").innerHTML = words.map((w, i) => i >= words.length - 2 ? `<em>${esc(w)}</em>` : esc(w)).join(" ");
+  // A long hook shrinks to two lines, so it never covers the picture below.
+  const box = $("#hook div"); box.style.fontSize = "";
+  for (let px = 68; box.offsetHeight > 240 && px > 46; px -= 2) box.style.fontSize = `${px - 2}px`;
   $("#dots").innerHTML = spec.steps.map(() => "<i></i>").join("");
 
   // Lights and floor
@@ -530,6 +535,7 @@ function renderFrame(now) {
   const hookA = SPEC.hook ? clamp(1 - (now - (T.hookEnd - 0.25)) / 0.25) : 0;
   $("#hook").style.opacity = hookA;
   $("#hook div").style.transform = `scale(${0.94 + 0.06 * ease(now / 0.4)})`;
+  drawBanner(now, SPEC.outro !== "" ? Math.max(T.hookEnd, T.outroStart - 1) : null, SPEC.brand);
   let si = -1; STEPS.forEach((s, i) => { if (t >= s.t) si = i; });
   const st = STEPS[si];
   [...document.querySelectorAll("#dots i")].forEach((el, i) => el.classList.toggle("done", i <= si));

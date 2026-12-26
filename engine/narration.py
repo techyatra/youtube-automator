@@ -6,7 +6,7 @@ The spec can carry spoken lines:
   steps[].say (story)    - said while that step plays
   narration (grid)       - one short paragraph over the grid
   (the script's "outro" follow line is not read: the video ends on its last
-  step, so it loops back to the opening)
+  step, under a silent subscribe banner, and loops back to the opening)
 
 plan() turns those into audio clips and a timeline. The timeline goes into
 spec["_timing"]; the template uses it to light each row exactly while its

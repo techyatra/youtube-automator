@@ -4,6 +4,7 @@ preview workflow (no Gemini needed), and handy as examples for `main.py make --s
 
 GRID = {
     "format": "grid",
+    "outro": "Tech Yatra ko subscribe karo, roz ek naya concept.",
     "seconds": 12,
     "brand": "Tech Yatra",
     "title_top": "SQL + LINQ",
@@ -52,6 +53,7 @@ GRID2 = {
 
 SPOTLIGHT = {
     "format": "spotlight",
+    "outro": "Aise aur concepts ke liye Tech Yatra ko subscribe karo.",
     "seconds_per_row": 3,
     "brand": "Tech Yatra",
     "title_top": "SQL QUERY",
@@ -228,7 +230,7 @@ STORY_STACK_HEAP = {
     "title_bottom": "IN C#",
     "cta": "Save this before your next .NET interview",
     "hook": "Where does your C# variable actually live?",
-    "outro": "Follow Tech Yatra for one concept a day.",
+    "outro": "Subscribe to Tech Yatra for one concept a day.",
     "zones": [
         {"id": "stack", "kind": "stack", "label": "STACK"},
         {"id": "heap", "kind": "pool", "label": "HEAP"},
