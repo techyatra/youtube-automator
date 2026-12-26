@@ -93,7 +93,7 @@ workflow's `language` input.
 
 Every Short is **50 to 60 seconds** and spoken by **your ElevenLabs voice
 clone**, at speed 0.95 with a short pause between lines (about 2.5 words a
-second). A script has 7 to 9 steps and 150 to 175 spoken words; one outside
+second). A script has 7 to 9 steps and 150 to 165 spoken words; one outside
 that is written again, and a video that would fall outside 50 to 60 seconds is
 not kept.
 
@@ -161,7 +161,7 @@ for those directly. To drop a note, delete its line in `data/feedback.json`.
            1. sweep: refresh views/likes of earlier Shorts, cross-post any that went public
            (if a queued video is due, it is uploaded as is and steps 2-6 are skipped)
            2. topic  (Gemini, steered by which earlier Shorts got the most and least views)
-           3. script (Gemini, Hinglish, 7-9 steps, 150-175 words)
+           3. script (Gemini, Hinglish, 7-9 steps, 150-165 words)
            4. voice  (your ElevenLabs clone, word timings)
            5. render (HTML scenes -> Playwright frames -> ffmpeg, 1080x1920)
            6. thumbnail
