@@ -13,8 +13,8 @@ import json
 import os
 import re
 import time
-from datetime import datetime, timezone
-from pathlib import Path
+
+from engine import usage
 
 DEFAULT_MODEL = "gemini-3.8-flash"
 
@@ -60,22 +60,6 @@ _SKIP_THIS_RUN: set[str] = set()
 # Models that stayed busy (503) through their retries during this run.
 _BUSY_THIS_RUN: set[str] = set()
 
-# Each run writes how many AI requests it made to data/usage/<day>_<run>.json,
-# where <day> is the Pacific day (Gemini's free quota resets at midnight
-# Pacific). The board adds today's files up. One file per run, so runs that
-# overlap never touch the same file.
-USAGE_DIR = Path(__file__).resolve().parent.parent / "data" / "usage"
-
-
-def _pacific_day() -> str:
-    try:
-        from zoneinfo import ZoneInfo
-
-        return datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y-%m-%d")
-    except Exception:  # noqa: BLE001
-        return datetime.now(timezone.utc).strftime("%Y-%m-%d")
-
-
 def _why(exc: Exception) -> str:
     """A short, plain reason for a failed AI call, shown on the board."""
     code = getattr(exc, "code", None) or getattr(getattr(exc, "response", None), "status_code", None)
@@ -89,31 +73,68 @@ def _why(exc: Exception) -> str:
     return "failed"
 
 
-def _record(model: str, ok: bool, limit: int | None = None, error: str | None = None) -> None:
-    run = os.environ.get("GITHUB_RUN_ID")
-    if not run:
-        return
-    try:
-        USAGE_DIR.mkdir(parents=True, exist_ok=True)
-        day = _pacific_day()
-        path = USAGE_DIR / f"{day}_{run}.json"
-        data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {
-            "day": day, "run": run, "workflow": os.environ.get("GITHUB_WORKFLOW", ""), "models": {}}
+def _record(model: str, ok: bool, limit: int | None = None, error: str | None = None,
+            tokens: tuple[int, int, int] | None = None, rate: dict | None = None) -> None:
+    """One request in this run's usage file. tokens is (in, out, total)."""
+    def change(data: dict) -> None:
         m = data["models"].setdefault(model, {"ok": 0, "failed": 0})
         m["ok" if ok else "failed"] += 1
-        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        now = usage.now()
         if limit:
             m["daily_limit"] = limit
             m["limit_hit_at"] = now
+        if tokens:
+            for key, value in zip(("prompt_tokens", "output_tokens", "tokens"), tokens):
+                m[key] = m.get(key, 0) + value
+        if rate:
+            m["rate"] = {**rate, "at": now}
         # The newest outcome, so the board can warn when a key stops working.
         m["last"] = {"at": now, "ok": ok, **({"error": error} if error and not ok else {})}
-        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    except Exception as exc:  # noqa: BLE001
-        print(f"[gemini] could not record usage: {exc}")
+        # Kept after a later success, for the board's "last error".
+        if error and not ok:
+            m["last_error"] = {"at": now, "error": error}
+
+    usage.update(change)
+
+
+def _count(value) -> int:
+    return value if isinstance(value, int) else 0
+
+
+def _gemini_tokens(response) -> tuple[int, int, int] | None:
+    meta = getattr(response, "usage_metadata", None)
+    total = _count(getattr(meta, "total_token_count", None))
+    if not total:
+        return None
+    sent = _count(getattr(meta, "prompt_token_count", None))
+    return sent, total - sent, total
+
+
+def _groq_tokens(body: dict) -> tuple[int, int, int] | None:
+    used = body.get("usage") or {}
+    total = _count(used.get("total_tokens"))
+    if not total:
+        return None
+    return _count(used.get("prompt_tokens")), _count(used.get("completion_tokens")), total
+
+
+def _groq_rate(res) -> dict | None:
+    """Groq's request headers are per day: how many are left and when they refill."""
+    headers = getattr(res, "headers", None) or {}
+    try:
+        return {"limit": int(headers["x-ratelimit-limit-requests"]),
+                "remaining": int(headers["x-ratelimit-remaining-requests"]),
+                "reset": str(headers.get("x-ratelimit-reset-requests", ""))}
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 def _quota_value(exc: Exception) -> int | None:
-    found = re.search(r"quotaValue['\"]?\s*:\s*['\"]?(\d+)", str(exc))
+    """The daily limit Google names in a 429. A per-minute limit is not a daily one."""
+    text = str(exc)
+    if "PerDay" not in text:
+        return None
+    found = re.search(r"quotaValue['\"]?\s*:\s*['\"]?(\d+)", text)
     return int(found.group(1)) if found else None
 
 
@@ -150,12 +171,13 @@ def _groq(prompt: str, json_mode: bool = False) -> str | None:
                                 json={"model": model, "messages": [{"role": "user", "content": prompt}],
                                       **({"response_format": {"type": "json_object"}} if json_mode else {})})
             res.raise_for_status()
-            text = res.json()["choices"][0]["message"]["content"]
-            _record(name, True)
+            body = res.json()
+            text = body["choices"][0]["message"]["content"]
+            _record(name, True, tokens=_groq_tokens(body), rate=_groq_rate(res))
             return text
         except Exception as exc:  # noqa: BLE001
             why = _why(exc)
-            _record(name, False, error=why)
+            _record(name, False, error=why, rate=_groq_rate(getattr(exc, "response", None)))
             print(f"[ai] Groq {model} failed: {exc}")
             if why == "key refused":
                 return None  # the same key is used for every Groq model
@@ -200,7 +222,7 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
     for attempt in range(attempts):
         try:
             response = client.models.generate_content(model=_model(model), contents=prompt, config=config)
-            _record(_model(model), True)
+            _record(_model(model), True, tokens=_gemini_tokens(response))
             return response.text
         except genai_errors.ClientError as exc:
             # 429 means today's free quota for this model is used up. Waiting
@@ -245,8 +267,9 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
             continue
         print(f"[gemini] {main} unavailable; trying {fallback}")
         try:
-            text = client.models.generate_content(model=fallback, contents=prompt, config=config).text
-            _record(fallback, True)
+            response = client.models.generate_content(model=fallback, contents=prompt, config=config)
+            text = response.text
+            _record(fallback, True, tokens=_gemini_tokens(response))
             return text
         except genai_errors.APIError as exc:
             code = getattr(exc, "code", None)
