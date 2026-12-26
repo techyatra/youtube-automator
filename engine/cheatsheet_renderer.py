@@ -171,6 +171,8 @@ def render_cheatsheet(
     if own_page:
         spec["_plan"] = timing.plan(spec)
         seconds = spec["_plan"]["end"]
+    elif layout:  # explain.html: when each step's second sentence starts
+        spec["_plan"] = timing.plan(spec)
     frames_dir = work_dir / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
     launch: dict[str, Any] = {}
