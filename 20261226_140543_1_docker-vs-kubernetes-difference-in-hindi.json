@@ -1,0 +1,130 @@
+{
+  "title": "Docker vs Kubernetes difference in Hindi 🐳",
+  "description": "Docker vs Kubernetes me kya difference hai aur freshers ko kaun sa tool pehle sikhna chahiye.\nDocker vs Kubernetes difference, Docker vs K8s for beginners, DevOps tools comparison.\n\n#Shorts #TechYatra #coding #hindi #DevOps #Docker #Kubernetes",
+  "tags": [
+    "Docker vs Kubernetes",
+    "Docker vs K8s",
+    "DevOps tools comparison",
+    "Docker vs Kubernetes in Hindi",
+    "Kubernetes interview question",
+    "Docker tutorial for beginners",
+    "Kubernetes architecture Hindi",
+    "DevOps roadmap 2025"
+  ],
+  "title_top": "Docker",
+  "title_bottom": "Kubernetes",
+  "cta": "Save karo, interview se pehle kaam aayega",
+  "hook": "Docker aur Kubernetes me real difference kya hai?",
+  "hook_voice": "Docker aur Kubernetes me real difference kya hai?",
+  "outro": "Subscribe Tech Yatra for more DevOps videos.",
+  "outro_voice": "Subscribe Tech Yatra for more DevOps videos.",
+  "versus": {
+    "left": "Docker",
+    "right": "Kubernetes"
+  },
+  "steps": [
+    {
+      "caption": "Primary Setup",
+      "say": "Docker ek single machine par containers run karta hai. Jabki Kubernetes pure cluster ko manage karta hai. Matlab ek hi computer par sabhi containers chalte hain.",
+      "voice": "Docker ek single machine par containers run karta hai. Jabki Kubernetes pure cluster ko manage karta hai. मतलब एक ही computer पर सभी containers चलते हैं।",
+      "left": "Single host container",
+      "right": "Multi node cluster"
+    },
+    {
+      "caption": "Scaling Speed",
+      "say": "Docker me scale karne ke liye commands chalani padti hain. Kubernetes traffic badhne par khud pods scale karta hai. Yeh automatic scaling feature load handle karta hai.",
+      "voice": "Docker me scale karne ke liye commands chalani padti hain. Kubernetes traffic badhne par khud pods scale karta hai. यह automatic scaling feature load handle करता है।",
+      "left": "Manual container scale",
+      "right": "Auto scale with pods"
+    },
+    {
+      "caption": "Setup Cost",
+      "say": "Docker ka setup bahut hi sasta aur simple hota hai. Kubernetes cluster maintain karne me high cost aur effort lagta hai.",
+      "voice": "Docker ka setup bahut hi sasta aur simple hota hai. Kubernetes cluster maintain karne me high cost aur effort lagta hai.",
+      "left": "Low cost simple setup",
+      "right": "High cost complex setup"
+    },
+    {
+      "caption": "Networking",
+      "say": "Docker containers basic bridge network use karte hain. Kubernetes me services load balancing aur internal DNS khud milta hai.",
+      "voice": "Docker containers basic bridge network use karte hain. Kubernetes me services load balancing aur internal DNS khud milta hai.",
+      "left": "Basic bridge network",
+      "right": "Advanced service mesh"
+    },
+    {
+      "caption": "Learning Curve",
+      "say": "Docker ko sikhna freshers ke liye bahut easy hai. Kubernetes ki learning curve kaafi lambi aur tough hoti hai.",
+      "voice": "Docker ko sikhna freshers ke liye bahut easy hai. Kubernetes ki learning curve kaafi lambi aur tough hoti hai.",
+      "left": "Easy for freshers",
+      "right": "Steep for beginners"
+    },
+    {
+      "caption": "Production Use",
+      "say": "Chote projects aur local development ke liye Docker best hai. Bade enterprise scale applications ke liye Kubernetes use hota hai.",
+      "voice": "Chote projects aur local development ke liye Docker best hai. Bade enterprise scale applications ke liye Kubernetes use hota hai.",
+      "left": "Best for small apps",
+      "right": "Enterprise scale apps"
+    },
+    {
+      "caption": "Verdict",
+      "say": "Pehle Docker sikh kar container banao aur phir Kubernetes par move karo. Dono tools DevOps engineering ke liye zaroori hain.",
+      "voice": "Pehle Docker sikh kar container banao aur phir Kubernetes par move karo. Dono tools DevOps engineering ke liye zaroori hain.",
+      "side": "both",
+      "point": "Chote project ke liye Docker, bade scale par Kubernetes use karo."
+    }
+  ],
+  "layout": "versus",
+  "seconds_per_step": 4,
+  "format": "story",
+  "language": "hinglish",
+  "subject": "devops",
+  "brand": "Tech Yatra",
+  "topic": "Docker vs Kubernetes",
+  "look": {
+    "name": "orange",
+    "label": "Warm orange",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #93390a 0%, #5c2106 55%, #2a0e03 100%)",
+    "surface": "#3d1705",
+    "ink": "#fff8f1",
+    "muted": "#ffdcbc",
+    "accent": "#ffc163",
+    "accent2": "#ffe58f",
+    "success": "#9ff2b8",
+    "danger": "#ffbcbc",
+    "code": {
+      "bg": "#1f0c04",
+      "bar": "#2e1207",
+      "line": "#6b3417",
+      "ink": "#fff1e6",
+      "num": "#c29a80",
+      "kw": "#ff9b85",
+      "ty": "#ffd479",
+      "st": "#c5ef9f",
+      "cm": "#c4a08a",
+      "nu": "#ffbb70"
+    },
+    "panel": "#3d1705",
+    "panel_ink": "#fff8f1",
+    "card": "#3d1705",
+    "disc": "#5a2408",
+    "ground": "#2a1005",
+    "rim": "#fdba74",
+    "backdrop": "spotlight",
+    "beam": true
+  },
+  "voice_used": {
+    "engine": "elevenlabs",
+    "name": "your voice clone",
+    "model": "eleven_multilingual_v2",
+    "characters": 975
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "your voice clone",
+    "provider": "elevenlabs",
+    "speech_seconds": 35.6,
+    "seconds": 53.1,
+    "checked_at": "2026-12-26T14:07:34Z"
+  }
+}
