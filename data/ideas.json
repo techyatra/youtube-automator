@@ -38,15 +38,6 @@
       "id": "20261226-04"
     },
     {
-      "title": "Claude Code vs GitHub Copilot: Code Quality Showdown",
-      "area": "AI agents and tools",
-      "why": "Claude Code vs Copilot is trending; Claude Code videos accumulated >50K views/day (e.g., 26K for a Claude Code short)",
-      "best_as": "short",
-      "search_term": "Claude Code vs Copilot",
-      "heat": 5,
-      "id": "20261226-05"
-    },
-    {
       "title": "Deploy a .NET Core App to Azure in 1 Minute",
       "area": "Cloud",
       "why": "Azure deployment for .NET is a frequent search; cloud tutorials get solid view rates",
@@ -115,6 +106,11 @@
       "id": "20261223-12",
       "title": "Run Uncensored AI Locally with 1 Command using Ollama",
       "at": "2026-12-23T18:40:44Z"
+    },
+    {
+      "id": "20261226-05",
+      "title": "Claude Code vs GitHub Copilot: Code Quality Showdown",
+      "at": "2026-12-26T08:19:10Z"
     }
   ],
   "top_youtube": [
