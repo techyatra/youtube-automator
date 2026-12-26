@@ -90,7 +90,7 @@ def _quota_value(exc: Exception) -> int | None:
     return int(found.group(1)) if found else None
 
 
-def _groq(prompt: str) -> str | None:
+def _groq(prompt: str, json_mode: bool = False) -> str | None:
     # A key pasted with a space or line break is refused (401), so trim it.
     key = (os.environ.get("GROQ_API_KEY") or "").strip()
     if not key:
@@ -101,7 +101,8 @@ def _groq(prompt: str) -> str | None:
     print(f"[ai] trying Groq ({model})")
     try:
         res = requests.post(GROQ_URL, timeout=120, headers={"Authorization": f"Bearer {key}"},
-                            json={"model": model, "messages": [{"role": "user", "content": prompt}]})
+                            json={"model": model, "messages": [{"role": "user", "content": prompt}],
+                                  **({"response_format": {"type": "json_object"}} if json_mode else {})})
         res.raise_for_status()
         text = res.json()["choices"][0]["message"]["content"]
         _record(f"groq:{model}", True)
@@ -116,7 +117,8 @@ def _model(model: str | None) -> str:
     return model or os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL
 
 
-def generate(prompt: str, *, api_key: str | None = None, model: str | None = None) -> str:
+def generate(prompt: str, *, api_key: str | None = None, model: str | None = None,
+             json_mode: bool = False) -> str:
     from google import genai
     from google.genai import errors as genai_errors
 
@@ -125,10 +127,12 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
         raise RuntimeError("GEMINI_API_KEY is not set")
 
     client = genai.Client(api_key=api_key)
+    # JSON mode makes the model return valid JSON (no fences, no cut-off strings).
+    config = {"response_mime_type": "application/json"} if json_mode else None
     last_exc: Exception | None = None
     for attempt in range(MAX_ATTEMPTS):
         try:
-            response = client.models.generate_content(model=_model(model), contents=prompt)
+            response = client.models.generate_content(model=_model(model), contents=prompt, config=config)
             _record(_model(model), True)
             return response.text
         except genai_errors.ClientError as exc:
@@ -155,16 +159,19 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
             continue
         print(f"[gemini] {_model(model)} unavailable; trying {fallback}")
         try:
-            text = client.models.generate_content(model=fallback, contents=prompt).text
+            text = client.models.generate_content(model=fallback, contents=prompt, config=config).text
             _record(fallback, True)
             return text
         except genai_errors.APIError as exc:
             _record(fallback, False, _quota_value(exc) if getattr(exc, "code", None) == 429 else None, error=_why(exc))
             print(f"[gemini] {fallback} failed too: {exc}")
-    text = _groq(prompt)
+    text = _groq(prompt, json_mode)
     if text is not None:
         return text
     raise last_exc  # type: ignore[misc]
+
+
+JSON_ATTEMPTS = 3
 
 
 def strip_json_fences(text: str) -> str:
@@ -183,8 +190,24 @@ def generate_json(
     api_key: str | None = None,
     model: str | None = None,
 ) -> dict:
-    raw = generate(prompt, api_key=api_key, model=model)
-    data = json.loads(strip_json_fences(raw))
+    # A cut-off or broken reply used to stop the whole run. Ask again (twice at
+    # most) before giving up, since the next reply is usually fine.
+    last_err: Exception | None = None
+    for attempt in range(JSON_ATTEMPTS):
+        raw = generate(prompt, api_key=api_key, model=model, json_mode=True)
+        try:
+            data = json.loads(strip_json_fences(raw))
+        except json.JSONDecodeError as exc:
+            last_err = exc
+            print(f"[ai] reply was not valid JSON ({exc}); asking again ({attempt + 1}/{JSON_ATTEMPTS})")
+            continue
+        if not isinstance(data, dict):
+            last_err = ValueError(f"expected a JSON object, got {type(data).__name__}")
+            print(f"[ai] {last_err}; asking again ({attempt + 1}/{JSON_ATTEMPTS})")
+            continue
+        break
+    else:
+        raise last_err  # type: ignore[misc]
     missing = [f for f in required_fields if f not in data]
     if missing:
         raise ValueError(f"Gemini response missing {missing}: {raw!r}")
