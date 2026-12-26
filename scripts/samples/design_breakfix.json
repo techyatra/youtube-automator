@@ -1,0 +1,70 @@
+{
+  "format": "story",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "seconds_per_step": 4,
+  "outro": "Aise hi concepts ke liye Tech Yatra subscribe karo",
+  "cta": "Save karo, kaam aayega",
+  "layout": "breakfix",
+  "title": "Slow API under load",
+  "description": "Slow API fix #Shorts",
+  "tags": [
+    "Redis cache"
+  ],
+  "title_top": "SLOW API",
+  "title_bottom": "CACHE SE FIX",
+  "hook": "1000 users aaye aur API baith gayi!",
+  "parts": [
+    {
+      "icon": "browser",
+      "label": "Users"
+    },
+    {
+      "icon": "api",
+      "label": "Orders API"
+    },
+    {
+      "icon": "db",
+      "label": "Database"
+    }
+  ],
+  "broken": 3,
+  "error": "Database overload: timeout",
+  "fix": {
+    "icon": "cache",
+    "label": "Redis cache",
+    "note": "Baar baar ka data cache se"
+  },
+  "metric": {
+    "label": "Response time",
+    "bad": "5 sec",
+    "good": "80 ms"
+  },
+  "steps": [
+    {
+      "caption": "Sab theek chal raha hai",
+      "say": "Users request bhejte hain, API database se data laati hai.",
+      "cue": "database",
+      "phase": "run"
+    },
+    {
+      "caption": "Traffic badha",
+      "say": "Traffic badhte hi database overload ho jaata hai.",
+      "cue": "overload",
+      "phase": "break"
+    },
+    {
+      "caption": "Redis cache lagao",
+      "say": "Database ke aage Redis cache lagao.",
+      "cue": "Redis",
+      "phase": "fix"
+    },
+    {
+      "caption": "Phir se fast",
+      "say": "Ab zyaadatar request cache se hi wapas aati hai.",
+      "cue": "cache",
+      "phase": "result"
+    }
+  ]
+}

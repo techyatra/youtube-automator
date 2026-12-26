@@ -200,6 +200,41 @@ def clean_beforeafter(spec: dict) -> dict:
     return spec
 
 
+def clean_breakfix(spec: dict) -> dict:
+    parts = []
+    for raw in _dicts(spec.get("parts"))[:3]:
+        label = _text(raw.get("label"), 16)
+        if label:
+            icon = str(raw.get("icon") or "server").lower()
+            icon = ICON_ALIASES.get(icon, icon)
+            parts.append({"icon": icon if icon in ICONS else "server", "label": label})
+    if len(parts) < 3:
+        raise ValueError("Gemini returned fewer than 3 parts")
+    fix = spec.get("fix") if isinstance(spec.get("fix"), dict) else {}
+    label = _text(fix.get("label"), 16)
+    if not label:
+        raise ValueError("Gemini returned no fix")
+    icon = str(fix.get("icon") or "cache").lower()
+    metric = spec.get("metric") if isinstance(spec.get("metric"), dict) else {}
+    spec.update(parts=parts, broken=min(3, max(1, _number(spec.get("broken"), 3))), error=_text(spec.get("error") or "Error", 30),
+                fix={"icon": icon if icon in ICONS else "cache", "label": label, "note": _text(fix.get("note") or label, 34)},
+                metric={"label": _text(metric.get("label"), 16), "bad": _text(metric.get("bad"), 8), "good": _text(metric.get("good"), 8)},
+                steps=_phases(_steps(spec, lambda raw: {"phase": str(raw.get("phase") or "")}), ("run", "break", "fix", "result")))
+    return spec
+
+
+def clean_countdown(spec: dict) -> dict:
+    picks = []
+    for raw in _dicts(spec.get("picks"))[:3]:
+        name = _text(raw.get("name"), 24)
+        if name:
+            picks.append({"name": name, "why": _text(raw.get("why"), 60), "code": _text(raw.get("code"), 32)})
+    if len(picks) < 3:
+        raise ValueError("Gemini returned fewer than 3 picks")
+    spec.update(picks=picks, steps=_phases(_steps(spec, lambda raw: {"phase": str(raw.get("phase") or "")}), ("three", "two", "one")))
+    return spec
+
+
 def clean_chat(spec: dict) -> dict:
     prompt, reply = _text(spec.get("prompt"), 90), _text(spec.get("reply"), 230)
     if not prompt or not reply:
@@ -627,6 +662,35 @@ LLMs behave. The assistant has no brand name.""",
   "highlight" for the key part).""",
         example='"prompt": "...", "reply": "...", "highlight": "...",\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "prompt"}]',
     ), '"BETTER PROMPTS"', clean_chat),
+    "breakfix": (_prompt(
+        intro="""It is BREAK IT, FIX IT: requests flow through a small system, one part breaks and requests
+pile up, then one fix drops in front of it and they flow again. Best for failures, bottlenecks
+and patterns that solve them (cache, queue, retry, rate limit, index, load balancer).""",
+        fields="""- parts: exactly 3, in the order a request meets them. Each: icon (browser, phone, user, api,
+  server, db, cache, queue, cloud or container) and label (<= 16 characters).
+- broken: the number (1 to 3) of the part that fails.
+- error: what goes wrong, <= 30 characters.
+- fix: icon (same list), label (<= 16 characters, e.g. "Redis cache") and note (what it does,
+  <= 34 characters).
+- metric: label (<= 16 characters, e.g. "Response time"), bad and good (<= 8 characters, a
+  plainly illustrative example, e.g. "5 sec" and "80 ms").""",
+        step_count="exactly 4",
+        step_fields=""", phase ("run" while it works, then "break", then "fix", then "result", in that
+  order).""",
+        example='"parts": [{"icon": "browser", "label": "..."}], "broken": 3, "error": "...", "fix": {"icon": "cache", "label": "...", "note": "..."}, "metric": {"label": "...", "bad": "...", "good": "..."},\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "run"}]',
+    ), '"SLOW API"', clean_breakfix),
+    "countdown": (_prompt(
+        intro="""It is a TOP 3 COUNTDOWN: number 3 opens, then number 2, and number 1 stays locked until the
+end. Best for tips, mistakes, commands and features.""",
+        fields="""- picks: exactly 3, in rank order with number 1 (the best) FIRST. Each: name (<= 24
+  characters), why (<= 60 characters) and code (one short real example, <= 32 characters).""",
+        step_count="exactly 3",
+        step_fields=""", phase ("three" presents picks[2], then "two" presents picks[1], then "one"
+  presents picks[0], in that order). Do not name number 1 before the last step, nor in the hook.""",
+        example='"picks": [{"name": "...", "why": "...", "code": "..."}],\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "three"}]',
+    ), '"TOP 3 LINQ"', clean_countdown),
     "quiz": (_prompt(
         intro="""It is a QUIZ: a question with four options, a five second countdown ring while the viewer
 thinks, then the correct option glows with a one-line reason. Best for output guesses and
@@ -815,4 +879,5 @@ flows between them as lights on the roads.""",
 SCREEN_KEYS = ("draw", "nodes", "file", "bad", "fixed", "error", "output", "before", "after", "note", "prompt", "reply",
                "question", "options", "answer", "reason", "cards", "items", "chart", "center", "branches",
                "app", "screens", "url", "page", "requests", "logs", "tables", "join",
-               "layers", "hops", "packet", "services", "structure")
+               "layers", "hops", "packet", "services", "structure",
+               "parts", "broken", "fix", "metric", "picks")

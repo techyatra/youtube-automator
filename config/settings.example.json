@@ -6,8 +6,8 @@
     "versus": 2,
     "flowchart": 2,
     "terminal": 2,
-    "story": 2,
-    "grid": 1,
+    "story": 0,
+    "grid": 0,
     "spotlight": 1,
     "whiteboard": 2,
     "archmap": 2,
@@ -28,6 +28,8 @@
     "pods": 1,
     "datastruct": 1,
     "cloudcity": 1,
+    "breakfix": 2,
+    "countdown": 1,
     "explainer": 0
   },
   "subjects": {

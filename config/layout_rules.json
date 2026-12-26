@@ -33,6 +33,11 @@
       "why": "It is a cloud setup, so each service is a building and the data flows between them."
     },
     {
+      "layout": "breakfix",
+      "match": "\\boutage\\b|\\bbottleneck|\\boverload|\\btraffic spike|\\bserver (down|crash)\\w*|\\brate limit\\w*|\\bcircuit breaker",
+      "why": "Something fails here, so the system breaks on screen and the fix drops in."
+    },
+    {
       "layout": "quiz",
       "match": "\\bquiz\\b|\\bguess the (output|answer)\\b|\\boutput kya\\b",
       "why": "It asks the viewer a question, so a countdown keeps them watching for the answer."
@@ -58,13 +63,18 @@
       "why": "It compares numbers, so an animated chart makes the difference easy to see."
     },
     {
+      "layout": "countdown",
+      "match": "\\btop (3|three)\\b|\\b(3|three) (best|tips|mistakes|commands|features)\\b|cheat ?sheet|shortcuts",
+      "why": "It is a short ranked list, so number one stays hidden until the end."
+    },
+    {
       "layout": "spotlight",
       "match": "\\b(top|best)\\s+\\d+|\\b\\d+\\s+(tips|tools|ways|mistakes|commands|features|things|reasons|algorithms|patterns|principles)\\b",
       "why": "It is a numbered list, so each item gets its own moment in the spotlight."
     },
     {
       "layout": "grid",
-      "match": "cheat ?sheet|commands|shortcuts|at a glance|in one screen",
+      "match": "commands|at a glance|in one screen",
       "why": "It is a quick reference, so everything fits on one cheat sheet screen."
     },
     {
