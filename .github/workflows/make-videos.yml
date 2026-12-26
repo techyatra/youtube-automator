@@ -23,7 +23,7 @@ on:
         type: choice
         required: false
         default: ''
-        options: ['', editor, versus, flowchart, terminal, story, grid, spotlight]
+        options: ['', editor, versus, flowchart, terminal, story, grid, spotlight, whiteboard, archmap, bugfix, beforeafter, chat]
       language:
         description: 'Language of the text and voice-over'
         type: choice
@@ -78,7 +78,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono fonts-comic-neue
           pip install -r requirements.txt
           playwright install --with-deps chromium
       - name: Make the videos

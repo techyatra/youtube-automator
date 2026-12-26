@@ -75,11 +75,14 @@ def has_lines(spec: dict) -> bool:
     return any(r.get("say") for r in spec.get("rows", []) + spec.get("steps", []))
 
 
-def _say(text: str, voice: dict, out: Path, synth, words: list | None = None) -> float:
+def _say(text: str, voice: dict, out: Path, synth, words: list | None = None,
+         texts: list | None = None) -> float:
     info = synth(text=text, voice=voice["name"], out_mp3=out, rate=voice.get("rate", "+0%"))
     if words is not None:
         # When each spoken word starts, so captions can follow the real voice.
         words[:] = [round(float(w["start"]), 2) for w in info.get("words") or []]
+    if texts is not None:
+        texts[:] = [str(w.get("text", "")) for w in info.get("words") or []]
     return float(info["duration_seconds"])
 
 
@@ -141,9 +144,10 @@ def _plan(spec: dict, voice: dict, work_dir: Path, synth=None, strict: bool = Fa
                 if row.get("say"):
                     out = audio / f"{key}_{i:02d}.mp3"
                     words: list = []
-                    d = _say(row.get("voice") or row["say"], voice, out, synth, words)
+                    texts: list = []
+                    d = _say(row.get("voice") or row["say"], voice, out, synth, words, texts)
                     clips.append({"path": out, "start": t})
-                    said.append({"words": words, "end": round(d, 2)})
+                    said.append({"words": words, "texts": texts, "end": round(d, 2)})
                     t += max(least, d + GAP)
                 else:
                     said.append(None)

@@ -1,0 +1,114 @@
+{
+  "format": "story",
+  "layout": "whiteboard",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "DNS LOOKUP KAISE HOTA HAI",
+  "description": "DNS LOOKUP KAISE HOTA HAI #Shorts",
+  "tags": [
+    "DNS LOOKUP"
+  ],
+  "title_top": "DNS LOOKUP",
+  "title_bottom": "KAISE HOTA HAI",
+  "hook": "google.com type kiya, phir kya hua?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "draw": {
+    "shapes": [
+      {
+        "id": "b",
+        "kind": "box",
+        "label": "Browser",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "r",
+        "kind": "cloud",
+        "label": "Resolver",
+        "col": 0,
+        "row": 1
+      },
+      {
+        "id": "root",
+        "kind": "circle",
+        "label": "Root",
+        "col": 1,
+        "row": 1
+      },
+      {
+        "id": "tld",
+        "kind": "circle",
+        "label": ".com TLD",
+        "col": 1,
+        "row": 2
+      },
+      {
+        "id": "auth",
+        "kind": "db",
+        "label": "Authoritative",
+        "col": 0,
+        "row": 2
+      }
+    ],
+    "arrows": [
+      {
+        "from": "b",
+        "to": "r",
+        "label": "ask"
+      },
+      {
+        "from": "r",
+        "to": "root",
+        "label": ""
+      },
+      {
+        "from": "root",
+        "to": "tld",
+        "label": ""
+      },
+      {
+        "from": "r",
+        "to": "auth",
+        "label": "IP?"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "caption": "Browser ko IP chahiye",
+      "say": "Browser ko website ka naam nahi, uska IP address chahiye.",
+      "cue": "Browser",
+      "show": [
+        "b"
+      ]
+    },
+    {
+      "caption": "Pehle resolver se poochho",
+      "say": "Woh sabse pehle DNS resolver se poochta hai, jo cache check karta hai.",
+      "cue": "resolver",
+      "show": [
+        "r"
+      ]
+    },
+    {
+      "caption": "Root aur TLD raasta batate hain",
+      "say": "Cache mein nahi mila to resolver root aur dot com server se raasta poochta hai.",
+      "cue": "root",
+      "show": [
+        "root",
+        "tld"
+      ]
+    },
+    {
+      "caption": "Authoritative deta hai IP",
+      "say": "Aakhir mein authoritative server asli IP address deta hai.",
+      "cue": "authoritative",
+      "show": [
+        "auth"
+      ]
+    }
+  ]
+}

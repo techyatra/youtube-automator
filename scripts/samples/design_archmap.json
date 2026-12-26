@@ -1,0 +1,127 @@
+{
+  "format": "story",
+  "layout": "archmap",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "REDIS CACHE API FAST KARO",
+  "description": "REDIS CACHE API FAST KARO #Shorts",
+  "tags": [
+    "REDIS CACHE"
+  ],
+  "title_top": "REDIS CACHE",
+  "title_bottom": "API FAST KARO",
+  "hook": "Har request pe database kyun?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "nodes": [
+    {
+      "id": "web",
+      "icon": "browser",
+      "label": "Browser",
+      "col": 0,
+      "row": 0
+    },
+    {
+      "id": "api",
+      "icon": "api",
+      "label": "Orders API",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "cache",
+      "icon": "cache",
+      "label": "Redis",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "db",
+      "icon": "db",
+      "label": "SQL DB",
+      "col": 0,
+      "row": 2
+    },
+    {
+      "id": "queue",
+      "icon": "queue",
+      "label": "Queue",
+      "col": 1,
+      "row": 2
+    },
+    {
+      "id": "worker",
+      "icon": "server",
+      "label": "Worker",
+      "col": 1,
+      "row": 3
+    }
+  ],
+  "links": [
+    [
+      "web",
+      "api"
+    ],
+    [
+      "api",
+      "db"
+    ],
+    [
+      "api",
+      "cache"
+    ],
+    [
+      "api",
+      "queue"
+    ],
+    [
+      "queue",
+      "worker"
+    ]
+  ],
+  "steps": [
+    {
+      "caption": "Seedha database: slow",
+      "say": "Browser se request API par aati hai, aur har baar SQL database tak jaati hai.",
+      "cue": "API",
+      "path": [
+        "web",
+        "api",
+        "db"
+      ]
+    },
+    {
+      "caption": "Pehle cache dekho",
+      "say": "Ab API pehle Redis cache mein dekhti hai.",
+      "cue": "Redis",
+      "path": [
+        "web",
+        "api",
+        "cache"
+      ]
+    },
+    {
+      "caption": "Queue se kaam baad mein",
+      "say": "Email jaisa slow kaam queue mein daal do, worker baad mein karega.",
+      "cue": "queue",
+      "path": [
+        "api",
+        "queue",
+        "worker"
+      ]
+    },
+    {
+      "caption": "Database down? Request fail",
+      "say": "Aur agar database down hai, to cache miss wali request fail hogi.",
+      "cue": "database",
+      "path": [
+        "web",
+        "api",
+        "db"
+      ],
+      "fail": true
+    }
+  ]
+}

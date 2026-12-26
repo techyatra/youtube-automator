@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Architecture map: boxes appear and connect, a request dot travels each step's path,
+     a failed path flashes red.
+     spec.nodes = [{id, icon, label, col, row}], spec.links = [[id, id]]; step.path = [ids], step.fail. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  #stage svg.wires { position: absolute; left: 0; top: 0; overflow: visible; }
+  .node { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 14px; }
+  .node .ic { color: var(--acc); line-height: 0; }
+  .node .nm { width: 100%; text-align: center; font-size: 46px; font-weight: 900; white-space: nowrap; overflow: hidden; line-height: 1.2; }
+  .cross { position: absolute; width: 76px; height: 76px; border-radius: 50%; background: var(--bad); color: #111; font-size: 48px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+const key = (a, b) => [a, b].sort((x, y) => x - y).join("-");
+
+function build(spec, stage, plan) {
+  let nodes = Kit.list(spec.nodes).slice(0, 8);
+  const invented = !nodes.length;
+  if (invented) nodes = Kit.ideas(spec).map((label, i) => ({ id: i, label }));
+  const boxes = Kit.grid(nodes, { boxW: 370, wideW: 560, boxH: 148 });
+  const index = new Map(nodes.map((n, i) => [n.id ?? i, i]));
+  const paths = spec.steps.map((s, si) => (invented ? [si - 1, si].filter((i) => i >= 0 && i < nodes.length) : Kit.list(s.path)).map((id) => index.get(id)).filter((i) => i !== undefined));
+
+  stage.innerHTML = `<svg class="wires" width="1000" height="880"></svg>`;
+  const svg = Kit.$("svg", stage);
+  const wires = new Map();
+  const wire = (a, b) => {
+    if (a === b || wires.has(key(a, b))) return;
+    wires.set(key(a, b), { from: a, to: b, arrow: Kit.arrow(svg, Kit.route(boxes[a], boxes[b]).d), at: Infinity });
+  };
+  Kit.list(spec.links).forEach((l) => { const a = index.get(Kit.list(l)[0]), b = index.get(Kit.list(l)[1]); if (a !== undefined && b !== undefined) wire(a, b); });
+  paths.forEach((p) => p.forEach((n, k) => { if (k) wire(p[k - 1], n); }));
+
+  const els = nodes.map((n, i) => {
+    const b = boxes[i], d = document.createElement("div");
+    d.className = "node card";
+    Object.assign(d.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
+    d.innerHTML = `<div class="ic">${Kit.icon(n.icon, 72)}</div><div class="nm">${Kit.esc(n.label)}</div>`;
+    stage.appendChild(d);
+    Kit.fit(Kit.$(".nm", d));
+    return d;
+  });
+
+  // Each step's path is travelled hop by hop from its cue; a box appears as the dot reaches it.
+  const born = nodes.map(() => Infinity);
+  const hops = plan.steps.map((w, si) => {
+    const p = paths[si], n = Math.max(1, p.length - 1);
+    const each = Math.min(0.9, Math.max(0.35, (w.end - w.cue - 0.4) / n));
+    if (p.length) born[p[0]] = Math.min(born[p[0]], w.cue);
+    return p.slice(1).map((to, k) => {
+      const from = p[k], at = w.cue + 0.15 + k * each;
+      born[to] = Math.min(born[to], at + each * 0.7);
+      const line = wires.get(key(from, to));
+      if (line) line.at = Math.min(line.at, at);
+      return { from, to, at, dur: each, line };
+    });
+  });
+  // A box no path visits shows up with the first step.
+  const first = plan.steps.length ? plan.steps[0].cue : 0;
+  born.forEach((b, i) => { if (b === Infinity) born[i] = first + i * 0.12; });
+  wires.forEach((w) => { if (w.at === Infinity) w.at = Math.max(born[w.from], born[w.to]); });
+
+  const cross = document.createElement("div"); cross.className = "cross"; cross.textContent = "✕"; stage.appendChild(cross);
+  return { els, boxes, born, wires, hops, cross };
+}
+
+Kit.layout({
+  build,
+  render(t, { spec, plan, si, state }) {
+    const root = getComputedStyle(document.documentElement);
+    const col = (v) => root.getPropertyValue(v).trim();
+    const acc = col("--acc"), bad = col("--bad"), idle = col("--muted");
+    const step = spec.steps[si], fail = !!step?.fail, hops = state.hops[si] || [];
+    const active = new Set(), lit = new Map();
+    hops.forEach((h, k) => {
+      if (t < h.at) return;
+      const u = Kit.prog(t, h.at, h.dur), broken = fail && k === hops.length - 1;
+      active.add(h.from); if (u > 0.7) active.add(h.to);
+      if (h.line) lit.set(h.line, { u, broken, reverse: h.line.from !== h.from, moving: u < 1 || k === hops.length - 1, at: h.at + h.dur });
+    });
+    state.wires.forEach((w) => {
+      const draw = Kit.ease(Kit.prog(t, w.at - 0.1, 0.4)), now = lit.get(w);
+      if (!now) return w.arrow.set(draw, idle, null);
+      const color = now.broken ? bad : acc;
+      // After arriving, the dot keeps running along the last hop so the frame never sits still.
+      const u = now.u < 1 ? Kit.ease(now.u) : now.broken ? 1 : ((t - now.at) / 1.2) % 1;
+      w.arrow.set(draw, color, now.moving ? u : null, now.reverse);
+    });
+    const failed = fail && hops.length && t >= hops[hops.length - 1].at + hops[hops.length - 1].dur ? hops[hops.length - 1].to : -1;
+    state.els.forEach((el, i) => {
+      const a = Kit.prog(t, state.born[i], 0.45), seen = a > 0;
+      const shake = i === failed ? Math.sin(t * 40) * 6 * (1 - Kit.prog(t, hops[hops.length - 1].at + hops[hops.length - 1].dur, 0.7)) : 0;
+      el.style.opacity = seen ? Math.min(1, a * 2) : 0;
+      el.style.transform = `translateX(${shake}px) scale(${seen ? 0.7 + 0.3 * Kit.back(a) : 0.7})`;
+      const color = i === failed ? bad : active.has(i) ? acc : "var(--line)";
+      el.style.borderColor = color;
+      el.style.boxShadow = active.has(i) || i === failed ? `0 0 ${20 + 26 * Kit.pulse(t)}px color-mix(in srgb, ${i === failed ? bad : acc} 60%, transparent)` : "";
+    });
+    const b = state.boxes[failed];
+    state.cross.style.display = b ? "flex" : "none";
+    if (b) { state.cross.style.left = `${b.x + b.w - 46}px`; state.cross.style.top = `${b.y - 34}px`; }
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Whiteboard: hand-drawn strokes draw a diagram step by step on light paper (in every look).
+     spec.draw = {shapes: [{id, kind, label, col, row}], arrows: [{from, to, label}]}; step.show = [ids]. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  #paper { position: absolute; inset: 0; border-radius: 28px; background-color: #fbf7ec; box-shadow: 0 30px 80px rgba(0,0,0,.35), inset 0 0 90px rgba(120,95,50,.14); border: 2px solid rgba(90,70,40,.18); }
+  #paper svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  .label, .elab { position: absolute; font-family: "Kalam", "Comic Neue", "Segoe Print", "Comic Sans MS", cursive; font-weight: 700; color: #1f2937; text-align: center; }
+  .label { display: flex; align-items: center; justify-content: center; font-size: 48px; line-height: 1.12; overflow: hidden; }
+  .elab { transform: translate(-50%, -50%); font-size: 42px; white-space: nowrap; padding: 0 12px; background: #fbf7ec; border-radius: 12px; line-height: 1.2; }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+const MARKERS = ["#1d4ed8", "#c2410c", "#15803d", "#7e22ce", "#b91c1c", "#0f766e"];
+const INK = "#374151";
+
+// A steady wobble, the same on every frame.
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+
+function outline(kind, b, r) {
+  const j = () => (r() - 0.5) * 9;
+  const { x, y, w, h, cx, cy } = b;
+  const wob = (x1, y1, x2, y2) => `Q${(x1 + x2) / 2 + j()} ${(y1 + y2) / 2 + j()} ${x2} ${y2}`;
+  if (kind === "circle") {
+    let d = `M${cx - w / 2 + j()} ${cy + j()}`;
+    d += ` C${cx - w / 2} ${cy - h * 0.68} ${cx + w / 2} ${cy - h * 0.68} ${cx + w / 2 + j()} ${cy + j()}`;
+    return d + ` C${cx + w / 2} ${cy + h * 0.68} ${cx - w / 2} ${cy + h * 0.68} ${cx - w / 2 + j()} ${cy - 14}`;
+  }
+  if (kind === "db") {
+    const e = 22;
+    return `M${x} ${y + e} C${x} ${y - 6} ${x + w} ${y - 6} ${x + w} ${y + e} C${x + w} ${y + e * 2 + 6} ${x} ${y + e * 2 + 6} ${x} ${y + e} ${wob(x, y + e, x + j(), y + h - e)} C${x} ${y + h + 6} ${x + w} ${y + h + 6} ${x + w} ${y + h - e} ${wob(x + w, y + h - e, x + w + j(), y + e)}`;
+  }
+  if (kind === "cloud") {
+    return `M${x + 50} ${y + h} C${x - 20} ${y + h} ${x - 20} ${y + h * 0.35} ${x + w * 0.2} ${y + h * 0.35} C${x + w * 0.2} ${y - 18} ${x + w * 0.52} ${y - 22} ${x + w * 0.6} ${y + h * 0.18} C${x + w * 0.82} ${y - 14} ${x + w + 14} ${y + h * 0.1} ${x + w * 0.88} ${y + h * 0.42} C${x + w + 30} ${y + h * 0.45} ${x + w + 14} ${y + h} ${x + w - 50} ${y + h} ${wob(x + w - 50, y + h, x + 44, y + h + j())}`;
+  }
+  if (kind === "diamond") return `M${cx} ${y - 8} ${wob(cx, y, x + w + 6, cy)} ${wob(x + w, cy, cx + j(), y + h + 8)} ${wob(cx, y + h, x - 6, cy)} ${wob(x, cy, cx + 14, y - 10)}`;
+  return `M${x + j()} ${y + j()} ${wob(x, y, x + w + j(), y + j())} ${wob(x + w, y, x + w + j(), y + h + j())} ${wob(x + w, y + h, x + j(), y + h + j())} ${wob(x, y + h, x + j(), y - 10)}`;
+}
+
+function build(spec, stage, plan) {
+  let draw = spec.draw || {};
+  if (!Kit.list(draw.shapes).length) {
+    const boxes = Kit.ideas(spec).map((label, i) => ({ id: i, kind: "box", label }));
+    draw = { shapes: boxes, arrows: boxes.slice(1).map((b, i) => ({ from: i, to: i + 1 })) };
+  }
+  const shapes = Kit.list(draw.shapes).slice(0, 8);
+  const boxes = Kit.grid(shapes, { boxW: 370, wideW: 640, boxH: 158 });
+  const index = new Map(shapes.map((s, i) => [s.id ?? i, i]));
+  const arrows = Kit.list(draw.arrows).map((a) => ({ a: index.get(a.from), b: index.get(a.to), label: a.label })).filter((e) => e.a !== undefined && e.b !== undefined && e.a !== e.b);
+
+  // Which step draws each shape: the first that names it; unnamed ones join the last step.
+  const stepOf = shapes.map(() => -1);
+  spec.steps.forEach((s, si) => Kit.list(s.show).forEach((id) => { const i = index.get(id); if (i !== undefined && stepOf[i] < 0) stepOf[i] = si; }));
+  const unnamed = stepOf.every((s) => s < 0);
+  stepOf.forEach((s, i) => { if (s < 0) stepOf[i] = unnamed ? Math.min(i, spec.steps.length - 1) : spec.steps.length - 1; });
+
+  stage.innerHTML = `<div id="paper"><svg width="1000" height="880"></svg></div>`;
+  const paper = Kit.$("#paper"), svg = Kit.$("svg", paper);
+  // Paper grain.
+  const c = document.createElement("canvas"); c.width = c.height = 240;
+  const g = c.getContext("2d"), grain = rng(11);
+  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(110,88,52,${0.04 + grain() * 0.08})`; g.fillRect(grain() * 240, grain() * 240, 2, 2); }
+  paper.style.backgroundImage = `url(${c.toDataURL()})`;
+
+  const NS = "http://www.w3.org/2000/svg";
+  const path = (d, color, width) => {
+    const p = document.createElementNS(NS, "path");
+    for (const [k, v] of Object.entries({ d, fill: "none", stroke: color, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round" })) p.setAttribute(k, v);
+    svg.appendChild(p);
+    const len = p.getTotalLength();
+    p.style.strokeDasharray = `${len} ${len}`; p.style.strokeDashoffset = len; p.style.visibility = "hidden";
+    return { el: p, len };
+  };
+  const text = (cls, t) => { const d = document.createElement("div"); d.className = cls; d.textContent = t || ""; paper.appendChild(d); return d; };
+
+  const items = [];  // everything in drawing order: {step, strokes, label}
+  spec.steps.forEach((s, si) => {
+    shapes.forEach((shape, i) => {
+      if (stepOf[i] !== si) return;
+      const b = boxes[i], r = rng(97 + i * 31), color = MARKERS[i % MARKERS.length];
+      const label = text("label", shape.label);
+      const inset = shape.kind === "diamond" || shape.kind === "circle" || shape.kind === "cloud" ? 44 : shape.kind === "db" ? 24 : 16;
+      Object.assign(label.style, { left: `${b.x + inset}px`, top: `${b.y + (shape.kind === "db" ? 34 : shape.kind === "cloud" ? 24 : 0)}px`, width: `${b.w - 2 * inset}px`, height: `${b.h - (shape.kind === "db" ? 40 : shape.kind === "cloud" ? 24 : 0)}px` });
+      Kit.fit(label);
+      // Two passes give the marker its hand-drawn edge.
+      const strokes = shape.kind === "text" ? [path(`M${b.x + 60} ${b.cy + 46} Q${b.cx} ${b.cy + 58} ${b.x + b.w - 60} ${b.cy + 42}`, color, 7)]
+        : [path(outline(shape.kind, b, r), color, 6), path(outline(shape.kind, b, r), color, 2.5)];
+      items.push({ step: si, strokes, label });
+    });
+    arrows.forEach((e) => {
+      if (Math.max(stepOf[e.a], stepOf[e.b]) !== si) return;
+      const way = Kit.route(boxes[e.a], boxes[e.b]);
+      const line = path(way.d, INK, 6);
+      const end = line.el.getPointAtLength(line.len), pre = line.el.getPointAtLength(Math.max(0, line.len - 6));
+      const ang = Math.atan2(end.y - pre.y, end.x - pre.x);
+      const wing = (da) => `${end.x - 24 * Math.cos(ang + da)} ${end.y - 24 * Math.sin(ang + da)}`;
+      const head = path(`M${wing(0.5)} L${end.x} ${end.y} L${wing(-0.5)}`, INK, 6);
+      let label = null;
+      if (e.label) { label = text("elab", e.label); label.style.left = `${way.mx}px`; label.style.top = `${way.my}px`; }
+      items.push({ step: si, strokes: [line, head], label });
+    });
+  });
+
+  // Inside a step, items are drawn one after another, starting when the narrator gets there.
+  plan.steps.forEach((w, si) => {
+    const mine = items.filter((x) => x.step === si);
+    const each = Math.min(0.85, Math.max(0.3, (w.end - w.cue - 0.3) / Math.max(1, mine.length)));
+    mine.forEach((x, k) => { x.at = w.cue + k * each; x.dur = each; });
+  });
+
+  const pen = document.createElementNS(NS, "circle");
+  pen.setAttribute("r", 11); pen.setAttribute("fill", "#111827"); svg.appendChild(pen);
+  return { items, pen };
+}
+
+Kit.layout({
+  build,
+  render(t, { state }) {
+    let tip = null;
+    for (const item of state.items) {
+      const p = Kit.prog(t, item.at, item.dur), sp = Kit.ease(Kit.prog(p, 0, 0.7));
+      item.strokes.forEach((s, k) => {
+        const u = item.strokes.length > 1 && !item.label?.classList.contains("label") ? Kit.clamp(sp * 1.25 - k * 0.25) : sp;
+        s.el.style.visibility = u > 0 ? "visible" : "hidden";
+        s.el.style.strokeDashoffset = s.len * (1 - u);
+        if (k === 0 && u > 0 && u < 1) tip = s.el.getPointAtLength(s.len * u);
+      });
+      if (item.label) {
+        const w = Kit.easeOut(Kit.prog(p, 0.45, 0.55));
+        item.label.style.opacity = w > 0 ? 1 : 0;
+        item.label.style.clipPath = `inset(-10% ${(1 - w) * 100}% -10% 0)`;  // written left to right
+      }
+    }
+    state.pen.style.display = tip ? "" : "none";
+    if (tip) { state.pen.setAttribute("cx", tip.x); state.pen.setAttribute("cy", tip.y); }
+  },
+});
+</script>
+</body>
+</html>

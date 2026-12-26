@@ -370,12 +370,22 @@ def format_for_topic(topic: str) -> str:
         return "versus"
     if re.search(r"\b(git|docker|kubectl|dotnet (cli|new|ef|run|build|test|publish|watch)|npm|pip|terminal|command line|cli|bash|shell|linux command|az cli)\b", low):
         return "terminal"
+    if re.search(r"\b(bug|bugs|bugfix|\w*exceptions?|errors?|crash\w*|nullreference|deadlock|memory leak)\b", low):
+        return "bugfix"
+    if re.search(r"\b(slow|slower|faster|performance|optimi[sz]e|optimi[sz]ation|speed up|n\+1)\b", low):
+        return "beforeafter"
+    if re.search(r"\b(prompt|prompts|prompting|chatgpt|copilot|llm|hallucinat\w*)\b", low):
+        return "chat"
+    if re.search(r"\b(architecture|system design|caching|cache|redis|microservices?)\b", low):
+        return "archmap"
     if re.search(r"\b(flow|flowchart|lifecycle|life cycle|pipeline|ci ?/ ?cd|cicd|oauth|jwt|authentication|login|handshake|"
                  r"dns|load balancer|message queue|request journey)\b", low):
         return "flowchart"
     if re.search(r"\b(linq|async|await|syntax|snippet|code|query|function|method|groupby|lambda|delegate|record|span|"
                  r"dependency injection|middleware|extension method|regex|sql)\b|\bin (c#|python|javascript|sql)\b", low):
         return "editor"
+    if re.search(r"\bhow\b.+\bworks?\b|\bwhat happens when\b", low):
+        return "whiteboard"
     return "story"
 
 

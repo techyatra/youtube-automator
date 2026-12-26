@@ -9,6 +9,11 @@
     "story": 2,
     "grid": 1,
     "spotlight": 1,
+    "whiteboard": 2,
+    "archmap": 2,
+    "bugfix": 2,
+    "beforeafter": 1,
+    "chat": 1,
     "explainer": 0
   },
   "subjects": {

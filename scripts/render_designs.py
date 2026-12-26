@@ -36,6 +36,8 @@ WIDTH = 432  # stills are shown small on the board; 432x768 JPEGs keep the branc
 LABELS = {
     "story": "3D story", "editor": "Code editor", "versus": "Versus", "grid": "Cheat sheet grid",
     "spotlight": "Spotlight list", "flowchart": "Flowchart", "terminal": "Terminal",
+    "whiteboard": "Whiteboard", "archmap": "Architecture map", "bugfix": "Bug fix",
+    "beforeafter": "Before / after", "chat": "Chat demo",
 }
 
 

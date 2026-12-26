@@ -17,7 +17,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from engine import looks, music, narration
+from engine import looks, music, narration, timing
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_PATH = TEMPLATES_DIR / "cheatsheet.html"
@@ -94,6 +94,11 @@ def render_cheatsheet(
                       error=narration.LAST_ERROR if voice and lines and not voice_plan else None)
 
     seconds = spec_duration(spec)
+    layout = spec.get("layout") or ""
+    own_page = f"layouts/{layout}.html" if layout and (TEMPLATES_DIR / "layouts" / f"{layout}.html").is_file() else None
+    if own_page:
+        spec["_plan"] = timing.plan(spec)
+        seconds = spec["_plan"]["end"]
     frames_dir = work_dir / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
     launch: dict[str, Any] = {}
@@ -113,7 +118,7 @@ def render_cheatsheet(
         errors: list[str] = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         if story:
-            page_name = EXPLAIN_TEMPLATE if spec.get("layout") in ("editor", "versus", "flowchart", "terminal") else STORY_TEMPLATE
+            page_name = own_page or (EXPLAIN_TEMPLATE if spec.get("layout") in ("editor", "versus", "flowchart", "terminal") else STORY_TEMPLATE)
             page.goto(f"http://127.0.0.1:{server.server_address[1]}/{page_name}")
             page.wait_for_function("window.__ready === true || window.__failed", timeout=30000)
         else:

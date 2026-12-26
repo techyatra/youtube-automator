@@ -306,3 +306,9 @@ ALL["versus_abstract_interface"] = _with_look(_sample("versus_abstract_interface
 ALL["flowchart_jwt_login"] = _with_look(_sample("flowchart_jwt_login"), "indigo")
 ALL["flowchart_jwt_light"] = _with_look(_sample("flowchart_jwt_login"), "light")
 ALL["terminal_git_push"] = _with_look(_sample("terminal_git_push"), "orange")
+
+# The layouts with their own page, each in one dark and one light or warm look.
+for _layout, _looks in {"whiteboard": ("light", "indigo"), "archmap": ("dark", "light"), "bugfix": ("dark", "orange"),
+                        "beforeafter": ("indigo", "light"), "chat": ("dark", "orange")}.items():
+    for _look in _looks:
+        ALL[f"{_layout}_{_look}"] = _with_look(_sample(f"design_{_layout}"), _look)

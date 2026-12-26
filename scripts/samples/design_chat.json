@@ -1,0 +1,41 @@
+{
+  "format": "story",
+  "layout": "chat",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "BETTER PROMPTS FOR CODE",
+  "description": "BETTER PROMPTS FOR CODE #Shorts",
+  "tags": [
+    "BETTER PROMPTS"
+  ],
+  "title_top": "BETTER PROMPTS",
+  "title_bottom": "FOR CODE",
+  "hook": "AI bekaar code kyun deta hai?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "prompt": "Meri .NET 8 API slow hai. EF Core query ye hai, fix batao.",
+  "reply": "Is query mein N+1 problem hai. Include() se related data ek saath lao, AsNoTracking() lagao, aur sirf zaroori columns Select karo. Expected output bataoge to main test bhi likh dunga.",
+  "highlight": "Include() se related data ek saath lao",
+  "steps": [
+    {
+      "caption": "Context ke saath poochho",
+      "say": "Sirf code likho mat bolo, poora context do.",
+      "cue": "context",
+      "phase": "prompt"
+    },
+    {
+      "caption": "Jawab specific aata hai",
+      "say": "Ab AI ko pata hai language, version aur problem, to jawab seedha kaam ka aata hai.",
+      "cue": "jawab",
+      "phase": "reply"
+    },
+    {
+      "caption": "Ye line sabse zaroori",
+      "say": "Sabse zaroori baat, expected output zaroor batao.",
+      "cue": "output",
+      "phase": "highlight"
+    }
+  ]
+}
