@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T11:15:22+00:00",
+  "generated_at": "2026-12-26T16:37:21+00:00",
   "end": "2026-12-23",
   "notes": [],
   "by_month": [
@@ -876,10 +876,10 @@
     }
   ],
   "channel_stats": {
-    "viewCount": "288761",
+    "viewCount": "288861",
     "subscriberCount": "3820",
     "hiddenSubscriberCount": false,
-    "videoCount": "235"
+    "videoCount": "236"
   },
   "uploads_per_month": {
     "2022-12": {
@@ -959,11 +959,11 @@
       "long": 0
     },
     "2026-12": {
-      "short": 3,
+      "short": 4,
       "long": 0
     }
   },
-  "public_videos": 234,
+  "public_videos": 235,
   "top_by_subscribers_365": [
     {
       "video": "ZmvJm1nxT7Q",
@@ -1570,11 +1570,20 @@
   ],
   "latest_20": [
     {
+      "title": "Ollama Uncensored AI: Run Models Locally in 1 Command 🚀",
+      "published": "2026-12-26",
+      "seconds": 51,
+      "privacy": "public",
+      "views": 25,
+      "lang": "hi",
+      "id": "GJ37CWhWAMk"
+    },
+    {
       "title": "GitHub Actions CI CD Pipeline from scratch in Hindi",
       "published": "2026-12-25",
       "seconds": 30,
       "privacy": "public",
-      "views": 59,
+      "views": 79,
       "lang": "hi",
       "id": "wJM7BbxhBU4"
     },
@@ -1583,7 +1592,7 @@
       "published": "2026-12-23",
       "seconds": 25,
       "privacy": "public",
-      "views": 83,
+      "views": 84,
       "lang": "hi",
       "id": "VabJQAIhKHE"
     },
@@ -1646,7 +1655,7 @@
       "published": "2024-10-17",
       "seconds": 56,
       "privacy": "public",
-      "views": 390,
+      "views": 391,
       "lang": "en-US",
       "id": "zVOLGnVBGb0"
     },
@@ -1655,7 +1664,7 @@
       "published": "2024-10-14",
       "seconds": 49,
       "privacy": "public",
-      "views": 3457,
+      "views": 3458,
       "lang": "en-US",
       "id": "tQvYLDjyNNs"
     },
@@ -1709,7 +1718,7 @@
       "published": "2024-09-09",
       "seconds": 44,
       "privacy": "public",
-      "views": 974,
+      "views": 976,
       "lang": "en-US",
       "id": "dKZusFcbbOI"
     },
@@ -1739,15 +1748,6 @@
       "views": 166,
       "lang": "en-US",
       "id": "sw0InrNbBG0"
-    },
-    {
-      "title": "Keyed Dependency Injection in .NET 8 - Complete Guide",
-      "published": "2024-01-13",
-      "seconds": 733,
-      "privacy": "public",
-      "views": 312,
-      "lang": "en-US",
-      "id": "oAp8M2gNvSM"
     }
   ]
 }

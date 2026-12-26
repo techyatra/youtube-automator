@@ -1,20 +1,32 @@
 {
-  "updated_at": "2026-12-26T13:21:37Z",
+  "updated_at": "2026-12-26T16:37:19Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
     "handle": "@tech_yatra",
     "thumbnail": "https://yt3.ggpht.com/QbiQ9GGs9IzbHNudxqnjGE246qvpMkdUNSZ7DP_ZZ5TEyDTk4Gr7CS3sKKZ3odgxFFGRS4msdr0=s240-c-k-c0x00ffffff-no-rj",
     "subscribers": 3820,
-    "views": 288761,
-    "videos": 235
+    "views": 288861,
+    "videos": 236
   },
   "recent": [
+    {
+      "id": "GJ37CWhWAMk",
+      "title": "Ollama Uncensored AI: Run Models Locally in 1 Command 🚀",
+      "published_at": "2026-12-26T13:25:00Z",
+      "thumbnail": "https://i.ytimg.com/vi/GJ37CWhWAMk/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT51S",
+      "views": 25,
+      "likes": 3,
+      "comments": 0,
+      "avg_pct": null
+    },
     {
       "id": "srvtZ1_U354",
       "title": "Build Autonomous AI Agents with Google Gemini",
       "published_at": "2026-12-26T06:36:53Z",
-      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CID-vtkG&rs=AOn4CLC8t0ttZrjE2t3GuUTh6EL67j4hyQ",
+      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CLTZv9kG&rs=AOn4CLBvaIiST8NCjHZ6f6GS9p6DcCQyWw",
       "privacy": "private",
       "duration": "PT1M1S",
       "views": 0,
@@ -29,7 +41,7 @@
       "thumbnail": "https://i.ytimg.com/vi/wJM7BbxhBU4/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT30S",
-      "views": 65,
+      "views": 79,
       "likes": 5,
       "comments": 0,
       "avg_pct": null
@@ -41,7 +53,7 @@
       "thumbnail": "https://i.ytimg.com/vi/VabJQAIhKHE/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT25S",
-      "views": 83,
+      "views": 84,
       "likes": 4,
       "comments": 0,
       "avg_pct": 87.1
@@ -137,22 +149,10 @@
       "thumbnail": "https://i.ytimg.com/vi/zVOLGnVBGb0/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT56S",
-      "views": 390,
+      "views": 391,
       "likes": 15,
       "comments": 2,
       "avg_pct": 53.1
-    },
-    {
-      "id": "tQvYLDjyNNs",
-      "title": "Abstract Class vs Interface in C# - Complete Guide",
-      "published_at": "2024-10-14T16:21:11Z",
-      "thumbnail": "https://i.ytimg.com/vi/tQvYLDjyNNs/mqdefault.jpg",
-      "privacy": "public",
-      "duration": "PT49S",
-      "views": 3457,
-      "likes": 80,
-      "comments": 4,
-      "avg_pct": 68.1
     }
   ],
   "last_28_days": {
