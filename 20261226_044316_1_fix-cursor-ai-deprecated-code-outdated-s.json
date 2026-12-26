@@ -1,0 +1,115 @@
+{
+  "title": "Fix Cursor AI deprecated code: Outdated syntax band!",
+  "description": "Fix Cursor AI deprecated code seekhein aur custom @docs indexing se production-ready modern syntax generate karein.\nCursor AI custom docs tutorial, cursor hallucination fix, cursor ai tips.\n\n#Shorts #TechYatra #coding #hindi #AI #ChatGPT #machinelearning",
+  "tags": [
+    "Fix Cursor AI deprecated code",
+    "Cursor AI custom docs",
+    "Cursor AI hallucination fix",
+    "Cursor docs indexing",
+    "Cursor AI tutorial Hindi",
+    "Cursor prompt @docs",
+    "Cursor AI interview question"
+  ],
+  "title_top": "CURSOR AI",
+  "title_bottom": "CUSTOM DOCS",
+  "cta": "Save karo, production bug se bacho",
+  "hook": "Cursor purana deprecated code kyun likhta hai?",
+  "hook_voice": "Cursor पुराना deprecated code क्यों लिखता है?",
+  "outro": "Aise AI dev tricks ke liye Tech Yatra follow karo.",
+  "outro_voice": "ऐसे AI dev tricks के लिए Tech Yatra follow करो।",
+  "items": [
+    {
+      "label": "Base LLM",
+      "date": "Mar 2023",
+      "note": "Model trained on old libraries"
+    },
+    {
+      "label": "Codebase RAG",
+      "date": "Nov 2023",
+      "note": "Local repo vector search added"
+    },
+    {
+      "label": "Custom @docs",
+      "date": "Feb 2024",
+      "note": "Live web indexing for new APIs"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Base LLM Knowledge Cutoff",
+      "say": "Pehle Base model purane training data par chalta tha jisse libraries ka outdated syntax generate hota tha.",
+      "voice": "पहले Base model पुराने training data पर चलता था जिससे libraries का outdated syntax generate होता था।",
+      "cue": "Base",
+      "show": 1
+    },
+    {
+      "caption": "Local Codebase Indexing",
+      "say": "Phir Codebase embeddings aayi jisne local files read ki par latest external libraries ka context miss ho gaya.",
+      "voice": "फिर Codebase embeddings आई जिसने local files read की पर latest external libraries का context miss हो गया।",
+      "cue": "Codebase",
+      "show": 2
+    },
+    {
+      "caption": "Custom @docs Web Indexing",
+      "say": "Ab Cursor settings mein Docs add karo URL paste karke aur prompt mein at docs use karke fresh code pao.",
+      "voice": "अब Cursor settings में Docs add करो U R L paste करके और prompt में at docs use करके fresh code पाओ।",
+      "cue": "Docs",
+      "show": 3
+    }
+  ],
+  "layout": "timeline",
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "ai",
+  "brand": "Tech Yatra",
+  "topic": "Fix Cursor AI Hallucinating Deprecated Code Using Custom Docs Indexing",
+  "look": {
+    "name": "indigo",
+    "label": "Indigo",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #3730a3 0%, #231f66 55%, #100e2e 100%)",
+    "surface": "#1e1b4b",
+    "ink": "#ffffff",
+    "muted": "#c7cafc",
+    "accent": "#67e8f9",
+    "accent2": "#d0c3ff",
+    "success": "#6ee7b7",
+    "danger": "#ffb0bb",
+    "code": {
+      "bg": "#14122f",
+      "bar": "#1d1a45",
+      "line": "#3b3782",
+      "ink": "#eceeff",
+      "num": "#9497d6",
+      "kw": "#ff9db0",
+      "ty": "#7ee7f5",
+      "st": "#b9f2c8",
+      "cm": "#a3a6d9",
+      "nu": "#ffc58a"
+    },
+    "panel": "#1e1b4b",
+    "panel_ink": "#ffffff",
+    "card": "#1e1b4b",
+    "disc": "#2d2880",
+    "ground": "#1a1745",
+    "rim": "#a5b4fc",
+    "backdrop": "glow",
+    "beam": false
+  },
+  "voice_used": {
+    "engine": "edge-tts",
+    "name": "hi-IN-MadhurNeural",
+    "reason": "missing_keys"
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "hi-IN-MadhurNeural",
+    "provider": "edge-tts",
+    "fallback": "missing_keys",
+    "speech_seconds": 21.7,
+    "seconds": 30.5,
+    "checked_at": "2026-12-26T04:50:32Z"
+  }
+}
