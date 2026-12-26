@@ -1,0 +1,208 @@
+{
+  "title": "Redis caching in .NET API se speed 10x karein 🚀",
+  "description": "Redis caching in .NET API implement karke database load aur response time kaise drop karein sikhein. Learn distributed caching in ASP.NET Core with IDistributedCache.\n\n#Shorts #TechYatra #coding #hindi #programming #dotnet #sql",
+  "tags": [
+    "redis caching in .net api",
+    "asp.net core redis cache",
+    "redis cache c#",
+    "redis caching tutorial dotnet",
+    "distributed cache in .net core",
+    "redis caching interview question",
+    "c# redis cache example"
+  ],
+  "title_top": "REDIS CACHING",
+  "title_bottom": "IN .NET API",
+  "cta": "Save karo, system design interview mein aayega",
+  "hook": "Database har request par choke ho raha hai?",
+  "hook_voice": "Database हर request पर choke हो रहा है?",
+  "outro": "Tech Yatra ko subscribe zaroor karein!",
+  "outro_voice": "Tech Yatra को subscribe जरूर करें!",
+  "nodes": [
+    {
+      "id": "client",
+      "icon": "browser",
+      "label": "Web Client",
+      "col": 0,
+      "row": 0
+    },
+    {
+      "id": "api",
+      "icon": "api",
+      "label": ".NET API",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "cache",
+      "icon": "cache",
+      "label": "Redis Cache",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "db",
+      "icon": "db",
+      "label": "SQL DB",
+      "col": 0,
+      "row": 2
+    }
+  ],
+  "links": [
+    [
+      "client",
+      "api"
+    ],
+    [
+      "api",
+      "db"
+    ],
+    [
+      "api",
+      "cache"
+    ]
+  ],
+  "steps": [
+    {
+      "caption": "Client request bhejta hai",
+      "say": "Client har baar data ke liye API endpoint hit karta hai. Request seedha controller tak pahunchti hai.",
+      "voice": "Client हर बार data के लिए A P I endpoint hit करता है। Request सीधा controller तक पहुँचती है।",
+      "cue": "endpoint",
+      "path": [
+        "client",
+        "api"
+      ],
+      "fail": false
+    },
+    {
+      "caption": "API seedha SQL DB padhti hai",
+      "say": "API seedhe SQL database mein query run karti hai. Har heavy query database connection lock karti hai.",
+      "voice": "A P I सीधे SQL database में query run करती है। हर heavy query database connection lock करती है।",
+      "cue": "query",
+      "path": [
+        "api",
+        "db"
+      ],
+      "fail": false
+    },
+    {
+      "caption": "High traffic mein DB fail",
+      "say": "Traffic badhte hi SQL queries slow ho jaati hain. DB CPU ninety percent cross kar jaata hai.",
+      "voice": "Traffic बढ़ते ही SQL queries slow हो जाती हैं। DB C P U ninety percent cross कर जाता है।",
+      "cue": "CPU",
+      "path": [
+        "api",
+        "db"
+      ],
+      "fail": true
+    },
+    {
+      "caption": "Beech mein Redis lagao",
+      "say": "Is problem ko solve karne ke liye hum Redis in-memory cache add karte hain. Ye fast hai.",
+      "voice": "इस problem को solve करने के लिए हम Redis in-memory cache add करते हैं। ये fast है।",
+      "cue": "cache",
+      "path": [
+        "api",
+        "cache"
+      ],
+      "fail": false
+    },
+    {
+      "caption": "Pehle Redis check hota hai",
+      "say": "Pehle request aane par API Redis mein cache miss detect karti hai. Data wahan nahi milta.",
+      "voice": "पहले request आने पर A P I Redis में cache miss detect करती है। Data वहाँ नहीं मिलता।",
+      "cue": "miss",
+      "path": [
+        "api",
+        "cache"
+      ],
+      "fail": true
+    },
+    {
+      "caption": "DB se data Redis mein save",
+      "say": "API SQL se data lake Redis cache mein serialize karke save karti hai. Expiry set hoti hai.",
+      "voice": "A P I SQL से data लाके Redis cache में serialize करके save करती है। Expiry set होती है।",
+      "cue": "serialize",
+      "path": [
+        "api",
+        "db"
+      ],
+      "fail": false
+    },
+    {
+      "caption": "Next call par Cache Hit",
+      "say": "Agli request aate hi API seedha Redis se cached response return karti hai. Zero DB query.",
+      "voice": "अगली request आते ही A P I सीधा Redis से cached response return करती है। Zero DB query.",
+      "cue": "cached",
+      "path": [
+        "api",
+        "cache"
+      ],
+      "fail": false
+    },
+    {
+      "caption": "Instant two millisecond speed",
+      "say": "Response time two hundred milliseconds se seedha two milliseconds drop hota hai. System rock solid banta hai.",
+      "voice": "Response time two hundred milliseconds से सीधा two milliseconds drop होता है। System rock solid बनता है।",
+      "cue": "milliseconds",
+      "path": [
+        "api",
+        "client"
+      ],
+      "fail": false
+    }
+  ],
+  "layout": "archmap",
+  "seconds_per_step": 4,
+  "format": "story",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "topic": "Redis caching in .NET API",
+  "look": {
+    "name": "light",
+    "label": "Light",
+    "dark": false,
+    "bg": "radial-gradient(ellipse 75% 50% at 50% 45%, #fdfcf9 0%, #f7f4ed 60%, #efeae0 100%)",
+    "surface": "#ffffff",
+    "ink": "#161a23",
+    "muted": "#4b5362",
+    "accent": "#1d4ed8",
+    "accent2": "#a64b06",
+    "success": "#146c34",
+    "danger": "#b3181f",
+    "code": {
+      "bg": "#ffffff",
+      "bar": "#f3f5f9",
+      "line": "#d8dee6",
+      "ink": "#1f2937",
+      "num": "#667085",
+      "kw": "#b31d28",
+      "ty": "#0550ae",
+      "st": "#0a3069",
+      "cm": "#57606a",
+      "nu": "#8a3b00"
+    },
+    "panel": "#ffffff",
+    "panel_ink": "#161a23",
+    "card": "#ffffff",
+    "disc": "#e7e0d2",
+    "ground": "#cfc6b4",
+    "rim": "#ffffff",
+    "backdrop": "dots",
+    "beam": false
+  },
+  "voice_used": {
+    "engine": "elevenlabs",
+    "name": "your voice clone",
+    "model": "eleven_multilingual_v2",
+    "characters": 757
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "your voice clone",
+    "provider": "elevenlabs",
+    "speech_seconds": 28.9,
+    "seconds": 51.8,
+    "checked_at": "2026-12-26T10:26:37Z"
+  }
+}
