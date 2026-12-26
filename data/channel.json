@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T06:35:52Z",
+  "updated_at": "2026-12-26T11:15:18Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
@@ -11,13 +11,25 @@
   },
   "recent": [
     {
+      "id": "srvtZ1_U354",
+      "title": "Build Autonomous AI Agents with Google Gemini",
+      "published_at": "2026-12-26T06:36:53Z",
+      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CLTDvtkG&rs=AOn4CLAJAZH972_h9feYQtquu4g0XiGiTA",
+      "privacy": "private",
+      "duration": "PT1M1S",
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_pct": null
+    },
+    {
       "id": "wJM7BbxhBU4",
       "title": "GitHub Actions CI CD Pipeline from scratch in Hindi",
       "published_at": "2026-12-25T14:30:24Z",
       "thumbnail": "https://i.ytimg.com/vi/wJM7BbxhBU4/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT30S",
-      "views": 44,
+      "views": 57,
       "likes": 5,
       "comments": 0,
       "avg_pct": null
@@ -29,7 +41,7 @@
       "thumbnail": "https://i.ytimg.com/vi/VabJQAIhKHE/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT25S",
-      "views": 75,
+      "views": 82,
       "likes": 4,
       "comments": 0,
       "avg_pct": 87.1
@@ -41,7 +53,7 @@
       "thumbnail": "https://i.ytimg.com/vi/Uxv7hAWi7hg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT50S",
-      "views": 57,
+      "views": 64,
       "likes": 10,
       "comments": 0,
       "avg_pct": 148.4
@@ -53,7 +65,7 @@
       "thumbnail": "https://i.ytimg.com/vi/ZLq5VMcPnys/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT46S",
-      "views": 73,
+      "views": 74,
       "likes": 5,
       "comments": 1,
       "avg_pct": 59.5
@@ -141,18 +153,6 @@
       "likes": 80,
       "comments": 4,
       "avg_pct": 68.1
-    },
-    {
-      "id": "V0vHLcMIisk",
-      "title": ".NET Aspire in .NET 8: Simplify Web Development Tutorial",
-      "published_at": "2024-10-09T13:18:22Z",
-      "thumbnail": "https://i.ytimg.com/vi/V0vHLcMIisk/mqdefault.jpg",
-      "privacy": "public",
-      "duration": "PT1M",
-      "views": 1183,
-      "likes": 48,
-      "comments": 2,
-      "avg_pct": 49.1
     }
   ],
   "last_28_days": {
