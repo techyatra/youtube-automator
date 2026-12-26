@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Data table: one or two SQL tables with typed columns, rows filling in, and the join between them.
+     spec.tables = [{name, columns: [{name, type, key: pk|fk}], rows: [[cell]]}], spec.join = {from: "t.col", to: "t.col"};
+     step.show = a table's number, step.join = true, step.match = the joined value, step.column = "table.col". -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  .db-table { position: absolute; left: 0; width: 1000px; overflow: hidden; }
+  .db-name { height: 76px; display: flex; align-items: center; gap: 18px; padding: 0 28px; background: var(--code-bar); color: var(--code-ink); font-size: 46px; font-weight: 900; }
+  .db-name svg { flex: none; color: var(--acc); }
+  .db-name span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; line-height: 1.3; max-height: 72px; }
+  .db-row { display: flex; width: 994px; }
+  .db-head { height: 112px; background: var(--chip); border-bottom: 3px solid var(--line); }
+  .db-cell { min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; overflow: hidden; }
+  .db-cell b, .db-cell small, .db-cell span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.18; }
+  .db-cell b { font-size: 44px; font-weight: 900; }
+  .db-cell small { font-size: 42px; font-weight: 600; color: var(--muted); }
+  .db-cell small em { font-style: normal; font-weight: 900; color: var(--acc2); }
+  .db-data { height: 62px; border-bottom: 2px solid var(--line); }
+  .db-cell span { font-size: 42px; }
+  .db-lines { position: absolute; left: 0; top: 0; overflow: visible; }
+  .db-label { position: absolute; opacity: 0; height: 66px; line-height: 60px; padding: 0 24px; border-radius: 34px; background: var(--surface); border: 3px solid var(--acc); font-size: 42px; font-weight: 800; white-space: nowrap; overflow: hidden; max-width: 1000px; }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+function build(spec, stage, plan) {
+  let tables = Kit.list(spec.tables).filter((x) => x && Kit.list(x.columns).length).slice(0, 2);
+  if (!tables.length) tables = [{ name: spec.title_top || "table", columns: [{ name: "id", type: "INT", key: "pk" }, { name: "name", type: "TEXT" }], rows: Kit.ideas(spec, 6).map((x, i) => [i + 1, x.slice(0, 16)]) }];
+  const two = tables.length === 2, limit = two ? 3 : 6;
+  const data = tables.map((x) => {
+    const columns = x.columns.slice(0, 3).map((c) => (typeof c === "string" ? { name: c } : c || {}));
+    return { name: String(x.name || "table"), columns, rows: Kit.list(x.rows).slice(0, limit).map((r) => columns.map((_, i) => String(Kit.list(r)[i] ?? ""))) };
+  });
+  const height = (x) => 76 + 112 + x.rows.length * 62 + 6;
+  const gap = two ? 880 - height(data[0]) - height(data[1]) : 0;
+  const space = two ? Math.min(150, Math.max(120, gap)) : 0;
+  let top = Math.max(0, (880 - data.reduce((a, x) => a + height(x), 0) - space) / 2);
+  data.forEach((x) => {
+    x.top = top; top += height(x) + space;
+    // Columns share the width by how much they hold, none narrower than a fifth.
+    const need = x.columns.map((c, i) => Math.max(6, String(c.name || "").length, String(c.type || "").length + (c.key ? 3 : 0), ...x.rows.map((r) => r[i].length)));
+    const sum = need.reduce((a, b) => a + b, 0), share = need.map((n) => Math.max(0.2, n / sum)), all = share.reduce((a, b) => a + b, 0);
+    x.widths = share.map((s) => (994 * s) / all);
+  });
+  stage.innerHTML = data.map((x) => `<div class="db-table card" style="top:${x.top}px;height:${height(x)}px">
+      <div class="db-name">${Kit.icon("db", 52)}<span class="mono">${Kit.esc(x.name)}</span></div>
+      <div class="db-row db-head">${x.columns.map((c, i) => `<div class="db-cell" style="width:${x.widths[i]}px"><b>${Kit.esc(c.name)}</b><small>${c.key === "pk" || c.key === "fk" ? `<em>${c.key.toUpperCase()}</em> ` : ""}${Kit.esc(c.type || "")}</small></div>`).join("")}</div>
+      ${x.rows.map((r) => `<div class="db-row db-data">${r.map((v, i) => `<div class="db-cell" style="width:${x.widths[i]}px"><span class="mono">${Kit.esc(v)}</span></div>`).join("")}</div>`).join("")}
+    </div>`).join("") + `<svg class="db-lines" width="1000" height="880"></svg><div class="db-label mono"></div>`;
+  stage.querySelectorAll(".db-name span").forEach((e) => Kit.fit(e));
+
+  const blocks = [...stage.querySelectorAll(".db-table")];
+  const find = (ref) => {
+    const [tn, cn] = String(ref || "").toLowerCase().split(".");
+    const t = data.findIndex((x) => x.name.toLowerCase() === tn);
+    const c = t < 0 ? -1 : data[t].columns.findIndex((x) => String(x.name).toLowerCase() === cn);
+    return c < 0 ? null : { t, c };
+  };
+  // The cells of one column: its heading and its value in every row.
+  const cells = ({ t, c }) => [...blocks[t].querySelectorAll(".db-row")].map((row) => row.children[c]);
+
+  let join = null;
+  const a = spec.join ? find(spec.join.from) : null, b = spec.join ? find(spec.join.to) : null;
+  if (two && a && b && a.t !== b.t) {
+    const [up, down] = a.t === 0 ? [a, b] : [b, a];
+    const mid = ({ t, c }) => 3 + data[t].widths.slice(0, c).reduce((s, w) => s + w, 0) + data[t].widths[c] / 2;
+    const x1 = mid(up), x2 = mid(down), y1 = data[0].top + height(data[0]) + 4, y2 = data[1].top - 4, my = (y1 + y2) / 2;
+    const arrow = Kit.arrow(Kit.$(".db-lines", stage), `M${x1} ${y1} C${x1} ${my + 24} ${x2} ${my - 24} ${x2} ${y2}`);
+    const label = Kit.$(".db-label", stage);
+    label.textContent = `${data[a.t].columns[a.c].name} = ${data[b.t].columns[b.c].name}`;
+    Kit.fit(label);
+    // Beside the line where there is room, else across it.
+    const w = label.offsetWidth, right = Math.max(x1, x2) + 40, left = Math.min(x1, x2) - 40 - w;
+    label.style.left = `${right + w <= 1000 ? right : left >= 0 ? left : Kit.clamp((x1 + x2) / 2 - w / 2, 0, 1000 - w)}px`;
+    label.style.top = `${my - 33}px`;
+    join = { arrow, up, down, a, b };
+  }
+
+  const steps = spec.steps.map((s, i) => ({ ...s, at: plan.steps[i].cue }));
+  // When each table appears: the step that shows it, else from the first step.
+  const shown = data.map((_, i) => {
+    const s = steps.find((x) => Number(x.show) === i + 1);
+    return s ? s.at : plan.steps[0] ? plan.steps[0].cue + i * 0.4 : plan.hook_end;
+  });
+  let joinAt = Infinity, match = null;
+  if (join) {
+    const s = steps.find((x) => x.join) || steps[steps.length - 1];
+    joinAt = Math.max(s ? s.at : plan.hook_end, Math.max(...shown) + 0.4);
+    // The value to trace: the one asked for, else the first the two columns share.
+    const values = (ref) => data[ref.t].rows.map((r) => r[ref.c]);
+    match = values(join.a).find((v) => values(join.b).includes(v)) ?? null;
+  }
+  return { data, blocks, find, cells, join, joinAt, match, steps, shown };
+}
+
+Kit.layout({
+  build,
+  render(t, { plan, state }) {
+    const { data, blocks, find, cells, join, joinAt, match, steps, shown } = state;
+    let now = null;
+    steps.forEach((s) => { if (t >= s.at) now = s; });
+    blocks.forEach((block, i) => {
+      const a = Kit.easeOut(Kit.prog(t, shown[i] - 0.05, 0.4));
+      block.style.opacity = a;
+      block.style.transform = `translateX(${(1 - a) * (i ? 90 : -90)}px)`;
+      block.querySelectorAll(".db-data").forEach((row, r) => {
+        const u = Kit.easeOut(Kit.prog(t, shown[i] + 0.25 + r * 0.16, 0.3));
+        row.style.opacity = u;
+        row.style.transform = `translateY(${(1 - u) * 18}px)`;
+        row.style.background = "";
+      });
+    });
+    blocks.forEach((block) => block.querySelectorAll(".db-cell").forEach((c) => { c.style.background = ""; c.style.boxShadow = ""; }));
+    const tint = (el, color, amount) => { el.style.background = `color-mix(in srgb, ${color} ${Math.round(34 * amount)}%, transparent)`; };
+
+    // The column the narrator is on.
+    const column = now && find(now.column);
+    if (column) {
+      const u = Kit.ease(Kit.prog(t, now.at, 0.3));
+      cells(column).forEach((c) => tint(c, "var(--acc)", u));
+    }
+    if (!join) return;
+    const u = Kit.ease(Kit.prog(t, joinAt, 0.5));
+    join.arrow.set(u, "var(--acc)", u >= 1 ? ((t - joinAt - 0.5) / 1.1) % 1 : null);
+    const label = Kit.$(".db-label");
+    label.style.opacity = u; label.style.transform = `scale(${0.8 + 0.2 * Kit.back(Kit.prog(t, joinAt, 0.45))})`;
+    if (u <= 0) return;
+    [join.up, join.down].forEach((ref) => cells(ref).slice(0, 1).forEach((c) => tint(c, "var(--acc)", u)));
+    // Light the rows that carry the same value on both sides.
+    const given = now && now.match !== undefined && now.match !== "" ? String(now.match) : null;
+    const value = given !== null && data[join.a.t].rows.some((r) => r[join.a.c] === given) ? given : match;
+    const since = given !== null && value === given ? Math.max(joinAt, now.at) : joinAt;
+    const lit = Kit.ease(Kit.prog(t, since + 0.25, 0.35));
+    [join.a, join.b].forEach((ref) => {
+      blocks[ref.t].querySelectorAll(".db-data").forEach((row, r) => {
+        if (data[ref.t].rows[r][ref.c] !== value) return;
+        tint(row, "var(--ok)", lit * (0.85 + 0.35 * Kit.pulse(t, since)));
+        if (lit > 0) row.children[ref.c].style.boxShadow = `inset 0 0 0 ${Math.round(4 * lit)}px var(--ok)`;
+      });
+    });
+  },
+});
+</script>
+</body>
+</html>

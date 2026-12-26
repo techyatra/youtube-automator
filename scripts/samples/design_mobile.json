@@ -1,0 +1,100 @@
+{
+  "format": "story",
+  "layout": "mobile",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "APP PAYMENT FLOW",
+  "description": "APP PAYMENT FLOW #Shorts",
+  "tags": [
+    "APP PAYMENT"
+  ],
+  "title_top": "APP PAYMENT",
+  "title_bottom": "PEECHE KYA HOTA HAI",
+  "hook": "Pay dabaya, peeche kya hua?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "app": "FoodApp",
+  "screens": [
+    {
+      "title": "Your Cart",
+      "items": [
+        {
+          "label": "Paneer Pizza",
+          "note": "1 x Rs 249"
+        },
+        {
+          "label": "Cold Coffee",
+          "note": "2 x Rs 99"
+        }
+      ],
+      "button": "Checkout",
+      "toast": ""
+    },
+    {
+      "title": "Payment",
+      "items": [
+        {
+          "label": "UPI",
+          "note": "name@bank"
+        },
+        {
+          "label": "Card",
+          "note": "Debit ya credit"
+        },
+        {
+          "label": "Cash",
+          "note": "Delivery par"
+        }
+      ],
+      "button": "Pay Rs 447",
+      "toast": ""
+    },
+    {
+      "title": "Order Status",
+      "items": [
+        {
+          "label": "Order #1042",
+          "note": "Payment received"
+        },
+        {
+          "label": "Arriving",
+          "note": "25 minutes"
+        }
+      ],
+      "button": "Track order",
+      "toast": "Order placed"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Cart se shuru",
+      "say": "Cart mein checkout button dabao.",
+      "cue": "checkout",
+      "screen": 1,
+      "tap": "button"
+    },
+    {
+      "caption": "UPI chuno",
+      "say": "Ab payment screen par UPI select karo.",
+      "cue": "UPI",
+      "screen": 2,
+      "tap": 1
+    },
+    {
+      "caption": "Pay dabao",
+      "say": "Pay button dabate hi request server par jaati hai.",
+      "cue": "Pay",
+      "screen": 2,
+      "tap": "button"
+    },
+    {
+      "caption": "Server confirm karta hai",
+      "say": "Server bank se confirm karke success screen bhejta hai.",
+      "cue": "success",
+      "screen": 3,
+      "tap": 0
+    }
+  ]
+}

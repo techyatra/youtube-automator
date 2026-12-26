@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Browser with DevTools: a page on top, a Network / Console panel below that lights up what is being explained.
+     spec.url, spec.page = {title, text, button, error}, spec.requests = [{name, status, ms}], spec.logs = [{level, text}];
+     step.tab = network | console, step.row = the row's number, step.page = loading | done | error. -->
+<link rel="stylesheet" href="../shared/kit.css">
+<style>
+  .d-win { position: absolute; left: 0; top: 0; width: 1000px; height: 880px; overflow: hidden; }
+  .d-bar { position: absolute; left: 0; top: 0; width: 100%; height: 92px; display: flex; align-items: center; gap: 14px; padding: 0 26px; border-bottom: 2px solid var(--line); }
+  .d-bar i { flex: none; width: 24px; height: 24px; border-radius: 50%; }
+  .d-url { flex: 1; min-width: 0; margin-left: 14px; height: 64px; line-height: 64px; padding: 0 28px; border-radius: 32px; background: var(--chip); font-size: 42px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-load { position: absolute; left: 0; top: 90px; height: 8px; background: var(--acc); }
+  .d-page { position: absolute; left: 0; top: 98px; width: 100%; height: 270px; }
+  .d-h { position: absolute; left: 36px; width: 928px; top: 14px; height: 70px; line-height: 70px; font-size: 54px; font-weight: 900; white-space: nowrap; overflow: hidden; }
+  .d-body { position: absolute; left: 36px; width: 928px; top: 88px; height: 70px; line-height: 70px; font-size: 44px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .d-sk { position: absolute; left: 36px; height: 30px; border-radius: 15px; background: var(--chip); }
+  .d-err { position: absolute; left: 36px; width: 928px; top: 88px; height: 70px; display: flex; align-items: center; padding: 0 24px; border-radius: 18px; border: 3px solid var(--bad); background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+  .d-err span { width: 100%; max-height: 100%; overflow: hidden; white-space: nowrap; font-size: 42px; font-weight: 800; line-height: 1.3; }
+  .d-btn { position: absolute; left: 36px; max-width: 928px; top: 180px; height: 72px; line-height: 72px; padding: 0 44px; border-radius: 36px; background: var(--acc); color: var(--acc-ink); font-size: 42px; font-weight: 900; white-space: nowrap; overflow: hidden; }
+  .d-tools { position: absolute; left: 0; top: 368px; width: 100%; height: 512px; background: var(--code-bg); color: var(--code-ink); border-top: 4px solid var(--acc); }
+  .d-tabs { position: absolute; left: 0; top: 0; width: 100%; height: 82px; display: flex; background: var(--code-bar); }
+  .d-tab { padding: 0 34px; line-height: 76px; font-size: 42px; font-weight: 800; border-bottom: 6px solid transparent; opacity: .55; }
+  .d-tab em { font-style: normal; margin-left: 14px; color: var(--bad); }
+  .d-pane { position: absolute; left: 0; top: 82px; width: 100%; height: 426px; }
+  .d-req, .d-head { position: absolute; left: 0; width: 994px; height: 72px; display: flex; align-items: center; gap: 16px; padding: 0 22px; border-left: 10px solid transparent; font-size: 42px; white-space: nowrap; }
+  .d-head { top: 0; height: 60px; color: var(--code-ink); opacity: .65; border-bottom: 2px solid var(--code-line); }
+  .d-req { border-bottom: 2px solid var(--code-line); }
+  .d-name { flex: 1; min-width: 0; overflow: hidden; line-height: 1.3; max-height: 70px; }
+  .d-st { flex: none; width: 120px; text-align: right; font-weight: 800; }
+  .d-ms { flex: none; width: 200px; text-align: right; }
+  .d-log { position: absolute; left: 0; width: 994px; height: 102px; display: flex; align-items: center; gap: 18px; padding: 0 22px; border-left: 10px solid transparent; border-bottom: 2px solid var(--code-line); }
+  .d-log i { flex: none; width: 46px; font-style: normal; font-size: 42px; font-weight: 900; text-align: center; }
+  .d-log span { flex: 1; min-width: 0; max-height: 100%; overflow: hidden; font-size: 42px; line-height: 1.16; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<script src="../shared/look.js"></script>
+<script src="../shared/kit.js"></script>
+<script>
+function build(spec, stage, plan) {
+  const reqs = Kit.list(spec.requests).filter((r) => r && r.name).slice(0, 5);
+  let logs = Kit.list(spec.logs).filter((l) => l && l.text).slice(0, 4);
+  if (!reqs.length && !logs.length) logs = Kit.ideas(spec).map((x) => ({ level: "log", text: x }));
+  const page = spec.page && typeof spec.page === "object" ? spec.page : {};
+  const status = (r) => Number(r.status) || 0;
+  const tone = (r) => (status(r) >= 400 || status(r) === 0 ? "var(--bad)" : "var(--code-ink)");
+  const mark = { error: ["✖", "var(--bad)"], warn: ["▲", "var(--nu)"], log: ["›", "var(--code-ink)"] };
+  const errors = logs.filter((l) => l.level === "error").length;
+  stage.innerHTML = `<div class="d-win card">
+    <div class="d-bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><div class="d-url mono">${Kit.esc(spec.url || "localhost:5000")}</div></div>
+    <div class="d-load"></div>
+    <div class="d-page"><div class="d-h">${Kit.esc(page.title || spec.title_top || "My App")}</div>
+      <div class="d-body">${Kit.esc(page.text || "")}</div><div class="d-sk" style="top:108px;width:760px"></div><div class="d-sk" style="top:152px;width:520px"></div>
+      <div class="d-err"><span>${Kit.esc(page.error || "Something went wrong")}</span></div>
+      ${page.button ? `<div class="d-btn">${Kit.esc(page.button)}</div>` : ""}</div>
+    <div class="d-tools">
+      <div class="d-tabs">${reqs.length ? '<div class="d-tab" data-tab="network">Network</div>' : ""}${logs.length ? '<div class="d-tab" data-tab="console">Console<em></em></div>' : ""}</div>
+      <div class="d-pane mono" data-tab="network"><div class="d-head"><span class="d-name">Name</span><span class="d-st">Status</span><span class="d-ms">Time</span></div>
+        ${reqs.map((r, i) => `<div class="d-req" style="top:${60 + i * 72}px"><span class="d-name">${Kit.esc(r.name)}</span><span class="d-st" style="color:${tone(r)}">${status(r) || "ERR"}</span><span class="d-ms"></span></div>`).join("")}</div>
+      <div class="d-pane mono" data-tab="console">${logs.map((l, i) => { const m = mark[l.level] || mark.log; return `<div class="d-log" style="top:${i * 104}px"><i style="color:${m[1]}">${m[0]}</i><span style="color:${m[1]}">${Kit.esc(l.text)}</span></div>`; }).join("")}</div>
+    </div></div>`;
+  stage.querySelectorAll(".d-h, .d-body, .d-err span, .d-req .d-name").forEach((e) => Kit.fit(e));
+
+  const rows = { network: [...stage.querySelectorAll(".d-req")], console: [...stage.querySelectorAll(".d-log")] };
+  const first = reqs.length ? "network" : "console";
+  let tab = first, state = "done";
+  const steps = spec.steps.map((s, i) => {
+    if (rows[s.tab]?.length) tab = s.tab;
+    const row = Number(s.row) >= 1 && Number(s.row) <= rows[tab].length ? Number(s.row) - 1 : -1;
+    const bad = row >= 0 && (tab === "network" ? status(reqs[row]) >= 400 || status(reqs[row]) === 0 : logs[row].level === "error");
+    state = ["loading", "done", "error"].includes(s.page) ? s.page : bad && page.error ? "error" : state;
+    return { tab, row, page: state, at: plan.steps[i].cue };
+  });
+  // A row appears when first explained; the others file in when their panel opens.
+  const appear = {};
+  for (const [name, list] of Object.entries(rows)) {
+    const open = steps.find((s) => s.tab === name);
+    const base = open ? (steps.indexOf(open) === 0 ? plan.hook_end : open.at) : Infinity;
+    const lit = list.map((_, i) => steps.find((s) => s.tab === name && s.row === i));
+    let prev = 0;
+    appear[name] = list.map((_, i) => {
+      // Never later than a row below it that is explained sooner.
+      const below = Math.min(...lit.slice(i).map((s) => (s ? s.at : Infinity)));
+      prev = Math.max(prev, Math.min(base + i * 0.2, below));
+      return prev;
+    });
+  }
+  return { rows, reqs, logs, steps, appear, first, errors };
+}
+
+Kit.layout({
+  build,
+  render(t, { plan, state }) {
+    const { rows, reqs, logs, steps, appear, first } = state;
+    const enter = Kit.easeOut(Kit.prog(t, plan.hook_end - 0.3, 0.5));
+    Kit.$(".d-win").style.transform = `translateY(${(1 - enter) * 70}px)`;
+    let now = null;
+    steps.forEach((s) => { if (t >= s.at) now = s; });
+    const tab = now ? now.tab : steps[0]?.tab || first;
+    const view = now ? now.page : steps[0]?.page === "loading" ? "loading" : "done";
+    const changed = steps.filter((s) => t >= s.at && s.tab === tab).find((s, i, a) => s === a[0])?.at ?? plan.hook_end;
+
+    document.querySelectorAll(".d-tab").forEach((e) => {
+      const on = e.dataset.tab === tab;
+      e.style.opacity = on ? 1 : 0.55;
+      e.style.borderBottomColor = on ? "var(--acc)" : "transparent";
+    });
+    const seen = logs.filter((l, i) => l.level === "error" && t >= appear.console[i]).length;
+    const count = Kit.$(".d-tab em");
+    if (count) count.textContent = seen ? `✖${seen}` : "";
+    document.querySelectorAll(".d-pane").forEach((e) => {
+      const on = e.dataset.tab === tab;
+      e.style.display = on ? "" : "none";
+      e.style.opacity = on ? 0.3 + 0.7 * Kit.easeOut(Kit.prog(t, changed, 0.25)) : 0;
+    });
+
+    for (const [name, list] of Object.entries(rows)) {
+      list.forEach((row, i) => {
+        const a = Kit.easeOut(Kit.prog(t, appear[name][i], 0.35));
+        const lit = now && now.tab === name && now.row === i;
+        const amount = lit ? Kit.ease(Kit.prog(t, now.at, 0.25)) : 0;
+        const bad = name === "network" ? (Number(reqs[i].status) || 0) >= 400 || !Number(reqs[i].status) : logs[i].level === "error";
+        Kit.lightLine(row, bad ? "var(--bad)" : "var(--acc)", amount * (1 + 0.35 * Kit.pulse(t, lit ? now.at : 0)));
+        row.style.opacity = a * (now && now.tab === name && now.row >= 0 && !lit && t < plan.outro_start ? 0.6 : 1);
+        row.style.transform = `translateY(${(1 - a) * 24}px)`;
+        if (name === "network") Kit.$(".d-ms", row).textContent = `${Kit.count(0, Number(reqs[i].ms) || 0, Kit.prog(t, appear[name][i], 0.6))} ms`;
+      });
+    }
+
+    // The page above: loading bar and skeleton, then the content or the error.
+    const since = steps.filter((s) => t >= s.at).reduce((at, s, i, a) => (i && a[i - 1].page === s.page ? at : s.at), plan.hook_end);
+    const loading = view === "loading", failed = view === "error";
+    const load = Kit.$(".d-load");
+    load.style.width = `${loading ? 1000 * (0.15 + 0.7 * Kit.easeOut(Kit.prog(t, since, 3))) : 1000}px`;
+    load.style.opacity = loading ? 1 : 0;
+    const show = Kit.easeOut(Kit.prog(t, since, 0.3));
+    Kit.$(".d-body").style.opacity = !loading && !failed ? show : 0;
+    document.querySelectorAll(".d-sk").forEach((e) => { e.style.opacity = loading ? 0.5 + 0.5 * Kit.pulse(t, 0, 0.9) : 0; });
+    const err = Kit.$(".d-err");
+    err.style.opacity = failed ? show : 0;
+    err.style.transform = failed ? `translateX(${Math.sin(t * 40) * 9 * (1 - Kit.prog(t, since, 0.45))}px)` : "";
+  },
+});
+</script>
+</body>
+</html>

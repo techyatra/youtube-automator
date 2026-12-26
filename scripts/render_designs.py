@@ -39,7 +39,8 @@ LABELS = {
     "whiteboard": "Whiteboard", "archmap": "Architecture map", "bugfix": "Bug fix",
     "beforeafter": "Before / after", "chat": "Chat demo",
     "quiz": "Quiz", "mythfact": "Myth vs fact", "timeline": "Timeline", "stats": "Stats chart",
-    "mindmap": "Mind map",
+    "mindmap": "Mind map", "mobile": "Mobile screens", "devtools": "Browser DevTools",
+    "datatable": "Data table",
 }
 
 

@@ -1,0 +1,98 @@
+{
+  "format": "story",
+  "layout": "devtools",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "API 500 ERROR DEBUG",
+  "description": "API 500 ERROR DEBUG #Shorts",
+  "tags": [
+    "API ERROR"
+  ],
+  "title_top": "API ERROR",
+  "title_bottom": "DEVTOOLS SE PAKDO",
+  "hook": "Page khaali hai, error kahan hai?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "url": "localhost:3000/orders",
+  "page": {
+    "title": "My Orders",
+    "text": "3 orders is mahine",
+    "button": "Refresh",
+    "error": "Orders load nahi ho paaye"
+  },
+  "requests": [
+    {
+      "name": "/api/user",
+      "status": 200,
+      "ms": 84
+    },
+    {
+      "name": "/api/products",
+      "status": 200,
+      "ms": 2140
+    },
+    {
+      "name": "/api/orders",
+      "status": 500,
+      "ms": 312
+    }
+  ],
+  "logs": [
+    {
+      "level": "log",
+      "text": "Fetching orders..."
+    },
+    {
+      "level": "error",
+      "text": "TypeError: Cannot read properties of undefined"
+    },
+    {
+      "level": "warn",
+      "text": "Check res.ok before res.json()"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Page load nahi hua",
+      "say": "Page khula par orders load nahi hue.",
+      "cue": "orders",
+      "tab": "network",
+      "row": 0,
+      "page": "loading"
+    },
+    {
+      "caption": "Network tab kholo",
+      "say": "Network tab mein orders request 500 de rahi hai.",
+      "cue": "500",
+      "tab": "network",
+      "row": 3,
+      "page": "error"
+    },
+    {
+      "caption": "Slow request bhi",
+      "say": "Aur products wali request do second le rahi hai.",
+      "cue": "products",
+      "tab": "network",
+      "row": 2,
+      "page": "error"
+    },
+    {
+      "caption": "Console dekho",
+      "say": "Console mein TypeError dikhta hai, kyunki data undefined hai.",
+      "cue": "TypeError",
+      "tab": "console",
+      "row": 2,
+      "page": "error"
+    },
+    {
+      "caption": "Fix: response check karo",
+      "say": "Fix ye hai, pehle response ok check karo.",
+      "cue": "check",
+      "tab": "console",
+      "row": 3,
+      "page": "done"
+    }
+  ]
+}

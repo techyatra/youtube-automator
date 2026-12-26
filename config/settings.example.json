@@ -19,6 +19,9 @@
     "timeline": 1,
     "stats": 1,
     "mindmap": 1,
+    "mobile": 1,
+    "devtools": 1,
+    "datatable": 1,
     "explainer": 0
   },
   "subjects": {

@@ -378,6 +378,12 @@ def format_for_topic(topic: str) -> str:
         return "grid"
     if re.search(r"\bvs\.?\b|\bversus\b|\bor\b.+\bwhich\b|difference between", low):
         return "versus"
+    if re.search(r"\b(sql joins?|(inner|left|right|outer|cross) join|foreign keys?|primary keys?|database tables?|table design|normali[sz]ation)\b", low):
+        return "datatable"
+    if re.search(r"\bdev ?tools\b|\bbrowser console\b|\bnetwork (tab|panel|waterfall)\b|\bcors\b|\bhttp status\b|\bstatus codes?\b", low):
+        return "devtools"
+    if re.search(r"\b(mobile|android|ios|flutter|react native|maui) (app|apps|screen|ui)\b|\bapp screens?\b|\bwhen you tap\b", low):
+        return "mobile"
     if re.search(r"\b(git|docker|kubectl|dotnet (cli|new|ef|run|build|test|publish|watch)|npm|pip|terminal|command line|cli|bash|shell|linux command|az cli)\b", low):
         return "terminal"
     if re.search(r"\b(bug|bugs|bugfix|\w*exceptions?|errors?|crash\w*|nullreference|deadlock|memory leak)\b", low):

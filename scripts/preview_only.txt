@@ -1,1 +1,1 @@
-quiz_indigo,quiz_light,mythfact_dark,mythfact_orange,timeline_light,timeline_indigo,stats_dark,stats_light,mindmap_orange,mindmap_indigo
+mobile_light,mobile_indigo,devtools_dark,devtools_orange,datatable_indigo,datatable_light

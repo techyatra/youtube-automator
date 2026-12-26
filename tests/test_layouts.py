@@ -149,6 +149,48 @@ class LayoutsTest(unittest.TestCase):
         spec["steps"][0]["branch"] = 9
         self.assertEqual([s["branch"] for s in clean("mindmap", spec)["steps"]], [1, 2, 3, 4, 0])
 
+    def test_batch_three_long_and_missing_text(self):
+        long = "bahut lambi Hinglish baat " * 20
+        spec = sample("mobile")
+        spec["screens"][0] = {"title": long, "items": [{"label": long, "note": long}] * 5, "button": long, "toast": long}
+        for step in spec["steps"]:
+            del step["screen"]
+        spec["steps"][1]["tap"] = 9
+        spec = clean("mobile", spec)
+        self.assertEqual(len(spec["screens"][0]["items"]), 3)
+        self.assertLessEqual(len(spec["screens"][0]["items"][0]["label"]), 18)
+        self.assertEqual([s["screen"] for s in spec["steps"]], [1, 1, 2, 3])
+        self.assertEqual(spec["steps"][1]["tap"], 0)
+        with self.assertRaises(ValueError):
+            clean("mobile", {**sample("mobile"), "screens": sample("mobile")["screens"][:1]})
+
+        spec = sample("devtools")
+        spec["requests"][0] = {"name": long, "status": "blocked", "ms": "slow"}
+        for step in spec["steps"]:
+            del step["tab"], step["row"]
+        spec = clean("devtools", spec)
+        self.assertLessEqual(len(spec["requests"][0]["name"]), 24)
+        self.assertEqual((spec["requests"][0]["status"], spec["requests"][0]["ms"]), (0, 0))
+        self.assertEqual([(s["tab"], s["row"]) for s in spec["steps"]][:2], [("network", 1), ("network", 2)])
+        self.assertEqual(spec["steps"][-1]["tab"], "console")
+        with self.assertRaises(ValueError):
+            clean("devtools", {**sample("devtools"), "requests": [], "logs": []})
+
+        spec = sample("datatable")
+        spec["tables"][0]["rows"] = [[1, long, None]] * 8
+        spec["join"] = {"from": "orders.nope", "to": "users.id"}
+        for step in spec["steps"]:
+            del step["show"]
+        spec = clean("datatable", spec)
+        self.assertEqual(len(spec["tables"][0]["rows"]), 3)
+        self.assertLessEqual(len(spec["tables"][0]["rows"][0][1]), 11)
+        self.assertEqual(spec["tables"][0]["rows"][0][2], "NULL")
+        self.assertNotIn("join", spec)
+        self.assertFalse(any(s["join"] for s in spec["steps"]))
+        self.assertEqual([s["show"] for s in spec["steps"]][:2], [1, 2])
+        with self.assertRaises(ValueError):
+            clean("datatable", {**sample("datatable"), "tables": []})
+
     def test_safety_check_sees_the_screen(self):
         self.assertIn("N+1", json.dumps(cheatsheet_writer.as_scenes(sample("chat"))))
 
@@ -158,7 +200,9 @@ class LayoutsTest(unittest.TestCase):
                             ("How does DNS work", "flowchart"), ("How garbage collection works", "whiteboard"),
                             ("SQL vs NoSQL", "versus"), ("LINQ GroupBy in C#", "editor"),
                             ("C# output quiz", "quiz"), ("5 async await myths", "mythfact"), ("History of .NET", "timeline"),
-                            ("Big O notation", "stats"), ("Azure DevOps roadmap", "mindmap")]:
+                            ("Big O notation", "stats"), ("Azure DevOps roadmap", "mindmap"),
+                            ("SQL inner join explained", "datatable"), ("CORS error in Angular", "devtools"),
+                            ("Flutter app screen navigation", "mobile")]:
             with self.subTest(topic=topic):
                 self.assertEqual(main.format_for_topic(topic), want)
 

@@ -1,0 +1,136 @@
+{
+  "format": "story",
+  "layout": "datatable",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "title": "SQL JOIN EXPLAINED",
+  "description": "SQL JOIN EXPLAINED #Shorts",
+  "tags": [
+    "SQL JOIN"
+  ],
+  "title_top": "SQL JOIN",
+  "title_bottom": "DO TABLE KAISE JUDTE HAIN",
+  "hook": "Order kis user ka hai?",
+  "outro": "Aise hi concepts ke liye Tech Yatra follow karo",
+  "cta": "Save karo, interview mein kaam aayega",
+  "seconds_per_step": 4,
+  "tables": [
+    {
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "key": ""
+        },
+        {
+          "name": "city",
+          "type": "TEXT",
+          "key": ""
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "Pune"
+        ],
+        [
+          2,
+          "Ravi",
+          "Delhi"
+        ],
+        [
+          3,
+          "Meena",
+          "Surat"
+        ]
+      ]
+    },
+    {
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "user_id",
+          "type": "INT",
+          "key": "fk"
+        },
+        {
+          "name": "total",
+          "type": "DECIMAL",
+          "key": ""
+        }
+      ],
+      "rows": [
+        [
+          101,
+          1,
+          "499.00"
+        ],
+        [
+          102,
+          2,
+          "150.00"
+        ],
+        [
+          103,
+          1,
+          "899.00"
+        ]
+      ]
+    }
+  ],
+  "join": {
+    "from": "orders.user_id",
+    "to": "users.id"
+  },
+  "steps": [
+    {
+      "caption": "users table",
+      "say": "Pehle users table, har user ki apni id.",
+      "cue": "users",
+      "show": 1,
+      "column": "users.id",
+      "join": false,
+      "match": ""
+    },
+    {
+      "caption": "orders table",
+      "say": "Ab orders table, ismein user_id store hai.",
+      "cue": "orders",
+      "show": 2,
+      "column": "orders.user_id",
+      "join": false,
+      "match": ""
+    },
+    {
+      "caption": "JOIN lagao",
+      "say": "JOIN dono tables ko user_id se jodta hai.",
+      "cue": "JOIN",
+      "show": 0,
+      "column": "",
+      "join": true,
+      "match": "1"
+    },
+    {
+      "caption": "Match wali rows",
+      "say": "Ravi ki id 2 hai, to uska order mil gaya.",
+      "cue": "Ravi",
+      "show": 0,
+      "column": "",
+      "join": true,
+      "match": "2"
+    }
+  ]
+}

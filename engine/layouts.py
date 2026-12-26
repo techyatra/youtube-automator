@@ -308,6 +308,116 @@ def clean_mindmap(spec: dict) -> dict:
     return spec
 
 
+def clean_mobile(spec: dict) -> dict:
+    screens = []
+    for raw in _dicts(spec.get("screens")):
+        items = [{"label": _text(x.get("label"), 18), "note": _text(x.get("note"), 22)} for x in _dicts(raw.get("items"))]
+        screen = {"title": _text(raw.get("title"), 16), "items": [x for x in items if x["label"]][:3],
+                  "button": _text(raw.get("button"), 16), "toast": _text(raw.get("toast"), 20)}
+        if screen["title"] and (screen["items"] or screen["button"]):
+            screens.append(screen)
+    screens = screens[:4]
+    if len(screens) < 2:
+        raise ValueError("Gemini returned fewer than 2 usable app screens")
+
+    def tap(value: Any) -> int:
+        return -1 if str(value).strip().lower() == "button" else _number(value)
+
+    steps = _steps(spec, lambda raw: {"screen": _number(raw.get("screen")), "tap": tap(raw.get("tap"))})
+    if not all(1 <= s["screen"] <= len(screens) for s in steps) or len({s["screen"] for s in steps}) < 2:
+        for i, s in enumerate(steps):
+            s["screen"] = i * len(screens) // len(steps) + 1
+    for step in steps:  # only things that are on that screen can be tapped
+        screen = screens[step["screen"] - 1]
+        if step["tap"] > len(screen["items"]) or step["tap"] < -1 or (step["tap"] == -1 and not screen["button"]):
+            step["tap"] = 0
+    spec.update(app=_text(spec.get("app") or spec.get("title_top") or "App", 16), screens=screens, steps=steps)
+    return spec
+
+
+def clean_devtools(spec: dict) -> dict:
+    page = spec.get("page") if isinstance(spec.get("page"), dict) else {}
+    requests = []
+    for raw in _dicts(spec.get("requests")):
+        name, status = _text(raw.get("name"), 24), _number(raw.get("status"))
+        if name:
+            requests.append({"name": name, "status": status if 100 <= status <= 599 else 0,
+                             "ms": min(99999, max(0, _number(raw.get("ms"))))})
+    logs = []
+    for raw in _dicts(spec.get("logs")):
+        text, level = _text(raw.get("text"), 60), str(raw.get("level") or "").lower()
+        if text:
+            logs.append({"level": {"warning": "warn"}.get(level, level) if level in ("error", "warn", "warning") else "log",
+                         "text": text})
+    requests, logs = requests[:5], logs[:4]
+    if len(requests) + len(logs) < 2:
+        raise ValueError("Gemini returned fewer than 2 DevTools rows")
+    rows = {"network": len(requests), "console": len(logs)}
+
+    def extra(raw: dict) -> dict:
+        tab, state = str(raw.get("tab") or "").lower(), str(raw.get("page") or "").lower()
+        return {"tab": tab if rows.get(tab) else "", "row": _number(raw.get("row")),
+                "page": state if state in ("loading", "done", "error") else ""}
+
+    steps = _steps(spec, extra)
+    tab = "network" if requests else "console"
+    for step in steps:
+        tab = step["tab"] = step["tab"] or tab
+        if not 0 <= step["row"] <= rows[tab]:
+            step["row"] = 0
+    if not any(s["row"] for s in steps):  # nothing named: walk through the rows
+        every = [("network", i + 1) for i in range(len(requests))] + [("console", i + 1) for i in range(len(logs))]
+        for i, s in enumerate(steps):
+            s["tab"], s["row"] = every[i * len(every) // len(steps)]
+    spec.update(url=_text(spec.get("url") or "localhost:5000", 34),
+                page={"title": _text(page.get("title") or spec.get("title_top") or "My App", 22),
+                      "text": _text(page.get("text"), 34), "button": _text(page.get("button"), 16),
+                      "error": _text(page.get("error"), 34)},
+                requests=requests, logs=logs, steps=steps)
+    return spec
+
+
+def clean_datatable(spec: dict) -> dict:
+    tables = []
+    for raw in _dicts(spec.get("tables"))[:2]:
+        columns = [{"name": _text(c.get("name"), 12), "type": _text(c.get("type"), 9).upper(),
+                    "key": str(c.get("key") or "").lower() if str(c.get("key") or "").lower() in ("pk", "fk") else ""}
+                   for c in _dicts(raw.get("columns"))[:3]]
+        if not columns or not all(c["name"] for c in columns):
+            continue
+        rows = []
+        for row in raw.get("rows") or []:
+            if isinstance(row, list) and len(row) >= len(columns):
+                rows.append(["NULL" if v is None else _text(v, 11) for v in row[:len(columns)]])
+        name = _text(raw.get("name"), 20)
+        if name and rows:
+            tables.append({"name": name, "columns": columns, "rows": rows})
+    if not tables:
+        raise ValueError("Gemini returned no table with columns and rows")
+    for table in tables:
+        table["rows"] = table["rows"][:3 if len(tables) == 2 else 6]
+    names = {f"{t['name']}.{c['name']}".lower(): i for i, t in enumerate(tables) for c in t["columns"]}
+    given = spec.get("join") if isinstance(spec.get("join"), dict) else {}
+    join = {"from": str(given.get("from") or ""), "to": str(given.get("to") or "")}
+    ends = [names.get(join[k].lower()) for k in ("from", "to")]
+    if None in ends or ends[0] == ends[1]:
+        join = None
+
+    steps = _steps(spec, lambda raw: {"show": _number(raw.get("show")), "join": bool(raw.get("join")) and bool(join),
+                                      "match": _text(raw.get("match"), 11),
+                                      "column": str(raw.get("column") or "") if str(raw.get("column") or "").lower() in names else ""})
+    for i in range(len(tables)):  # every table is brought in by some step
+        if not any(s["show"] == i + 1 for s in steps):
+            free = next((s for s in steps if not 1 <= s["show"] <= len(tables)), None)
+            if free:
+                free["show"] = i + 1
+    if join and not any(s["join"] for s in steps):
+        steps[-1]["join"] = True
+    spec.pop("join", None)
+    spec.update(tables=tables, steps=steps, **({"join": join} if join else {}))
+    return spec
+
+
 # name: (prompt, title example, cleaner)
 LAYOUTS: dict[str, tuple[str, str, Any]] = {
     "whiteboard": (_prompt(
@@ -444,8 +554,58 @@ explained. Best for an overview of one topic.""",
         example='"center": "...", "branches": [{"label": "...", "leaves": ["...", "..."]}],\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "branch": 1}]',
     ), '"C# MEMORY"', clean_mindmap),
+    "mobile": (_prompt(
+        intro="""It shows a MOBILE APP on a phone: a finger taps, a ripple spreads and the next screen slides
+in. Best for "what happens when you tap", app flows and mobile development ideas. Use an
+unbranded, made-up app.""",
+        fields="""- app: the app's name, <= 16 characters.
+- screens: 2 to 4, in order. Each: title (<= 16 characters), items (0 to 3 rows, each
+  {label <= 18 characters, note <= 22 characters}), button (<= 16 characters, or "") and
+  toast (a short success banner that appears after the tap, <= 20 characters, or "").""",
+        step_count="4 or 5, following the user's journey through the screens in order",
+        step_fields=""", screen (the screen's number, from 1) and tap (what the finger taps in this
+  step: an item's number from 1, "button", or 0 for nothing).""",
+        example='"app": "...", "screens": [{"title": "...", "items": [{"label": "...", "note": "..."}], "button": "...", "toast": ""}],\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "screen": 1, "tap": "button"}]',
+    ), '"APP LOGIN FLOW"', clean_mobile),
+    "devtools": (_prompt(
+        intro="""It shows a BROWSER WITH DEVTOOLS: a web page on top and the Network or Console panel below,
+lighting up the request or message being explained. Best for web debugging: HTTP status
+codes, CORS, slow requests, JavaScript errors.""",
+        fields="""- url: the page's address, <= 30 characters, a made-up or localhost address.
+- page: title (<= 20 characters), text (one line of content, <= 30), button (<= 16 or "")
+  and error (what the page shows when it fails, <= 30, or "").
+- requests: 0 to 5 Network rows, each {name <= 22 characters like "/api/orders", status
+  (a real HTTP status code, or 0 when the browser blocked it), ms}.
+- logs: 0 to 4 Console rows, each {level: "log", "warn" or "error", text <= 56 characters,
+  worded like the real browser or framework message}. At least 2 rows in all.""",
+        step_count="4 or 5: what the user sees, what DevTools shows, the cause, the fix",
+        step_fields=""", tab ("network" or "console"), row (number from 1 of the row explained in
+  that tab, or 0) and page ("loading", "done" or "error").""",
+        example='"url": "...", "page": {"title": "...", "text": "...", "button": "...", "error": "..."},\n'
+                '  "requests": [{"name": "/api/orders", "status": 500, "ms": 120}], "logs": [{"level": "error", "text": "..."}],\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "tab": "network", "row": 1, "page": "error"}]',
+    ), '"CORS ERROR"', clean_devtools),
+    "datatable": (_prompt(
+        intro="""It teaches with DATABASE TABLES: SQL tables with typed columns fill with rows, and a line
+joins the matching columns of two tables. Best for joins, keys and how SQL reads data.""",
+        fields="""- tables: 1 or 2. Each: name (<= 16 characters), columns (2 or 3, each {name <= 12
+  characters, type <= 9 characters such as INT or TEXT, key "pk", "fk" or ""}) and rows
+  (3 rows, or up to 6 with one table; each a list of values in column order, each <= 11
+  characters, made-up data).
+- join: with two tables that relate, {"from": "table.column", "to": "table.column"};
+  otherwise leave it out.""",
+        step_count="4 or 5: meet each table, then the keys, then the join or the takeaway",
+        step_fields=""", show (the number of the table this step brings in, from 1, else 0),
+  column ("table.column" to highlight, or ""), join (true on the step where the join line
+  is drawn and after) and match (the shared key value whose rows to light up, or "").""",
+        example='"tables": [{"name": "users", "columns": [{"name": "id", "type": "INT", "key": "pk"}], "rows": [[1]]}],\n'
+                '  "join": {"from": "orders.user_id", "to": "users.id"},\n'
+                '  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": 1, "column": "", "join": false, "match": ""}]',
+    ), '"SQL JOIN"', clean_datatable),
 }
 
 # The parts of a spec that only these layouts put on screen, so the safety and accuracy check reads them.
 SCREEN_KEYS = ("draw", "nodes", "file", "bad", "fixed", "error", "output", "before", "after", "note", "prompt", "reply",
-               "question", "options", "answer", "reason", "cards", "items", "chart", "center", "branches")
+               "question", "options", "answer", "reason", "cards", "items", "chart", "center", "branches",
+               "app", "screens", "url", "page", "requests", "logs", "tables", "join")
