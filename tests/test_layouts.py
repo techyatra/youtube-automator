@@ -266,6 +266,17 @@ class LayoutsTest(unittest.TestCase):
             with self.subTest(topic=topic):
                 self.assertEqual(main.format_for_topic(topic), want)
 
+    def test_suggestion_has_a_reason(self):
+        # The board shows these on each idea and on Make videos, so every rule needs a known layout and a reason.
+        rules = json.loads((Path(main.__file__).parent / "config" / "layout_rules.json").read_text(encoding="utf-8"))
+        known = set(cheatsheet_writer.FORMATS)
+        for rule in [*rules["rules"], rules["fallback"]]:
+            with self.subTest(layout=rule["layout"]):
+                self.assertIn(rule["layout"], known)
+                self.assertTrue(rule["why"].strip())
+        self.assertEqual(main.layout_suggestion("Fix NullReferenceException in C#")["layout"], "bugfix")
+        self.assertIn("red", main.layout_suggestion("Fix NullReferenceException in C#")["why"])
+
 
 if __name__ == "__main__":
     unittest.main()

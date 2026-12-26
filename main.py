@@ -357,65 +357,23 @@ def latest_report() -> dict:
     return latest
 
 
-def format_for_topic(topic: str) -> str:
-    """The video style that explains this kind of topic best."""
+def layout_suggestion(topic: str) -> dict:
+    """The layout that explains this kind of topic best, with a one-line reason (config/layout_rules.json).
+
+    The board reads the same file to suggest a design on each idea and on Make videos."""
     import re
 
+    data = json.loads((ROOT / "config" / "layout_rules.json").read_text(encoding="utf-8"))
     low = topic.lower()
-    # The 3D views, for the subjects they draw best.
-    if re.search(r"\bosi\b|\b(clean|layered|onion|hexagonal|n-?tier|3-?tier) architecture\b|\b(tcp/ip|architecture|image) layers\b", low):
-        return "layers"
-    if re.search(r"\bpacket|\bnetwork hops?\b|\bhit (a |an )?url\b|\btype (a )?url\b|\btraceroute\b", low):
-        return "packet"
-    if re.search(r"\bstack (vs\.?|and|&) heap\b|\bheap memory\b|\bgarbage collect\w*|\bmemory (model|management|layout)\b", low):
-        return "memory"
-    if re.search(r"\bkubernetes\b|\bk8s\b|\bpods?\b|\breplica ?sets?\b|\brolling update\b", low) and not re.search(r"\bkubectl\b", low):
-        return "pods"
-    if re.search(r"\bdata structures?\b|\bbinary (search )?tree\b|\bstack (push|data)|\bpush (and )?pop\b|\benqueue\b|\barray insert\w*", low):
-        return "datastruct"
-    if re.search(r"\bazure\b.*\b(architecture|services|app design|data flow)\b|\bcloud (architecture|city)\b", low):
-        return "cloudcity"
-    if re.search(r"\bquiz\b|\bguess the (output|answer)\b|\boutput kya\b", low):
-        return "quiz"
-    if re.search(r"\bmyths?\b|\bmisconceptions?\b|\bfact or fiction\b", low):
-        return "mythfact"
-    if re.search(r"\btimeline\b|\bhistory of\b|\bevolution of\b|\bversion history\b", low):
-        return "timeline"
-    if re.search(r"\bmind ?map\b|\broadmap\b|\boverview of\b|\becosystem\b|\btypes of\b", low):
-        return "mindmap"
-    if re.search(r"\bchart\b|\b(bar|line) graph\b|\bbig[- ]?o\b|\bby the numbers\b|\bgrowth rate\b", low):
-        return "stats"
-    if re.search(r"\b(top|best)\s+\d+|\b\d+\s+(tips|tools|ways|mistakes|commands|features|things|reasons|algorithms|patterns|principles)\b", low):
-        return "spotlight"
-    if re.search(r"cheat ?sheet|commands|shortcuts|at a glance|in one screen", low):
-        return "grid"
-    if re.search(r"\bvs\.?\b|\bversus\b|\bor\b.+\bwhich\b|difference between", low):
-        return "versus"
-    if re.search(r"\b(sql joins?|(inner|left|right|outer|cross) join|foreign keys?|primary keys?|database tables?|table design|normali[sz]ation)\b", low):
-        return "datatable"
-    if re.search(r"\bdev ?tools\b|\bbrowser console\b|\bnetwork (tab|panel|waterfall)\b|\bcors\b|\bhttp status\b|\bstatus codes?\b", low):
-        return "devtools"
-    if re.search(r"\b(mobile|android|ios|flutter|react native|maui) (app|apps|screen|ui)\b|\bapp screens?\b|\bwhen you tap\b", low):
-        return "mobile"
-    if re.search(r"\b(git|docker|kubectl|dotnet (cli|new|ef|run|build|test|publish|watch)|npm|pip|terminal|command line|cli|bash|shell|linux command|az cli)\b", low):
-        return "terminal"
-    if re.search(r"\b(bug|bugs|bugfix|\w*exceptions?|errors?|crash\w*|nullreference|deadlock|memory leak)\b", low):
-        return "bugfix"
-    if re.search(r"\b(slow|slower|faster|performance|optimi[sz]e|optimi[sz]ation|speed up|n\+1)\b", low):
-        return "beforeafter"
-    if re.search(r"\b(prompt|prompts|prompting|chatgpt|copilot|llm|hallucinat\w*)\b", low):
-        return "chat"
-    if re.search(r"\b(architecture|system design|caching|cache|redis|microservices?)\b", low):
-        return "archmap"
-    if re.search(r"\b(flow|flowchart|lifecycle|life cycle|pipeline|ci ?/ ?cd|cicd|oauth|jwt|authentication|login|handshake|"
-                 r"dns|load balancer|message queue|request journey)\b", low):
-        return "flowchart"
-    if re.search(r"\b(linq|async|await|syntax|snippet|code|query|function|method|groupby|lambda|delegate|record|span|"
-                 r"dependency injection|middleware|extension method|regex|sql)\b|\bin (c#|python|javascript|sql)\b", low):
-        return "editor"
-    if re.search(r"\bhow\b.+\bworks?\b|\bwhat happens when\b", low):
-        return "whiteboard"
-    return "story"
+    for rule in data["rules"]:
+        if re.search(rule["match"], low) and not (rule.get("unless") and re.search(rule["unless"], low)):
+            return {"layout": rule["layout"], "why": rule["why"]}
+    return dict(data["fallback"])
+
+
+def format_for_topic(topic: str) -> str:
+    """The video style that explains this kind of topic best."""
+    return layout_suggestion(topic)["layout"]
 
 
 def recent_looks(state: dict) -> list[str]:
