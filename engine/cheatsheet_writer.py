@@ -12,7 +12,7 @@ from engine import accuracy, gemini_client
 from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
 
 # The spoken budget of a 50 to 60 second Short (hook and every line; about 2.5 words a second).
-MIN_WORDS, MAX_WORDS = 150, 165  # fewer words would stretch the pauses between lines
+MIN_WORDS, MAX_WORDS = 145, 170  # fewer words would stretch the pauses between lines
 ATTEMPTS = 4  # how often a script outside the budget is written again
 
 
@@ -272,6 +272,8 @@ def budget_problem(spec: dict) -> str | None:
     elif words > MAX_WORDS:
         problems.append(f"the hook and spoken lines are {words} words, they need {MIN_WORDS} to {MAX_WORDS}: "
                         "make every say shorter")
+    if problems and items is not None:  # smaller models follow a per-line target better than a total
+        problems.append("write exactly 8 items, and make each say two sentences of 9 or 10 words each")
     return "; ".join(problems) or None
 
 
