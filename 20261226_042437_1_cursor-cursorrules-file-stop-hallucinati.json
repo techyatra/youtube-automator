@@ -1,0 +1,120 @@
+{
+  "title": "cursor .cursorrules file stop hallucinations – simple trick",
+  "description": "cursor .cursorrules file stop hallucinations kaise kare, aap seekhenge 5-line snippet se\nCursor AI code, LLM hallucination, prompt engineering\n\n#Shorts #TechYatra #coding #hindi #AI #ChatGPT #machinelearning",
+  "tags": [
+    "cursor .cursorrules file",
+    "cursor hallucination fix",
+    "stop AI code hallucination",
+    "cursor .cursorrules snippet",
+    "cursor .cursorrules interview question",
+    "AI code hallucination solution",
+    "cursor hallucination hindi",
+    "LLM prompt engineering"
+  ],
+  "title_top": "AI QUIZ",
+  "title_bottom": "Cursor",
+  "cta": "Save karo, interview mein kaam aayega",
+  "hook": "Cursor ke code hallucinations ka solution kya hai?",
+  "hook_voice": "Cursor के code hallucinations का solution क्या है?",
+  "outro": "Follow karo Tech Yatra for aur AI tips",
+  "outro_voice": "Follow करो Tech Yatra for और AI tips",
+  "question": "Kaunsi 5-line file Cursor ko fake APIs se rokti hai?",
+  "options": [
+    ".cursorrules file add karo",
+    "package.json update karo",
+    ".gitignore modify karo",
+    ".env file edit karo"
+  ],
+  "answer": 1,
+  "reason": "Add .cursorrules snippet, Cursor usse reference karta hai",
+  "steps": [
+    {
+      "caption": "Question time",
+      "say": "Cursor ke hallucinations stop karne ke liye .cursorrules, package.json, .gitignore, .env file check karo",
+      "voice": "Cursor के hallucinations रोकने के लिए .cursorrules, package.json, .gitignore, .env file चेक करो",
+      "cue": ".cursorrules",
+      "phase": "ask",
+      "cues": [
+        ".cursorrules",
+        "package.json",
+        ".gitignore",
+        ".env"
+      ]
+    },
+    {
+      "caption": "Thinking...",
+      "say": "Socho kaunsa file sahi hai?",
+      "voice": "सोचो कौनसा file सही है?",
+      "cue": "file",
+      "phase": "think",
+      "cues": [],
+      "hold": 5.4
+    },
+    {
+      "caption": "Answer",
+      "say": "Sahi answer: Option 1 – .cursorrules file add karo",
+      "voice": "सही answer: Option 1 – .cursorrules file add करो",
+      "cue": ".cursorrules",
+      "phase": "answer",
+      "cues": []
+    },
+    {
+      "caption": "Reason",
+      "say": "Cursor .cursorrules ko trust karta hai, isliye hallucination band hoti hai",
+      "voice": "Cursor .cursorrules को trust करता है, इसलिए hallucination बंद होती है",
+      "cue": "Cursor",
+      "phase": "reason",
+      "cues": []
+    }
+  ],
+  "layout": "quiz",
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "ai",
+  "brand": "Tech Yatra",
+  "topic": "Stop AI Code Hallucinations Using a 5-Line .cursorrules File",
+  "look": {
+    "name": "indigo",
+    "label": "Indigo",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #3730a3 0%, #231f66 55%, #100e2e 100%)",
+    "surface": "#1e1b4b",
+    "ink": "#ffffff",
+    "muted": "#c7cafc",
+    "accent": "#67e8f9",
+    "accent2": "#d0c3ff",
+    "success": "#6ee7b7",
+    "danger": "#ffb0bb",
+    "code": {
+      "bg": "#14122f",
+      "bar": "#1d1a45",
+      "line": "#3b3782",
+      "ink": "#eceeff",
+      "num": "#9497d6",
+      "kw": "#ff9db0",
+      "ty": "#7ee7f5",
+      "st": "#b9f2c8",
+      "cm": "#a3a6d9",
+      "nu": "#ffc58a"
+    },
+    "panel": "#1e1b4b",
+    "panel_ink": "#ffffff",
+    "card": "#1e1b4b",
+    "disc": "#2d2880",
+    "ground": "#1a1745",
+    "rim": "#a5b4fc",
+    "backdrop": "glow",
+    "beam": false
+  },
+  "_voice": {
+    "status": "missing",
+    "name": "hi-IN-MadhurNeural",
+    "provider": "edge-tts",
+    "speech_seconds": 0.0,
+    "seconds": 22.4,
+    "reason": "the voice service failed: The service closed the connection before sending any audio (close code 1006, received: turn.start, response). This is us",
+    "checked_at": "2026-12-26T04:30:08Z"
+  }
+}
