@@ -21,7 +21,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output" / "_qa"
-TABS = ["channel", "goal", "ideas", "suggestions", "create", "designs", "queue", "activity", "uploaded", "feedback", "settings", "questions", "learnings"]
+TABS = ["channel", "goal", "ideas", "suggestions", "create", "designs", "queue", "activity", "uploaded", "feedback", "settings", "howitworks", "questions", "learnings"]
 # The Designs tab reads stills from a branch; runs on claude/ branches check the preview stills.
 _STILLS = os.environ.get("DESIGNS_STILLS") or ("claude/designs-preview" if os.environ.get("GITHUB_REF_NAME", "").startswith("claude/") else "designs-stills")
 EXTRA = {"designs": f"&stills={_STILLS}"}
