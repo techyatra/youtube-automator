@@ -340,6 +340,22 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   .hw-stage::after { content: "\2193" !important; top: auto; bottom: -29px; left: 50% !important; right: auto !important; transform: translateX(-50%); }
   .s6::after { content: none !important; }
 }
+/* Held videos, hints and warnings */
+#heldBox[hidden] { display: none; }
+#heldBox { border: 2px solid var(--red); background: #fff7f7; padding: 14px 16px; }
+#heldBox h2 { color: #a11; }
+.heldRow { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 0 0; margin-top: 10px; border-top: 1px solid #f3c2c2; }
+.heldRow > div:first-child { flex: 1 1 240px; min-width: 0; }
+.heldRow b { display: block; }
+.heldRow .actions { margin-top: 0; }
+.clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.warn { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; font-size: 14px; background: #fdecec; color: #8f1d1d; border: 1px solid #f3c2c2; }
+.hints { margin: 0 0 8px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--panel2); }
+.hints summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 12px 0; }
+.hints dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 12px; font-size: 14px; }
+.hints dt { font-weight: 700; } .hints dd { margin: 0; }
+@media (max-width: 560px) { .hints dl { grid-template-columns: 1fr; gap: 0; } .hints dd { margin-bottom: 8px; } }
+#dlgBody select + .meta { margin: 6px 0 0; }
 </style>
 
 </head>
@@ -372,6 +388,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   <button data-tab="projects">My other projects</button>
 </nav>
 <main>
+  <div class="card" id="heldBox" role="region" aria-label="Held videos" hidden></div>
   <section id="channel" class="on">
     <div class="card">
       <div class="chHead">
@@ -707,7 +724,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
       <h3 style="--ph:#047857;--phs:#edf6f3;--phl:#9fc5c1"><span class="hw-n">4</span>Upload</h3>
       <ul>
         <li>The daily run at about 6:10 AM takes the earliest video that is due. You can also press Upload now on any queued video.</li>
-        <li>If the safety check passed, the video is uploaded private and goes public at the evening time set in Settings (6 PM by default). If it failed, it stays private for you to look at.</li>
+        <li>If the safety check passed, the video is uploaded private and goes public in an evening slot. The slots take turns (the Queue shows the time for each video). If it failed, it is held: it stays private and a red box at the top of this page says why.</li>
         <li>Once it is public, it is cross-posted to LinkedIn, Instagram and Facebook where those keys are set.</li>
         <li>The video then leaves the Queue and its upload record is saved.</li>
       </ul>
@@ -957,7 +974,7 @@ async function gh(path, opts = {}) {
   return type.includes("json") ? res.json() : res.text();
 }
 // Buttons start the "Video command" run directly, so nothing is posted on GitHub issues and no email goes out.
-const boardCmd = (command, target, note = "") => gh(`/repos/{repo}/actions/workflows/review.yml/dispatches`, { method: "POST", body: { ref: "main", inputs: { command, target: String(target), note } } });
+const boardCmd = (command, target, note = "", extra = {}) => gh(`/repos/{repo}/actions/workflows/review.yml/dispatches`, { method: "POST", body: { ref: "main", inputs: { command, target: String(target), note, ...extra } } });
 async function addFeedback(text, title) {
   const saved = await editFile("data/feedback.json", jsonEdit({ notes: [] }, (d) => {
     d.notes = d.notes || [];
@@ -1039,9 +1056,12 @@ function voiceTag(m) {
   if (v.status === "off") return `<span class="tag voice-off">Voice: off</span>`;
   if (v.status === "missing") return `<span class="tag voice-missing" title="${esc(v.reason || "")}">Voice: missing</span>`;
   if (v.provider === "elevenlabs") return `<span class="tag voice-ok" title="Your ElevenLabs voice clone${v.speech_seconds ? ", " + v.speech_seconds + " s of speech" : ""}">Voice: yours · ElevenLabs</span>`;
-  if (v.fallback) return `<span class="tag voice-ok" title="${esc(v.name || "")} via ${esc(v.provider || "edge-tts")}">Voice: free · ${esc(VOICE_WHY[v.fallback] || v.fallback)}</span>`;
-  const who = (v.name || "on").replace(/^[a-z]{2}-[A-Z]{2}-/, "").replace(/Neural$/, "");
-  return `<span class="tag voice-ok" title="${esc((v.name || "") + (v.provider ? " via " + v.provider : "") + (v.speech_seconds ? ", " + v.speech_seconds + " s of speech" : ""))}">Voice: ${esc(who)}${v.provider ? " · " + esc(v.provider) : ""}</span>`;
+  if (usedFreeVoice(m)) return `<span class="tag voice-off" title="${esc(v.name || "")} via ${esc(v.provider || "edge-tts")}">Voice: free${v.fallback ? " · " + esc(VOICE_WHY[v.fallback] || v.fallback) : ""}</span>`;
+  return `<span class="tag voice-unknown">Voice: ${esc(v.name || "unknown")}</span>`;
+}
+function usedFreeVoice(m) {
+  const v = m.voice || {};
+  return v.status !== "missing" && v.status !== "off" && !!(v.fallback || (v.provider && v.provider !== "elevenlabs"));
 }
 function postingPlan(items) {
   const rest = items.filter((m) => !holdReason(m)), out = []; let day = firstRunDay();
@@ -1053,8 +1073,25 @@ function postingPlan(items) {
   return out;
 }
 let DAILY_ON = false, QUEUE_RAW = [];
+// The evening slots take turns, the same way main.py picks them: the number of videos
+// uploaded so far chooses the slot. k = how many queued videos go up before this one.
+let PUBLIC_HOURS = [18];
+const hourText = (h) => `${h % 12 || 12}:00 ${h < 12 ? "AM" : "PM"}`;
+const publicTime = (k) => hourText(PUBLIC_HOURS[(UPLOADED.length + k) % PUBLIC_HOURS.length]);
+const HINTS = {
+  watch: ["Watch", "Plays the video here. Changes nothing."],
+  upload: ["Upload now", "Uploads it to YouTube now. You pick when it goes public. Not offered for videos without your voice."],
+  priority: ["Post next", "Goes up at the next morning run, ahead of the others, without the 12 hour wait."],
+  date: ["Change date", "Picks the day it posts, or clears it for the next free day."],
+  redo: ["Remake", "Writes and renders it again in your voice. You pick the layout and add a note. Replaces this video."],
+  feedback: ["Feedback", "Saves a note for future videos. This one stays as it is."],
+  remove: ["Remove", "Deletes it from the queue. This can't be undone."],
+};
+const hintsHtml = () => `<details class="hints" id="hints"${(localStorage.getItem("cr_hints") || (innerWidth > 560 ? "open" : "closed")) === "open" ? " open" : ""}><summary>What each button does</summary><dl>${Object.values(HINTS).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></details>`;
+const btn = (act, i, cls = "ghost") => `<button class="btn small ${cls}" data-act="${act}" data-i="${i}" title="${esc(HINTS[act][1])}">${HINTS[act][0]}</button>`;
+let QUEUE_LOADED = false;
 function renderQueue(raw) {
-  QUEUE_RAW = raw;
+  QUEUE_RAW = raw; QUEUE_LOADED = true;
   // Held videos never post on their own, so they sit after the plan.
   raw = raw.map((m) => ({ ...m, hold: holdReason(m) }));
   const items = postingPlan(raw).concat(raw.filter((m) => m.hold).map((m) => ({ ...m, expected: null })));
@@ -1062,34 +1099,79 @@ function renderQueue(raw) {
   const due = items[0] && !items[0].hold ? items[0] : null;
   const when = (m) => new Date(m.expected + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
   $("#nextUp").innerHTML = due
-    ? `<h3 style="margin:6px 0 2px">${esc(due.title)}</h3><div class="meta">${DAILY_ON ? "Uploads " + esc(when(due)) + " at 6:00 AM, public at 6:00 PM" : "Posts at the first daily run, once the daily upload is on"} · ${esc(due.format || "")}</div>`
+    ? `<h3 style="margin:6px 0 2px">${esc(due.title)}</h3><div class="meta">${DAILY_ON ? "Uploads " + esc(when(due)) + " at about 6:10 AM, public at " + publicTime(0) : "Posts at the first daily run, once the daily upload is on"} · ${esc(due.format || "")}</div>`
     : `<div class="meta">${items.length ? "Every queued video is held" : "The queue is empty"}, so the daily run will make a fresh video.</div>`;
+  renderHeld();
   if (!items.length) { $("#queueList").innerHTML = `<div class="empty">The queue is empty. Make videos with "Add to the upload queue" ticked.</div>`; return; }
   const note = DAILY_ON ? "" : `<p class="meta" style="margin:0 0 6px">The daily upload is off, so these dates are when each video would go out once it's on.</p>`;
-  $("#queueList").innerHTML = note + items.map((m, i) => {
+  $("#queueList").innerHTML = hintsHtml() + note + items.map((m, i) => {
     const d = m.hold ? { big: "Held", small: "won't post" } : fmtDay(m.expected);
     return `<div class="item">
       <div class="date ${i === 0 && !m.hold ? "next" : ""}"><b>${esc(d.big)}</b><span>${esc(d.small)}</span><span style="display:block;font-size:10px">${m.hold ? "see why" : m.date ? "set date" : "next free day"}</span></div>
       <div>
         <h3>${esc(m.title)}</h3>
         <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag">${esc(m.language || "english")}</span>${voiceTag(m)}${esc(m.topic || "")}</div>
-        ${m.hold ? `<div class="meta" style="color:var(--red)"><b>Held:</b> ${esc(m.hold)}. The daily run skips it. Remake it to try again.</div>` : ""}
-        ${isOldStyle(m) ? `<div class="meta"><b>Older style:</b> made ${esc(ago(m.updated_at || m.created_at))}, before Hinglish voice, captions and the new layouts.</div>` : ""}
+        ${usedFreeVoice(m) ? `<div class="warn"><b>⚠ Free voice, not yours.</b> It won't be posted. Press Remake to get your voice.</div>` : ""}
+        ${m.hold && !(usedFreeVoice(m) && voiceProblem(m)) ? `<div class="warn"><b>Held:</b> ${esc(m.hold)}. The daily run skips it. Press Remake.</div>` : ""}
+        ${isOldStyle(m) ? `<div class="meta"><b>Older style:</b> made ${esc(ago(m.updated_at || m.created_at))}. Remake gives it Hinglish captions and the new layouts.</div>` : ""}
+        ${!m.hold && DAILY_ON ? `<div class="meta">Goes public at about <b>${publicTime(i)}</b> on that day.</div>` : ""}
         ${m.redo_note ? `<div class="meta">Remade with: ${esc(m.redo_note)}</div>` : ""}
-        <div class="meta">${m.priority ? "<b>Priority:</b> skips the wait and goes up at the next daily run." : esc(waitLine(m))}</div>
+        <div class="meta">${m.hold ? "" : m.priority ? "<b>Priority:</b> skips the wait and goes up at the next daily run." : esc(waitLine(m))}</div>
         <div class="actions">
-          <button class="btn small ghost" data-act="watch" data-i="${i}">Watch</button>
-          <button class="btn small" data-act="upload" data-i="${i}">Upload now</button>
-          ${m.priority ? "" : `<button class="btn small ghost" data-act="priority" data-i="${i}">Post next</button>`}
-          <button class="btn small ghost" data-act="date" data-i="${i}">Change date</button>
-          ${isOldStyle(m) ? `<button class="btn small" data-act="restyle" data-i="${i}">Remake in new style</button>` : ""}
-          <button class="btn small ghost" data-act="redo" data-i="${i}">Remake</button>
-          <button class="btn small ghost" data-act="feedback" data-i="${i}">Feedback</button>
-          <button class="btn small danger" data-act="remove" data-i="${i}">Remove</button>
+          ${btn("watch", i)}
+          ${voiceProblem(m) ? "" : btn("upload", i, "")}
+          ${m.priority || m.hold ? "" : btn("priority", i)}
+          ${btn("date", i)}
+          ${btn("redo", i, m.hold ? "" : "ghost")}
+          ${btn("feedback", i)}
+          ${btn("remove", i, "danger")}
         </div>
       </div></div>`;
   }).join("");
   $$("#queueList [data-act]").forEach((b) => (b.onclick = () => queueAction(b.dataset.act, items[+b.dataset.i])));
+  $("#hints").ontoggle = (e) => localStorage.setItem("cr_hints", e.target.open ? "open" : "closed");
+}
+
+// ---------------------------------------------------------------- held videos (shown on every tab)
+// An upload is held when the safety check flagged it: it stays private until you act.
+const isHeldUpload = (v) => v.publish_mode === "held" && v.privacy_status !== "public" && !v.rejected && !v.dry_run && !!v.video_id;
+const heldWhy = (v) => ((v.safety && v.safety.concerns) || []).join(" ") || "The safety check flagged it.";
+let HELD_ALL = false;
+function renderHeld() {
+  const rows = [
+    ...UPLOADED.filter(isHeldUpload).map((v) => ({ v, title: v.title, where: "Uploaded to YouTube, still private", why: "Safety check: " + heldWhy(v) })),
+    ...QUEUE_RAW.filter(holdReason).map((m) => ({ m, title: m.title, where: "In the queue, won't post", why: holdReason(m) === "not in your voice" && usedFreeVoice(m) ? "⚠ It used the free voice, not yours." : "Why: " + holdReason(m) + "." })),
+  ];
+  const box = $("#heldBox"); box.hidden = !rows.length;
+  if (!rows.length) return;
+  const shown = HELD_ALL ? rows : rows.slice(0, 3), more = rows.length - shown.length;
+  box.innerHTML = `<h2>${rows.length} video${rows.length === 1 ? " is" : "s are"} held and will not be published</h2>` + shown.map((r, i) =>
+    `<div class="heldRow"><div><b>${esc(r.title)}</b><div class="meta">${esc(r.where)}</div><div class="meta clip" title="${esc(r.why)}">${esc(r.why)}</div></div>
+      <div class="actions"><button class="btn small" data-held="${i}">Remake</button>${r.v ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://youtu.be/${esc(r.v.video_id)}">Watch</a>` : `<button class="btn small ghost" data-heldwatch="${i}">Watch</button>`}</div></div>`).join("")
+    + (rows.length > 3 ? `<div class="actions"><button class="btn small ghost" id="heldMore">${more ? `Show ${more} more held` : "Show fewer"}</button></div>` : "");
+  $$("#heldBox [data-held]").forEach((b) => (b.onclick = () => { const r = rows[+b.dataset.held]; return r.v ? uploadedAction("redo", r.v) : queueAction("redo", r.m); }));
+  $$("#heldBox [data-heldwatch]").forEach((b) => (b.onclick = () => watch(rows[+b.dataset.heldwatch].m)));
+  if ($("#heldMore")) $("#heldMore").onclick = () => { HELD_ALL = !HELD_ALL; renderHeld(); };
+}
+
+// ---------------------------------------------------------------- remake
+// One dialog for every Remake: layout (the suggested one chosen), language and a note.
+// Returns null when cancelled.
+async function remakeDialog(v, text, prefill = "") {
+  await loadLayoutRules().catch(() => {});
+  const topic = v.topic || v.title, sug = suggestLayout(topic);
+  const opts = $$("#format option").filter((o) => o.value).map((o) =>
+    `<option value="${esc(o.value)}">${sug && o.value === sug.layout ? "★ Suggested: " : o.value === v.format ? "Now: " : ""}${esc(o.textContent)}</option>`).join("");
+  const html = `<label for="rmLayout">Layout</label><select id="rmLayout">${opts}</select>
+    ${sug ? `<p class="meta">Suggested: ${esc(layoutLabel(sug.layout))}. ${esc(sug.why)}</p>` : ""}
+    <label for="rmLang">Language</label><select id="rmLang"><option value="hinglish">Hinglish</option><option value="english">English</option></select>
+    <label for="dlgIn">Note: what should change? (optional)</label><textarea id="dlgIn" placeholder="e.g. slower, bigger code, add a real example">${esc(prefill)}</textarea>
+    <p class="meta"><b>Voice: yours (ElevenLabs clone).</b> If it can't run, nothing is made and the old video stays.</p>`;
+  const waiting = ask(`Remake "${v.title}"`, text, html, false, "Remake");
+  const pick = $("#rmLayout"), want = (sug && sug.layout) || v.format;
+  if ($(`option[value="${want}"]`, pick)) pick.value = want;
+  const note = await waiting;
+  return note === null ? null : { note, extra: { layout: pick.value, language: $("#rmLang").value } };
 }
 // Videos made before PR 21 (Hinglish voice text, captions, editor and versus layouts).
 const NEW_STYLE_SINCE = "2026-12-23T18:29:00Z";
@@ -1099,16 +1181,13 @@ function isOldStyle(m) {
 }
 async function queueAction(act, m) {
   if (act === "watch") return watch(m);
-  let cmd = null, note = "";
+  let cmd = null, note = "", extra = {};
   if (act === "date") {
     const v = await ask("Change the posting date", "Pick a day, or clear it to post on the next free day.", `<input type="date" id="dlgIn" min="${todayIST()}" value="${esc(m.date || "")}">`);
     if (v === null) return; cmd = "date"; note = v || "none";
   } else if (act === "redo") {
-    const v = await ask("Remake this video", "Say what to change. The date stays the same.", `<textarea id="dlgIn" placeholder="e.g. slower, bigger code, add a real example"></textarea>`);
-    if (v === null) return; cmd = "redo"; note = v;
-  } else if (act === "restyle") {
-    const v = await ask("Remake in the new style?", `"${m.title}" is made again in Hinglish with captions and the layout its topic gets now. It uses about 3 Gemini requests. The date stays the same, and nothing uploads.`, "");
-    if (v === null) return; cmd = "redo"; note = "new style";
+    const r = await remakeDialog(m, "It replaces this video. The date stays the same, and nothing uploads.");
+    if (!r) return; cmd = "redo"; note = r.note; extra = r.extra;
   } else if (act === "feedback") {
     const v = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn" placeholder="What did you like or not like?"></textarea>`);
     if (!v) return; try { await addFeedback(v, m.title); toast("Saved. Every new video follows it."); } catch (e) { toast(e.message, true); } return;
@@ -1134,8 +1213,8 @@ async function queueAction(act, m) {
     if (v === null) return; cmd = "remove";
   }
   try {
-    await boardCmd(cmd, m.id, note);
-    toast(act === "redo" || act === "restyle" ? "Remaking it now. It shows in In progress and takes 15 to 40 minutes." : "Sent. The queue updates in about a minute.");
+    await boardCmd(cmd, m.id, note, extra);
+    toast(act === "redo" ? "Remaking it now. It shows in In progress and takes 15 to 40 minutes." : "Sent. The queue updates in about a minute.");
     setTimeout(refreshAll, 60000);
   } catch (e) { toast(e.message, true); }
 }
@@ -1232,6 +1311,7 @@ function nextChecks(v) {
 }
 function renderUploaded(videos) {
   $("#sUploaded").textContent = videos.filter((v) => v.video_id && !v.dry_run).length;
+  renderHeld();
   if (!videos.length) { $("#upList").innerHTML = `<div class="empty">Nothing uploaded yet. Uploads start once YouTube is connected and the daily run is on.</div>`; return; }
   $("#upList").innerHTML = videos.slice(0, 30).map((v, i) => {
     const status = v.rejected ? "Kept private" : v.privacy_status === "public" ? "Public" : v.publish_mode === "held" ? "Held for your check" : v.publish_at ? "Goes public " + new Date(v.publish_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "Private";
@@ -1239,6 +1319,7 @@ function renderUploaded(videos) {
     const day = istDay(v.published_at || v.created_at); const nums = liveNumbers(v);
     return `<div class="item"><div class="date"><b>${esc(fmtDay(day).big)}</b><span>${esc(fmtDay(day).small)}</span></div><div>
       <h3>${esc(v.title)}</h3><div class="meta"><span class="tag ${esc(v.format)}">${esc(v.format || "")}</span>${esc(status)}${v.language ? " · " + esc(v.language === "hinglish" ? "Hinglish" : "English") : ""}</div>
+      ${isHeldUpload(v) ? `<div class="warn"><b>Held by the safety check:</b> ${esc(heldWhy(v))}</div>` : ""}
       ${nums ? `<div class="nums">${nums}</div>` : ""}
       ${reviewHtml(v.review)}${nextChecks(v)}
       <div class="actions">
@@ -1285,12 +1366,12 @@ function reviewHtml(r) {
   return `<div class="review"><b class="${word[0]}">${esc(word[1])}</b> · ${esc(facts)}${st.why ? `<br>${esc(st.why)}` : ""}${st.try_next ? `<br><b>Try next:</b> ${esc(st.try_next)}` : ""}</div>`;
 }
 async function uploadedAction(act, v) {
-  let cmd, note = "";
+  let cmd, note = "", extra = {};
   if (act === "approve") { if ((await ask("Publish now?", `"${v.title}" goes public on YouTube right away and is cross-posted.`, "")) === null) return; cmd = "approve"; }
   else if (act === "reject") { if ((await ask("Keep it private?", `"${v.title}" won't be published.`, "")) === null) return; cmd = "reject"; }
-  else if (act === "redo") { const t = await ask("Remake this video", "This upload stays private and the remake goes into the queue for you to watch first.", `<textarea id="dlgIn"></textarea>`); if (t === null) return; cmd = "redo"; note = t; }
+  else if (act === "redo") { const r = await remakeDialog(v, "This upload stays private. The new video goes into the queue, dated today, for you to watch first.", isHeldUpload(v) ? "Fix these: " + heldWhy(v) : ""); if (!r) return; cmd = "redo"; note = r.note; extra = r.extra; }
   else { const t = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn"></textarea>`); if (!t) return; try { await addFeedback(t, v.title); toast("Saved. Every new video follows it."); } catch (e) { toast(e.message, true); } return; }
-  try { await boardCmd(cmd, v.video_id, note); toast("Started. It takes about a minute to show here."); setTimeout(refreshAll, 60000); }
+  try { await boardCmd(cmd, v.video_id, note, extra); toast("Started. It takes about a minute to show here."); setTimeout(refreshAll, 60000); }
   catch (e) { toast(e.message, true); }
 }
 
@@ -1915,16 +1996,25 @@ $("#aiPill").onclick = async () => {
 async function loadDaily() {
   const f = await readFile("data/schedule.json");
   const on = !!(f && JSON.parse(f.text).daily_upload);
+  await loadPublicHours().catch(() => {});
   const pill = $("#dailyPill");
   DAILY_ON = on;
   pill.textContent = on ? "Daily upload: on" : "Daily upload: off";
   pill.className = "pill switch " + (on ? "ok" : "off");
-  pill.title = on ? "Uploads the next video at 6:00 AM; it goes public at 6:00 PM. Click to switch off." : "Click to switch on: uploads the next video at 6:00 AM, public at 6:00 PM.";
+  const slots = PUBLIC_HOURS.map(hourText).join(", ");
+  pill.title = on ? `Uploads the next video at about 6:10 AM; it goes public at one of these times in turn: ${slots}. Click to switch off.` : `Click to switch on: uploads the next video at about 6:10 AM, public at one of these times in turn: ${slots}.`;
+}
+// The same order main.py uses: data/overrides.json (approved suggestions) over the settings file.
+async function loadPublicHours() {
+  for (const path of ["data/overrides.json", "config/settings.json", "config/settings.example.json"]) {
+    const f = await readFile(path), hours = f && JSON.parse(f.text).publish_hours_ist;
+    if (hours) { if (hours.length) PUBLIC_HOURS = hours.map(Number); return; }
+  }
 }
 async function toggleDaily() {
   const next = !DAILY_ON;
   const ok = await ask(next ? "Switch on the daily upload?" : "Switch off the daily upload?",
-    next ? "Every day at 6:00 AM the next video in the Queue that has waited 12 hours, or one you pressed Post next on, uploads as private and goes public on YouTube at 6:00 PM. Upload now still works any time."
+    next ? `Every day at about 6:10 AM the next video in the Queue that has waited 12 hours, or one you pressed Post next on, uploads as private and goes public on YouTube that evening (${PUBLIC_HOURS.map(hourText).join(", ")}, taking turns). Upload now still works any time.`
          : "Nothing uploads by itself. Videos stay in the Queue, and Upload now still works.", "");
   if (ok === null) return;
   try {
@@ -2005,6 +2095,7 @@ async function refreshAll() {
   ];
   await Promise.all(jobs);
   renderUploaded(UPLOADED); renderLearnings();
+  if (QUEUE_LOADED) renderQueue(QUEUE_RAW); // the public times depend on how many are uploaded
 }
 setInterval(() => { if (DEMO || store.token) refreshRuns(); }, 20000);
 
@@ -2014,8 +2105,8 @@ function demoApi(path, opts) {
   const rel = (id, meta) => ({ id, draft: true, tag_name: "queue-" + id, html_url: "#", assets: [{ id, name: "video.mp4" }], body: `x\n<!-- conceptreel-queue\n${JSON.stringify(meta)}\n-->` });
   if (opts.method && opts.method !== "GET") return Promise.resolve(null);
   if (/\/releases/.test(path)) return Promise.resolve([
-    rel(1, { id: "a1", title: "How async and await work in C#", topic: "async/await in C#", format: "story", length: "long", language: "english", date: null, issue: 12, created_at: "2026-12-19T20:00:00Z", voice: { status: "ok", name: "en-IN-PrabhatNeural", provider: "edge-tts", speech_seconds: 40.5 } }),
-    rel(2, { id: "b2", title: "Docker image vs container", topic: "Docker image vs container", format: "story", length: "short", language: "english", date: day(3), issue: 13, created_at: "2026-12-19T20:05:00Z" }),
+    rel(1, { id: "a1", title: "How async and await work in C#", topic: "async/await in C#", format: "story", length: "long", language: "english", date: null, issue: 12, created_at: "2026-12-19T20:00:00Z", voice: { status: "ok", name: "en-IN-PrabhatNeural", provider: "edge-tts", fallback: "low_credits", speech_seconds: 40.5 } }),
+    rel(2, { id: "b2", title: "Docker image vs container", topic: "Docker image vs container", format: "story", length: "short", language: "english", date: day(3), issue: 13, created_at: "2026-12-19T20:05:00Z", voice: { status: "ok", name: "your voice clone", provider: "elevenlabs", seconds: 55, speech_seconds: 50 } }),
     rel(3, { id: "c3", title: "What is RAG in AI?", topic: "RAG", format: "story", length: "medium", language: "english", date: day(4), issue: 14, created_at: "2026-12-19T20:06:00Z", redo_note: "add a real example", voice: { status: "missing", reason: "the script had no spoken lines", provider: "edge-tts" }, hold: "no voice, the script had no spoken lines" }),
   ]);
   if (/\/actions\/runs/.test(path)) return Promise.resolve({ workflow_runs: [
@@ -2023,10 +2114,12 @@ function demoApi(path, opts) {
     { name: "Video commands", path: ".github/workflows/review.yml", status: "completed", conclusion: "success", run_started_at: new Date(Date.now() - 40 * 6e4).toISOString(), html_url: "#" },
     { name: "Make videos (no upload)", path: ".github/workflows/make-videos.yml", status: "completed", conclusion: "success", run_started_at: new Date(Date.now() - 3 * 36e5).toISOString(), html_url: "#" },
   ] });
+  if (/overrides\.json/.test(path)) return Promise.resolve({ sha: "o", content: b64encode(JSON.stringify({ publish_hours_ist: [18, 19, 20, 21] })) });
   if (/state\.json/.test(path)) return Promise.resolve({ sha: "s", content: b64encode(JSON.stringify({ videos: [
     { title: "Stack vs Heap in C#", format: "story", video_id: "abc", privacy_status: "public", created_at: day(-4) + "T00:30:00Z", stats: { views: 1840, likes: 96 }, issue: 9, review: { day3: { verdict: "higher", views: 1840, avg_pct: 71.2, subs: 6, why: "It answered a common interview question and 62% of views came from search, so people kept finding it after the first day.", try_next: "Pick another interview question people search for, like abstract class vs interface." } } },
     { title: "How Claude and LLMs Work Under the Hood", format: "story", language: "english", video_id: "Uxv7hAWi7hg", privacy_status: "public", created_at: new Date(Date.now() - 7 * 36e5).toISOString(), published_at: new Date(Date.now() - 7 * 36e5).toISOString() },
     { title: "SQL execution order", format: "spotlight", video_id: "def", privacy_status: "private", publish_at: day(0) + "T12:30:00Z", created_at: day(0) + "T00:30:00Z", issue: 11 },
+    { title: "Build AI agents with Gemini", topic: "Autonomous AI agents", format: "story", video_id: "ghi", privacy_status: "private", publish_mode: "held", publish_at: null, created_at: day(0) + "T01:00:00Z", safety: { safe: false, concerns: ["The code uses chat and tool_res without defining them.", "It overstates how autonomous the agent is."] } },
   ] })) });
   if (/my-projects\.json/.test(path)) return Promise.resolve({ sha: "p", content: b64encode(JSON.stringify({ links: [
     { group: "Apps", name: "Sample app", url: "https://example.com/" },
@@ -2082,7 +2175,7 @@ function demoApi(path, opts) {
   if (/contents\/data\/usage\?/.test(path)) return Promise.resolve([{ name: pacificDay() + "_1.json" }, { name: pacificDay() + "_2.json" }]);
   if (/data\/usage\/.+_1\.json/.test(path)) return Promise.resolve({ sha: "u1", content: b64encode(JSON.stringify({ workflow: "Ideas for the board", models: { "gemini-3.8-flash": { ok: 1, failed: 0 } } })) });
   if (/data\/usage\/.+_2\.json/.test(path)) return Promise.resolve({ sha: "u2", content: b64encode(JSON.stringify({ workflow: "Make videos (no upload)", models: { "gemini-3.8-flash": { ok: 3, failed: 1 }, "groq:openai/gpt-oss-120b": { ok: 0, failed: 1, last: { at: new Date().toISOString(), ok: false, error: "key refused" } } } })) });
-  if (/schedule\.json/.test(path)) return Promise.resolve({ sha: "d", content: b64encode(JSON.stringify({ daily_upload: false })) });
+  if (/schedule\.json/.test(path)) return Promise.resolve({ sha: "d", content: b64encode(JSON.stringify({ daily_upload: true })) });
   if (/goal\.json/.test(path)) return Promise.resolve({ sha: "g", content: b64encode(JSON.stringify({ target: 10000, by: "2027-02-01", start_subscribers: 3810, plan: ["Two long tutorials a week on topics people search for", "Remake the best old .NET 7 videos for .NET 10 and 11", "One Short a day that links to the matching long video", "Chapters, end screens and a playlist on every long video"] })) });
   if (/latest\.json/.test(path)) return Promise.resolve({ sha: "l", content: b64encode(JSON.stringify({
     start: day(-10), end: day(-3), issue: 8, summary: "Views rose 12% and How RAG works led the week.",

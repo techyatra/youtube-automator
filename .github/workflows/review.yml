@@ -23,6 +23,14 @@ on:
       note:
         required: false
         default: ''
+      layout:
+        description: 'Remake only: layout to use (empty = keep)'
+        required: false
+        default: ''
+      language:
+        description: 'Remake only: english or hinglish (empty = keep)'
+        required: false
+        default: ''
 
 jobs:
   act:
@@ -149,9 +157,11 @@ jobs:
           CMD: ${{ inputs.command }}
           TARGET: ${{ inputs.target }}
           NOTE: ${{ inputs.note }}
+          LAYOUT: ${{ inputs.layout }}
+          LANGUAGE_CHOICE: ${{ inputs.language }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            python main.py board --cmd "$CMD" --target "$TARGET" --note "$NOTE"
+            python main.py board --cmd "$CMD" --target "$TARGET" --note "$NOTE" --layout "$LAYOUT" --language "$LANGUAGE_CHOICE"
           else
             python main.py comment --issue "$ISSUE"
           fi
