@@ -1008,8 +1008,9 @@ function postingPlan(items) {
   }
   return out;
 }
-let DAILY_ON = false;
+let DAILY_ON = false, QUEUE_RAW = [];
 function renderQueue(raw) {
+  QUEUE_RAW = raw;
   // Held videos (no voice found) never post on their own, so they sit after the plan.
   const items = postingPlan(raw).concat(raw.filter((m) => m.hold).map((m) => ({ ...m, expected: null })));
   $("#qCount").textContent = items.length; $("#sQueued").textContent = items.length;
@@ -1437,7 +1438,7 @@ function renderIdeas() {
       <h3>${esc(i.title)}</h3>
       <p class="why">${esc(i.why || "")}</p>
       ${i.search_term ? `<div class="meta">People search: ${esc(i.search_term)}</div>` : ""}
-      ${suggestHtml(suggestLayout(i.title))}
+      ${suggestHtml(suggestDesign(i.title, AREA_SUBJECT[i.area]))}
       <div class="row"><button class="btn small" data-id="${esc(i.id)}">Make this</button><button class="btn small ghost" data-drop="${esc(i.id)}">Not interested</button><span class="meta">Best as a ${i.best_as === "long" ? "long video" : "Short"}</span></div>
     </div>`).join("");
   $$("#ideaList button[data-id]").forEach((b) => (b.onclick = () => makeIdea(IDEAS.ideas.find((i) => i.id === b.dataset.id))));
@@ -1466,25 +1467,29 @@ async function makeIdea(i) {
       <label><input type="radio" name="lang" value="english"><span><b>English</b><small>English text and voice.</small></span></label>
     </div>
     <div style="margin-top:10px" id="ideaDesign"></div>`;
-  const sug = suggestLayout(i.title);
+  const sug = suggestDesign(i.title, AREA_SUBJECT[i.area]);
   const waiting = ask(i.title, "Which kind of video should I make?", html);
   const opts = $$("#format option").filter((o) => o.value).map((o) => `<option value="${esc(o.value)}">${esc(o.textContent)}</option>`).join("");
-  const drawDesign = (layout) => {
-    const mine = !sug || layout !== sug.layout;
-    $("#ideaDesign").innerHTML = suggestHtml({ layout, why: mine ? "Your choice. The video uses this layout." : sug.why }, mine ? "Design" : "Suggested design",
-      `<label for="ideaLayout" class="meta" style="display:block;margin-top:4px">Change it</label><select id="ideaLayout">${opts}</select>`);
-    $("#ideaLayout").value = layout; $("#ideaLayout").onchange = (e) => drawDesign(e.target.value);
+  const lookOpts = Object.keys(LAYOUT_RULES?.look_labels || {}).map((n) => `<option value="${esc(n)}">${esc(lookLabel(n))}</option>`).join("");
+  const drawDesign = (layout, look) => {
+    const sameLayout = sug && layout === sug.layout, sameLook = sug && look === sug.look;
+    const d = { layout, look, why: sameLayout ? sug.why : "Your choice of layout.", lookWhy: !look ? "" : sameLook ? sug.lookWhy : "Your choice of look." };
+    $("#ideaDesign").innerHTML = suggestHtml(d, sameLayout && sameLook ? "Suggested design" : "Design",
+      `<label for="ideaLayout" class="meta" style="display:block;margin-top:4px">Change it</label><select id="ideaLayout">${opts}</select>`
+      + (lookOpts ? `<select id="ideaLook" aria-label="Colour look">${lookOpts}</select>` : ""));
+    $("#ideaLayout").value = layout; $("#ideaLayout").onchange = (e) => drawDesign(e.target.value, look);
+    if ($("#ideaLook")) { $("#ideaLook").value = look; $("#ideaLook").onchange = (e) => drawDesign(layout, e.target.value); }
   };
-  drawDesign(sug ? sug.layout : "story");
+  drawDesign(sug ? sug.layout : "story", sug ? sug.look : "");
   const ok = await waiting;
-  const chosenLayout = ($("#ideaLayout") || {}).value || "";
+  const chosenLayout = ($("#ideaLayout") || {}).value || "", chosenLook = ($("#ideaLook") || {}).value || "";
   if (ok === null) return;
   const picked = $("input[name=fmt]:checked");
   const fmt = picked ? picked.value : "short";
   const langPick = $("input[name=lang]:checked");
   const lang = langPick ? langPick.value : "hinglish";
   if (fmt !== "short") { toast("Long videos aren't ready yet.", true); return; }
-  const inputs = { topic: i.title, subject: AREA_SUBJECT[i.area] || "", format: chosenLayout, language: lang, voice: "true", count: "1", length: "", queue: "true", first_date: "" };
+  const inputs = { topic: i.title, subject: AREA_SUBJECT[i.area] || "", format: chosenLayout, look: chosenLook, language: lang, voice: "true", count: "1", length: "", queue: "true", first_date: "" };
   try {
     await gh(`/repos/{repo}/actions/workflows/make-videos.yml/dispatches`, { method: "POST", body: { ref: "main", inputs } });
     toast(`Making the ${lang === "hinglish" ? "Hinglish" : "English"} Short now. Follow it in In progress.`);
@@ -1663,16 +1668,40 @@ function suggestLayout(topic) {
   const r = LAYOUT_RULES.rules.find((x) => hit(x.match) && !(x.unless && hit(x.unless)));
   return r ? { layout: r.layout, why: r.why } : { ...LAYOUT_RULES.fallback };
 }
-// A gallery still of the layout, in the first look that was drawn.
-function layoutStill(layout) {
-  const it = DESIGNS && DESIGNS.items.find((x) => x.layout === layout && x.ok);
+// The colour look for a topic: the subject's favourite that the last 2 videos (uploaded, then queued) didn't use.
+// The same rule the run's look picker leans on (engine/looks.py reads the same file).
+const lookLabel = (n) => (LAYOUT_RULES?.look_labels || {})[n] || n;
+function guessSubject(topic) {
+  const low = (topic || "").toLowerCase(), r = (LAYOUT_RULES?.subjects || []).find((x) => { try { return new RegExp(x.match).test(low); } catch (_) { return false; } });
+  return r ? r.subject : LAYOUT_RULES?.subject_fallback || "programming";
+}
+function recentLooks() {
+  const alias = LAYOUT_RULES?.look_aliases || {};
+  const queued = QUEUE_RAW.slice().sort((a, b) => (a.created_at || "").localeCompare(b.created_at || ""));
+  return [...UPLOADED.slice().reverse(), ...queued].map((v) => v.look).filter(Boolean).map((n) => alias[n] || n).slice(-2);
+}
+function suggestLook(topic, subject) {
+  if (!LAYOUT_RULES?.subject_looks || !topic) return null;
+  const subj = subject || guessSubject(topic), order = LAYOUT_RULES.subject_looks[subj] || Object.keys(LAYOUT_RULES.look_labels || {});
+  const recent = recentLooks(), look = order.find((n) => !recent.includes(n)) || order[0];
+  const name = subj === "ai" ? "AI" : subj === "devops" ? "DevOps" : subj;
+  const why = look === order[0] ? `${lookLabel(look)} suits ${name} topics best and your last 2 videos didn't use it.`
+    : `${lookLabel(order[0])} suits ${name} topics best, but a recent video used it, so ${lookLabel(look)} keeps the channel varied.`;
+  return { look, lookWhy: why };
+}
+// A gallery still of the layout, in the given look, or else the first look that was drawn.
+function layoutStill(layout, look) {
+  const items = DESIGNS ? DESIGNS.items.filter((x) => x.layout === layout && x.ok) : [];
+  const it = items.find((x) => x.look === look) || items[0];
   return it ? stillUrl(it.file, DESIGNS.commit) : "";
 }
+// Layout and look suggested for a topic.
+function suggestDesign(topic, subject) { const s = suggestLayout(topic); return s && { ...s, ...(suggestLook(topic, subject) || {}) }; }
 function suggestHtml(sg, head = "Suggested design", extra = "") {
   if (!sg) return "";
-  const src = layoutStill(sg.layout);
+  const src = layoutStill(sg.layout, sg.look);
   return `<div class="sugg"><i class="thumb"${src ? ` style="background-image:url('${esc(src)}')"` : ""}></i>
-    <div><b>${esc(head)}: ${esc(layoutLabel(sg.layout))}</b><div class="meta">${esc(sg.why || "")}</div>${extra}</div></div>`;
+    <div><b>${esc(head)}: ${esc(layoutLabel(sg.layout))}${sg.look ? `, ${esc(lookLabel(sg.look))} look` : ""}</b><div class="meta">${esc(sg.why || "")}${sg.lookWhy ? " " + esc(sg.lookWhy) : ""}</div>${extra}</div></div>`;
 }
 const layoutLabel = (n) => (DESIGNS?.layouts.find((l) => l.name === n) || {}).label || $(`#format option[value="${n}"]`)?.textContent || n;
 async function loadDesigns() {
@@ -1712,14 +1741,16 @@ function renderPick() {
   $("#dPickClear").hidden = !PICK;
   if (!PICK) {
     const topic = $("#topic").value.trim(), style = $("#format").value, sug = !style && suggestLayout(topic);
-    const layout = style || (sug && sug.layout), src = layout ? layoutStill(layout) : "";
+    const lk = suggestLook(topic, $("#subject").value), look = lk && lk.look;
+    const layout = style || (sug && sug.layout), src = layout ? layoutStill(layout, look) : "";
+    const lookPart = look ? `, ${lookLabel(look)} look` : "";
     $("#dPickImg").style.backgroundImage = src ? `url("${src}")` : "";
     if (sug) {
-      $("#dPickName").textContent = `Suggested design: ${layoutLabel(sug.layout)}`;
-      $("#dPickMeta").textContent = `${sug.why} Change Style or choose from the gallery to use another.`;
+      $("#dPickName").textContent = `Suggested design: ${layoutLabel(sug.layout)}${lookPart}`;
+      $("#dPickMeta").textContent = `${sug.why}${lk ? " " + lk.lookWhy : ""} Change Style or choose from the gallery to use another.`;
     } else if (style) {
-      $("#dPickName").textContent = `Design: ${layoutLabel(style)}`;
-      $("#dPickMeta").textContent = "Your choice from Style. The look is picked to suit the subject.";
+      $("#dPickName").textContent = `Design: ${layoutLabel(style)}${lookPart}`;
+      $("#dPickMeta").textContent = lk ? `Layout from Style. ${lk.lookWhy}` : "Your choice from Style. The look is picked to suit the subject.";
     } else {
       $("#dPickName").textContent = "Design: picked for each video";
       $("#dPickMeta").textContent = "Type a topic to see the suggested layout, or let Gemini pick the topic and layout.";
@@ -1734,6 +1765,7 @@ $("#dLayout").onchange = renderDesigns; $("#dLook").onchange = renderDesigns;
 $("#dPickBtn").onclick = () => show("designs");
 $("#dPickClear").onclick = () => pickDesign(null);
 $("#format").addEventListener("change", () => { if (PICK && $("#format").value) PICK = { ...PICK, layout: $("#format").value }; renderPick(); });
+$("#subject").addEventListener("change", () => renderPick());
 let topicTimer = 0;
 $("#topic").addEventListener("input", () => {
   clearTimeout(topicTimer);
@@ -1755,6 +1787,8 @@ $("#makeBtn").onclick = async () => {
   if (PICK) inputs.look = PICK.look; // from the Designs gallery; the layout goes in as the Style
   const sug = !inputs.format && suggestLayout(inputs.topic);
   if (sug) inputs.format = sug.layout; // the suggested design shown under Style
+  const lk = !PICK && suggestLook(inputs.topic, inputs.subject);
+  if (lk) inputs.look = lk.look; // and its suggested look
   $("#makeBtn").disabled = true;
   try {
     await gh(`/repos/{repo}/actions/workflows/make-videos.yml/dispatches`, { method: "POST", body: { ref: "main", inputs } });
@@ -1982,7 +2016,10 @@ function demoApi(path, opts) {
     { layout: "chat", match: "\\b(claude|ai model)\\b", why: "It is about AI, so a chat window shows the prompt and the reply." },
     { layout: "flowchart", match: "\\bactions\\b", why: "It is a step by step flow, so each step lights up in order." },
     { layout: "editor", match: "\\bc#", why: "It is about code, so the snippet is walked through line by line in an editor." },
-  ], fallback: { layout: "story", why: "No special layout fits this topic, so it is a 3D story told step by step." } })) });
+  ], fallback: { layout: "story", why: "No special layout fits this topic, so it is a 3D story told step by step." },
+    subjects: [{ subject: "ai", match: "\\b(ai|claude|mcp)\\b" }, { subject: "devops", match: "\\bactions\\b" }], subject_fallback: "programming",
+    subject_looks: { ai: ["indigo", "dark", "light", "orange"], cloud: ["light", "indigo", "dark", "orange"], devops: ["dark", "orange", "indigo", "light"], programming: ["light", "dark", "orange", "indigo"] },
+    look_labels: { dark: "Dark", light: "Light", indigo: "Indigo", orange: "Warm orange" }, look_aliases: {} })) });
   if (/ideas\.json/.test(path)) return Promise.resolve({ sha: "i", content: b64encode(JSON.stringify({ updated_at: new Date(Date.now() - 5 * 36e5).toISOString(), ideas: [
     { id: "d1", title: "MCP servers explained: give Claude your own tools", area: "AI agents and tools", why: "Several MCP tutorials passed 40K views a day this week and developers on Hacker News keep asking how it works.", best_as: "long", search_term: "mcp server tutorial", heat: 5 },
     { id: "d2", title: "Which AI model should developers use this month?", area: "AI and LLMs", why: "New model launches this week drew over 100K views a day on comparison videos.", best_as: "short", search_term: "best ai model for coding", heat: 4 },

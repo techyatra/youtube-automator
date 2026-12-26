@@ -9,7 +9,9 @@ the background, titles, panels and 3D stage from it.
 
 from __future__ import annotations
 
+import json
 import random
+from pathlib import Path
 from typing import Any
 
 # The four looks. Every one defines the same colours:
@@ -62,21 +64,12 @@ LOOKS: dict[str, dict[str, Any]] = {
                     ground="#2a1005", disc="#5a2408", rim="#fdba74"),
 }
 
-# Names used before there were four looks. Queued videos, the channel history and a
-# design picked on the board may still carry one.
-ALIASES = {
-    "midnight": "dark", "graphite": "dark",
-    "paper": "light", "clay": "light", "sky": "light", "lavender": "light",
-    "ocean": "indigo", "plum": "indigo",
-    "crimson": "orange", "sand": "orange",
-}
-
-SUBJECT_LOOKS = {
-    "ai": ["indigo", "dark", "light", "orange"],
-    "cloud": ["light", "indigo", "dark", "orange"],
-    "devops": ["dark", "orange", "indigo", "light"],
-    "programming": ["light", "dark", "orange", "indigo"],
-}
+# The subject favourites and the old look names live in config/layout_rules.json, which the
+# board reads too, so its suggested look and the run agree. Old names: queued videos, the
+# channel history and a design picked on the board may still carry one.
+_RULES = json.loads((Path(__file__).resolve().parent.parent / "config" / "layout_rules.json").read_text(encoding="utf-8"))
+ALIASES: dict[str, str] = _RULES["look_aliases"]
+SUBJECT_LOOKS: dict[str, list[str]] = _RULES["subject_looks"]
 RECENT = 2  # a look is not used again until this many other videos have gone by
 
 

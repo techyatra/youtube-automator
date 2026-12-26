@@ -1,5 +1,5 @@
 {
-  "_note": "Picks the layout for a topic. Read by main.py (format_for_topic) and the board (suggested design). First match wins; patterns are case-insensitive and must work in both Python and JavaScript.",
+  "_note": "Picks the design for a topic: the layout (rules, first match wins) and the colour look (subjects, then subject_looks, skipping the looks of the last 2 videos). Read by main.py, engine/looks.py and the board's suggested design. Patterns are case-insensitive and must work in both Python and JavaScript.",
   "rules": [
     {
       "layout": "layers",
@@ -131,5 +131,64 @@
   "fallback": {
     "layout": "story",
     "why": "No special layout fits this topic, so it is a 3D story told step by step."
+  },
+  "subjects": [
+    {
+      "subject": "ai",
+      "match": "\\b(ai|llms?|gpt\\w*|chatgpt|claude|gemini|copilot|prompt\\w*|rag|agents?|mcp|machine learning|ml|hallucinat\\w*)\\b"
+    },
+    {
+      "subject": "devops",
+      "match": "\\b(devops|docker|kubernetes|k8s|kubectl|pods?|ci ?/ ?cd|cicd|pipelines?|github actions|terraform|linux|git|helm|jenkins)\\b"
+    },
+    {
+      "subject": "cloud",
+      "match": "\\b(azure|aws|gcp|google cloud|cloud|serverless|lambda functions?|blob storage|app service)\\b"
+    }
+  ],
+  "subject_fallback": "programming",
+  "subject_looks": {
+    "ai": [
+      "indigo",
+      "dark",
+      "light",
+      "orange"
+    ],
+    "cloud": [
+      "light",
+      "indigo",
+      "dark",
+      "orange"
+    ],
+    "devops": [
+      "dark",
+      "orange",
+      "indigo",
+      "light"
+    ],
+    "programming": [
+      "light",
+      "dark",
+      "orange",
+      "indigo"
+    ]
+  },
+  "look_labels": {
+    "dark": "Dark",
+    "light": "Light",
+    "indigo": "Indigo",
+    "orange": "Warm orange"
+  },
+  "look_aliases": {
+    "midnight": "dark",
+    "graphite": "dark",
+    "paper": "light",
+    "clay": "light",
+    "sky": "light",
+    "lavender": "light",
+    "ocean": "indigo",
+    "plum": "indigo",
+    "crimson": "orange",
+    "sand": "orange"
   }
 }
