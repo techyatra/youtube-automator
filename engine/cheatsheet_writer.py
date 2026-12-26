@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from engine import gemini_client
+from engine import accuracy, gemini_client
 from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
 
 # The spoken budget of a 50 to 60 second Short (hook and every line; about 2.5 words a second).
@@ -766,7 +766,7 @@ def write_cheatsheet(
     for attempt in range(1, ATTEMPTS + 1):
         retry = "" if not problem else f"\nYour last answer was rejected: {problem}. Write the whole JSON again.\n"
         try:
-            spec = _write_once(format, {**common, "owner_notes": common["owner_notes"] + retry}, api_key)
+            spec = _write_once(format, {**common, "owner_notes": common["owner_notes"] + accuracy.ACCURACY_RULES + retry}, api_key)
             problem = budget_problem(spec)
         except ValueError as exc:  # unusable answer: too few boxes, no answer to the quiz...
             problem = str(exc)
@@ -784,42 +784,40 @@ def write_cheatsheet(
     return spec
 
 
+def _ask(prompt: str, required: tuple[str, ...], api_key: str | None) -> dict[str, Any]:
+    """Gemini's raw answer, refused when it names something that isn't real. Checked
+    before cleaning, which wraps and cuts lines."""
+    spec = gemini_client.generate_json(prompt, required_fields=required, api_key=api_key)
+    wrong = accuracy.problem(spec)
+    if wrong:
+        raise ValueError(wrong)
+    return spec
+
+
 def _write_once(format: str, common: dict, api_key: str | None) -> dict[str, Any]:
     if format in EXPLAIN_LAYOUTS:
         prompt, example, clean = EXPLAIN_LAYOUTS[format]
-        spec = gemini_client.generate_json(
-            prompt.format(title_top_ex=example, **common),
-            required_fields=("title", "description", "tags", "title_top", "steps"),
-            api_key=api_key,
-        )
+        spec = _ask(prompt.format(title_top_ex=example, **common),
+                    ("title", "description", "tags", "title_top", "steps"), api_key)
         spec = clean(spec)
         spec["layout"] = format
         spec["seconds_per_step"] = 4
         format = "story"  # same timing and voice plan as a story; the layout picks the template
     elif format == "story":
-        spec = gemini_client.generate_json(
-            STORY_PROMPT.format(**common),
-            required_fields=("title", "description", "tags", "title_top", "zones", "steps"),
-            api_key=api_key,
-        )
+        spec = _ask(STORY_PROMPT.format(**common),
+                    ("title", "description", "tags", "title_top", "zones", "steps"), api_key)
         spec = clean_story(spec)
         spec["seconds_per_step"] = 4
     elif format == "spotlight":
-        spec = gemini_client.generate_json(
-            SPOTLIGHT_PROMPT.format(**common),
-            required_fields=("title", "description", "tags", "title_top", "rows"),
-            api_key=api_key,
-        )
+        spec = _ask(SPOTLIGHT_PROMPT.format(**common),
+                    ("title", "description", "tags", "title_top", "rows"), api_key)
         spec["rows"] = [_clean_item(r) for r in spec["rows"][:MAX_STEPS]]
         if len(spec["rows"]) < 3:
             raise ValueError("Gemini returned fewer than 3 spotlight rows")
         spec["seconds_per_row"] = 3
     else:
-        spec = gemini_client.generate_json(
-            GRID_PROMPT.format(min_tiles=8, max_tiles=16, **common),
-            required_fields=("title", "description", "tags", "title_top", "tiles"),
-            api_key=api_key,
-        )
+        spec = _ask(GRID_PROMPT.format(min_tiles=8, max_tiles=16, **common),
+                    ("title", "description", "tags", "title_top", "tiles"), api_key)
         tiles = [_clean_item(t) for t in spec["tiles"][:16]]
         for t in tiles:
             t["anim"] = t["anim"] or "badge"

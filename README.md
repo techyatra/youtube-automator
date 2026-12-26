@@ -102,6 +102,10 @@ call), nothing is made or queued, the queue stays as it is, and the board shows
 the reason (`data/voice_status.json`). The free Microsoft voice is used only by
 the test renders in `scripts/smoke_test.py`, which are never posted.
 
+Script prompts carry accuracy rules (`engine/accuracy.py`). A script that names
+a package missing or deprecated on npm, PyPI or NuGet, puts comments in JSON, or
+calls Claude Code's `.mcp.json` something else is written again.
+
 A queued video that is not in your voice, or not 50 to 60 seconds long, is
 **held**: the daily run skips it until you remake it. Upload now refuses one
 that is not in your voice.

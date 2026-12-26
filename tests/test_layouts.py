@@ -263,7 +263,7 @@ class LayoutsTest(unittest.TestCase):
                             ("What happens when you hit a URL", "packet"), ("Stack vs heap in C#", "memory"),
                             ("Kubernetes pods explained", "pods"), ("Binary search tree insert", "datastruct"),
                             ("Azure architecture for an order app", "cloudcity"), ("kubectl commands", "grid"),
-                            ("API outage under load", "breakfix"), ("Git cheat sheet", "countdown")]:
+                            ("Docker vs Kubernetes", "versus"), ("API outage under load", "breakfix"), ("Git cheat sheet", "countdown")]:
             with self.subTest(topic=topic):
                 self.assertEqual(main.format_for_topic(topic), want)
 
