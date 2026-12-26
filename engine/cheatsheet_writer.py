@@ -277,6 +277,14 @@ def budget_problem(spec: dict) -> str | None:
     return "; ".join(problems) or None
 
 
+def draft_lines(spec: dict) -> str:
+    """The rejected draft's spoken lines with their lengths. A small model fixes its own
+    lines far better than it writes to a total."""
+    lines = [x.get("say") for x in [*(spec.get("steps") or []), *(spec.get("rows") or [])]]
+    listed = "\n".join(f"- ({len(str(s).split())} words) {s}" for s in lines if s)
+    return f"\nThe spoken lines of that answer were:\n{listed}\nKeep their facts and make each one 19 words." if listed else ""
+
+
 def owner_notes_block(notes: list[str] | None, redo_note: str | None = None) -> str:
     """The channel owner's own feedback, added to the prompt so later videos follow it."""
     lines = []
@@ -765,12 +773,13 @@ def write_cheatsheet(
         voice_rule=VOICE_RULE if language == "hinglish" else "",
         **LANGUAGES[language],
     )
-    problem = None
+    problem, draft = None, ""
     for attempt in range(1, ATTEMPTS + 1):
-        retry = "" if not problem else f"\nYour last answer was rejected: {problem}. Write the whole JSON again.\n"
+        retry = "" if not problem else f"\nYour last answer was rejected: {problem}. Write the whole JSON again.{draft}\n"
         try:
             spec = _write_once(format, {**common, "owner_notes": common["owner_notes"] + accuracy.ACCURACY_RULES + retry}, api_key)
             problem = budget_problem(spec)
+            draft = draft_lines(spec) if problem else ""
         except ValueError as exc:  # unusable answer: too few boxes, no answer to the quiz...
             problem = str(exc)
         if not problem:
