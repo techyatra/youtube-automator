@@ -1,0 +1,112 @@
+{
+  "title": "EF Core ToList vs Where – memory trap ka solution",
+  "description": "EF Core ToList vs Where ke baare mein jaane, kaise avoid kare memory trap.\nEF Core performance, LINQ optimization, .NET query\n\n#Shorts #TechYatra #coding #hindi #programming #dotnet #sql",
+  "tags": [
+    "EF Core ToList vs Where",
+    "EF Core ToList vs Where performance",
+    "EF Core ToList vs Where memory",
+    "EF Core ToList vs Where interview question",
+    "EF Core ToList vs Where Hindi",
+    "EF Core LINQ optimization",
+    "EF Core query performance"
+  ],
+  "title_top": "EF CORE",
+  "title_bottom": "MYTHS",
+  "cta": "Save karo, production crash se bacho",
+  "hook": "ToList() pehle Where lagana safe hai?",
+  "hook_voice": "ToList() पहले Where लगाना safe है?",
+  "outro": "Follow karo Tech Yatra for aur tips",
+  "outro_voice": "Follow करो Tech Yatra for और tips",
+  "cards": [
+    {
+      "myth": ".ToList() pehle .Where() lagana safe hai",
+      "fact": "Where pehle lagao, DB filter karega, ToList() baad mein"
+    },
+    {
+      "myth": "500k rows fetch karna performance issue nahi",
+      "fact": "Memory overload ho jata, crash ho sakta"
+    },
+    {
+      "myth": "IEnumerable filtering same as SQL",
+      "fact": "Local filtering hoti hai, DB query nahi chalti"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "ToList pehle?",
+      "say": ".ToList() pehle .Where() lagana safe hai? Nahi, Where pehle lagao, DB filter karega, ToList() baad mein.",
+      "voice": ".ToList() पहले .Where() लगाना safe है? नहीं, Where पहले लगाओ, DB filter करेगा, ToList() बाद में।",
+      "cue": "Where",
+      "card": 1
+    },
+    {
+      "caption": "500k rows?",
+      "say": "500k rows fetch karna performance issue nahi? Nahi, Memory overload ho jata, crash ho sakta.",
+      "voice": "500k rows fetch करना performance issue नहीं? नहीं, Memory overload हो जाता, crash हो सकता।",
+      "cue": "Memory",
+      "card": 2
+    },
+    {
+      "caption": "IEnumerable vs SQL?",
+      "say": "IEnumerable filtering same as SQL? Nahi, Local filtering hoti hai, DB query nahi chalti.",
+      "voice": "IEnumerable filtering same as SQL? नहीं, Local filtering होती है, DB query नहीं चलती।",
+      "cue": "Local",
+      "card": 3
+    }
+  ],
+  "layout": "mythfact",
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "topic": "Avoid the .ToList() before .Where() memory trap in EF Core",
+  "look": {
+    "name": "orange",
+    "label": "Warm orange",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #93390a 0%, #5c2106 55%, #2a0e03 100%)",
+    "surface": "#3d1705",
+    "ink": "#fff8f1",
+    "muted": "#ffdcbc",
+    "accent": "#ffc163",
+    "accent2": "#ffe58f",
+    "success": "#9ff2b8",
+    "danger": "#ffbcbc",
+    "code": {
+      "bg": "#1f0c04",
+      "bar": "#2e1207",
+      "line": "#6b3417",
+      "ink": "#fff1e6",
+      "num": "#c29a80",
+      "kw": "#ff9b85",
+      "ty": "#ffd479",
+      "st": "#c5ef9f",
+      "cm": "#c4a08a",
+      "nu": "#ffbb70"
+    },
+    "panel": "#3d1705",
+    "panel_ink": "#fff8f1",
+    "card": "#3d1705",
+    "disc": "#5a2408",
+    "ground": "#2a1005",
+    "rim": "#fdba74",
+    "backdrop": "spotlight",
+    "beam": true
+  },
+  "voice_used": {
+    "engine": "edge-tts",
+    "name": "hi-IN-MadhurNeural",
+    "reason": "missing_keys"
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "hi-IN-MadhurNeural",
+    "provider": "edge-tts",
+    "fallback": "missing_keys",
+    "speech_seconds": 18.7,
+    "seconds": 30.9,
+    "checked_at": "2026-12-26T04:30:26Z"
+  }
+}
