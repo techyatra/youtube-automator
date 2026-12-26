@@ -22,7 +22,7 @@ from engine import looks, music, narration, timing
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_PATH = TEMPLATES_DIR / "cheatsheet.html"
 STORY_TEMPLATE = "story.html"
-END_CARD_SECONDS = 2.6  # without a voice-over, the end card takes the last 2.6 s of a grid or spotlight
+BANNER_SECONDS = 2.0  # the subscribe banner takes the last 2 s of a grid or spotlight
 EXPLAIN_TEMPLATE = "explain.html"  # story steps drawn as a code editor, a versus split, a flowchart or a terminal
 
 
@@ -53,7 +53,7 @@ def spec_duration(spec: dict) -> float:
         # Must match planTimes() in templates/story.html.
         hook = 2.4 if spec.get("hook") else 0.4
         steps = len(spec.get("steps", [])) * float(spec.get("seconds_per_step", 4))
-        return hook + steps + (2.6 if spec.get("outro") else 1.0)
+        return hook + steps + 1.0
     if spec.get("format") == "spotlight":
         return len(spec.get("rows", [])) * float(spec.get("seconds_per_row", 3)) + 1.0
     return float(spec.get("seconds", 12))
@@ -112,9 +112,8 @@ def render_cheatsheet(
 
     story = spec.get("format") == "story"
     if not story and spec.get("outro"):
-        # The end card ("Subscribe to ...") shows from the closing line to the end.
-        start = (spec.get("_timing") or {}).get("outro_start")
-        spec["_outro_start"] = float(start) if start is not None else max(0.0, seconds - END_CARD_SECONDS)
+        # The subscribe banner covers the heading for the last moments.
+        spec["_outro_start"] = max(0.0, seconds - BANNER_SECONDS)
     server = None
     if story:
         # WebGL in headless Chromium without a GPU: the SwiftShader software renderer.
@@ -141,8 +140,9 @@ def render_cheatsheet(
             page.evaluate(f"renderFrame({i / fps})")
             page.screenshot(path=str(frames_dir / f"frame_{i:05d}.{ext}"), **shot)
         if poster_png:
-            # A calm, fully drawn moment for the thumbnail.
-            page.evaluate(f"renderFrame({round(seconds * 0.62, 2) if story else 1.4})")
+            # The thumbnail is the opening: the hook over the finished picture, without
+            # the half sentence a mid-video frame would carry.
+            page.evaluate(f"renderFrame({1.0 if spec.get('hook') or not story else round(seconds * 0.62, 2)})")
             poster_png.parent.mkdir(parents=True, exist_ok=True)
             page.screenshot(path=str(poster_png))
         browser.close()

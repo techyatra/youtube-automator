@@ -19,6 +19,7 @@
 </head>
 <body>
 <script src="../shared/look.js"></script>
+<script src="../shared/banner.js"></script>
 <script src="../shared/kit.js"></script>
 <script>
 // Lines kept, removed and added between the buggy and the fixed code.
@@ -55,7 +56,8 @@ function build(spec, stage, plan) {
   const n = plan.steps.length;
   const errorAt = at(["error"], n > 1 ? plan.steps[1].cue : plan.hook_end + 1.5);
   const fixAt = at(["fix"], at(["output"], n > 2 ? plan.steps[2].cue : errorAt + 2));
-  return { rows, els, badRows, errorAt, fixAt, output: spec.output || {} };
+  // Open on the crash, not on the fix.
+  return { rows, els, badRows, errorAt, fixAt, output: spec.output || {}, peek: Math.max(errorAt, Math.min(errorAt + 1.2, fixAt - 0.05)) };
 }
 
 Kit.layout({

@@ -5,7 +5,8 @@ The spec can carry spoken lines:
   rows[].say (spotlight) - said while that row is lit
   steps[].say (story)    - said while that step plays
   narration (grid)       - one short paragraph over the grid
-  outro  - closing subscribe line
+  (the script's "outro" follow line is not read: the video ends on its last
+  step, under a silent subscribe banner, and loops back to the opening)
 
 plan() turns those into audio clips and a timeline. The timeline goes into
 spec["_timing"]; the template uses it to light each row exactly while its
@@ -63,14 +64,13 @@ def free_used(voice: dict, reason: str | None = None) -> dict:
 
 
 def spoken_lines(spec: dict) -> list[str]:
-    lines = [spec.get("hook_voice") or spec.get("hook"), spec.get("narration_voice") or spec.get("narration"),
-             spec.get("outro_voice") or spec.get("outro")]
+    lines = [spec.get("hook_voice") or spec.get("hook"), spec.get("narration_voice") or spec.get("narration")]
     lines += [r.get("voice") or r.get("say") for r in spec.get("rows", []) + spec.get("steps", [])]
     return [x for x in lines if x]
 
 
 def has_lines(spec: dict) -> bool:
-    if spec.get("hook") or spec.get("outro") or spec.get("narration"):
+    if spec.get("hook") or spec.get("narration"):
         return True
     return any(r.get("say") for r in spec.get("rows", []) + spec.get("steps", []))
 
@@ -162,13 +162,9 @@ def _plan(spec: dict, voice: dict, work_dir: Path, synth=None, strict: bool = Fa
                 clips.append({"path": audio / "narration.mp3", "start": t})
                 t += d + GAP
             # Give the grid's animations time to be seen even with a short script.
-            t = max(t, float(spec.get("seconds", 12)) - (2.5 if spec.get("outro") else 0))
+            t = max(t, float(spec.get("seconds", 12)))
 
         timing["outro_start"] = round(t, 3)
-        if spec.get("outro"):
-            d = _say(spec.get("outro_voice") or spec["outro"], voice, audio / "outro.mp3", synth)
-            clips.append({"path": audio / "outro.mp3", "start": t})
-            t += d
         timing["end"] = round(t + TAIL, 3)
     except Exception as exc:  # network, voice name, empty audio...
         if strict:
