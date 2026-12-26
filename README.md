@@ -102,6 +102,9 @@ call), nothing is made or queued, the queue stays as it is, and the board shows
 the reason (`data/voice_status.json`). The free Microsoft voice is used only by
 the test renders in `scripts/smoke_test.py`, which are never posted.
 
+In a Hinglish video the voice is Hinglish and the headings, points and labels on
+screen are English; the word-by-word captions follow what is spoken.
+
 Script prompts carry accuracy rules (`engine/accuracy.py`). A script that names
 a package missing or deprecated on npm, PyPI or NuGet, puts comments in JSON, or
 calls Claude Code's `.mcp.json` something else is written again.

@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from engine import accuracy, gemini_client
+from engine import accuracy, gemini_client, screen_text
 from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
 
 # The spoken budget of a 50 to 60 second Short (hook and every line; about 2.5 words a second).
@@ -66,9 +66,9 @@ LANGUAGES = {
     ),
     "hinglish": dict(
         lang_name="simple Hinglish (Hindi in Roman script, tech words in English)",
-        caption_ex='"sirf matching rows", "local se GitHub"',
-        title_bottom_ex='"IN MOTION", "CHEAT SHEET", "1 SCREEN MEIN"',
-        cta_ex='"Save karo, interview se pehle kaam aayega"',
+        caption_ex='"only matching rows", "local to GitHub"',
+        title_bottom_ex='"IN MOTION", "CHEAT SHEET", "IN 1 SCREEN"',
+        cta_ex='"Save this before your next interview"',
         hook_ex='"Query mein duplicate kyun aa rahe hain?"',
     ),
 }
@@ -814,7 +814,7 @@ def write_cheatsheet(
         animations=ANIMATIONS,
         hashtags=" ".join(hashtags),
         owner_notes=owner_notes_block(owner_notes, redo_note),
-        voice_rule=VOICE_RULE if language == "hinglish" else "",
+        voice_rule=VOICE_RULE + screen_text.RULE if language == "hinglish" else "",
         **LANGUAGES[language],
     )
     problem, draft = None, ""
@@ -833,6 +833,8 @@ def write_cheatsheet(
         print(f"[script] attempt {attempt} of {ATTEMPTS} rejected: {problem}")
     else:
         raise BadScript(f"the script was rejected {ATTEMPTS} times, last because {problem}")
+    if language == "hinglish":
+        screen_text.to_english(spec, api_key)
     spec["language"] = language
     spec["subject"] = subject or "programming"
     spec["brand"] = channel_name
