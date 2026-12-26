@@ -42,7 +42,7 @@ Story rules:
   a simpler claim you are sure about.
 - End with this call to action, worked naturally into the outro_card:
   "{cta}"
-- 7 to 9 scenes total, 130 to 150 spoken words across all of them (the video
+- 7 to 9 scenes total, 145 to 170 spoken words across all of them (the video
   must be 50 to 60 seconds).
 - Use these scene types only:
 {scene_types}

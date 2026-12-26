@@ -46,8 +46,20 @@ def cue_offset(step: dict, said: dict | None, length: float) -> float:
     return where / max(1, len(line)) * length * 0.9
 
 
+def second_sentence(step: dict, said: dict | None, length: float) -> float | None:
+    """Seconds into the step at which its second sentence starts, or None if it has one."""
+    line = str(step.get("say") or "").split()
+    cut = next((i + 1 for i, w in enumerate(line[:-1]) if w.endswith((".", "?", "!", "।"))), None)
+    if cut is None:
+        return None
+    starts = list((said or {}).get("words") or [])
+    if starts:
+        return float(starts[min(len(starts) - 1, round(cut / len(line) * len(starts)))])
+    return cut / len(line) * length * 0.95
+
+
 def plan(spec: dict) -> dict[str, Any]:
-    """{"hook_end", "outro_start", "end", "steps": [{"start", "end", "cue"}]} in seconds.
+    """{"hook_end", "outro_start", "end", "steps": [{"start", "end", "cue", "mid"}]} in seconds.
     Uses the narration's timing (spec["_timing"]) when there is one."""
     steps = spec.get("steps") or []
     tm = spec.get("_timing") or {}
@@ -73,6 +85,9 @@ def plan(spec: dict) -> dict[str, Any]:
             return round(min(cue, max(start, stop - 0.6)), 3)
 
         entry = {"start": round(start, 3), "end": round(stop, 3), "cue": at(step)}
+        second = second_sentence(step, heard, spoken_for)
+        if second is not None:  # the screen moves again when the second sentence starts
+            entry["mid"] = round(min(start + max(0.0, second - CUE_LEAD), max(start, stop - 0.6)), 3)
         if step.get("cues"):  # several things in one step, e.g. the quiz options
             entry["cues"] = [at({**step, "cue": word}) for word in step["cues"]]
         out.append(entry)

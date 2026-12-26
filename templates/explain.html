@@ -411,7 +411,10 @@ function renderVersus(t, si) {
     if (s.side === "both") { verdict = s.point || s.caption || ""; return; }
     if (s.side === "left" || s.side === "right") html[s.side].push(`<div class="pt${now}" ${pop}>${esc(s.point || s.caption || "")}</div>`);
     if (s.left) html.left.push(`<div class="pt${now}" ${pop}>${esc(s.left)}</div>`);
-    if (s.right) html.right.push(`<div class="pt${now}" ${pop}>${esc(s.right)}</div>`);
+    // The right side arrives with the second sentence, which is the one about it.
+    const mid = SPEC._plan?.steps?.[i]?.mid;
+    const b = i === si && mid != null ? ease((t - mid) / 0.35) : a;
+    if (s.right) html.right.push(`<div class="pt${now}" style="opacity:${b};transform:translateY(${(1 - b) * 30}px)">${esc(s.right)}</div>`);
   });
   for (const k of ["left", "right"]) { const h = html[k].join(""); if (cols[k].dataset.k !== h) { cols[k].dataset.k = h; cols[k].innerHTML = h; } }
   // Seven or eight points are smaller, so they stay inside their card and above the verdict.
@@ -445,6 +448,10 @@ function renderFrame(now) {
   // A quick dip hides the cut from the preview back to the start.
   const body = SPEC.hook ? clamp(Math.abs(now - T.hookEnd) / 0.2) : 1;
   $("#title").style.opacity = $("#dots").style.opacity = 1 - hookA;
+  // A small push in as the second sentence starts (A vs B instead brings in its right side then).
+  const mid = SPEC._plan?.steps?.[si]?.mid;
+  const push = 1 + (intro || mid == null || SPEC.layout === "versus" ? 0 : 0.035 * ease((t - mid) / 0.5));
+  ["#flow", "#term", "#editor"].forEach((id) => { $(id).style.transform = `scale(${push})`; });
   if (SPEC.layout === "versus") { renderVersus(t, si); $("#versus").style.opacity = body; }
   else if (SPEC.layout === "flowchart") { renderFlow(t, si); $("#flow").style.opacity = body; $("#callout").style.opacity *= body * (1 - hookA); }
   else if (SPEC.layout === "terminal") { renderTerm(t, si); $("#term").style.opacity = body; $("#callout").style.opacity *= body * (1 - hookA); }

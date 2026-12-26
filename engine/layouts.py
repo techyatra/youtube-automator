@@ -26,7 +26,7 @@ Language for captions and voice: {{lang_name}}
 
 {fields}
 - steps: {step_count}. Each step: caption (<= 30 characters, {{lang_name}}), say (what the
-  narrator says, 2 short sentences, 15 to 18 words, {{lang_name}}, plain spoken words, no
+  narrator says, 2 short sentences, 18 to 20 words, {{lang_name}}, plain spoken words, no
   symbols), cue (ONE word copied from that step's say, preferably an English tech term:
   the picture for the step appears when the narrator says it){step_fields}
 - title_top: 1-3 words in English, the subject (e.g. {{title_top_ex}}); title_bottom: 1-3 words.

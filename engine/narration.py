@@ -36,8 +36,8 @@ DEFAULT_VOICES = {
 
 MIN_SECONDS = 50.0  # every Short is this long...
 MAX_SECONDS = 60.0  # ...to this long
-GAP = 0.35          # silence after each spoken line
-GAP_MIN, GAP_MAX = 0.15, 0.7  # how far the pause may move to land inside the length
+GAP = 0.3           # silence after each spoken line
+GAP_MIN, GAP_MAX = 0.15, 0.4  # how far the pause may move to land inside the length
 ROW_MIN = 2.2       # a row stays lit at least this long
 LEAD_IN = 0.25      # before the hook starts
 TAIL = 0.8          # after the last word

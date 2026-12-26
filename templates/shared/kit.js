@@ -198,6 +198,9 @@ const Kit = (() => {
       // A quick dip hides the cut from the preview back to the start.
       $("#stage").style.opacity = spec.hook ? clamp(Math.abs(t - plan.hook_end) / 0.2) : 1;
       $("#title").style.opacity = 1 - hookA;
+      // A small push in as the second sentence starts, so the picture doesn't sit still.
+      const mid = plan.steps[si]?.mid;
+      $("#stage").style.transform = `scale(${1 + (intro || mid == null ? 0 : 0.045 * ease(prog(at, mid, 0.5)))})`;
       const line = intro ? "" : subtitles(spec, plan, t, si);
       html($("#subs span"), line);
       $("#subs").style.opacity = line ? 1 - hookA : 0;
