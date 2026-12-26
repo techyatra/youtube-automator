@@ -639,6 +639,11 @@ def clean_editor(spec: dict) -> dict:
     return spec
 
 
+def _whole_words(text: str, limit: int) -> str:
+    """Cut to `limit` characters without breaking a word."""
+    return text if len(text) <= limit else text[:limit + 1].rsplit(" ", 1)[0].rstrip(" ,;:")
+
+
 def clean_versus(spec: dict) -> dict:
     v = spec.get("versus") or {}
     if not v.get("left") or not v.get("right"):
@@ -647,7 +652,7 @@ def clean_versus(spec: dict) -> dict:
     for st in (spec.get("steps") or [])[:MAX_STEPS]:
         base = {"caption": str(st.get("caption", ""))[:40], "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")}
         if st.get("side") == "both":
-            steps.append({**base, "side": "both", "point": str(st.get("point", ""))[:70]})
+            steps.append({**base, "side": "both", "point": _whole_words(str(st.get("point", "")), 90)})
         elif st.get("left") or st.get("right"):
             steps.append({**base, "left": str(st.get("left", ""))[:34], "right": str(st.get("right", ""))[:34]})
     if len(steps) < 3:
