@@ -38,11 +38,11 @@
       "crossposted_at": "2026-12-21T19:41:18Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 57,
+        "views": 64,
         "likes": 10,
         "comments": 0
       },
-      "stats_at": "2026-12-26T06:35:52Z",
+      "stats_at": "2026-12-26T13:21:37Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -133,11 +133,11 @@
       "crossposted_at": "2026-12-23T04:10:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 75,
+        "views": 83,
         "likes": 4,
         "comments": 0
       },
-      "stats_at": "2026-12-26T06:35:52Z",
+      "stats_at": "2026-12-26T13:21:37Z",
       "review": {
         "day1": {
           "at": "2026-12-24T08:33:57Z",
@@ -215,11 +215,11 @@
       "created_at": "2026-12-25T07:05:26Z",
       "issue": null,
       "stats": {
-        "views": 44,
+        "views": 65,
         "likes": 5,
         "comments": 0
       },
-      "stats_at": "2026-12-26T06:35:52Z",
+      "stats_at": "2026-12-26T13:21:37Z",
       "published_at": "2026-12-25T14:30:00Z",
       "crosspost": {
         "linkedin": {
@@ -269,6 +269,34 @@
       "created_at": "2026-12-26T06:36:57Z",
       "issue": null,
       "rejected": true
+    },
+    {
+      "run_id": "20261226_132140",
+      "topic": "Run Uncensored AI Locally with 1 Command using Ollama",
+      "pool": "queue",
+      "subject": "ai",
+      "format": "story",
+      "look": "light",
+      "title": "Ollama Uncensored AI: Run Models Locally in 1 Command 🚀",
+      "video_id": "GJ37CWhWAMk",
+      "publish_mode": "window",
+      "privacy_status": "private",
+      "publish_at": "2026-12-26T13:25:00Z",
+      "safety": {
+        "safe": true,
+        "concerns": [],
+        "reasoning": "The content is technically accurate, follows standard Ollama usage guidelines, and does not violate any YouTube community guidelines or policies."
+      },
+      "captions": {
+        "linkedin": "Worried about cloud AI services blocking your private code and leaking data?\nLearn how to set up Ollama and run LLMs completely offline on your local machine with just one command.\nWatch the 50-second Short: https://youtube.com/shorts/placeholder\n\n#TechYatra #Ollama #LocalLLM #AI",
+        "instagram": "Cloud AI aapka private code block kar raha hai aur data leak ho raha hai? Seekho kaise Ollama se 1 command me local LLM run karein!\nFull channel: Tech Yatra on YouTube\n\n#TechYatra #Ollama #LocalLLM #AI #CodingHindi #MachineLearning #DeveloperIndia #Shorts #TechHindi",
+        "facebook": "Cloud LLM services heavy censorship lagate hain aur aapka private data external server par chala jata hai, par Ollama se aap sabhi prompts completely offline execute kar sakte hain.\nKya aapne apne local machine par Ollama try kiya hai?"
+      },
+      "artifact": "short-51953546942",
+      "queue_id": "b8be9050",
+      "dry_run": false,
+      "created_at": "2026-12-26T13:21:45Z",
+      "issue": null
     }
   ]
 }
