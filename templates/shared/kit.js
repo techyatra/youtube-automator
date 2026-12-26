@@ -22,12 +22,15 @@ const Kit = (() => {
   // Only touch the DOM when the content changed.
   const html = (el, h) => { if (el.__h !== h) { el.__h = h; el.innerHTML = h; } };
 
-  // Shrinks an element's font until it fits its box (never below min); past that the text wraps.
-  function fit(el, min = 42) {
+  // Shrinks an element's font until it fits its box (never below min); past that the text wraps,
+  // or, with wrap = false, is cut with an ellipsis so it can't push into what sits below it.
+  function fit(el, min = 42, wrap = true) {
     let size = parseFloat(getComputedStyle(el).fontSize);
     const over = () => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
     while (size > min && over()) el.style.fontSize = `${(size -= 2)}px`;
-    if (over()) { el.style.whiteSpace = "normal"; el.style.overflowWrap = "anywhere"; }
+    if (!over()) return;
+    if (wrap) { el.style.whiteSpace = "normal"; el.style.overflowWrap = "anywhere"; }
+    else { el.style.whiteSpace = "nowrap"; el.style.textOverflow = "ellipsis"; }
   }
 
   const KW = /\b(var|new|public|private|protected|static|class|record|struct|return|if|else|for|foreach|in|await|async|void|int|string|bool|true|false|null|using|select|from|where|join|on|group|by|order|const|let|function|def|import|interface|this|try|catch|throw|SELECT|FROM|WHERE|JOIN|ON|GROUP|BY|ORDER)\b/g;
@@ -171,7 +174,7 @@ const Kit = (() => {
         <div id="hook" class="overlay"><div class="card">${words.map((w, i) => (i >= words.length - 2 ? `<em>${esc(w)}</em>` : esc(w))).join(" ")}</div></div>
         <div id="outro" class="overlay"><div class="card"><div class="logo">${esc(brand.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase())}</div>
           <div class="big">Follow ${esc(brand)}</div><div class="small">${esc(spec.cta || "One concept, explained visually, every day")}</div></div></div>`;
-      document.querySelectorAll("#title div").forEach((e) => { e.style.width = "1000px"; e.style.overflow = "hidden"; fit(e, 48); });
+      document.querySelectorAll("#title div").forEach((e) => { e.style.width = "1000px"; e.style.overflow = "hidden"; fit(e, 40, false); });
       state = build(spec, $("#stage"), plan) || {};
       window.renderFrame(0);
     };

@@ -82,10 +82,14 @@ function build(spec, stage, plan) {
   }
 
   const steps = spec.steps.map((s, i) => ({ ...s, at: plan.steps[i].cue }));
-  // When each table appears: the step that shows it, else from the first step.
+  // When each table appears: as the step that shows it starts (its cue word only
+  // lights cells), else from the first step. The first table is never later than
+  // the first step, so the stage is not left empty while the narrator talks.
+  const first = plan.steps[0] ? plan.steps[0].start : plan.hook_end;
   const shown = data.map((_, i) => {
-    const s = steps.find((x) => Number(x.show) === i + 1);
-    return s ? s.at : plan.steps[0] ? plan.steps[0].cue + i * 0.4 : plan.hook_end;
+    const k = steps.findIndex((x) => Number(x.show) === i + 1);
+    const at = k >= 0 ? plan.steps[k].start + 0.15 : first + 0.15 + i * 0.4;
+    return i === 0 ? Math.min(at, first + 0.15) : at;
   });
   let joinAt = Infinity, match = null;
   if (join) {

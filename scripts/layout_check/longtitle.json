@@ -1,0 +1,148 @@
+{
+ "title": "Fix runtime errors using AI: 3-line prompt formula 🚀",
+ "description": "Fix runtime errors using AI with this simple 3-line prompt formula to get working code instantly.\nAI debugging prompts, ChatGPT error fixing, prompt engineering for developers.\n\n#Shorts #TechYatra #coding #hindi #AI #ChatGPT #machinelearning",
+ "tags": [
+  "fix runtime errors using AI",
+  "AI prompt for debugging",
+  "fix errors using ChatGPT",
+  "AI debugging prompt formula",
+  "ChatGPT error fixing Hindi",
+  "prompt engineering for developers",
+  "AI debugging interview question"
+ ],
+ "title_top": "KUBERNETES HORIZONTAL POD AUTOSCALER",
+ "title_bottom": "PRODUCTION ME SCALE KAISE KARE STEP BY STEP",
+ "cta": "Save karo, agle error par kaam aayega",
+ "hook": "Traffic spike aate hi aapka poora production cluster crash kyun ho jata hai, jab ki autoscaler on tha?",
+ "hook_voice": "Traffic spike aate hi aapka poora production cluster crash kyun ho jata hai, jab ki autoscaler on tha?",
+ "outro": "Aise developer tips ke liye Tech Yatra follow karo.",
+ "outro_voice": "ऐसे developer tips के लिए Tech Yatra follow करो।",
+ "draw": {
+  "shapes": [
+   {
+    "id": "s1",
+    "kind": "box",
+    "label": "1. App Context",
+    "col": 0,
+    "row": 0
+   },
+   {
+    "id": "s2",
+    "kind": "box",
+    "label": "2. Error + Code",
+    "col": 0,
+    "row": 1
+   },
+   {
+    "id": "s3",
+    "kind": "box",
+    "label": "3. Constraints",
+    "col": 0,
+    "row": 2
+   },
+   {
+    "id": "s4",
+    "kind": "box",
+    "label": "Working Fix",
+    "col": 0,
+    "row": 3
+   }
+  ],
+  "arrows": [
+   {
+    "from": "s1",
+    "to": "s2",
+    "label": "feed"
+   },
+   {
+    "from": "s2",
+    "to": "s3",
+    "label": "rule"
+   },
+   {
+    "from": "s3",
+    "to": "s4",
+    "label": "output"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "caption": "Line 1: App context, stack, versions aur goal do",
+   "say": "Pehli line mein apna stack aur goal likho, jaise Node JS Express A P I.",
+   "voice": "पहली line में अपना stack और goal लिखो, जैसे Node JS Express A P I।",
+   "cue": "stack",
+   "show": [
+    "s1"
+   ]
+  },
+  {
+   "caption": "Line 2: Code aur error",
+   "say": "Dusri line mein relevant code snippet aur exact runtime error trace paste karo.",
+   "voice": "दूसरी line में relevant code snippet और exact runtime error trace paste करो।",
+   "cue": "code",
+   "show": [
+    "s2"
+   ]
+  },
+  {
+   "caption": "Line 3: Hard constraint",
+   "say": "Teesri line mein strict constraint do, explain mat karo sirf root cause aur fix do.",
+   "voice": "तीसरी line में strict constraint दो, explain मत करो सिर्फ root cause और fix दो।",
+   "cue": "constraint",
+   "show": [
+    "s3"
+   ]
+  },
+  {
+   "caption": "Pehli baar mein fix",
+   "say": "Is formula se AI context samajh kar pehli baar mein working fix deta hai.",
+   "voice": "इस formula से AI context समझ कर पहली बार में working fix देता है।",
+   "cue": "working",
+   "show": [
+    "s4"
+   ]
+  }
+ ],
+ "layout": "whiteboard",
+ "seconds_per_step": 4,
+ "length": "auto",
+ "format": "story",
+ "language": "hinglish",
+ "subject": "ai",
+ "brand": "Tech Yatra",
+ "topic": "The 3-line prompt formula to fix runtime errors using AI instantly",
+ "look": {
+  "name": "indigo",
+  "label": "Indigo",
+  "dark": true,
+  "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #3730a3 0%, #231f66 55%, #100e2e 100%)",
+  "surface": "#1e1b4b",
+  "ink": "#ffffff",
+  "muted": "#c7cafc",
+  "accent": "#67e8f9",
+  "accent2": "#d0c3ff",
+  "success": "#6ee7b7",
+  "danger": "#ffb0bb",
+  "code": {
+   "bg": "#14122f",
+   "bar": "#1d1a45",
+   "line": "#3b3782",
+   "ink": "#eceeff",
+   "num": "#9497d6",
+   "kw": "#ff9db0",
+   "ty": "#7ee7f5",
+   "st": "#b9f2c8",
+   "cm": "#a3a6d9",
+   "nu": "#ffc58a"
+  },
+  "panel": "#1e1b4b",
+  "panel_ink": "#ffffff",
+  "card": "#1e1b4b",
+  "disc": "#2d2880",
+  "ground": "#1a1745",
+  "rim": "#a5b4fc",
+  "backdrop": "glow",
+  "beam": false
+ }
+}
