@@ -25,7 +25,7 @@ on:
 jobs:
   preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: write
     steps:
@@ -67,7 +67,12 @@ jobs:
         run: |
           # scripts/preview_only.txt (optional) limits the run to a few samples while iterating.
           if [ -s scripts/preview_only.txt ]; then
-            python scripts/smoke_test.py --only-cheatsheets --only "$(cat scripts/preview_only.txt)"
+            only="$(cat scripts/preview_only.txt)"
+            # Throwaway speed test: new renderer with 4 and 1 browsers, then the old renderer from main.
+            s=$(date +%s); RENDER_WORKERS=4 python scripts/smoke_test.py --only-cheatsheets --only "$only"; echo "TIMING new-4-browsers $(( $(date +%s) - s )) s"
+            s=$(date +%s); RENDER_WORKERS=1 python scripts/smoke_test.py --only-cheatsheets --only "$only"; echo "TIMING new-1-browser $(( $(date +%s) - s )) s"
+            git fetch -q --depth=1 origin main && git checkout -q FETCH_HEAD -- engine/cheatsheet_renderer.py
+            s=$(date +%s); python scripts/smoke_test.py --only-cheatsheets --only "$only"; echo "TIMING old-main $(( $(date +%s) - s )) s"
           else
             python scripts/smoke_test.py --real-voice --cheatsheets
           fi
