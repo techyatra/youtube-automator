@@ -142,11 +142,12 @@
       "at": "2026-12-26T06:35:58Z",
       "source": "After \"Top 10 MCP Servers Every Developer Should Use\" (day3)",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Add a bold visual hook or text overlay in the first 3 seconds to capture attention quickly and improve click‑through from the Shorts feed.",
       "kind": "note",
       "title": "Add bold visual hook in first 3 seconds",
-      "text": "Place a striking visual or text overlay within the first 3 seconds to grab viewers' attention"
+      "text": "Place a striking visual or text overlay within the first 3 seconds to grab viewers' attention",
+      "decided_at": "2026-12-26T07:57:29Z"
     }
   ]
 }
