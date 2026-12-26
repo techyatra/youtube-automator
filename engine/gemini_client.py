@@ -21,10 +21,15 @@ DEFAULT_MODEL = "gemini-3.8-flash"
 # The SDK already retries transient errors internally. This is a second,
 # longer-patience layer: free-tier demand spikes usually clear within a
 # minute, and the alternative is waiting for tomorrow's scheduled run.
-# A busy model (503) gets two short retries, then the fallbacks. Longer waits made an
-# upload of a finished video sit for ten minutes on a model that stayed busy.
-MAX_ATTEMPTS = 3
-RETRY_BACKOFF_SECONDS = (8, 20)
+# A busy model (503) gets one short retry, then the fallbacks. Longer waits made an
+# upload of a finished video sit for ten minutes on a model that stayed busy, and the
+# fallbacks usually answer at once. A model that stayed busy once in a run gets a single
+# try (no wait) on later calls in the same run.
+MAX_ATTEMPTS = 2
+RETRY_BACKOFF_SECONDS = (6,)
+# Each call gives up after this many seconds and moves on to the next model, so a reply
+# that hangs can't hold the whole run. Override with GEMINI_TIMEOUT_SECONDS.
+TIMEOUT_SECONDS = 90
 # Other free Gemini models to try, in order, when the main one is used up or
 # stays busy. Each model has its own free daily limit on the same key, so this
 # list raises how many Shorts fit in a day. Override it with the repository
@@ -52,6 +57,8 @@ GROQ_DEFAULT_MODEL = GROQ_DEFAULT_MODELS[0]
 # run. They are skipped for the rest of the run, so later calls don't waste a
 # request and a few seconds asking again.
 _SKIP_THIS_RUN: set[str] = set()
+# Models that stayed busy (503) through their retries during this run.
+_BUSY_THIS_RUN: set[str] = set()
 
 # Each run writes how many AI requests it made to data/usage/<day>_<run>.json,
 # where <day> is the Pacific day (Gemini's free quota resets at midnight
@@ -158,6 +165,19 @@ def _groq(prompt: str, json_mode: bool = False) -> str | None:
     return None
 
 
+def _timeout_ms() -> int:
+    try:
+        seconds = float(os.environ.get("GEMINI_TIMEOUT_SECONDS") or TIMEOUT_SECONDS)
+    except ValueError:
+        seconds = TIMEOUT_SECONDS
+    return int(max(10.0, seconds) * 1000)
+
+
+def _is_timeout(exc: Exception) -> bool:
+    """True for a call that hit the time limit (httpx raises ReadTimeout, ConnectTimeout and the like)."""
+    return isinstance(exc, TimeoutError) or "timeout" in type(exc).__name__.lower()
+
+
 def _model(model: str | None) -> str:
     return model or os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL
 
@@ -171,12 +191,13 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not set")
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=api_key, http_options={"timeout": _timeout_ms()})
     # JSON mode makes the model return valid JSON (no fences, no cut-off strings).
     config = {"response_mime_type": "application/json"} if json_mode else None
     last_exc: Exception | None = None
     main = _model(model)
-    for attempt in range(MAX_ATTEMPTS if main not in _SKIP_THIS_RUN else 0):
+    attempts = 0 if main in _SKIP_THIS_RUN else 1 if main in _BUSY_THIS_RUN else MAX_ATTEMPTS
+    for attempt in range(attempts):
         try:
             response = client.models.generate_content(model=_model(model), contents=prompt, config=config)
             _record(_model(model), True)
@@ -204,10 +225,20 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
         except genai_errors.ServerError as exc:
             _record(_model(model), False, error="busy")
             last_exc = exc
-            if attempt < MAX_ATTEMPTS - 1:
-                wait = RETRY_BACKOFF_SECONDS[attempt]
-                print(f"[gemini] {exc} - retrying in {wait}s ({attempt + 1}/{MAX_ATTEMPTS})")
+            if attempt < attempts - 1:
+                wait = RETRY_BACKOFF_SECONDS[min(attempt, len(RETRY_BACKOFF_SECONDS) - 1)]
+                print(f"[gemini] {exc} - retrying in {wait}s ({attempt + 1}/{attempts})")
                 time.sleep(wait)
+            else:
+                _BUSY_THIS_RUN.add(main)
+        except Exception as exc:  # noqa: BLE001 - only a timed-out call is handled here
+            if not _is_timeout(exc):
+                raise
+            _record(_model(model), False, error="timed out")
+            _BUSY_THIS_RUN.add(main)
+            last_exc = exc
+            print(f"[gemini] {main} gave no answer in {_timeout_ms() // 1000}s")
+            break
     # Fallbacks: other Gemini models (each has its own daily quota), then Groq.
     for fallback in fallback_models():
         if fallback == main or fallback in _SKIP_THIS_RUN:
@@ -225,6 +256,12 @@ def generate(prompt: str, *, api_key: str | None = None, model: str | None = Non
             # Used up today, or this key can't use the model: don't ask it again this run.
             if code in (400, 404, 429):
                 _SKIP_THIS_RUN.add(fallback)
+        except Exception as exc:  # noqa: BLE001 - only a timed-out call is handled here
+            if not _is_timeout(exc):
+                raise
+            _record(fallback, False, error="timed out")
+            print(f"[gemini] {fallback} gave no answer in {_timeout_ms() // 1000}s")
+            last_exc = last_exc or exc
     text = _groq(prompt, json_mode)
     if text is not None:
         return text

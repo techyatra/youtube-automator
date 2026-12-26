@@ -165,6 +165,8 @@ class Session:
 
     def credits_left(self) -> int | None:
         """Characters left this month, or None if the key may not read the subscription."""
+        if self.credit_error:
+            return None  # already refused once this run: asking again before every line only adds calls
         r = self._get("/user/subscription")
         if "invalid_api_key" in r.text:
             raise Unavailable("bad_key", "ElevenLabs refused the API key (it should start with sk_)")
