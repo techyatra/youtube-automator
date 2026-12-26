@@ -1,0 +1,123 @@
+{
+  "title": "AWS S3 403 AccessDenied fix karo minutes mein ⚡",
+  "description": "AWS S3 403 AccessDenied error fix karo jab IAM permissions already granted hon.\nLearn S3 KMS encryption policy, bucket policy checks, aur IAM debugging.\n\n#Shorts #TechYatra #coding #hindi #cloud #Azure #AWS",
+  "tags": [
+    "AWS S3 403 AccessDenied",
+    "s3 access denied 403",
+    "s3 full access still access denied",
+    "s3 kms access denied",
+    "aws s3 permission denied",
+    "s3 bucket policy 403",
+    "aws s3 interview questions",
+    "cloud engineer interview questions"
+  ],
+  "title_top": "AWS S3",
+  "title_bottom": "403 ERROR FIX",
+  "cta": "Save karo, AWS debugging mein kaam aayega!",
+  "hook": "S3 full access ke baad bhi 403 AccessDenied?",
+  "hook_voice": "S three full access के बाद भी four zero three AccessDenied?",
+  "outro": "Cloud debugging tips ke liye Tech Yatra follow karo!",
+  "outro_voice": "Cloud debugging tips के लिए Tech Yatra follow करो!",
+  "chart": {
+    "type": "bar",
+    "unit": "auth layers checked",
+    "points": [
+      {
+        "label": "IAM S3 Check",
+        "value": 1
+      },
+      {
+        "label": "Bucket Check",
+        "value": 2
+      },
+      {
+        "label": "KMS Key Check",
+        "value": 3
+      }
+    ]
+  },
+  "steps": [
+    {
+      "caption": "IAM S3 Full Access",
+      "say": "Maan lo aapne user ko S3 Full Access de diya, tab bhi upload fail hota hai.",
+      "voice": "मान लो आपने user को S three Full Access दे दिया, तब भी upload fail होता है।",
+      "cue": "Access",
+      "show": [
+        1
+      ]
+    },
+    {
+      "caption": "S3 Bucket Policy Check",
+      "say": "Bucket policy allow hai, par S3 bucket default KMS encryption use kar raha hai.",
+      "voice": "Bucket policy allow है, पर S three bucket default K M S encryption use कर रहा है।",
+      "cue": "encryption",
+      "show": [
+        2
+      ]
+    },
+    {
+      "caption": "Missing KMS Permission",
+      "say": "User ko KMS GenerateDataKey permission nahi mili, isliye AWS request reject kar deta hai.",
+      "voice": "User को K M S GenerateDataKey permission नहीं मिली, इसलिए A W S request reject कर देता है।",
+      "cue": "permission",
+      "show": [
+        3
+      ]
+    }
+  ],
+  "layout": "stats",
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "cloud",
+  "brand": "Tech Yatra",
+  "topic": "Fixing AWS S3 403 AccessDenied errors when IAM permissions are already granted",
+  "look": {
+    "name": "indigo",
+    "label": "Indigo",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #3730a3 0%, #231f66 55%, #100e2e 100%)",
+    "surface": "#1e1b4b",
+    "ink": "#ffffff",
+    "muted": "#c7cafc",
+    "accent": "#67e8f9",
+    "accent2": "#d0c3ff",
+    "success": "#6ee7b7",
+    "danger": "#ffb0bb",
+    "code": {
+      "bg": "#14122f",
+      "bar": "#1d1a45",
+      "line": "#3b3782",
+      "ink": "#eceeff",
+      "num": "#9497d6",
+      "kw": "#ff9db0",
+      "ty": "#7ee7f5",
+      "st": "#b9f2c8",
+      "cm": "#a3a6d9",
+      "nu": "#ffc58a"
+    },
+    "panel": "#1e1b4b",
+    "panel_ink": "#ffffff",
+    "card": "#1e1b4b",
+    "disc": "#2d2880",
+    "ground": "#1a1745",
+    "rim": "#a5b4fc",
+    "backdrop": "glow",
+    "beam": false
+  },
+  "voice_used": {
+    "engine": "edge-tts",
+    "name": "hi-IN-MadhurNeural",
+    "reason": "missing_keys"
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "hi-IN-MadhurNeural",
+    "provider": "edge-tts",
+    "fallback": "missing_keys",
+    "speech_seconds": 19.2,
+    "seconds": 29.3,
+    "checked_at": "2026-12-26T04:32:41Z"
+  }
+}
