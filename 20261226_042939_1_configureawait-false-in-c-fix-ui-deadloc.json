@@ -1,0 +1,198 @@
+{
+  "title": "ConfigureAwait false in C#: Fix UI deadlock ⚡",
+  "description": "ConfigureAwait false in C# se UI thread deadlock kaise avoid karein aur smooth performance paayein.\nLearn C# async await best practices, synchronization context in dotnet, avoid task result blocking.\n\n#Shorts #TechYatra #coding #hindi #programming #dotnet #sql",
+  "tags": [
+    "configureawait false in c#",
+    "async await deadlock c#",
+    "c# async await",
+    "dotnet deadlock fix",
+    "synchronizationcontext c#",
+    "c# task wait deadlock",
+    "c# interview questions",
+    "tech yatra"
+  ],
+  "title_top": "DOTNET ASYNC",
+  "title_bottom": "AVOID DEADLOCK",
+  "cta": "Save karo, Dotnet interviews me kaam aayega",
+  "hook": "Dotnet async code mein UI freeze kyun hota hai?",
+  "hook_voice": "dot net async code में UI freeze क्यों होता है?",
+  "outro": "Tech Yatra ko follow karke Dotnet master banein.",
+  "outro_voice": "Tech Yatra को follow करके dot net master बनें।",
+  "tables": [
+    {
+      "name": "tasks",
+      "columns": [
+        {
+          "name": "task_id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "method",
+          "type": "TEXT",
+          "key": ""
+        },
+        {
+          "name": "thread_id",
+          "type": "INT",
+          "key": "fk"
+        }
+      ],
+      "rows": [
+        [
+          "101",
+          "GetData",
+          "1"
+        ],
+        [
+          "102",
+          "WaitResult",
+          "1"
+        ],
+        [
+          "103",
+          "Callback",
+          "2"
+        ]
+      ]
+    },
+    {
+      "name": "threads",
+      "columns": [
+        {
+          "name": "thread_id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "role",
+          "type": "TEXT",
+          "key": ""
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "key": ""
+        }
+      ],
+      "rows": [
+        [
+          "1",
+          "UIThread",
+          "Deadlock"
+        ],
+        [
+          "2",
+          "ThreadPool",
+          "Running"
+        ],
+        [
+          "3",
+          "Worker",
+          "Free"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "caption": "UI Thread wait karta hai",
+      "say": "Jab aap async task par DotResult call karte hain, UI thread block ho jata hai.",
+      "voice": "जब आप async task पर DotResult call करते हैं, UI thread block हो जाता है।",
+      "cue": "block",
+      "show": 1,
+      "join": false,
+      "match": "",
+      "column": "tasks.thread_id"
+    },
+    {
+      "caption": "Synchronization context lock",
+      "say": "Await complete hone ke baad context UI thread wapas maangta hai.",
+      "voice": "Await complete होने के बाद context UI thread वापस मांगता है।",
+      "cue": "context",
+      "show": 2,
+      "join": false,
+      "match": "",
+      "column": "threads.status"
+    },
+    {
+      "caption": "Result bana deadlock",
+      "say": "Dono ek doosre ka wait karte hain aur app deadlock mein phas jaati hai.",
+      "voice": "दोनों एक दूसरे का wait करते हैं और app deadlock में फंस जाती है।",
+      "cue": "deadlock",
+      "show": 0,
+      "join": true,
+      "match": "1",
+      "column": ""
+    },
+    {
+      "caption": "ConfigureAwait false solution",
+      "say": "ConfigureAwait false lagao, task kisi bhi worker thread par resume ho jayega.",
+      "voice": "ConfigureAwait false लगाओ, task किसी भी worker thread पर resume हो जाएगा।",
+      "cue": "worker",
+      "show": 0,
+      "join": true,
+      "match": "2",
+      "column": "threads.role"
+    }
+  ],
+  "join": {
+    "from": "tasks.thread_id",
+    "to": "threads.thread_id"
+  },
+  "layout": "datatable",
+  "seconds_per_step": 4,
+  "length": "auto",
+  "format": "story",
+  "language": "hinglish",
+  "subject": "programming",
+  "brand": "Tech Yatra",
+  "topic": "Avoid deadlocks: use ConfigureAwait(false) with async/await",
+  "look": {
+    "name": "orange",
+    "label": "Warm orange",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #93390a 0%, #5c2106 55%, #2a0e03 100%)",
+    "surface": "#3d1705",
+    "ink": "#fff8f1",
+    "muted": "#ffdcbc",
+    "accent": "#ffc163",
+    "accent2": "#ffe58f",
+    "success": "#9ff2b8",
+    "danger": "#ffbcbc",
+    "code": {
+      "bg": "#1f0c04",
+      "bar": "#2e1207",
+      "line": "#6b3417",
+      "ink": "#fff1e6",
+      "num": "#c29a80",
+      "kw": "#ff9b85",
+      "ty": "#ffd479",
+      "st": "#c5ef9f",
+      "cm": "#c4a08a",
+      "nu": "#ffbb70"
+    },
+    "panel": "#3d1705",
+    "panel_ink": "#fff8f1",
+    "card": "#3d1705",
+    "disc": "#5a2408",
+    "ground": "#2a1005",
+    "rim": "#fdba74",
+    "backdrop": "spotlight",
+    "beam": true
+  },
+  "voice_used": {
+    "engine": "edge-tts",
+    "name": "hi-IN-MadhurNeural",
+    "reason": "missing_keys"
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "hi-IN-MadhurNeural",
+    "provider": "edge-tts",
+    "fallback": "missing_keys",
+    "speech_seconds": 18.5,
+    "seconds": 30.0,
+    "checked_at": "2026-12-26T04:32:46Z"
+  }
+}
