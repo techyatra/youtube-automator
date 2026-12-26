@@ -1,0 +1,129 @@
+{
+  "title": "Docker vs Kubernetes: DevOps interview guide 🚀",
+  "description": "Docker vs Kubernetes ka real difference samjho taaki interview mein clear answer de sako.\nDocker containerization vs Kubernetes orchestration in DevOps.\n\n#Shorts #TechYatra #coding #hindi #DevOps #Docker #Kubernetes",
+  "tags": [
+    "docker vs kubernetes",
+    "docker vs kubernetes in hindi",
+    "difference between docker and kubernetes",
+    "docker kubernetes interview question",
+    "what is docker and kubernetes",
+    "devops interview questions hindi",
+    "docker vs k8s"
+  ],
+  "title_top": "Docker vs K8s",
+  "title_bottom": "DevOps Guide",
+  "cta": "Save karo, interview se pehle kaam aayega",
+  "hook": "Docker aur Kubernetes mein real difference kya hai?",
+  "hook_voice": "Docker और Kubernetes में real difference क्या है?",
+  "outro": "DevOps seekhne ke liye Tech Yatra ko subscribe karo!",
+  "outro_voice": "DevOps सीखने के लिए Tech Yatra को subscribe करो!",
+  "versus": {
+    "left": "Docker",
+    "right": "Kubernetes"
+  },
+  "steps": [
+    {
+      "caption": "Main purpose kya hai?",
+      "say": "Docker aapke application code ko container mein pack karta hai. Kubernetes un sabhi containers ko manage karta hai.",
+      "voice": "Docker आपके application code को container में pack करता है. Kubernetes उन सभी containers को manage करता है.",
+      "left": "App packaging tool",
+      "right": "Container orchestration"
+    },
+    {
+      "caption": "Scaling kaise hoti hai?",
+      "say": "Docker mein containers ko manually scale karna padta hai. Kubernetes naye pods automatically launch kar deta hai.",
+      "voice": "Docker में containers को manually scale करना पड़ता है. Kubernetes नये pods automatically launch कर देता है.",
+      "left": "Manual scaling mostly",
+      "right": "Auto scaling built-in"
+    },
+    {
+      "caption": "Self-healing feature?",
+      "say": "Docker container crash hone par alerts khud lagao. Kubernetes dead pod ko automatically replace kar deta hai.",
+      "voice": "Docker container crash होने पर alerts खुद लगाओ. Kubernetes dead pod को automatically replace कर देता है.",
+      "left": "Manual restart setup",
+      "right": "Auto restart and heal"
+    },
+    {
+      "caption": "Setup complexity?",
+      "say": "Docker local laptop par paanch minute mein start ho jaata hai. Kubernetes cluster setup production par complex hai.",
+      "voice": "Docker local laptop पर five minute में start हो जाता है. Kubernetes cluster setup production पर complex है.",
+      "left": "Simple desktop setup",
+      "right": "Complex multi-node"
+    },
+    {
+      "caption": "Load balancing kaise?",
+      "say": "Docker containers ke liye alag Nginx proxy lagti hai. Kubernetes internal service se traffic load balance karta hai.",
+      "voice": "Docker containers के लिए अलग Nginx proxy लगती है. Kubernetes internal service से traffic load balance करता है.",
+      "left": "External proxy required",
+      "right": "Built-in service balancing"
+    },
+    {
+      "caption": "Cost aur resource use?",
+      "say": "Docker single server par kam memory mein chal jaata hai. Kubernetes cluster ke liye multiple costly nodes chahiye.",
+      "voice": "Docker single server पर कम memory में चल जाता है. Kubernetes cluster के लिए multiple costly nodes चाहिए.",
+      "left": "Lightweight, low cost",
+      "right": "Heavy multi-node cost"
+    },
+    {
+      "caption": "Kab kaun sa use karein?",
+      "say": "Single server microservice ke liye Docker best choice hai. Multi-server production traffic handle karne ke liye Kubernetes chuney.",
+      "voice": "Single server microservice के लिए Docker best choice है. Multi-server production traffic handle करने के लिए Kubernetes चुनें.",
+      "side": "both",
+      "point": "Dev mein Docker, massive scale par Kubernetes"
+    }
+  ],
+  "layout": "versus",
+  "seconds_per_step": 4,
+  "format": "story",
+  "language": "hinglish",
+  "subject": "devops",
+  "brand": "Tech Yatra",
+  "topic": "Docker vs Kubernetes",
+  "look": {
+    "name": "dark",
+    "label": "Dark",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 70% 45% at 50% 47%, #1c202a 0%, #101217 55%, #08090b 100%)",
+    "surface": "#171a21",
+    "ink": "#ffffff",
+    "muted": "#aab2bf",
+    "accent": "#ffc83d",
+    "accent2": "#ff8a3d",
+    "success": "#4ade80",
+    "danger": "#ff7373",
+    "code": {
+      "bg": "#0d1117",
+      "bar": "#161b22",
+      "line": "#30363d",
+      "ink": "#e6edf3",
+      "num": "#848d97",
+      "kw": "#ff7b72",
+      "ty": "#79c0ff",
+      "st": "#a5d6ff",
+      "cm": "#8b949e",
+      "nu": "#ffa657"
+    },
+    "panel": "#171a21",
+    "panel_ink": "#ffffff",
+    "card": "#171a21",
+    "disc": "#1d212a",
+    "ground": "#1a1d24",
+    "rim": "#8fb4ff",
+    "backdrop": "grid",
+    "beam": false
+  },
+  "voice_used": {
+    "engine": "elevenlabs",
+    "name": "your voice clone",
+    "model": "eleven_multilingual_v2",
+    "characters": 813
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "your voice clone",
+    "provider": "elevenlabs",
+    "speech_seconds": 31.2,
+    "seconds": 50.3,
+    "checked_at": "2026-12-26T10:30:37Z"
+  }
+}
