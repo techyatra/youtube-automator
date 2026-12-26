@@ -30,28 +30,12 @@ on:
         required: false
         default: hinglish
         options: [hinglish, english]
-      voice:
-        description: 'Add a voice-over (free Microsoft Edge voice)'
-        type: boolean
-        required: false
-        default: true
-      clone_voice:
-        description: 'Use your ElevenLabs voice clone (untick for the free voice, no credits)'
-        type: boolean
-        required: false
-        default: true
       count:
         description: 'How many videos'
         type: choice
         required: false
         default: '1'
         options: ['1', '2', '3', '5']
-      length:
-        description: 'Length of story videos (empty = Gemini decides by topic)'
-        type: choice
-        required: false
-        default: ''
-        options: ['', short, medium, long]
       queue:
         description: 'Add to the upload queue (the daily run posts one a day)'
         type: boolean
@@ -100,8 +84,8 @@ jobs:
       - name: Make the videos
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ELEVENLABS_API_KEY: ${{ inputs.clone_voice && secrets.ELEVENLABS_API_KEY || '' }}
-          ELEVENLABS_VOICE_ID: ${{ inputs.clone_voice && secrets.ELEVENLABS_VOICE_ID || '' }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
@@ -111,16 +95,12 @@ jobs:
           INPUT_FORMAT: ${{ inputs.format }}
           INPUT_COUNT: ${{ inputs.count }}
           INPUT_LANGUAGE: ${{ inputs.language }}
-          INPUT_VOICE: ${{ inputs.voice }}
-          INPUT_LENGTH: ${{ inputs.length }}
           INPUT_QUEUE: ${{ inputs.queue }}
           INPUT_FIRST_DATE: ${{ inputs.first_date }}
           INPUT_LOOK: ${{ inputs.look }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           args=(make --count "${INPUT_COUNT:-1}" --language "${INPUT_LANGUAGE:-hinglish}")
-          if [ "$INPUT_VOICE" = "false" ]; then args+=(--no-voice); fi
-          if [ -n "$INPUT_LENGTH" ]; then args+=(--length "$INPUT_LENGTH"); fi
           if [ "$INPUT_QUEUE" != "false" ]; then args+=(--queue); fi
           if [ -n "$INPUT_FIRST_DATE" ]; then args+=(--first-date "$INPUT_FIRST_DATE"); fi
           if [ -n "$INPUT_TOPIC" ]; then args+=(--topic "$INPUT_TOPIC"); fi
@@ -155,13 +135,13 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add . && git commit -q -m "Samples from run ${GITHUB_RUN_ID}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" samples:claude/samples-${GITHUB_RUN_ID}
-      - name: Save how many AI requests this run made (for the board)
+      - name: Save AI request counts and why a video failed (for the board)
         if: always() && github.ref_name == 'main'
         run: |
-          [ -d data/usage ] || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/usage
+          git add data/usage 2>/dev/null || true
+          git add data/voice_status.json 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -q -m "chore: AI usage for run ${GITHUB_RUN_ID} [skip ci]"
           bash scripts/push_data.sh || echo "Usage numbers were not saved this time"

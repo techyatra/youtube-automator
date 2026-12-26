@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from engine import gemini_client
+from engine import accuracy, gemini_client
+from engine.cheatsheet_writer import ATTEMPTS, MAX_WORDS, MIN_WORDS, BadScript
 
 SCENE_TYPES = """
 - "title_card": big title text. visual: {"title": str, "subtitle": str}
@@ -41,8 +42,8 @@ Story rules:
   a simpler claim you are sure about.
 - End with this call to action, worked naturally into the outro_card:
   "{cta}"
-- 5 to 7 scenes total. Each scene's narration should take 5-9 seconds to speak
-  (count about 2.5 words per second).
+- 7 to 9 scenes total, 130 to 150 spoken words across all of them (the video
+  must be 50 to 60 seconds).
 - Use these scene types only:
 {scene_types}
 
@@ -64,7 +65,7 @@ def write_script(
     topic: str,
     angle: str,
     niche_config: dict[str, Any],
-    target_seconds: int = 50,
+    target_seconds: int = 55,
     channel_name: str = "Tech Yatra",
     api_key: str | None = None,
 ) -> dict[str, Any]:
@@ -85,11 +86,19 @@ def write_script(
         cta=niche_config.get("cta", "Subscribe for more"),
         scene_types=SCENE_TYPES,
     )
-    data = gemini_client.generate_json(
-        prompt, required_fields=("title", "description", "tags", "scenes"), api_key=api_key
-    )
-    if not data["scenes"]:
-        raise ValueError("Gemini returned a script with zero scenes")
+    problem = ""
+    for _ in range(ATTEMPTS):
+        retry = f"\nYour last answer was rejected: {problem}. Write the whole JSON again." if problem else ""
+        data = gemini_client.generate_json(
+            prompt + accuracy.ACCURACY_RULES + retry, required_fields=("title", "description", "tags", "scenes"), api_key=api_key
+        )
+        words = sum(len(str(s.get("narration") or "").split()) for s in data["scenes"])
+        wrong = accuracy.problem(data)
+        if not wrong and 7 <= len(data["scenes"]) <= 9 and MIN_WORDS <= words <= MAX_WORDS:
+            break
+        problem = wrong or f"it has {len(data['scenes'])} scenes and {words} spoken words"
+    else:
+        raise BadScript(f"the script was rejected {ATTEMPTS} times, last because {problem}")
     if "#shorts" not in data["description"].lower():
         data["description"] = data["description"].rstrip() + "\n\n#Shorts"
     return data

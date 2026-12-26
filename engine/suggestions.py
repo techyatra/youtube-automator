@@ -30,7 +30,6 @@ OVERRIDES = ROOT / "data" / "overrides.json"
 # Settings a suggestion may change, with a check for the new value.
 ALLOWED: dict[str, Any] = {
     "publish_hours_ist": lambda v: isinstance(v, list) and 0 < len(v) <= 4 and all(isinstance(h, int) and 6 <= h <= 23 for h in v),
-    "length": lambda v: v in ("short", "medium", "long"),
     "video_length_seconds_target": lambda v: isinstance(v, int) and 20 <= v <= 180,
     "formats": lambda v: isinstance(v, dict) and set(v) <= {"story", "grid", "spotlight", "explainer"} and all(isinstance(x, int) and 0 <= x <= 5 for x in v.values()),
     "subjects": lambda v: isinstance(v, dict) and set(v) <= {"programming", "ai", "devops", "cloud"} and all(isinstance(x, int) and 0 <= x <= 5 for x in v.values()),
@@ -44,7 +43,6 @@ Current settings:
 
 Settings you may change (key: meaning):
 - publish_hours_ist: list of hours (6 to 23, IST) when videos go public, rotated
-- length: "short", "medium" or "long" story videos
 - video_length_seconds_target: target seconds for a Short (20 to 180)
 - formats: weights 0 to 5 for story, grid, spotlight, explainer
 - subjects: weights 0 to 5 for programming, ai, devops, cloud

@@ -19,7 +19,7 @@
     {
       "layout": "pods",
       "match": "\\bkubernetes\\b|\\bk8s\\b|\\bpods?\\b|\\breplica ?sets?\\b|\\brolling update\\b",
-      "unless": "\\bkubectl\\b",
+      "unless": "\\bkubectl\\b|\\bvs\\.?\\b|\\bversus\\b|difference between",
       "why": "It is about Kubernetes, so pods land on nodes, crash and roll out in 3D."
     },
     {

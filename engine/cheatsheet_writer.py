@@ -8,8 +8,16 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from engine import gemini_client
-from engine.layouts import LAYOUTS, SCREEN_KEYS
+from engine import accuracy, gemini_client
+from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
+
+# The spoken budget of a 50 to 60 second Short (hook and every line; about 2.5 words a second).
+MIN_WORDS, MAX_WORDS = 130, 150
+ATTEMPTS = 4  # how often a script outside the budget is written again
+
+
+class BadScript(ValueError):
+    """No script with the right number of steps and words after every attempt."""
 
 ANIMATIONS = """
 - filter: items that don't match fall away (LINQ Where, SQL WHERE, filter())
@@ -113,7 +121,7 @@ Rules:
 Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or code):
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
-- narration: 2-3 short spoken sentences that tie the grid together, <= 45 words.
+- narration: 9 or 10 short spoken sentences that walk through the grid, 130 to 140 words.
 - outro: a closing line, <= 12 words, asking viewers to subscribe to {channel} for more.
 
 {voice_rule}{owner_notes}
@@ -125,8 +133,8 @@ Respond with ONLY a JSON object, no markdown fences:
 """
 
 SPOTLIGHT_PROMPT = """You design a "spotlight" YouTube Short for "{channel}" ({audience}).
-The screen shows a title and 3-5 rows. One row at a time lights up with a
-coloured glow (about 3 seconds each) while the others stay dim, like a
+The screen shows a title and 7-8 rows. One row at a time lights up with a
+coloured glow (while it is spoken about) while the others stay dim, like a
 countdown or a step-by-step list. Viewers save it to revise later.
 
 Subject area: {subject}
@@ -134,10 +142,9 @@ Topic: {topic}
 Angle: {angle}
 
 Rules:
-- 3 to 5 rows, in a meaningful order (steps in order, or easiest to hardest).
+- 7 or 8 rows, in a meaningful order (steps in order, or easiest to hardest).
 - label: the technical name, <= 18 characters, English.
 - meaning: what it means or when to use it, in {lang_name}, <= 55 characters.
-- code: OPTIONAL tiny example, 1-2 lines, <= 30 characters per line, must be correct.
 - anim + params: OPTIONAL small animation on the left of the row, from this library
   (leave both out if nothing fits well):
 {animations}
@@ -155,8 +162,8 @@ Rules:
 Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or code):
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
-- say (in every row): what the narrator says while that row is lit, 1-2 short
-  sentences, <= 22 words. Explain the idea simply; don't just repeat the label.
+- say (in every row): what the narrator says while that row is lit, 2 short
+  sentences, 16 to 19 words. Explain the idea simply; don't just repeat the label.
 - outro: a closing line, <= 12 words, asking viewers to subscribe to {channel} for more.
 
 {voice_rule}{owner_notes}
@@ -164,7 +171,7 @@ Respond with ONLY a JSON object, no markdown fences:
 {{"title": "...", "description": "...", "tags": ["6-10 tags"],
   "title_top": "...", "title_bottom": "...", "subtitle": "...", "cta": "...",
   "hook": "...", "outro": "...",
-  "rows": [{{"label": "...", "meaning": "...", "code": "...", "say": "...", "anim": "...", "params": {{}}}}]}}
+  "rows": [{{"label": "...", "meaning": "...", "say": "...", "anim": "...", "params": {{}}}}]}}
 """
 
 
@@ -217,15 +224,15 @@ Teach in this order across the steps:
 5. the last step: a one-line takeaway to remember.
 
 Rules:
-- {step_rule} Each step: caption (<= 34 characters, {lang_name}, the idea of this
+- 7 to 9 steps. Each step: caption (<= 34 characters, {lang_name}, the idea of this
   step), code (one real, correct line, <= 32 characters, or "" if none fits),
-  say (what the narrator says, 1-2 short sentences, <= 26 words, {lang_name},
+  say (what the narrator says, 2 short sentences, 15 to 18 words, {lang_name},
   plain words, no symbols), actions (1 to 5).
 - hook: first spoken line, <= 10 words, a question that makes a student keep
   watching (e.g. {hook_ex}).
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
 - title_top: 1-3 words, the concept (e.g. "STACK vs HEAP"); title_bottom: 1-3 words
-  (e.g. "IN C#", "EXPLAINED", "IN 30 SECONDS").
+  (e.g. "IN C#", "EXPLAINED", "IN 1 MINUTE").
 - cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
 - title: the YouTube title, <= 60 characters. Start with the exact English phrase a
   developer types into YouTube search for this topic (e.g. "C# Stack vs Heap",
@@ -245,19 +252,27 @@ Respond with ONLY a JSON object, no markdown fences:
   "steps": [{{"caption": "...", "code": "...", "say": "...", "actions": [{{"do": "...", "id": "..."}}]}}]}}
 """
 
-# How many story steps each length asks for. A step is about 4 to 6 seconds
-# with the voice-over, so short is about 30 s, medium about 60 s and long about 90 s.
-LENGTHS = {
-    "short": (4, 6, "4 to 6 steps (about 30 seconds)."),
-    "medium": (7, 9, "7 to 9 steps (about 60 seconds): go one level deeper than the basics."),
-    "long": (10, 12, "10 to 12 steps (about 90 seconds): walk through the whole flow, start to finish."),
-    "auto": (4, 12, "4 to 12 steps: pick by how much the concept needs, 4 to 6 for a simple idea and up to 12 for one with several stages."),
-}
+def word_count(spec: dict) -> int:
+    """Words the narrator will say (the outro is never read)."""
+    lines = [spec.get("hook"), spec.get("narration")]
+    lines += [x.get("say") for x in [*(spec.get("steps") or []), *(spec.get("rows") or [])]]
+    return sum(len(str(x).split()) for x in lines if x)
 
 
-def normalize_length(length: str | None) -> str:
-    value = str(length or "").strip().lower()
-    return value if value in LENGTHS else "short"
+def budget_problem(spec: dict) -> str | None:
+    """Why this script would not make a good 50 to 60 second Short, or None."""
+    items = spec.get("steps") or spec.get("rows")
+    words = word_count(spec)
+    problems = []
+    if items is not None and not MIN_STEPS <= len(items) <= MAX_STEPS:
+        problems.append(f"it has {len(items)} usable steps, it needs {MIN_STEPS} to {MAX_STEPS}")
+    if words < MIN_WORDS:
+        problems.append(f"the hook and spoken lines are only {words} words, they need {MIN_WORDS} to {MAX_WORDS}: "
+                        "make every say longer with a real detail or example")
+    elif words > MAX_WORDS:
+        problems.append(f"the hook and spoken lines are {words} words, they need {MIN_WORDS} to {MAX_WORDS}: "
+                        "make every say shorter")
+    return "; ".join(problems) or None
 
 
 def owner_notes_block(notes: list[str] | None, redo_note: str | None = None) -> str:
@@ -277,7 +292,7 @@ ZONE_KINDS = {"stack", "pool", "box", "row", "server", "client", "database", "cl
 ACTIONS = {"add", "copy", "move", "remove", "label", "highlight", "link", "unlink", "send"}
 
 
-def clean_story(spec: dict, max_steps: int = 6) -> dict:
+def clean_story(spec: dict, max_steps: int = MAX_STEPS) -> dict:
     """Keeps only zones and actions the stage can draw, and drops actions that
     refer to things that don't exist (yet, or any more)."""
     zones = []
@@ -354,7 +369,7 @@ Language for captions and voice: {lang_name}
 - editor.lines: the snippet, 6 to 14 lines, each <= 34 characters, real working code a
   developer would write at work (real names, not foo/bar). Include one line that shows
   the common mistake as a comment when it fits.
-- steps: 4 or 5. Each step: caption, lines (1-based line numbers it explains, in
+- steps: 7 to 9. Each step: caption, lines (1-based line numbers it explains, in
   order through the snippet), note (<= 30 characters, what those lines do), say.
   Teach in this order: the problem in a real situation, the core lines, a concrete
   detail, the common mistake, a one-line takeaway.
@@ -371,7 +386,7 @@ Language for captions and voice: {lang_name}
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 1-2 short sentences, <= 22 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short sentences, 15 to 18 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -393,7 +408,7 @@ Angle: {angle}
 Language for captions and voice: {lang_name}
 
 - versus.left and versus.right: the two names, <= 16 characters each, in English.
-- steps: 4 or 5. Steps 1 to n-1: caption (the question being compared), left and right
+- steps: 7 or 8. Steps 1 to n-1: caption (the question being compared), left and right
   (<= 28 characters each, the honest answer for each side, in {lang_name}), say.
   Last step: caption, side "both", point (<= 60 characters, when to use which), say.
   Compare what developers actually decide on: behaviour, speed, cost, when to use.
@@ -410,7 +425,7 @@ Language for captions and voice: {lang_name}
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 1-2 short sentences, <= 22 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short sentences, 15 to 18 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -442,8 +457,8 @@ Language for captions and voice: {lang_name}
 - flow.edges: the arrows, {{"from": n, "to": n, "label": "..."}} with 1-based box numbers;
   label is optional, <= 10 characters ("yes", "no", "401", "token"). Arrows go down or
   sideways; one arrow may go back up for a retry or a loop.
-- steps: 4 or 5. Each step: caption, nodes (1-based box numbers it lights up, usually one
-  new box, in flow order), note (<= 30 characters, what happens there), say. The steps
+- steps: 7 to 9. Each step: caption, nodes (1-based box numbers it lights up, usually one
+  new box, in flow order; several steps may stay on one box), note (<= 30 characters, what happens there), say. The steps
   walk the flow from start to end; the last step can light the whole path as the takeaway.
 - Pick a flow developers really meet at work (HTTP request to a .NET API, CI/CD from push
   to deploy, OAuth or JWT login, DNS lookup, a message queue) with real component names.
@@ -460,7 +475,7 @@ Language for captions and voice: {lang_name}
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 1-2 short sentences, <= 22 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short sentences, 15 to 18 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -484,12 +499,12 @@ Angle: {angle}
 Language for captions and voice: {lang_name}
 
 - terminal.title: the window title, e.g. "bash - ~/order-api" (<= 28 characters).
-- terminal.lines: 6 to 16 lines in the order they appear. Each: kind ("cmd" for a command
+- terminal.lines: 10 to 20 lines in the order they appear. Each: kind ("cmd" for a command
   the developer types, without the "$"; "out" for normal output; "ok" for a success line;
   "err" for an error; "info" for a hint or warning) and text (<= 40 characters). Real
   commands and realistic, shortened output (git, docker, dotnet, npm, kubectl, az). A cmd
   may end with a short "# comment". Show the common mistake as an "err" line when it fits.
-- steps: 4 or 5. Each step: caption, lines (1-based line numbers it types and explains,
+- steps: 7 to 9. Each step: caption, lines (1-based line numbers it types and explains,
   in order: usually one cmd plus its output lines), note (<= 30 characters), say.
   Teach in this order: the situation, the main command, what the output means, the
   mistake or a useful flag, a one-line takeaway.
@@ -506,7 +521,7 @@ Language for captions and voice: {lang_name}
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 1-2 short sentences, <= 22 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short sentences, 15 to 18 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -560,7 +575,7 @@ def clean_editor(spec: dict) -> dict:
     if len(where) < 4:
         raise ValueError("Gemini returned code too long for the editor layout")
     steps = []
-    for st in (spec.get("steps") or [])[:6]:
+    for st in (spec.get("steps") or [])[:MAX_STEPS]:
         picked = [int(n) for n in (st.get("lines") or []) if str(n).isdigit() and int(n) in where]
         shown = [r for n in picked[:6] for r in where[n]]
         if not shown:
@@ -579,7 +594,7 @@ def clean_versus(spec: dict) -> dict:
     if not v.get("left") or not v.get("right"):
         raise ValueError("Gemini didn't name the two sides")
     steps = []
-    for st in (spec.get("steps") or [])[:6]:
+    for st in (spec.get("steps") or [])[:MAX_STEPS]:
         base = {"caption": str(st.get("caption", ""))[:40], "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")}
         if st.get("side") == "both":
             steps.append({**base, "side": "both", "point": str(st.get("point", ""))[:70]})
@@ -630,7 +645,7 @@ def clean_flowchart(spec: dict) -> dict:
     if not edges:
         edges = [{"from": i, "to": i + 1, "label": ""} for i in range(len(nodes) - 1)]
     steps = []
-    for st in (spec.get("steps") or [])[:6]:
+    for st in (spec.get("steps") or [])[:MAX_STEPS]:
         picked = [n - 1 for n in (_int(x, 1, len(nodes)) for x in (st.get("nodes") or [])) if n]
         if not picked:
             continue
@@ -674,7 +689,7 @@ def clean_terminal(spec: dict) -> dict:
         where[i] = list(range(len(rows), len(rows) + len(parts)))
         rows += [{"k": line["k"], "t": part, **({"cont": True} if j else {})} for j, part in enumerate(parts)]
     steps, upto = [], 0
-    for st in (spec.get("steps") or [])[:6]:
+    for st in (spec.get("steps") or [])[:MAX_STEPS]:
         picked = [n for n in (_int(x, 1, len(source)) for x in (st.get("lines") or [])) if n and n in where]
         if not picked:
             continue
@@ -724,13 +739,12 @@ def write_cheatsheet(
     channel_name: str = "Tech Yatra",
     api_key: str | None = None,
     language: str | None = None,
-    length: str | None = None,
     owner_notes: list[str] | None = None,
     redo_note: str | None = None,
 ) -> dict[str, Any]:
+    """A spec inside the step and word budget, written again (up to ATTEMPTS times) until it
+    is. redo_note: the owner's note, or why the last video was the wrong length."""
     language = normalize_language(language)
-    length = normalize_length(length)
-    lo, hi, step_rule = LENGTHS[length]
     subj = (niche_config.get("subjects") or {}).get(subject or "", {})
     hashtags = list(niche_config.get("hashtags", ["#Shorts"]))
     hashtags += [h for h in subj.get("hashtags", []) if h not in hashtags]
@@ -744,48 +758,66 @@ def write_cheatsheet(
         angle=angle,
         animations=ANIMATIONS,
         hashtags=" ".join(hashtags),
-        step_rule=step_rule,
         owner_notes=owner_notes_block(owner_notes, redo_note),
         voice_rule=VOICE_RULE if language == "hinglish" else "",
         **LANGUAGES[language],
     )
+    problem = None
+    for attempt in range(1, ATTEMPTS + 1):
+        retry = "" if not problem else f"\nYour last answer was rejected: {problem}. Write the whole JSON again.\n"
+        try:
+            spec = _write_once(format, {**common, "owner_notes": common["owner_notes"] + accuracy.ACCURACY_RULES + retry}, api_key)
+            problem = budget_problem(spec)
+        except ValueError as exc:  # unusable answer: too few boxes, no answer to the quiz...
+            problem = str(exc)
+        if not problem:
+            break
+        print(f"[script] attempt {attempt} of {ATTEMPTS} rejected: {problem}")
+    else:
+        raise BadScript(f"the script was rejected {ATTEMPTS} times, last because {problem}")
+    spec["language"] = language
+    spec["subject"] = subject or "programming"
+    spec["brand"] = channel_name
+    if "#shorts" not in spec["description"].lower():
+        spec["description"] = spec["description"].rstrip() + "\n\n#Shorts"
+    print(f"[script] {len(spec.get('steps') or spec.get('rows') or [])} steps, {word_count(spec)} spoken words")
+    return spec
+
+
+def _ask(prompt: str, required: tuple[str, ...], api_key: str | None) -> dict[str, Any]:
+    """Gemini's raw answer, refused when it names something that isn't real. Checked
+    before cleaning, which wraps and cuts lines."""
+    spec = gemini_client.generate_json(prompt, required_fields=required, api_key=api_key)
+    wrong = accuracy.problem(spec)
+    if wrong:
+        raise ValueError(wrong)
+    return spec
+
+
+def _write_once(format: str, common: dict, api_key: str | None) -> dict[str, Any]:
     if format in EXPLAIN_LAYOUTS:
         prompt, example, clean = EXPLAIN_LAYOUTS[format]
-        spec = gemini_client.generate_json(
-            prompt.format(title_top_ex=example, **common),
-            required_fields=("title", "description", "tags", "title_top", "steps"),
-            api_key=api_key,
-        )
+        spec = _ask(prompt.format(title_top_ex=example, **common),
+                    ("title", "description", "tags", "title_top", "steps"), api_key)
         spec = clean(spec)
         spec["layout"] = format
         spec["seconds_per_step"] = 4
-        spec["length"] = length
         format = "story"  # same timing and voice plan as a story; the layout picks the template
     elif format == "story":
-        spec = gemini_client.generate_json(
-            STORY_PROMPT.format(**common),
-            required_fields=("title", "description", "tags", "title_top", "zones", "steps"),
-            api_key=api_key,
-        )
-        spec = clean_story(spec, max_steps=hi)
+        spec = _ask(STORY_PROMPT.format(**common),
+                    ("title", "description", "tags", "title_top", "zones", "steps"), api_key)
+        spec = clean_story(spec)
         spec["seconds_per_step"] = 4
-        spec["length"] = length
     elif format == "spotlight":
-        spec = gemini_client.generate_json(
-            SPOTLIGHT_PROMPT.format(**common),
-            required_fields=("title", "description", "tags", "title_top", "rows"),
-            api_key=api_key,
-        )
-        spec["rows"] = [_clean_item(r) for r in spec["rows"][:5]]
+        spec = _ask(SPOTLIGHT_PROMPT.format(**common),
+                    ("title", "description", "tags", "title_top", "rows"), api_key)
+        spec["rows"] = [_clean_item(r) for r in spec["rows"][:MAX_STEPS]]
         if len(spec["rows"]) < 3:
             raise ValueError("Gemini returned fewer than 3 spotlight rows")
         spec["seconds_per_row"] = 3
     else:
-        spec = gemini_client.generate_json(
-            GRID_PROMPT.format(min_tiles=8, max_tiles=16, **common),
-            required_fields=("title", "description", "tags", "title_top", "tiles"),
-            api_key=api_key,
-        )
+        spec = _ask(GRID_PROMPT.format(min_tiles=8, max_tiles=16, **common),
+                    ("title", "description", "tags", "title_top", "tiles"), api_key)
         tiles = [_clean_item(t) for t in spec["tiles"][:16]]
         for t in tiles:
             t["anim"] = t["anim"] or "badge"
@@ -796,11 +828,6 @@ def write_cheatsheet(
         spec["tiles"] = tiles
         spec["seconds"] = 12
     spec["format"] = format
-    spec["language"] = language
-    spec["subject"] = subject or "programming"
-    spec["brand"] = channel_name
-    if "#shorts" not in spec["description"].lower():
-        spec["description"] = spec["description"].rstrip() + "\n\n#Shorts"
     return spec
 
 

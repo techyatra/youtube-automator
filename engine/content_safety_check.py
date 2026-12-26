@@ -31,7 +31,12 @@ Check specifically for:
 4. Spam or clickbait: the title promises something the video does not deliver.
 5. Technical accuracy: wrong code, wrong API names, outdated or false claims
    about C#, .NET, SQL, Azure, Angular or AI tools. Code that would not compile
-   counts as a concern.
+   counts as a concern. So does: a claim that is true only under a condition it
+   doesn't state (autoscaling set up, readiness checks configured); an old picture
+   of a product (Copilot has an agent mode that edits many files); a package or
+   tool name that may not exist or is deprecated; a comment inside JSON; a picture
+   that shows another technology than the one spoken about (Kubernetes pods to
+   explain plain Docker).
 6. Anything else that plausibly violates YouTube's Community Guidelines.
 
 Respond with ONLY a JSON object, no markdown fences, no commentary:

@@ -14,6 +14,7 @@ ICONS = ("client", "browser", "phone", "user", "api", "server", "db", "cache", "
 ICON_ALIASES = {"client": "browser"}
 SHAPES = ("box", "circle", "db", "cloud", "diamond", "text")
 COUNTDOWN = 5.0  # seconds of the quiz ring
+MIN_STEPS, MAX_STEPS = 7, 9  # steps in every 50 to 60 second Short
 
 _HEAD = """You write a YouTube Short for "{{channel}}" ({{audience}}).
 {intro}
@@ -25,7 +26,7 @@ Language for captions and voice: {{lang_name}}
 
 {fields}
 - steps: {step_count}. Each step: caption (<= 30 characters, {{lang_name}}), say (what the
-  narrator says, 1-2 short sentences, <= 22 words, {{lang_name}}, plain spoken words, no
+  narrator says, 2 short sentences, 15 to 18 words, {{lang_name}}, plain spoken words, no
   symbols), cue (ONE word copied from that step's say, preferably an English tech term:
   the picture for the step appears when the narrator says it){step_fields}
 - title_top: 1-3 words in English, the subject (e.g. {{title_top_ex}}); title_bottom: 1-3 words.
@@ -74,7 +75,7 @@ def _dicts(value: Any) -> list[dict]:
 
 def _steps(spec: dict, extra=None) -> list[dict]:
     steps = []
-    for raw in _dicts(spec.get("steps"))[:6]:
+    for raw in _dicts(spec.get("steps"))[:MAX_STEPS]:
         step = {"caption": _text(raw.get("caption"), 34), "say": str(raw.get("say") or ""),
                 "voice": str(raw.get("voice") or ""), "cue": _text(raw.get("cue"), 30)}
         if not (step["say"] or step["caption"]):
@@ -277,9 +278,11 @@ def clean_mythfact(spec: dict) -> dict:
         raise ValueError("Gemini returned fewer than 3 myth and fact cards")
     steps = _steps(spec, lambda raw: {"card": _number(raw.get("card"))})
     named = [s["card"] for s in steps if s["card"]]
-    if named != list(range(1, len(cards) + 1)):
+    # Every card in order; a card may take several steps in a row.
+    if named != sorted(named) or set(named) != set(range(1, len(cards) + 1)):
+        per = max(1, len(steps) // len(cards))
         for i, s in enumerate(steps):
-            s["card"] = i + 1 if i < len(cards) else 0
+            s["card"] = i // per + 1 if i // per < len(cards) else 0
     spec.update(cards=cards, steps=steps)
     return spec
 
@@ -601,8 +604,8 @@ drawn stroke by stroke while the narrator explains. Best for "how X works".""",
   A straight top-to-bottom flow keeps every shape in col 0.
 - draw.arrows: {from, to, label}, ids of shapes; label optional, <= 6 characters. Join
   neighbouring shapes.""",
-        step_count="4 or 5, teaching the idea in order and ending on the takeaway",
-        step_fields=", show (ids of the shapes this step draws; every shape drawn exactly once).",
+        step_count="7 to 9, teaching the idea in order and ending on the takeaway",
+        step_fields=", show (ids of the shapes this step draws, [] for a step that only explains; every shape drawn\n  exactly once).",
         example='"draw": {"shapes": [{"id": "a", "kind": "box", "label": "...", "col": 0, "row": 0}], '
                 '"arrows": [{"from": "a", "to": "b", "label": ""}]},\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": ["a"]}]',
     ), '"HOW DNS WORKS"', clean_whiteboard),
@@ -614,7 +617,7 @@ and a request dot travels between them; a failing path flashes red.""",
   "Redis", "SQL DB"), col (0 or 1) and row (0 to 3). Never two in the same col and row.
   Put the client at the top and databases lower down.
 - links: the connections, pairs of node ids, e.g. [["web","api"],["api","db"]].""",
-        step_count="4 or 5: the normal request first, then what goes wrong or gets faster, then the takeaway",
+        step_count="7 to 9: the normal request first, then what goes wrong or gets faster, then the takeaway",
         step_fields=""", path (2 to 4 node ids the request visits in this step, in order; every hop
   must be a link), fail (true only when the last hop of this path fails).""",
         example='"nodes": [{"id": "web", "icon": "browser", "label": "...", "col": 0, "row": 0}], "links": [["web", "api"]],\n'
@@ -631,9 +634,9 @@ code changes into the fixed version which turns green, and an Output panel shows
 - error: the error or symptom, <= 28 characters (e.g. "NullReferenceException").
 - output.bad: what the Output panel prints with the bug (<= 60 characters); output.good:
   what it prints once fixed (<= 60 characters).""",
-        step_count="exactly 4",
+        step_count="8, two for each phase",
         step_fields=""", phase ("show" the code, then "error", then "fix", then "output", in that
-  order).""",
+  order; neighbouring steps share a phase and each adds something new).""",
         example='"file": "...", "bad": ["..."], "bad_line": 2, "fixed": ["..."], "error": "...", "output": {"bad": "...", "good": "..."},\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "show"}]',
     ), '"NULL REFERENCE"', clean_bugfix),
@@ -644,9 +647,9 @@ left and the fast one on the right, then their timing bars race.""",
   lines, each <= 26 characters, real code) and ms (a realistic time in milliseconds for the
   same work; after must be much smaller).
 - note: "illustrative numbers" unless the topic itself gives measured numbers.""",
-        step_count="exactly 3 or 4",
-        step_fields=""", phase ("before" for the slow code, then "after" for the fix, then "race"
-  for the timing comparison).""",
+        step_count="7 or 8",
+        step_fields=""", phase (two or three steps each: "before" for the slow code, then "after" for the fix, then "race"
+  for the timing comparison, in that order).""",
         example='"before": {"label": "...", "code": ["..."], "ms": 900}, "after": {"label": "...", "code": ["..."], "ms": 60}, "note": "illustrative numbers",\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "before"}]',
     ), '"EF CORE SPEED"', clean_beforeafter),
@@ -657,8 +660,8 @@ LLMs behave. The assistant has no brand name.""",
         fields="""- prompt: what the developer types, <= 80 characters, realistic.
 - reply: the assistant's answer, <= 200 characters, plain text, correct and concrete.
 - highlight: a short part of the reply (<= 40 characters), copied exactly, that matters most.""",
-        step_count="exactly 3 or 4",
-        step_fields=""", phase ("prompt" for the question, then "reply" while it answers, then
+        step_count="7 or 8",
+        step_fields=""", phase (two or three steps each, in this order: "prompt" for the question, then "reply" while it answers, then
   "highlight" for the key part).""",
         example='"prompt": "...", "reply": "...", "highlight": "...",\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "prompt"}]',
     ), '"BETTER PROMPTS"', clean_chat),
@@ -674,9 +677,9 @@ and patterns that solve them (cache, queue, retry, rate limit, index, load balan
   <= 34 characters).
 - metric: label (<= 16 characters, e.g. "Response time"), bad and good (<= 8 characters, a
   plainly illustrative example, e.g. "5 sec" and "80 ms").""",
-        step_count="exactly 4",
+        step_count="8, two for each phase",
         step_fields=""", phase ("run" while it works, then "break", then "fix", then "result", in that
-  order).""",
+  order; neighbouring steps share a phase and each adds something new).""",
         example='"parts": [{"icon": "browser", "label": "..."}], "broken": 3, "error": "...", "fix": {"icon": "cache", "label": "...", "note": "..."}, "metric": {"label": "...", "bad": "...", "good": "..."},\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "run"}]',
     ), '"SLOW API"', clean_breakfix),
@@ -685,9 +688,10 @@ and patterns that solve them (cache, queue, retry, rate limit, index, load balan
 end. Best for tips, mistakes, commands and features.""",
         fields="""- picks: exactly 3, in rank order with number 1 (the best) FIRST. Each: name (<= 24
   characters), why (<= 60 characters) and code (one short real example, <= 32 characters).""",
-        step_count="exactly 3",
+        step_count="8: two for number 3, three for number 2, three for number 1",
         step_fields=""", phase ("three" presents picks[2], then "two" presents picks[1], then "one"
-  presents picks[0], in that order). Do not name number 1 before the last step, nor in the hook.""",
+  presents picks[0], in that order). Do not name number 1 before the first "one" step, nor in
+  the hook.""",
         example='"picks": [{"name": "...", "why": "...", "code": "..."}],\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "three"}]',
     ), '"TOP 3 LINQ"', clean_countdown),
@@ -700,12 +704,13 @@ interview questions.""",
 - answer: the number (1 to 4) of the correct option. Check it twice.
 - reason: one line saying why it is correct, <= 70 characters.
 - Nothing before the answer step may give the answer away.""",
-        step_count="exactly 4",
-        step_fields=""", phase ("ask" reads the question and the options, then "think", then
+        step_count="7 or 8",
+        step_fields=""", phase (exactly one "ask", one "think", one "answer", then 4 or 5 "reason" steps
+  that explain why, why each other option is wrong and where it matters at work: "ask" reads the question and the options, then "think", then
   "answer", then "reason", in that order). The "ask" step also has cues: four words
   copied from its say, one per option in order, so each option appears as it is read
   (words that appear only once in that say).
-  The "think" step's say is at most 6 words.""",
+  The "think" step's say is at most 6 words and the "ask" step's say may be 30 words.""",
         example='"question": "...", "options": ["...", "...", "...", "..."], "answer": 2, "reason": "...",\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "ask", "cues": ["...", "...", "...", "..."]}]',
     ), '"C# QUIZ"', clean_quiz),
@@ -713,10 +718,11 @@ interview questions.""",
         intro="""It busts MYTHS: cards showing a common belief flip over to show the fact.""",
         fields="""- cards: 3 or 4. Each: myth (something developers really believe, <= 50 characters) and
   fact (the correction, <= 60 characters, precise and true).""",
-        step_count="one per card, in card order",
-        step_fields=""", card (the card's number, from 1). Its say states the myth first and then the
-  fact; cue is the first word of the fact part (the card flips there), a word not used
-  earlier in that say.""",
+        step_count="two per card in card order (7 to 9 in all, so add a closing step if needed)",
+        step_fields=""", card (the card's number, from 1; 0 for a closing step). The first step of a card
+  states the myth first and then the fact; cue is the first word of the fact part (the card
+  flips there), a word not used earlier in that say. Its second step gives the reason or a
+  real example.""",
         example='"cards": [{"myth": "...", "fact": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "card": 1}]',
     ), '"ASYNC MYTHS"', clean_mythfact),
     "timeline": (_prompt(
@@ -724,8 +730,8 @@ interview questions.""",
         fields="""- items: 3 to 5 points, oldest first. Each: label (<= 12 characters, e.g. ".NET 8"), date
   (<= 8 characters, e.g. "Nov 2023") and note (the headline change, <= 34 characters).
   Only real releases with dates and features you are certain of.""",
-        step_count="one per item, in order",
-        step_fields=", show (the item's number, from 1). cue is the version or name in its say.",
+        step_count="7 to 9, in item order, about two per item",
+        step_fields=", show (the item's number, from 1; steps about the same item repeat it). cue is the version\n  or name in its say.",
         example='"items": [{"label": "...", "date": "...", "note": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": 1}]',
     ), '".NET HISTORY"', clean_timeline),
     "stats": (_prompt(
@@ -738,9 +744,9 @@ The screen labels them "illustrative numbers".""",
 - Use numbers that follow from how the thing works (operations, round trips, bytes) or a
   plainly made-up example. NEVER survey, market share, salary, popularity or benchmark
   figures, and never name a source. In say, present them as an example ("maan lo").""",
-        step_count="3 or 4",
-        step_fields=""", show (numbers, from 1, of the points this step reveals; every point exactly
-  once).""",
+        step_count="7 or 8",
+        step_fields=""", show (numbers, from 1, of the points this step reveals, [] for a step that only
+  explains; every point exactly once).""",
         example='"chart": {"type": "bar", "unit": "...", "points": [{"label": "...", "value": 10}]},\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": [1]}]',
     ), '"BIG O"', clean_stats),
@@ -750,7 +756,7 @@ explained. Best for an overview of one topic.""",
         fields="""- center: the topic, <= 14 characters.
 - branches: 3 or 4. Each: label (<= 13 characters) and leaves (exactly 2, each <= 15
   characters).""",
-        step_count="one per branch in order, then one last step with the takeaway",
+        step_count="two per branch in order, then one last step with the takeaway",
         step_fields=", branch (the branch's number from 1; 0 for the last step, which shows the whole map).",
         example='"center": "...", "branches": [{"label": "...", "leaves": ["...", "..."]}],\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "branch": 1}]',
@@ -763,7 +769,7 @@ unbranded, made-up app.""",
 - screens: 2 to 4, in order. Each: title (<= 16 characters), items (0 to 3 rows, each
   {label <= 18 characters, note <= 22 characters}), button (<= 16 characters, or "") and
   toast (a short success banner that appears after the tap, <= 20 characters, or "").""",
-        step_count="4 or 5, following the user's journey through the screens in order",
+        step_count="7 to 9, following the user's journey through the screens in order",
         step_fields=""", screen (the screen's number, from 1) and tap (what the finger taps in this
   step: an item's number from 1, "button", or 0 for nothing).""",
         example='"app": "...", "screens": [{"title": "...", "items": [{"label": "...", "note": "..."}], "button": "...", "toast": ""}],\n'
@@ -780,7 +786,7 @@ codes, CORS, slow requests, JavaScript errors.""",
   (a real HTTP status code, or 0 when the browser blocked it), ms}.
 - logs: 0 to 4 Console rows, each {level: "log", "warn" or "error", text <= 56 characters,
   worded like the real browser or framework message}. At least 2 rows in all.""",
-        step_count="4 or 5: what the user sees, what DevTools shows, the cause, the fix",
+        step_count="7 to 9: what the user sees, what DevTools shows, the cause, the fix",
         step_fields=""", tab ("network" or "console"), row (number from 1 of the row explained in
   that tab, or 0) and page ("loading", "done" or "error").""",
         example='"url": "...", "page": {"title": "...", "text": "...", "button": "...", "error": "..."},\n'
@@ -796,7 +802,7 @@ joins the matching columns of two tables. Best for joins, keys and how SQL reads
   characters, made-up data).
 - join: with two tables that relate, {"from": "table.column", "to": "table.column"};
   otherwise leave it out.""",
-        step_count="4 or 5: meet each table, then the keys, then the join or the takeaway",
+        step_count="7 to 9: meet each table, then the keys, then the join and the takeaway",
         step_fields=""", show (the number of the table this step brings in, from 1, else 0),
   column ("table.column" to highlight, or ""), join (true on the step where the join line
   is drawn and after) and match (the shared key value whose rows to light up, or "").""",
@@ -809,7 +815,7 @@ joins the matching columns of two tables. Best for joins, keys and how SQL reads
 being explained slides out of the stack and lights up.""",
         fields="""- layers: 3 to 7, TOP first. Each: label (<= 18 characters, e.g. "Transport") and note
   (what it does, <= 50 characters).""",
-        step_count="4 or 5, going through the stack in order and ending on the takeaway",
+        step_count="7 to 9, going through the stack in order and ending on the takeaway",
         step_fields=", layer (the layer's number from 1 at the top; 0 for the whole stack).",
         example='"layers": [{"label": "...", "note": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "layer": 1}]',
     ), '"OSI MODEL"', clean_layers),
@@ -819,7 +825,7 @@ Best for "what happens when you hit a URL" and networking.""",
         fields="""- packet: what travels, <= 16 characters (e.g. "GET /orders").
 - hops: 3 to 6, in order. Each: kind (laptop, phone, router, firewall, dns, server, database
   or cloud), label (<= 12 characters) and note (<= 50 characters).""",
-        step_count="4 or 5, following the packet forward",
+        step_count="7 to 9, following the packet forward (several steps may stay on one hop)",
         step_fields=""", hop (number from 1 of the hop the packet reaches; 1 in the first step) and
   drop (true only if the packet is blocked there).""",
         example='"packet": "...", "hops": [{"kind": "laptop", "label": "...", "note": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "hop": 1, "drop": false}]',
@@ -828,7 +834,7 @@ Best for "what happens when you hit a URL" and networking.""",
         intro="""It shows MEMORY in 3D: variables pile up on the stack, objects appear on the heap, arrows
 are the references and the garbage collector sweeps away objects nothing points to.""",
         fields="""- There is room for 5 stack variables and 4 heap objects at a time.""",
-        step_count="4 or 5",
+        step_count="7 to 9",
         step_fields=""", ops (the memory changes of this step, in order) and note (<= 50
   characters). An op is one of: {"do": "value", "name": "age", "value": "25"} for a value
   type on the stack; {"do": "new", "name": "user", "type": "User"} for an object on the heap
@@ -843,7 +849,7 @@ are the references and the garbage collector sweeps away objects nothing points 
 a crashed pod is replaced and a new version rolls out pod by pod.""",
         fields="""- nodes: 2 or 3. app: the app's name, <= 12 characters. version: "v1".
 - replicas: pods already running at the start (0 to 6).""",
-        step_count="4 or 5",
+        step_count="7 to 9",
         step_fields=""", action ("deploy" or "scale" with replicas = the new total up to 6, "crash"
   with pod = its number, "update" with version = the new one, "traffic", or "") and note
   (<= 50 characters).""",
@@ -855,7 +861,7 @@ at a time.""",
         fields="""- structure: "array", "stack", "queue" or "tree" (a binary search tree).
 - items: the starting values, 2 to 4 of them, each <= 4 characters (whole numbers below
   1000 for a tree). An array, stack or queue never holds more than 6.""",
-        step_count="4 or 5, one operation each",
+        step_count="7 to 9, one operation each (mix inserts, removes and searches so it never gets full)",
         step_fields=""", op ("insert", "remove", "search" or ""), value (inserted, deleted from a tree
   or searched for), index (arrays only, from 0), cost (that operation's cost, e.g. "O(1)") and
   note (<= 50 characters).""",
@@ -869,7 +875,7 @@ flows between them as lights on the roads.""",
   function, db, storage, queue, cache, gateway, monitor, identity, ai or cdn) and note (what
   it does, <= 50 characters).
 - links: pairs of service ids that talk to each other.""",
-        step_count="4 or 5, following the data through the system",
+        step_count="7 to 9, following the data through the system",
         step_fields=", path (1 to 3 service ids the data visits in this step, in order).",
         example='"services": [{"id": "web", "label": "...", "kind": "web", "note": "..."}], "links": [["web", "api"]],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "path": ["web", "api"]}]',
     ), '"AZURE APP"', clean_cloudcity),

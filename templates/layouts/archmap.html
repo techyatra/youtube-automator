@@ -54,7 +54,7 @@ function build(spec, stage, plan) {
   const hops = plan.steps.map((w, si) => {
     const p = paths[si], n = Math.max(1, p.length - 1);
     const each = Math.min(0.9, Math.max(0.35, (w.end - w.cue - 0.4) / n));
-    if (p.length) born[p[0]] = Math.min(born[p[0]], w.cue);
+    if (p.length) born[p[0]] = Math.min(born[p[0]], si ? w.cue : w.start); // the first step never opens on an empty map
     return p.slice(1).map((to, k) => {
       const from = p[k], at = w.cue + 0.15 + k * each;
       born[to] = Math.min(born[to], at + each * 0.7);
