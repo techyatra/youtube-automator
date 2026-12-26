@@ -1,0 +1,69 @@
+{
+  "day": "2026-12-26",
+  "run": "51986998045",
+  "workflow": "Sweep (stats + cross-post published Shorts)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 0,
+      "failed": 1,
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-26T18:05:13Z",
+      "last": {
+        "at": "2026-12-26T18:05:13Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "last_error": {
+        "at": "2026-12-26T18:05:13Z",
+        "error": "quota used up"
+      }
+    },
+    "gemini-3.6-flash": {
+      "ok": 0,
+      "failed": 1,
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-26T18:05:13Z",
+      "last": {
+        "at": "2026-12-26T18:05:13Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "last_error": {
+        "at": "2026-12-26T18:05:13Z",
+        "error": "quota used up"
+      }
+    },
+    "gemini-3.5-flash-lite": {
+      "ok": 1,
+      "failed": 1,
+      "last": {
+        "at": "2026-12-26T18:05:15Z",
+        "ok": true
+      },
+      "last_error": {
+        "at": "2026-12-26T18:05:13Z",
+        "error": "busy"
+      },
+      "prompt_tokens": 584,
+      "output_tokens": 57,
+      "tokens": 641
+    },
+    "gemini-3.1-flash-lite": {
+      "ok": 1,
+      "failed": 0,
+      "prompt_tokens": 315,
+      "output_tokens": 112,
+      "tokens": 427,
+      "last": {
+        "at": "2026-12-26T18:05:14Z",
+        "ok": true
+      }
+    }
+  },
+  "youtube": {
+    "units": 4,
+    "uploads": 0,
+    "searches": 0,
+    "last_at": "2026-12-26T18:05:10Z"
+  }
+}

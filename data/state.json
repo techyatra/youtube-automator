@@ -38,11 +38,11 @@
       "crossposted_at": "2026-12-21T19:41:18Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 64,
+        "views": 65,
         "likes": 10,
         "comments": 0
       },
-      "stats_at": "2026-12-26T13:21:37Z",
+      "stats_at": "2026-12-26T18:05:08Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -133,11 +133,11 @@
       "crossposted_at": "2026-12-23T04:10:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 83,
+        "views": 84,
         "likes": 4,
         "comments": 0
       },
-      "stats_at": "2026-12-26T13:21:37Z",
+      "stats_at": "2026-12-26T18:05:08Z",
       "review": {
         "day1": {
           "at": "2026-12-24T08:33:57Z",
@@ -215,11 +215,11 @@
       "created_at": "2026-12-25T07:05:26Z",
       "issue": null,
       "stats": {
-        "views": 65,
+        "views": 72,
         "likes": 5,
         "comments": 0
       },
-      "stats_at": "2026-12-26T13:21:37Z",
+      "stats_at": "2026-12-26T18:05:08Z",
       "published_at": "2026-12-25T14:30:00Z",
       "crosspost": {
         "linkedin": {
@@ -236,7 +236,19 @@
         }
       },
       "crossposted_at": "2026-12-25T19:19:19Z",
-      "crosspost_attempts": 1
+      "crosspost_attempts": 1,
+      "review": {
+        "day1": {
+          "at": "2026-12-26T18:05:12Z",
+          "views": 72,
+          "likes": 5,
+          "comments": 0,
+          "baseline_views": 44.5,
+          "verdict": "higher",
+          "why": "The Short performed higher than the baseline likely due to the highly practical and sought-after topic of GitHub Actions CI/CD. Given the low total view count, the current data is insufficient to statistically confirm if this performance is a trend or an outlier. The lack of comments suggests the content may have lacked a clear call-to-action to engage the audience.",
+          "try_next": "Include a specific question or call-to-action in the final seconds of the video to encourage viewers to comment."
+        }
+      }
     },
     {
       "run_id": "20261226_063559",
@@ -280,7 +292,7 @@
       "title": "Ollama Uncensored AI: Run Models Locally in 1 Command 🚀",
       "video_id": "GJ37CWhWAMk",
       "publish_mode": "window",
-      "privacy_status": "private",
+      "privacy_status": "public",
       "publish_at": "2026-12-26T13:25:00Z",
       "safety": {
         "safe": true,
@@ -296,7 +308,30 @@
       "queue_id": "b8be9050",
       "dry_run": false,
       "created_at": "2026-12-26T13:21:45Z",
-      "issue": null
+      "issue": null,
+      "stats": {
+        "views": 25,
+        "likes": 3,
+        "comments": 0
+      },
+      "stats_at": "2026-12-26T18:05:08Z",
+      "published_at": "2026-12-26T13:25:00Z",
+      "crosspost": {
+        "linkedin": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        },
+        "facebook": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        },
+        "instagram": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        }
+      },
+      "crossposted_at": "2026-12-26T18:05:09Z",
+      "crosspost_attempts": 1
     }
   ]
 }

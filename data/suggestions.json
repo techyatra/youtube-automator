@@ -152,6 +152,17 @@
       "title": "Add bold visual hook in first 3 seconds",
       "text": "Place a striking visual or text overlay within the first 3 seconds to grab viewers' attention",
       "decided_at": "2026-12-26T07:57:29Z"
+    },
+    {
+      "id": "c9aab29eb1",
+      "at": "2026-12-26T18:05:15Z",
+      "source": "After \"GitHub Actions CI CD Pipeline from scratch in Hindi\" (day1)",
+      "link": null,
+      "status": "open",
+      "advice": "Include a specific question or call-to-action in the final seconds of the video to encourage viewers to comment.",
+      "kind": "note",
+      "title": "Add a Call-to-Action for Comments",
+      "text": "End the video with a specific question or call-to-action in the final seconds to boost comments."
     }
   ]
 }
