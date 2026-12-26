@@ -20,14 +20,13 @@
   }
   .mono { font-family: "JetBrains Mono", "Noto Sans Mono", "DejaVu Sans Mono", Consolas, monospace; }
 
-  /* ---------- grid (light, pastel) ---------- */
-  body.grid { background: #f6f1e7; color: #1f2a44; }
-  body.grid #stage { position: relative; width: 1080px; height: 1920px;
-    background: radial-gradient(circle at 50% 35%, #fbf8f1 0%, #f3ecdf 75%); }
+  /* Colours come from the look (engine/looks.py), set as variables by setSpec. */
+  body { background: var(--bg-solid); color: var(--ink); }
+  #stage { position: relative; width: 1080px; height: 1920px; }
   .head { position: absolute; top: 150px; left: 48px; right: 48px; text-align: center; }
-  .t1 { font-size: 78px; font-weight: 900; letter-spacing: -1px; line-height: 1.02; color: #26355d; }
-  .t2 { font-size: 78px; font-weight: 900; letter-spacing: -1px; line-height: 1.02; color: #d9822b; }
-  .sub { font-size: 32px; font-weight: 500; color: #5b6478; margin-top: 18px; }
+  .t1 { font-size: 78px; font-weight: 900; letter-spacing: -1px; line-height: 1.02; color: var(--ink); }
+  .t2 { font-size: 78px; font-weight: 900; letter-spacing: -1px; line-height: 1.02; color: var(--acc); }
+  .sub { font-size: 32px; font-weight: 500; color: var(--muted); margin-top: 18px; }
   #grid { position: absolute; left: 48px; right: 48px; display: grid; gap: 18px; }
   .tile { display: flex; flex-direction: column; align-items: center; }
   .tile .art { width: 100%; border-radius: 26px; display: flex; align-items: center; justify-content: center;
@@ -35,35 +34,27 @@
   .tile .art svg { width: 100%; height: 100%; }
   .tile .lbl { margin-top: -22px; padding: 6px 18px; border-radius: 999px; font-weight: 800; font-size: 25px;
     letter-spacing: 0.5px; color: #1f2a44; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
-  .tile .cap { margin-top: 8px; font-size: 21px; font-weight: 600; color: #5b6478; text-align: center;
+  .tile .cap { margin-top: 8px; font-size: 21px; font-weight: 600; color: var(--muted); text-align: center;
     line-height: 1.2; max-width: 100%; }
   .foot { position: absolute; left: 0; right: 0; text-align: center; }
-  .brand { font-size: 36px; font-weight: 900; color: #26355d; letter-spacing: 1px; }
-  .brand b { color: #d9822b; }
-  .cta { font-size: 27px; color: #6b7280; margin-top: 6px; font-weight: 600; }
+  .brand { font-size: 36px; font-weight: 900; color: var(--ink); letter-spacing: 1px; }
+  .brand b { color: var(--acc); }
+  .cta { font-size: 27px; color: var(--muted); margin-top: 6px; font-weight: 600; }
   .ent { will-change: transform, opacity; }
 
-  /* ---------- spotlight (dark, neon) ---------- */
-  body.spotlight { background: #0b0d12; color: #f3f4f6; }
-  body.spotlight #stage { position: relative; width: 1080px; height: 1920px;
-    background: radial-gradient(circle at 50% 20%, #171b26 0%, #0b0d12 70%); }
-  body.spotlight .t1 { color: #f3f4f6; }
-  body.spotlight .t2 { color: #facc15; }
-  body.spotlight .sub { color: #9ca3af; }
-  body.spotlight .brand { color: #f3f4f6; }
-  body.spotlight .cta { color: #9ca3af; }
+  /* ---------- spotlight (one row lit at a time) ---------- */
   #rows { position: absolute; left: 44px; right: 44px; display: flex; flex-direction: column; gap: 16px; }
   .row { display: flex; gap: 22px; align-items: center; border-radius: 26px; padding: 16px 22px;
-    background: #141824; border: 3px solid #232838; opacity: 0.26; }
-  .row.on { opacity: 1; border-color: var(--c); background: #161c2b;
+    background: var(--surface); border: 3px solid var(--line); opacity: var(--off); }
+  .row.on { opacity: 1; border-color: var(--c);
     box-shadow: 0 0 0 2px var(--c), 0 0 46px color-mix(in srgb, var(--c) 55%, transparent); }
-  .row .pic { flex: 0 0 250px; height: 170px; border-radius: 18px; background: #0f121b;
+  .row .pic { flex: 0 0 250px; height: 170px; border-radius: 18px; background: var(--chip);
     display: flex; align-items: center; justify-content: center; }
   .row .pic svg { width: 100%; height: 100%; }
   .row .txt { flex: 1; min-width: 0; }
   .row .name { font-size: 42px; font-weight: 900; color: var(--c); }
-  .row .mean { font-size: 27px; font-weight: 600; color: #e5e7eb; margin-top: 4px; line-height: 1.25; }
-  .row .code { margin-top: 10px; font-size: 23px; color: #a7f3d0; background: #0b0e15; border-radius: 12px;
+  .row .mean { font-size: 27px; font-weight: 600; color: var(--ink); margin-top: 4px; line-height: 1.25; }
+  .row .code { margin-top: 10px; font-size: 23px; color: var(--code-ink); background: var(--code-bg); border: 2px solid var(--code-line); border-radius: 12px;
     padding: 8px 14px; white-space: pre; overflow: hidden; }
   .row .badge { position: absolute; }
 
@@ -103,11 +94,13 @@
 </head>
 <body class="grid">
 <div id="stage"></div>
+<script src="shared/look.js"></script>
 <script>
 const COLORS = ["#3b82f6", "#ef4444", "#22c55e", "#f59e0b", "#a855f7", "#06b6d4"];
 const PASTEL = ["#dbeafe", "#fde2e2", "#dcfce7", "#fef3c7", "#ede9fe", "#cffafe"];
 const PILL   = ["#bfdbfe", "#fecaca", "#bbf7d0", "#fde68a", "#ddd6fe", "#a5f3fc"];
-const NEON   = ["#22c55e", "#06b6d4", "#a855f7", "#f97316", "#eab308", "#ec4899"];
+const NEON   = ["#22c55e", "#22d3ee", "#c084fc", "#fb923c", "#facc15", "#f472b6"];  // row colours on dark looks
+const DEEP   = ["#15803d", "#0e7490", "#7e22ce", "#c2410c", "#8a5a00", "#be185d"];  // and on the light look
 let SPEC = null;
 let UID = 0;
 
@@ -129,7 +122,8 @@ function txt(x, y, s, size = 16, fill = "#1f2a44", extra = "") {
     font-weight="800" fill="${fill}" class="mono" ${extra}>${esc(ascii(s))}</text>`;
 }
 const XS = [30, 70, 110, 150, 190];
-function bf() { return document.body.classList.contains("spotlight") ? "#1c2230" : "#ffffff"; }
+// Box fill inside an animation: the grid draws on pale tiles, the spotlight on the look's surface.
+function bf() { return document.body.classList.contains("spotlight") ? SPEC.look.surface : "#ffffff"; }
 function nbox(x, y, w, h, label, ink, size = 13) {
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${bf()}" stroke="${ink}" stroke-width="3"/>` +
     txt(x + w / 2, y + h / 2 + 1, String(label || "").slice(0, 8), size, ink);
@@ -471,9 +465,9 @@ function buildSpotlight(spec) {
   const rows = spec.rows || [];
   const picH = rows.length <= 3 ? 230 : rows.length === 4 ? 200 : 172;
   const html = rows.map((r, i) => {
-    const c = NEON[i % NEON.length];
+    const c = (spec.look.dark ? NEON : DEEP)[i % NEON.length];
     return `<div class="row" style="--c:${c}">
-      ${r.anim ? `<div class="pic" style="height:${picH}px">${art(r.anim, r.params, "#e5e7eb")}</div>` : ""}
+      ${r.anim ? `<div class="pic" style="height:${picH}px">${art(r.anim, r.params, spec.look.ink)}</div>` : ""}
       <div class="txt"><div class="name">${esc(r.label)}</div><div class="mean">${esc(r.meaning || "")}</div>
       ${r.code ? `<div class="code mono">${esc(r.code)}</div>` : ""}</div></div>`;
   }).join("");
@@ -490,15 +484,14 @@ function buildSpotlight(spec) {
 function setSpec(spec) {
   SPEC = spec; UID = 0;
   document.body.className = spec.format === "spotlight" ? "spotlight" : "grid";
-  if (spec.look) {
-    // Grid stays light and spotlight stays dark; the look changes the background tint and the accents.
-    const L = spec.look, st = document.createElement("style");
-    const bg = spec.format === "spotlight" ? (L.dark ? L.bg : "radial-gradient(circle at 50% 20%, #171b26 0%, #0b0d12 70%)")
-                                           : (L.dark ? "radial-gradient(circle at 50% 35%, #fbf8f1 0%, #f3ecdf 75%)" : L.bg);
-    st.textContent = `body.${document.body.className} #stage { background: ${bg} !important; }
-      .t2, .brand b { color: ${L.accent} !important; }`;
-    document.head.appendChild(st);
-  }
+  const L = spec.look, C = L.code;  // always complete: engine/looks.py resolve()
+  const mix = (c, pct) => `color-mix(in srgb, ${c} ${pct}%, transparent)`;
+  const vars = {
+    "--off": L.dark ? 0.45 : 0.6, "--ink": L.ink, "--muted": L.muted, "--acc": L.accent, "--surface": L.surface, "--bg-solid": L.surface,
+    "--line": mix(L.ink, 16), "--chip": mix(L.ink, 7), "--code-ink": C.ink, "--code-bg": C.bg, "--code-line": C.line,
+  };
+  for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
+  document.getElementById("stage").style.background = backdropCss(L);
   if (spec.format === "spotlight") buildSpotlight(spec); else buildGrid(spec);
   document.getAnimations().forEach((a) => a.pause());
   window.__movers = [...document.querySelectorAll(".mover")].map((el) => {

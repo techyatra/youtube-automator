@@ -156,19 +156,7 @@
   "brand": "Tech Yatra",
   "topic": "LINQ GroupBy in C#: group a list of orders by customer and count them",
   "look": {
-    "name": "midnight",
-    "dark": true,
-    "bg": "radial-gradient(ellipse 70% 45% at 50% 47%, #26324a 0%, #121826 55%, #07090f 100%)",
-    "ink": "#ffffff",
-    "accent": "#ffc83d",
-    "accent2": "#ff7a3d",
-    "panel": "rgba(8,12,20,.80)",
-    "panel_ink": "#e8edf6",
-    "card": "linear-gradient(160deg, #1d2740, #0c111c)",
-    "disc": "#1a2131",
-    "ground": "#1a2030",
-    "rim": "#8fb4ff",
-    "beam": true
+    "name": "dark"
   },
   "hook_voice": "LINQ GroupBy से orders count कैसे करें?",
   "outro_voice": "C sharp concepts के लिए Tech Yatra follow करें।"
