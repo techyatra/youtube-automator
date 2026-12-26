@@ -22,6 +22,7 @@ from engine import looks, music, narration, timing
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_PATH = TEMPLATES_DIR / "cheatsheet.html"
 STORY_TEMPLATE = "story.html"
+END_CARD_SECONDS = 2.6  # without a voice-over, the end card takes the last 2.6 s of a grid or spotlight
 EXPLAIN_TEMPLATE = "explain.html"  # story steps drawn as a code editor, a versus split, a flowchart or a terminal
 
 
@@ -110,6 +111,10 @@ def render_cheatsheet(
         launch["executable_path"] = os.environ["PLAYWRIGHT_CHROMIUM_PATH"]
 
     story = spec.get("format") == "story"
+    if not story and spec.get("outro"):
+        # The end card ("Subscribe to ...") shows from the closing line to the end.
+        start = (spec.get("_timing") or {}).get("outro_start")
+        spec["_outro_start"] = float(start) if start is not None else max(0.0, seconds - END_CARD_SECONDS)
     server = None
     if story:
         # WebGL in headless Chromium without a GPU: the SwiftShader software renderer.

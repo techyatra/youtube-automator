@@ -124,7 +124,7 @@
 <div id="subs" class="ov"><span></span></div>
 <div id="foot" class="ov"><div class="brand"></div><div class="cta"></div></div>
 <div id="hook" class="ov"><div></div></div>
-<div id="outro" class="ov"><div class="card"><div class="logo"></div><div class="big"></div><div class="small"></div><div class="btn">FOLLOW</div></div></div>
+<div id="outro" class="ov"><div class="card"><div class="logo"></div><div class="big"></div><div class="small"></div><div class="btn">&#9654; SUBSCRIBE</div></div></div>
 <script src="shared/look.js"></script>
 <script>
 // When caption chunk k starts, in seconds from the step's start. With the voice's word
@@ -193,7 +193,7 @@ function setSpec(spec) {
   const words = String(spec.hook || "").split(" ");
   $("#hook div").innerHTML = words.map((w, i) => i >= words.length - 2 ? `<em>${esc(w)}</em>` : esc(w)).join(" ");
   $("#outro .logo").textContent = (spec.brand || "Tech Yatra").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  $("#outro .big").textContent = `Follow ${spec.brand || "Tech Yatra"}`;
+  $("#outro .big").textContent = `Subscribe to ${spec.brand || "Tech Yatra"}`;
   $("#outro .small").textContent = spec.follow_line || "One concept, explained visually, every day";
   $("#dots").innerHTML = spec.steps.map(() => "<i></i>").join("");
   T = planTimes();
@@ -437,6 +437,7 @@ function renderFrame(t) {
   const outroA = SPEC.outro !== "" ? ease((t - T.outroStart) / 0.45) : 0;
   $("#outro").style.opacity = outroA;
   $("#outro .card").style.transform = `translateY(${(1 - outroA) * 120}px)`;
+  $("#outro .btn").style.transform = `scale(${1 + 0.06 * (0.5 - 0.5 * Math.cos(Math.max(0, t - T.outroStart - 0.45) * 7.5))})`;
   const st = STEPS[si];
   [...document.querySelectorAll("#dots i")].forEach((el, i) => el.classList.toggle("done", i <= si));
   const cap = $("#stepcap");

@@ -26,6 +26,7 @@ body.light #subs b { color: var(--acc2); }
   font-size: 70px; font-weight: 900; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--acc-ink); }
 #outro .big { font-size: 66px; font-weight: 900; }
 #outro .small { font-size: 42px; font-weight: 700; color: var(--muted); margin-top: 16px; }
+#outro .btn { display: inline-block; margin-top: 40px; padding: 22px 60px; border-radius: 60px; background: #ff3d3d; color: #fff; font-size: 44px; font-weight: 900; }
 
 /* Building blocks */
 .card { background: var(--surface); border: 3px solid var(--line); border-radius: 28px; box-shadow: 0 18px 50px rgba(0,0,0,.28); }

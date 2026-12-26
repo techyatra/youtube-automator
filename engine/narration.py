@@ -5,7 +5,7 @@ The spec can carry spoken lines:
   rows[].say (spotlight) - said while that row is lit
   steps[].say (story)    - said while that step plays
   narration (grid)       - one short paragraph over the grid
-  outro  - closing follow line
+  outro  - closing subscribe line
 
 plan() turns those into audio clips and a timeline. The timeline goes into
 spec["_timing"]; the template uses it to light each row exactly while its
