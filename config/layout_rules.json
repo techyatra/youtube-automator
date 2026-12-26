@@ -1,0 +1,135 @@
+{
+  "_note": "Picks the layout for a topic. Read by main.py (format_for_topic) and the board (suggested design). First match wins; patterns are case-insensitive and must work in both Python and JavaScript.",
+  "rules": [
+    {
+      "layout": "layers",
+      "match": "\\bosi\\b|\\b(clean|layered|onion|hexagonal|n-?tier|3-?tier) architecture\\b|\\b(tcp/ip|architecture|image) layers\\b",
+      "why": "The topic is a stack of layers, so each layer slides out of a 3D stack as it is explained."
+    },
+    {
+      "layout": "packet",
+      "match": "\\bpacket|\\bnetwork hops?\\b|\\bhit (a |an )?url\\b|\\btype (a )?url\\b|\\btraceroute\\b",
+      "why": "It is a journey across the network, so a 3D packet travels hop by hop."
+    },
+    {
+      "layout": "memory",
+      "match": "\\bstack (vs\\.?|and|&) heap\\b|\\bheap memory\\b|\\bgarbage collect\\w*|\\bmemory (model|management|layout)\\b",
+      "why": "It is about memory, so the stack, the heap and the garbage collector are drawn in 3D."
+    },
+    {
+      "layout": "pods",
+      "match": "\\bkubernetes\\b|\\bk8s\\b|\\bpods?\\b|\\breplica ?sets?\\b|\\brolling update\\b",
+      "unless": "\\bkubectl\\b",
+      "why": "It is about Kubernetes, so pods land on nodes, crash and roll out in 3D."
+    },
+    {
+      "layout": "datastruct",
+      "match": "\\bdata structures?\\b|\\bbinary (search )?tree\\b|\\bstack (push|data)|\\bpush (and )?pop\\b|\\benqueue\\b|\\barray insert\\w*",
+      "why": "It is a data structure, so each insert, remove and search is animated in 3D."
+    },
+    {
+      "layout": "cloudcity",
+      "match": "\\bazure\\b.*\\b(architecture|services|app design|data flow)\\b|\\bcloud (architecture|city)\\b",
+      "why": "It is a cloud setup, so each service is a building and the data flows between them."
+    },
+    {
+      "layout": "quiz",
+      "match": "\\bquiz\\b|\\bguess the (output|answer)\\b|\\boutput kya\\b",
+      "why": "It asks the viewer a question, so a countdown keeps them watching for the answer."
+    },
+    {
+      "layout": "mythfact",
+      "match": "\\bmyths?\\b|\\bmisconceptions?\\b|\\bfact or fiction\\b",
+      "why": "It corrects common beliefs, so each myth card flips over to the fact."
+    },
+    {
+      "layout": "timeline",
+      "match": "\\btimeline\\b|\\bhistory of\\b|\\bevolution of\\b|\\bversion history\\b",
+      "why": "It tells a history, so the versions appear one by one along a timeline."
+    },
+    {
+      "layout": "mindmap",
+      "match": "\\bmind ?map\\b|\\broadmap\\b|\\boverview of\\b|\\becosystem\\b|\\btypes of\\b",
+      "why": "It is an overview, so the branches grow from the centre one at a time."
+    },
+    {
+      "layout": "stats",
+      "match": "\\bchart\\b|\\b(bar|line) graph\\b|\\bbig[- ]?o\\b|\\bby the numbers\\b|\\bgrowth rate\\b",
+      "why": "It compares numbers, so an animated chart makes the difference easy to see."
+    },
+    {
+      "layout": "spotlight",
+      "match": "\\b(top|best)\\s+\\d+|\\b\\d+\\s+(tips|tools|ways|mistakes|commands|features|things|reasons|algorithms|patterns|principles)\\b",
+      "why": "It is a numbered list, so each item gets its own moment in the spotlight."
+    },
+    {
+      "layout": "grid",
+      "match": "cheat ?sheet|commands|shortcuts|at a glance|in one screen",
+      "why": "It is a quick reference, so everything fits on one cheat sheet screen."
+    },
+    {
+      "layout": "versus",
+      "match": "\\bvs\\.?\\b|\\bversus\\b|\\bor\\b.+\\bwhich\\b|difference between",
+      "why": "It compares two things, so they stand side by side."
+    },
+    {
+      "layout": "datatable",
+      "match": "\\b(sql joins?|(inner|left|right|outer|cross) join|foreign keys?|primary keys?|database tables?|table design|normali[sz]ation)\\b",
+      "why": "It is about tables and keys, so real tables fill with rows and the join lines up."
+    },
+    {
+      "layout": "devtools",
+      "match": "\\bdev ?tools\\b|\\bbrowser console\\b|\\bnetwork (tab|panel|waterfall)\\b|\\bcors\\b|\\bhttp status\\b|\\bstatus codes?\\b",
+      "why": "It is web debugging, so the browser's Network and Console panels show the problem."
+    },
+    {
+      "layout": "mobile",
+      "match": "\\b(mobile|android|ios|flutter|react native|maui) (app|apps|screen|ui)\\b|\\bapp screens?\\b|\\bwhen you tap\\b",
+      "why": "It is about an app, so a phone shows each screen as a finger taps through it."
+    },
+    {
+      "layout": "terminal",
+      "match": "\\b(git|docker|kubectl|dotnet (cli|new|ef|run|build|test|publish|watch)|npm|pip|terminal|command line|cli|bash|shell|linux command|az cli)\\b",
+      "why": "It is about commands, so they type out in a terminal with their output."
+    },
+    {
+      "layout": "bugfix",
+      "match": "\\b(bug|bugs|bugfix|\\w*exceptions?|errors?|crash\\w*|nullreference|deadlock|memory leak)\\b",
+      "why": "It is about an error, so the bad line turns red and the fix turns it green."
+    },
+    {
+      "layout": "beforeafter",
+      "match": "\\b(slow|slower|faster|performance|optimi[sz]e|optimi[sz]ation|speed up|n\\+1)\\b",
+      "why": "It is about speed, so the slow code and the fast code race side by side."
+    },
+    {
+      "layout": "chat",
+      "match": "\\b(prompt|prompts|prompting|chatgpt|copilot|llm|hallucinat\\w*)\\b",
+      "why": "It is about AI prompts, so a chat window shows the prompt and the reply."
+    },
+    {
+      "layout": "archmap",
+      "match": "\\b(architecture|system design|caching|cache|redis|microservices?)\\b",
+      "why": "It is a system design, so the boxes connect and a request travels between them."
+    },
+    {
+      "layout": "flowchart",
+      "match": "\\b(flow|flowchart|lifecycle|life cycle|pipeline|ci ?/ ?cd|cicd|oauth|jwt|authentication|login|handshake|dns|load balancer|message queue|request journey)\\b",
+      "why": "It is a step by step flow, so each step lights up in order."
+    },
+    {
+      "layout": "editor",
+      "match": "\\b(linq|async|await|syntax|snippet|code|query|function|method|groupby|lambda|delegate|record|span|dependency injection|middleware|extension method|regex|sql)\\b|\\bin (c#|python|javascript|sql)\\b",
+      "why": "It is about code, so the snippet is walked through line by line in an editor."
+    },
+    {
+      "layout": "whiteboard",
+      "match": "\\bhow\\b.+\\bworks?\\b|\\bwhat happens when\\b",
+      "why": "It explains how something works, so a diagram is drawn on a whiteboard as it is explained."
+    }
+  ],
+  "fallback": {
+    "layout": "story",
+    "why": "No special layout fits this topic, so it is a 3D story told step by step."
+  }
+}
