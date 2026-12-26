@@ -12,7 +12,7 @@ from engine import accuracy, gemini_client
 from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
 
 # The spoken budget of a 50 to 60 second Short (hook and every line; about 2.5 words a second).
-MIN_WORDS, MAX_WORDS = 130, 150
+MIN_WORDS, MAX_WORDS = 150, 165  # fewer words would stretch the pauses between lines
 ATTEMPTS = 4  # how often a script outside the budget is written again
 
 
@@ -121,7 +121,7 @@ Rules:
 Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or code):
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
-- narration: 9 or 10 short spoken sentences that walk through the grid, 130 to 140 words.
+- narration: 10 or 11 short spoken sentences that walk through the grid, 150 to 160 words.
 - outro: a closing line, <= 12 words, asking viewers to subscribe to {channel} for more.
 
 {voice_rule}{owner_notes}
@@ -163,7 +163,7 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
 - say (in every row): what the narrator says while that row is lit, 2 short
-  sentences, 16 to 19 words. Explain the idea simply; don't just repeat the label.
+  sentences, 19 to 21 words. Explain the idea simply; don't just repeat the label.
 - outro: a closing line, <= 12 words, asking viewers to subscribe to {channel} for more.
 
 {voice_rule}{owner_notes}
@@ -226,7 +226,7 @@ Teach in this order across the steps:
 Rules:
 - 7 to 9 steps. Each step: caption (<= 34 characters, {lang_name}, the idea of this
   step), code (one real, correct line, <= 32 characters, or "" if none fits),
-  say (what the narrator says, 2 short sentences, 15 to 18 words, {lang_name},
+  say (what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain words, no symbols), actions (1 to 5).
 - hook: first spoken line, <= 10 words, a question that makes a student keep
   watching (e.g. {hook_ex}).
@@ -386,7 +386,7 @@ Language for captions and voice: {lang_name}
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 2 short sentences, 15 to 18 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -412,6 +412,7 @@ Language for captions and voice: {lang_name}
   (<= 28 characters each, the honest answer for each side, in {lang_name}), say.
   Last step: caption, side "both", point (<= 60 characters, when to use which), say.
   Compare what developers actually decide on: behaviour, speed, cost, when to use.
+  In steps 1 to n-1 the first sentence of say is about the left one and the second about the right.
 - title_top: 1-3 words in English, the subject (e.g. {title_top_ex}); title_bottom: 1-3 words.
 - cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
 - title: the YouTube title, <= 60 characters. Start with the exact English phrase a
@@ -425,7 +426,7 @@ Language for captions and voice: {lang_name}
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 2 short sentences, 15 to 18 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -475,7 +476,7 @@ Language for captions and voice: {lang_name}
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 2 short sentences, 15 to 18 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -521,7 +522,7 @@ Language for captions and voice: {lang_name}
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 2 short sentences, 15 to 18 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}

@@ -40,5 +40,13 @@ class TimingTest(unittest.TestCase):
         self.assertEqual(len(timing.plan({"steps": [{}, {}]})["steps"]), 2)
 
 
+class SecondSentenceTest(unittest.TestCase):
+    def test_screen_moves_when_the_second_sentence_starts(self):
+        steps = [{"say": "Docker ek host par. Kubernetes cluster par."}, {"say": "Sirf ek vakya."}]
+        out = timing.plan({"steps": steps, "seconds_per_step": 6})["steps"]
+        self.assertTrue(out[0]["start"] < out[0]["mid"] < out[0]["end"], out[0])
+        self.assertNotIn("mid", out[1])
+
+
 if __name__ == "__main__":
     unittest.main()
