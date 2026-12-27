@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output" / "_smoke_frames"
-TABS = ["channel", "goal", "ideas", "suggestions", "create", "queue", "activity", "uploaded", "feedback", "settings", "howitworks", "questions", "learnings"]
+TABS = ["home", "videos", "learn", "channel", "goal", "next", "ideas", "suggestions", "create", "settings", "howitworks", "questions"]
 SIZES = {"desk": (1280, 900), "phone": (390, 844)}
 # The Designs tab reads stills from a branch; runs on claude/ branches show the preview stills.
 STILLS = os.environ.get("DESIGNS_STILLS") or ("claude/designs-preview" if os.environ.get("GITHUB_REF_NAME", "").startswith("claude/") else "designs-stills")
