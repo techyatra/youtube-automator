@@ -138,9 +138,8 @@ const Kit = (() => {
       ? said.words[Math.min(said.words.length - 1, Math.round(((k * size) / words.length) * said.words.length))]
       : (k * Math.max(0.5, (w.end - w.start) * 0.94)) / chunks.length));
     let k = 0; while (k + 1 < chunks.length && t - w.start >= at[k + 1]) k++;
-    const len = (x) => x.replace(/[^\w]/g, "").length;
-    const key = chunks[k].reduce((b, x, i) => (len(x) > len(chunks[k][b]) ? i : b), 0);
-    return chunks[k].map((x, i) => (i === key ? `<b>${esc(x)}</b>` : esc(x))).join(" ");
+    // The word being said right now is the one in colour.
+    return Fx.karaoke(chunks[k], k * size, words.length, said, t - w.start, at[k], at[k + 1] ?? (w.end - w.start));
   }
 
   // What to show when a spec has no content of its own: one short line per step.
@@ -196,11 +195,15 @@ const Kit = (() => {
       cap.style.opacity = capA * (1 - hookA);
       cap.style.transform = `translateY(${(1 - capA) * 20}px)`;
       // A quick dip hides the cut from the preview back to the start.
-      $("#stage").style.opacity = spec.hook ? clamp(Math.abs(t - plan.hook_end) / 0.2) : 1;
+      const dip = spec.hook ? clamp(Math.abs(t - plan.hook_end) / 0.2) : 1;
       $("#title").style.opacity = 1 - hookA;
       // A small push in as the second sentence starts, so the picture doesn't sit still.
       const mid = plan.steps[si]?.mid;
-      $("#stage").style.transform = `scale(${1 + (intro || mid == null ? 0 : 0.045 * ease(prog(at, mid, 0.5)))})`;
+      const push = `scale(${1 + (intro || mid == null ? 0 : 0.045 * ease(prog(at, mid, 0.5)))})`;
+      // Each new step comes in with a quick move and a band of light (engine/sfx.py adds the whoosh).
+      const from = intro || si < 0 ? null : plan.steps[si].start;
+      Fx.apply($("#stage"), at, from, si, push, dip);
+      Fx.sweep(at, from, !spec.look.dark);
       const line = intro ? "" : subtitles(spec, plan, t, si);
       html($("#subs span"), line);
       $("#subs").style.opacity = line ? 1 - hookA : 0;

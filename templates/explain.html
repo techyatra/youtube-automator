@@ -115,6 +115,7 @@
 <div id="hook" class="ov"><div></div></div>
 <script src="shared/look.js"></script>
 <script src="shared/banner.js"></script>
+<script src="shared/fx.js"></script>
 <script>
 // When caption chunk k starts, in seconds from the step's start. With the voice's word
 // timings, chunk k starts when the voice reaches the same share of its words, so captions
@@ -456,6 +457,11 @@ function renderFrame(now) {
   else if (SPEC.layout === "flowchart") { renderFlow(t, si); $("#flow").style.opacity = body; $("#callout").style.opacity *= body * (1 - hookA); }
   else if (SPEC.layout === "terminal") { renderTerm(t, si); $("#term").style.opacity = body; $("#callout").style.opacity *= body * (1 - hookA); }
   else { renderEditor(t, si); $("#editor").style.opacity = body; $("#callout").style.opacity *= body * (1 - hookA); }
+  // Each new step comes in with a quick move and a band of light (engine/sfx.py adds the whoosh).
+  const box = $({ versus: "#versus", flowchart: "#flow", terminal: "#term" }[SPEC.layout] || "#editor");
+  const from = intro || !st ? null : st.t;
+  Fx.apply(box, t, from, si, SPEC.layout === "versus" ? "" : `scale(${push})`, parseFloat(box.style.opacity || "1"));
+  Fx.sweep(t, from, document.body.classList.contains("light"));
   // Spoken words, three or four at a time, key word in colour.
   const subs = $("#subs span"); let line = "", pop = 0;
   if (st && st.say && SPEC.captions !== false) {
@@ -464,9 +470,9 @@ function renderFrame(now) {
     const chunks = []; for (let i = 0; i < words.length; i += size) chunks.push(words.slice(i, i + size));
     const at = chunkStarts(st, chunks.length, size, words.length);
     let k = 0; while (k + 1 < chunks.length && t - st.t >= at[k + 1]) k++;
-    const ch = chunks[k] || []; const len = (w) => w.replace(/[^\w]/g, "").length;
-    const keyIdx = ch.reduce((b, w, i) => (len(w) > len(ch[b] || "") ? i : b), 0);
-    line = ch.map((w, i) => (i === keyIdx ? `<b>${esc(w)}</b>` : esc(w))).join(" ");
+    const ch = chunks[k] || [];
+    // The word being said right now is the one in colour.
+    line = Fx.karaoke(ch, k * size, words.length, st.said, t - st.t, at[k], at[k + 1] ?? (st.end - st.t));
     pop = 1 - clamp((t - (st.t + at[k])) / 0.15);
   }
   if (subs.dataset.k !== line) { subs.dataset.k = line; subs.innerHTML = line; }
