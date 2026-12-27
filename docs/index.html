@@ -381,6 +381,24 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 .aicard ol { margin: 0; padding-left: 20px; font-size: 13px; }
 .ailink { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; }
 @media (max-width: 640px) { .aitop, .aigrid { grid-template-columns: 1fr; } }
+
+  /* Home, Videos and Learn */
+  nav .navMore { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 12px 10px 4px; align-self: center; white-space: nowrap; }
+  body:not(.t-command) nav .navMore { padding: 0 6px 0 14px; border-left: 1px solid var(--line); }
+  @media (max-width: 899px) { body:not(.t-command) nav .navMore { flex-basis: 100%; border: 0; padding: 4px 2px 0; } }
+  .today { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); cursor: pointer; }
+  .today input { flex: none; width: 22px; height: 22px; margin-top: 1px; }
+  .today b { display: block; font-size: 16px; line-height: 1.35; } .today small { color: var(--muted); font-size: 13px; }
+  body.t-command .today { background: var(--acc-soft); border-color: var(--acc-line); }
+  .vfilt { margin: 14px 0 4px; } .vfilt .count { background: rgba(0,0,0,.06); border-radius: 99px; padding: 0 7px; margin-left: 6px; font-size: 12px; }
+  .vfilt button { min-height: 40px; }
+  .vgroup { margin-top: 10px; } .vgroup[hidden] { display: none; }
+  .vhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; font-size: 14px; margin: 14px 0 2px; }
+  .vgroup:not([hidden]) ~ .vgroup .vhead { padding-top: 12px; border-top: 1px solid var(--line); }
+  .vhead small { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .vdot { width: 10px; height: 10px; border-radius: 50%; flex: none; align-self: center; }
+  .vdot.making { background: #f0a800; } .vdot.waiting { background: var(--blue); } .vdot.uploaded { background: var(--green); }
+  .vgroup .empty { padding: 10px 0; text-align: left; }
 </style>
 
 </head>
@@ -390,24 +408,23 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 <header>
   <button id="menuBtn" type="button" aria-label="Open the menu" aria-expanded="false">&#9776;</button>
   <div class="logo" id="logo">CR</div>
-  <div><h1 id="appTitle">ConceptReel board</h1><div class="sub" id="appSub">Make, schedule and improve Tech Yatra videos</div><div id="curTab">Channel</div></div>
+  <div><h1 id="appTitle">ConceptReel board</h1><div class="sub" id="appSub">Make, schedule and improve Tech Yatra videos</div><div id="curTab">Home</div></div>
   <div class="right"><button id="aiPill" class="pill switch" type="button" title="Gemini requests used today">Gemini: …</button><button id="keyPill" class="pill switch bad" type="button" hidden>AI key refused</button><button id="dailyPill" class="pill switch" type="button">Daily upload: …</button><span id="connPill" class="pill">Not connected</span></div>
 </header>
 <div id="navShade"></div>
 <nav aria-label="Board sections">
-  <button data-tab="channel" class="on">Channel</button>
-  <button data-tab="next">Next steps<span class="count" id="nCount" hidden>0</span></button>
-  <button data-tab="goal">Goal</button>
+  <button data-tab="home" class="on">Home</button>
+  <button data-tab="videos">Videos<span class="count" id="vCount" hidden>0</span></button>
+  <button data-tab="learn">Learn</button>
+  <div class="navMore" aria-hidden="true">More</div>
   <button data-tab="ideas">Ideas</button>
   <button data-tab="suggestions">Suggestions<span class="count" id="sCount" hidden>0</span></button>
   <button data-tab="create">New videos</button>
   <button data-tab="designs">Designs</button>
-  <button data-tab="queue">Queue<span class="count" id="qCount">0</span></button>
-  <button data-tab="activity">In progress<span class="count" id="aCount">0</span></button>
-  <button data-tab="uploaded">Uploaded</button>
+  <button data-tab="channel">Channel details</button>
+  <button data-tab="goal">Goal plan</button>
+  <button data-tab="next">Next steps<span class="count" id="nCount" hidden>0</span></button>
   <button data-tab="aistatus">AI status</button>
-  <button data-tab="learnings">Learnings</button>
-  <button data-tab="feedback">Feedback</button>
   <button data-tab="settings">Settings</button>
   <button data-tab="howitworks">How it works</button>
   <button data-tab="questions">Questions</button>
@@ -415,15 +432,32 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 </nav>
 <main>
   <div class="card" id="heldBox" role="region" aria-label="Held videos" hidden></div>
-  <section id="channel" class="on">
+  <section id="home" class="on">
+    <div class="card" id="todayCard">
+      <div class="chHead"><div class="grow"><h2>Today's step</h2><p class="hint" style="margin:0">The first open item from your Next steps.</p></div>
+      <button class="btn small ghost" data-go="next">All steps</button></div>
+      <div id="todayStep"><div class="empty">Loading.</div></div>
+    </div>
     <div class="card">
       <div class="chHead">
         <img id="chImg" alt="" hidden>
         <div class="grow"><h2 id="chTitle">Your channel</h2><div class="meta" id="chMeta">Connect your key in Settings to see your channel.</div></div>
-        <div class="actions" style="margin:0"><a class="btn small ghost" id="chLink" target="_blank" rel="noopener" hidden>Open on YouTube</a><button class="btn small" id="chRefresh">Refresh numbers</button></div>
+        <div class="actions" style="margin:0"><a class="btn small ghost" id="chLink" target="_blank" rel="noopener" hidden>Open on YouTube</a><button class="btn small ghost" data-go="channel">Details</button><button class="btn small" id="chRefresh">Refresh numbers</button></div>
       </div>
       <div class="kpis" id="chTotals"></div>
     </div>
+    <div class="card">
+      <div class="chHead">
+        <div class="grow"><h2 id="goalTitle">Subscriber goal</h2><div class="meta" id="goalMeta">Set a goal below.</div></div>
+        <div class="actions" style="margin:0"><button class="btn small ghost" data-go="goal">See the plan</button><button class="btn small ghost" id="goalEdit">Change goal</button></div>
+      </div>
+      <div class="prog"><i id="goalBar"></i></div>
+      <div class="kpis" id="goalKpis"></div>
+      <p id="goalVerdict" style="margin:14px 0 0"></p>
+    </div>
+  </section>
+
+  <section id="channel">
     <div class="card">
       <div class="chHead" style="margin-bottom:4px">
         <div class="grow"><h2>How the channel is doing</h2><p class="hint" id="perHint" style="margin:0">YouTube's numbers run about 3 days behind.</p></div>
@@ -460,15 +494,6 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   </section>
 
   <section id="goal">
-    <div class="card">
-      <div class="chHead">
-        <div class="grow"><h2 id="goalTitle">Subscriber goal</h2><div class="meta" id="goalMeta">Set a goal below.</div></div>
-        <button class="btn small ghost" id="goalEdit">Change goal</button>
-      </div>
-      <div class="prog"><i id="goalBar"></i></div>
-      <div class="kpis" id="goalKpis"></div>
-      <p id="goalVerdict" style="margin:14px 0 0"></p>
-    </div>
     <div class="grid2">
       <div class="card">
         <h2>The plan</h2>
@@ -583,7 +608,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
           <ol class="steps meta">
             <li>Make videos here. With the queue ticked, each one waits privately.</li>
             <li>Each morning at 6:00 the daily run uploads the next one: the earliest date first, then videos with no date.</li>
-            <li>Change dates, remake or remove videos in the Queue tab.</li>
+            <li>Change dates, remake or remove videos in the Videos tab.</li>
             <li>Feedback you leave shapes every later video.</li>
           </ol>
         </div>
@@ -591,51 +616,34 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
     </div>
   </section>
 
-  <section id="queue">
-    <div class="card">
-      <h2>Upload queue</h2>
-      <p class="hint">Videos waiting to be posted, in the order the daily run will take them. Only you can see them.</p>
-      <div id="queueList"><div class="empty">Nothing loaded yet.</div></div>
-    </div>
-  </section>
-
-  <section id="activity">
+  <section id="videos">
     <div class="stat">
       <div><b id="sRunning">0</b><span>Running now</span></div>
       <div><b id="sQueued">0</b><span>Videos in the queue</span></div>
       <div><b id="sUploaded">0</b><span>Uploaded so far</span></div>
     </div>
     <div class="card">
-      <h2>Videos being made or uploaded</h2>
-      <p class="hint">Updates by itself every 20 seconds. Tap a row to see its steps.</p>
-      <div id="runList"><div class="empty">Nothing loaded yet.</div></div>
+      <div class="chHead"><div class="grow"><h2>Videos</h2>
+      <p class="hint" style="margin:0">Everything in one list: being made, waiting to upload, then uploaded (newest first). Only you can see the waiting ones.</p></div>
+      <button class="btn small ghost" id="upRefresh">Refresh numbers</button></div>
+      <div class="seg vfilt" id="vSeg" role="group" aria-label="Show">
+        <button data-v="all" class="on">All</button>
+        <button data-v="making">Being made<span class="count" id="aCount">0</span></button>
+        <button data-v="waiting">Waiting<span class="count" id="qCount">0</span></button>
+        <button data-v="uploaded">Uploaded<span class="count" id="uCount">0</span></button>
+      </div>
+      <div class="vgroup" data-g="making"><h3 class="vhead"><span class="vdot making"></span>Being made or uploading <small>updates every 20 seconds, tap a row for its steps</small></h3><div id="runList"><div class="empty">Nothing loaded yet.</div></div></div>
+      <div class="vgroup" data-g="waiting"><h3 class="vhead"><span class="vdot waiting"></span>Waiting to upload <small>in the order the daily run takes them</small></h3><div id="queueList"><div class="empty">Nothing loaded yet.</div></div></div>
+      <div class="vgroup" data-g="uploaded"><h3 class="vhead"><span class="vdot uploaded"></span>Uploaded to YouTube <small>views and likes from YouTube</small></h3><div id="upList"><div class="empty">Nothing loaded yet.</div></div></div>
     </div>
   </section>
 
-  <section id="learnings">
+  <section id="learn">
     <div class="card">
       <h2>What each upload taught us</h2>
       <p class="hint">A day and three days after each Short goes public, the app checks its numbers, says why, and what to try next. "Used in next videos" means it is one of your notes, so every new script follows it.</p>
       <div id="learnList"><div class="empty">Nothing loaded yet.</div></div>
     </div>
-  </section>
-
-  <section id="aistatus">
-    <div class="aitop" id="aiSummary" aria-live="polite"></div>
-    <div class="aibarline"><p class="meta" id="aiUpdated">Reading the numbers…</p><button class="btn ghost small" id="aiRefresh" type="button">Refresh now</button></div>
-    <div id="aiCards"></div>
-  </section>
-
-  <section id="uploaded">
-    <div class="card">
-      <div class="chHead"><div class="grow"><h2>Uploaded to YouTube</h2>
-      <p class="hint">Newest first, with views and likes from YouTube. A private one can still be published now, kept private, or remade.</p></div>
-      <button class="btn small ghost" id="upRefresh">Refresh numbers</button></div>
-      <div id="upList"><div class="empty">Nothing loaded yet.</div></div>
-    </div>
-  </section>
-
-  <section id="feedback">
     <div class="grid2">
       <div class="card">
         <h2>Your notes for every video</h2>
@@ -649,6 +657,12 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
         <div class="actions"><button class="btn" id="noteBtn">Save note</button></div>
       </div>
     </div>
+  </section>
+
+  <section id="aistatus">
+    <div class="aitop" id="aiSummary" aria-live="polite"></div>
+    <div class="aibarline"><p class="meta" id="aiUpdated">Reading the numbers…</p><button class="btn ghost small" id="aiRefresh" type="button">Refresh now</button></div>
+    <div id="aiCards"></div>
   </section>
 
   <section id="howitworks">
@@ -762,7 +776,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
       </ul>
       <h3 style="--ph:#0f766e;--phs:#eef5f5;--phl:#a2c4c8"><span class="hw-n">5</span>Analyse</h3>
       <ul>
-        <li>Every evening at about 6:45 PM the Sweep job refreshes views, likes and comments, and the channel numbers on the Channel tab.</li>
+        <li>Every evening at about 6:45 PM the Sweep job refreshes views, likes and comments, and the channel numbers on the Home tab.</li>
         <li>One day and three days after a video goes public, it is compared with your other videos and one thing to try next is suggested.</li>
         <li>Every Sunday at about 9:50 AM the weekly report looks at the past week and suggests up to 3 changes.</li>
       </ul>
@@ -862,7 +876,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 <p>Notes are for content: topics, examples, wording, steps. Things like voice speed or colours are settings in the program, so ask Claude for those.</p></div></details>
 <h3 class="qgroup">Numbers and growth</h3>
 <details><summary>How does the analysis work, and how will it get better?</summary><div><p>Today the app reads YouTube every evening at 6:45 PM: views, watch time, subscribers, traffic sources, search terms and the latest uploads. After each upload it checks the video after one day (views and likes against your other Shorts) and after three days (watch percentage, new subscribers, where views came from), and Gemini writes why and what to try next.</p>
-<p>New in this update: the Uploaded tab shows each video's live views, likes, comments and watch percentage, and a Refresh numbers button.</p>
+<p>The Videos tab shows, for each uploaded video, its live views, likes, comments and watch percentage, with a Refresh numbers button.</p>
 <p>Some Shorts numbers, like how many people swiped away, are only in YouTube Studio and not in the API, so the app can't read them.</p></div></details>
 <details><summary>Why did the Claude Short get only 12 to 14 views?</summary><div><ul><li><b>It went up at 1:11 AM</b>, when your viewers sleep. YouTube tests a Short with a small group first, and few were awake.</li>
 <li><b>The topic and language don't match your viewers.</b> Your viewers are Indian .NET developers who find you by searching C# topics like LINQ and Web API. A general English AI topic is a new audience for YouTube to find.</li>
@@ -1127,7 +1141,7 @@ function renderQueue(raw) {
   // Held videos never post on their own, so they sit after the plan.
   raw = raw.map((m) => ({ ...m, hold: holdReason(m) }));
   const items = postingPlan(raw).concat(raw.filter((m) => m.hold).map((m) => ({ ...m, expected: null })));
-  $("#qCount").textContent = items.length; $("#sQueued").textContent = items.length;
+  $("#qCount").textContent = items.length; $("#sQueued").textContent = items.length; updVCount();
   const due = items[0] && !items[0].hold ? items[0] : null;
   const when = (m) => new Date(m.expected + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
   $("#nextUp").innerHTML = due
@@ -1234,7 +1248,7 @@ async function queueAction(act, m) {
     try {
       await gh(`/repos/{repo}/actions/workflows/daily-short.yml/dispatches`, { method: "POST", body: { ref: "main", inputs: { queue_id: m.id, go_public_at: v || "" } } });
       toast("Uploading now. Follow it in In progress; it takes a few minutes.");
-      setTimeout(refreshRuns, 6000); show("activity");
+      setTimeout(refreshRuns, 6000); show("videos"); setVFilter("all");
     } catch (e) { toast(e.message, true); }
     return;
   } else if (act === "priority") {
@@ -1283,7 +1297,7 @@ function renderRuns(allRuns) {
   const runs = SHOW_ALL_RUNS ? allRuns : allRuns.filter((r) => VIDEO_RUNS.has((r.path || "").split("/").pop()));
   const hidden = allRuns.length - runs.length;
   const running = runs.filter((r) => r.status !== "completed");
-  $("#aCount").textContent = running.length; $("#sRunning").textContent = running.length;
+  $("#aCount").textContent = running.length; $("#sRunning").textContent = running.length; updVCount();
   const toggle = `<button class="btn small ghost runs-toggle" id="runsToggle">${SHOW_ALL_RUNS ? "Show video runs only" : `Show all runs${hidden ? ` (${hidden} more)` : ""}`}</button>`;
   if (!runs.length) { $("#runList").innerHTML = `<div class="empty">No video is being made or uploaded right now.</div>` + toggle; bindRuns(); return; }
   $("#runList").innerHTML = runs.map((r) => {
@@ -1343,6 +1357,7 @@ function nextChecks(v) {
 }
 function renderUploaded(videos) {
   $("#sUploaded").textContent = videos.filter((v) => v.video_id && !v.dry_run).length;
+  $("#uCount").textContent = videos.length;
   renderHeld();
   if (!videos.length) { $("#upList").innerHTML = `<div class="empty">Nothing uploaded yet. Uploads start once YouTube is connected and the daily run is on.</div>`; return; }
   $("#upList").innerHTML = videos.slice(0, 30).map((v, i) => {
@@ -1515,7 +1530,7 @@ function renderGoal() {
   const daysLeft = Math.max(0, Math.ceil((by - Date.now()) / 864e5));
   $("#goalTitle").textContent = `${num(GOAL.target)} subscribers by ${by.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}`;
   $("#goalPlan").innerHTML = (GOAL.plan || []).map((x) => `<li>${esc(x)}</li>`).join("") || `<li>No plan saved yet.</li>`;
-  if (subs == null) { $("#goalMeta").textContent = "Press Refresh numbers on the Channel tab to see progress."; return; }
+  if (subs == null) { $("#goalMeta").textContent = "Press Refresh numbers on the Home tab to see progress."; return; }
   const start = GOAL.start_subscribers ?? subs;
   const done = Math.max(0, Math.min(100, ((subs - start) / Math.max(1, GOAL.target - start)) * 100));
   $("#goalBar").style.width = Math.max(1, (subs / GOAL.target) * 100) + "%";
@@ -1657,7 +1672,7 @@ async function makeIdea(i) {
       d.ideas = (d.ideas || []).filter((x) => x.id !== i.id);
       d.made = [...(d.made || []), { id: i.id, title: i.title, at: new Date().toISOString().replace(/\.\d+Z$/, "Z") }].slice(-50);
     }), "remove an idea that now has a video").catch(() => {});
-    setTimeout(refreshRuns, 6000); show("activity");
+    setTimeout(refreshRuns, 6000); show("videos"); setVFilter("all");
   } catch (e) { toast(e.message, true); }
 }
 // Waits for the run that a button started and calls back when it ends.
@@ -1712,8 +1727,19 @@ function renderNext() {
   const group = (who, label) => { const l = open.filter((i) => (i.who || "you") === who); return l.length ? `<div class="nextGroup">${label}</div>` + l.map(nextRow).join("") : ""; };
   $("#nextList").innerHTML = open.length ? group("you", "For you") + group("claude", "For Claude") : `<div class="empty">All done.</div>`;
   $("#nextDone").innerHTML = done.length ? done.map(nextRow).join("") : `<div class="meta">None yet.</div>`;
+  renderToday(open);
   $$("#next [data-nid]").forEach((c) => (c.onchange = () => saveNext((l) => { const it = l.find((x) => x.id === c.dataset.nid); if (it) { it.done = c.checked; it.done_at = c.checked ? new Date().toISOString() : null; } }, `${c.checked ? "tick" : "untick"} next step`)));
   $$("#next [data-ndel]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); saveNext((l) => l.filter((x) => x.id !== b.dataset.ndel), "remove next step"); }));
+}
+function renderToday(open) {
+  const mine = open.filter((i) => (i.who || "you") === "you");
+  const it = mine[0] || open[0];
+  if (!it) { $("#todayStep").innerHTML = `<div class="empty">Nothing waiting. Add a step in Next steps.</div>`; return; }
+  const who = (it.who || "you") === "you" ? "" : "Nothing is waiting on you. Next for Claude: ";
+  const more = mine.length > 1 ? `${mine.length - 1} more for you after this one.` : "";
+  $("#todayStep").innerHTML = `<label class="today"><input type="checkbox" data-tid="${esc(it.id)}"${who ? " disabled" : ""}><span><b>${esc(who + it.text)}</b>${more ? `<small>${esc(more)}</small>` : ""}</span></label>`;
+  const c = $("#todayStep [data-tid]");
+  if (c && !who) c.onchange = () => saveNext((l) => { const x = l.find((y) => y.id === c.dataset.tid); if (x) { x.done = c.checked; x.done_at = c.checked ? new Date().toISOString() : null; } }, "tick next step");
 }
 async function saveNext(change, message) {
   try {
@@ -1953,7 +1979,7 @@ $("#makeBtn").onclick = async () => {
     toast(`Started ${inputs.count} video${inputs.count === "1" ? "" : "s"}. Follow it in In progress.`);
     $("#topic").value = ""; renderPick();
     setTimeout(refreshRuns, 6000);
-    show("activity");
+    show("videos"); setVFilter("all");
   } catch (e) { toast(e.message, true); }
   finally { $("#makeBtn").disabled = false; }
 };
@@ -2270,7 +2296,9 @@ function ask(title, text, html, infoOnly = false, okLabel = "OK") {
 }
 
 // ---------------------------------------------------------------- settings & tabs
+const TAB_ALIAS = { queue: "videos", activity: "videos", uploaded: "videos", learnings: "learn", feedback: "learn" };
 function show(tab) {
+  tab = TAB_ALIAS[tab] || tab;
   $$("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
   const cur = $(`nav button[data-tab="${tab}"]`); if (cur) $("#curTab").textContent = cur.firstChild.textContent.trim();
   document.body.classList.remove("nav-open");
@@ -2279,6 +2307,17 @@ function show(tab) {
   if (tab === "designs" && !DESIGNS) loadDesigns().catch((e) => ($("#dGrid").innerHTML = `<div class="empty">${esc(e.message)}</div>`));
 }
 $$("nav button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
+$$("[data-go]").forEach((b) => (b.onclick = () => show(b.dataset.go)));
+// Videos: one list with three groups; the buttons show one group or all
+function setVFilter(v) {
+  $$("#vSeg button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  $$("#videos .vgroup").forEach((g) => (g.hidden = v !== "all" && g.dataset.g !== v));
+}
+$$("#vSeg button").forEach((b) => (b.onclick = () => setVFilter(b.dataset.v)));
+function updVCount() {
+  const n = (+$("#aCount").textContent || 0) + (+$("#qCount").textContent || 0);
+  $("#vCount").textContent = n; $("#vCount").hidden = !n;
+}
 $("#repo").value = store.repo;
 $("#dailyPill").onclick = toggleDaily;
 $("#themePick").value = THEME;
