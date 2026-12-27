@@ -1,6 +1,7 @@
-"""Sound effects for the Shorts: a whoosh on each step change, a pop when the thing
-being talked about appears, a hit and a riser around the hook, and a chime with the
-subscribe banner.
+"""Sound effects for the Shorts: soft keyboard typing when the thing being talked about
+appears or is written out, a hit and a riser around the hook, and a chime with the
+subscribe banner. (The owner didn't like the whoosh on step changes or the pop, so the
+cut is silent and reveals type instead.)
 
 Every sound is synthesized here with the standard library (like engine/music.py),
 so there is no licence to check and nothing to download. The times come from the
@@ -20,9 +21,9 @@ from pathlib import Path
 RATE = 44100
 
 # How loud each sound sits in the mix (the voice is mixed at 1.6).
-GAIN = {"whoosh": 0.5, "pop": 0.35, "riser": 0.4, "hit": 0.45, "chime": 0.28}
+GAIN = {"whoosh": 0.5, "pop": 0.35, "typing": 0.32, "riser": 0.4, "hit": 0.45, "chime": 0.28}
 WHOOSH_LEAD = 0.12  # the whoosh starts a touch early, so its peak lands on the cut
-POP_GAP = 0.6       # no two pops closer than this
+POP_GAP = 0.9       # no two typing bursts closer than this
 RISER_SECONDS = 0.7
 
 
@@ -97,7 +98,28 @@ def chime(seconds: float = 0.8) -> list[float]:
             * math.exp(-i / n * 4.5) * min(1.0, i / 60) for i in range(n)]
 
 
-SOUNDS = {"whoosh": whoosh, "pop": pop, "riser": riser, "hit": hit, "chime": chime}
+def typing(seconds: float = 0.5, seed: int = 4) -> list[float]:
+    """Soft keyboard typing: a few quiet key clicks, unevenly spaced like real typing."""
+    rng = random.Random(seed)
+    n = int(seconds * RATE)
+    out = [0.0] * n
+    t = 0.01
+    while t < seconds - 0.03:
+        start, amp = int(t * RATE), rng.uniform(0.55, 1.0)
+        prev = 0.0
+        for k in range(int(0.012 * RATE)):  # a 12 ms click: bright noise plus a tiny low knock
+            if start + k >= n:
+                break
+            x = rng.uniform(-1, 1)
+            hi = x - prev  # crude high-pass, so it sounds like plastic keys, not hiss
+            prev = x
+            knock = math.sin(2 * math.pi * 180 * k / RATE)
+            out[start + k] += amp * (0.7 * hi + 0.3 * knock) * math.exp(-k / (0.0025 * RATE))
+        t += rng.uniform(0.055, 0.095)
+    return out
+
+
+SOUNDS = {"whoosh": whoosh, "pop": pop, "typing": typing, "riser": riser, "hit": hit, "chime": chime}
 
 
 def events(spec: dict, plan: dict | None, seconds: float) -> list[tuple[str, float]]:
@@ -111,14 +133,13 @@ def events(spec: dict, plan: dict | None, seconds: float) -> list[tuple[str, flo
             out.append(("riser", max(0.3, hook_end - RISER_SECONDS)))
         last_pop = -9.0
         for s in plan["steps"]:
-            out.append(("whoosh", max(0.0, float(s["start"]) - WHOOSH_LEAD)))
+            # The step change itself is silent: the owner didn't like the whoosh there.
             for at in [s.get("cue"), *(s.get("cues") or [])]:
                 if at is None:
                     continue
                 at = float(at)
-                # A reveal right on the cut is covered by the whoosh.
-                if at > float(s["start"]) + 0.2 and at - last_pop >= POP_GAP:
-                    out.append(("pop", at))
+                if at - last_pop >= POP_GAP:
+                    out.append(("typing", at))
                     last_pop = at
         if spec.get("outro") != "":
             out.append(("chime", max(hook_end, float(plan.get("outro_start") or seconds) - 1.0)))

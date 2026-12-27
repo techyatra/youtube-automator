@@ -19,14 +19,13 @@ class SfxTest(unittest.TestCase):
         ev = sfx.events(spec, plan, plan["end"])
         self.assertEqual([t for _, t in ev], sorted(t for _, t in ev))
         names = [n for n, _ in ev]
-        self.assertEqual(names.count("whoosh"), len(STEPS))
+        self.assertNotIn("whoosh", names)  # the owner didn't like it
+        self.assertNotIn("pop", names)
         self.assertEqual(names[0], "hit")
         self.assertIn("riser", names)
         self.assertIn("chime", names)
-        whooshes = [t for n, t in ev if n == "whoosh"]
-        for s, w in zip(plan["steps"], whooshes):
-            self.assertAlmostEqual(w, s["start"] - sfx.WHOOSH_LEAD, places=3)
-        pops = [t for n, t in ev if n == "pop"]
+        pops = [t for n, t in ev if n == "typing"]
+        self.assertTrue(pops)
         self.assertTrue(all(b - a >= sfx.POP_GAP for a, b in zip(pops, pops[1:])))
 
     def test_no_hook_no_outro(self):
