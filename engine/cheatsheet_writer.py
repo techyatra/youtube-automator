@@ -441,6 +441,8 @@ Language for captions and voice: {lang_name}
   Hinglish word order, and "<topic> interview question" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
+- The last step's line ends by answering the hook's question in a few words, so a viewer who
+  watches again hears the question right after its answer and the Short loops smoothly.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
 - Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
@@ -481,6 +483,8 @@ Language for captions and voice: {lang_name}
   Hinglish word order, and "<topic> interview question" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
+- The last step's line ends by answering the hook's question in a few words, so a viewer who
+  watches again hears the question right after its answer and the Short loops smoothly.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
 - Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
@@ -531,6 +535,8 @@ Language for captions and voice: {lang_name}
   Hinglish word order, and "<topic> interview question" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
+- The last step's line ends by answering the hook's question in a few words, so a viewer who
+  watches again hears the question right after its answer and the Short loops smoothly.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
 - Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
@@ -577,6 +583,8 @@ Language for captions and voice: {lang_name}
   Hinglish word order, and "<topic> interview question" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
+- The last step's line ends by answering the hook's question in a few words, so a viewer who
+  watches again hears the question right after its answer and the Short loops smoothly.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
 - Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
