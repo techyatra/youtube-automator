@@ -364,7 +364,7 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 .aitop .meta { margin: 0; }
 .aibarline { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin: 14px 0; }
 .aibarline p { margin: 0; }
-.aitablewrap { padding: 6px 0 2px; }
+.aitablewrap { padding: 6px 0 2px; container-type: inline-size; }
 table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
 .aitable th, .aitable td { padding: 10px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
 .aitable thead th { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-top: 0; white-space: nowrap; }
@@ -376,17 +376,16 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
 .aibar { height: 6px; width: 90px; max-width: 100%; border-radius: 6px; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; margin-top: 6px; }
 .aibar i { display: block; height: 100%; background: var(--green); }
 .aibar.low i { background: var(--accent); } .aibar.full i { background: var(--red); }
-.aierr { color: var(--red); font-size: 13px; }
+.aierr { color: #b42318; font-size: 13px; }
 .aiok { color: var(--muted); }
 .aitable tr.aimore td { border-top: 0; padding-top: 0; }
 .aitable details { font-size: 13px; }
 .aitable summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .aitable ol { margin: 0; padding-left: 20px; }
 .ailink { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; }
-@media (max-width: 760px) {
-  .aitop { grid-template-columns: 1fr; }
-  /* Phone: each row stacks; the column name sits beside each value. */
-  .aitablewrap { padding: 0; }
+@media (max-width: 760px) { .aitop { grid-template-columns: 1fr; } }
+/* Narrow (phone, tablet, side menu open): each row stacks; the column name sits beside each value. */
+@container (max-width: 860px) {
   .aitable thead { display: none; }
   .aitable, .aitable tbody, .aitable tr, .aitable td, .aitable th { display: block; width: 100%; }
   .aitable tr.aigrp th { padding: 10px 12px; border-top: 0; border-radius: 8px; margin-top: 8px; }
@@ -2138,7 +2137,7 @@ async function loadAiStatus() {
   renderAiStatus();
 }
 
-// One table row per service: {name, state: [pill class, words], pct, used, limit, left, resets, error, note, extra}
+// One table row per service: {name, state: [pill class, words], pct, used, limitText, leftText, resets, error, note, extra}
 const AI_COLS = ["Used today", "Daily limit", "Left", "Resets (India time)", "Last error"];
 function aiRow(c) {
   const bar = c.pct == null ? ""
@@ -2147,7 +2146,7 @@ function aiRow(c) {
   const cell = (i, v, cls = "") => `<td data-l="${AI_COLS[i]}"${cls ? ` class="${cls}"` : ""}><div>${v}</div></td>`;
   return `<tr><td class="ainame"><b>${esc(c.name)}</b>${c.note ? `<p class="meta">${esc(c.note)}</p>` : ""}${c.link || ""}</td>
     <td class="aistate"><span class="pill ${c.state[0]}">${esc(c.state[1])}</span></td>
-    ${cell(0, esc(c.used))}${cell(1, esc(c.limit))}${cell(2, esc(c.left) + bar, "num")}${cell(3, esc(c.resets))}${cell(4, err)}</tr>`
+    ${cell(0, esc(c.used))}${cell(1, esc(c.limitText))}${cell(2, esc(c.leftText) + bar, "num")}${cell(3, esc(c.resets))}${cell(4, err)}</tr>`
     + (c.extra ? `<tr class="aimore"><td colspan="7">${c.extra}</td></tr>` : "");
 }
 const aiLink = (href, text) => `<a class="ailink" href="${href}" target="_blank" rel="noopener">${text}</a>`;
@@ -2167,8 +2166,8 @@ function modelCard(label, key, m, docLimit) {
     name: label, left, limit,
     state: left === 0 ? ["bad", "Used up"] : m.ok ? ["ok", "Working"] : m.failed ? ["off", "Not answering"] : ["", "Not used today"],
     pct, error: m.error, note: `Tokens today: ${tokens}`, used,
-    limit: limit == null ? "not available" : aiNum(limit) + (live ? "" : m.limit ? " (as last reported)" : r ? "" : groq ? " (Groq docs, check)" : " (Google's number on 21 Dec)"),
-    left: left == null ? "not available" : aiNum(left) + (m.hit || live ? "" : " (estimate)"),
+    limitText: limit == null ? "not available" : aiNum(limit) + (live ? "" : m.limit ? " (as last reported)" : r ? "" : groq ? " (Groq docs, check)" : " (Google's number on 21 Dec)"),
+    leftText: left == null ? "not available" : aiNum(left) + (m.hit || live ? "" : " (estimate)"),
     resets: live ? istTime(refill) : groq ? "not available" : nextReset(),
   };
 }
@@ -2185,8 +2184,8 @@ function voiceCard(a) {
     state: denied ? ["off", "Needs permission"] : left == null ? ["", "Balance not read yet"] : left < (measured || VOICE_PER_VIDEO) ? ["bad", "Used up"] : ["ok", "Working"],
     pct: b && b.limit ? 100 * b.used / b.limit : null, error: v.error, extra: help,
     used: v.today == null ? "not recorded yet" : aiNum(v.today) + " characters",
-    limit: b ? aiNum(b.limit) + " a month" : "not available",
-    left: b ? aiNum(left) + " characters" : "not available",
+    limitText: b ? aiNum(b.limit) + " a month" : "not available",
+    leftText: b ? aiNum(left) + " characters" : "not available",
     resets: b && b.reset_unix ? istTime(b.reset_unix * 1000) : "not available",
     note: `This month: ${b ? aiNum(b.used) + " characters" : "not available"}. About ${aiNum(measured || VOICE_PER_VIDEO)} per video (estimate). Balance read: ${b ? istTime(b.at) : "not yet"}.`,
   };
@@ -2197,35 +2196,35 @@ function otherCards(a) {
     pct: y.seen ? 100 * Math.max(y.uploads / 100, y.searches / 100, y.units / 10000) : null,
     state: y.uploads >= 100 || y.units >= 10000 ? ["bad", "Used up"] : ["ok", "Fine"],
     used: y.seen ? `${aiNum(y.uploads)} uploads, ${aiNum(y.searches)} searches, ${aiNum(y.units)} other units` : "0 recorded",
-    limit: "100 uploads, 100 searches, 10,000 units",
-    left: y.seen ? `${aiNum(100 - y.uploads)} uploads (estimate)` : "not available", resets: nextReset(),
+    limitText: "100 uploads, 100 searches, 10,000 units",
+    leftText: y.seen ? `${aiNum(100 - y.uploads)} uploads (estimate)` : "not available", resets: nextReset(),
     note: "YouTube does not report what is left, so this counts the calls the runs made." };
   const runs = a.runs && a.runs.workflow_runs;
   const mins = runs && runs.reduce((s, r) => s + Math.max(0, new Date(r.updated_at || r.run_started_at) - new Date(r.run_started_at)) / 6e4, 0);
   const g = a.rate;
   const actions = { name: "GitHub Actions", state: ["ok", "Free, no limit"], pct: null,
     used: runs ? `${aiNum(a.runs.total_count ?? runs.length)} runs, about ${aiNum(Math.round(mins))} min (last 24 h, estimate)` : "not available",
-    limit: "none (public repository)",
-    left: g ? `${aiNum(g.remaining)} of ${aiNum(g.limit)} board API calls` : "not available",
+    limitText: "none (public repository)",
+    leftText: g ? `${aiNum(g.remaining)} of ${aiNum(g.limit)} board API calls` : "not available",
     resets: g ? `API calls: ${istTime(g.reset * 1000)}` : "not available" };
   const on = a.cfg && Object.entries(a.cfg.crosspost || {}).filter(([, v]) => v).map(([k]) => k);
   const names = { linkedin: "LinkedIn", facebook: "Facebook", instagram: "Instagram" };
-  const posts = !a.cfg ? [{ name: "Cross-posting", state: ["", "Unknown"], pct: null, used: "not available", limit: "not available", left: "not available", resets: "not available" }]
-    : !on.length ? [{ name: "LinkedIn, Facebook, Instagram", state: ["", "Off"], pct: null, note: "Turned off in settings.", used: "–", limit: "–", left: "–", resets: "–" }]
+  const posts = !a.cfg ? [{ name: "Cross-posting", state: ["", "Unknown"], pct: null, used: "not available", limitText: "not available", leftText: "not available", resets: "not available" }]
+    : !on.length ? [{ name: "LinkedIn, Facebook, Instagram", state: ["", "Off"], pct: null, note: "Turned off in settings.", used: "–", limitText: "–", leftText: "–", resets: "–" }]
     : on.map((k) => {
       const all = ((a.state && a.state.videos) || []).filter((v) => v.crosspost && v.crosspost[k]);
       const today = all.filter((v) => v.crossposted_at && pacificDay(new Date(v.crossposted_at)) === pacificDay() && v.crosspost[k].status === "posted");
       const bad = all.filter((v) => v.crosspost[k].status === "failed" && v.crossposted_at).pop();
       return { name: names[k] || k, state: ["ok", "On"], pct: null, error: bad && { at: bad.crossposted_at, error: "post failed" },
-        used: a.state ? `${aiNum(today.length)} posted` : "not available", limit: "not available", left: "not available", resets: "not available" };
+        used: a.state ? `${aiNum(today.length)} posted` : "not available", limitText: "not available", leftText: "not available", resets: "not available" };
     });
   return [youtube, actions, ...posts];
 }
 const OWN_TOOLS = [
-  { name: "GitHub Copilot", state: ["", "Link only"], pct: null, used: "not available", limit: "–", left: "not available", resets: "–",
+  { name: "GitHub Copilot", state: ["", "Link only"], pct: null, used: "not available", limitText: "–", leftText: "not available", resets: "–",
     note: "GitHub can report usage only for a Copilot plan you bought yourself, and it needs a token with more access than this board's key. This app does not use Copilot.",
     link: aiLink("https://github.com/settings/copilot", "Open Copilot usage") },
-  { name: "Claude", state: ["", "Link only"], pct: null, used: "not available", limit: "–", left: "not available", resets: "–",
+  { name: "Claude", state: ["", "Link only"], pct: null, used: "not available", limitText: "–", leftText: "not available", resets: "–",
     note: "There is no official way to read a Pro or Max plan's usage with a token. This app does not use Claude.",
     link: aiLink("https://claude.ai/settings/usage", "Open Claude usage") },
 ];
