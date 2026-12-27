@@ -45,6 +45,10 @@ on:
         description: 'Queue from this date, one a day (YYYY-MM-DD; empty = next free day)'
         required: false
         default: ''
+      spec:
+        description: 'Path of a ready-made script file in the repo, e.g. scripts/samples/cricket_sixes.json (no AI writing)'
+        required: false
+        default: ''
       look:
         description: 'Colour look from the Designs gallery (empty = picked per video)'
         required: false
@@ -98,6 +102,7 @@ jobs:
           INPUT_QUEUE: ${{ inputs.queue }}
           INPUT_FIRST_DATE: ${{ inputs.first_date }}
           INPUT_LOOK: ${{ inputs.look }}
+          INPUT_SPEC: ${{ inputs.spec }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           args=(make --count "${INPUT_COUNT:-1}" --language "${INPUT_LANGUAGE:-hinglish}")
@@ -107,6 +112,7 @@ jobs:
           if [ -n "$INPUT_SUBJECT" ]; then args+=(--subject "$INPUT_SUBJECT"); fi
           if [ -n "$INPUT_FORMAT" ]; then args+=(--format "$INPUT_FORMAT"); fi
           if [ -n "$INPUT_LOOK" ]; then args+=(--look "$INPUT_LOOK"); fi
+          if [ -n "$INPUT_SPEC" ]; then args+=(--spec "$INPUT_SPEC"); fi
           python main.py "${args[@]}"
       - uses: actions/upload-artifact@v7
         with:

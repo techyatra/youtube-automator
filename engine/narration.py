@@ -289,7 +289,7 @@ def mix(*, clips: list[dict], music: Path | None, seconds: float, out_audio: Pat
     parts, labels = [], []
     for i, c in enumerate(clips):
         ms = int(round(c["start"] * 1000))
-        parts.append(f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume=1.6[v{i}]")
+        parts.append(f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume={c.get('volume', 1.6)}[v{i}]")
         labels.append(f"[v{i}]")
     if labels:
         parts.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0[voice]")
@@ -303,7 +303,11 @@ def mix(*, clips: list[dict], music: Path | None, seconds: float, out_audio: Pat
         parts.append("[voice][bg]amix=inputs=2:normalize=0:duration=longest[out]" if labels else "[bg]anull[out]")
     else:
         parts.append("[voice]anull[out]")
-    cmd += ["-filter_complex", ";".join(parts), "-map", "[out]", "-t", f"{seconds:.2f}",
+    out = "[out]"
+    if any("volume" in c for c in clips):  # sound effects on top of speech can clip
+        parts.append("[out]alimiter=limit=0.89:level=false[safe]")
+        out = "[safe]"
+    cmd += ["-filter_complex", ";".join(parts), "-map", out, "-t", f"{seconds:.2f}",
             "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(out_audio)]
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
