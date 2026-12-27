@@ -732,6 +732,31 @@ EXPLAIN_LAYOUTS = {
 FORMATS = ("story", "grid", "spotlight", *EXPLAIN_LAYOUTS)
 
 
+QUESTION_RULE = """
+Title and opening (these win over the title and hook rules above):
+- title: a question that keeps the viewer's exact English search words{search_hint}, then a
+  short {lang_name} hook, e.g. "IEnumerable vs IQueryable? Interview mein sab galat bolte hain".
+  Put the question mark straight after the search words. <= 60 characters.
+- hook: the interview question itself (or the error message), <= 10 words. It is shown in
+  big text from the first second, so it must make sense without the rest of the video.
+"""
+
+
+def question_title(title: str, search_term: str | None = None) -> str:
+    """Makes sure the title reads as a question that starts with the search words."""
+    t = (title or "").strip()
+    if "?" in t or not t:
+        return t
+    if search_term and t.lower().startswith(search_term.lower().strip()):
+        n = len(search_term.strip())
+        rest = t[n:].lstrip(" :-|,")
+        return f"{t[:n]}? {rest}".strip()[:100]
+    m = re.search(r"\s*(?::|\s-\s|\s\|\s)\s*", t)
+    if m:
+        return f"{t[:m.start()]}? {t[m.end():]}".strip()[:100]
+    return (t + "?")[:100]
+
+
 def write_cheatsheet(
     *,
     format: str,
@@ -744,9 +769,11 @@ def write_cheatsheet(
     language: str | None = None,
     owner_notes: list[str] | None = None,
     redo_note: str | None = None,
+    search_term: str | None = None,
 ) -> dict[str, Any]:
     """A spec inside the step and word budget, written again (up to ATTEMPTS times) until it
-    is. redo_note: the owner's note, or why the last video was the wrong length."""
+    is. redo_note: the owner's note, or why the last video was the wrong length.
+    search_term: what viewers type into YouTube for this topic; the title keeps it."""
     language = normalize_language(language)
     subj = (niche_config.get("subjects") or {}).get(subject or "", {})
     hashtags = list(niche_config.get("hashtags", ["#Shorts"]))
@@ -769,7 +796,10 @@ def write_cheatsheet(
     for attempt in range(1, ATTEMPTS + 1):
         retry = "" if not problem else f"\nYour last answer was rejected: {problem}. Write the whole JSON again.\n"
         try:
-            spec = _write_once(format, {**common, "owner_notes": common["owner_notes"] + accuracy.ACCURACY_RULES + retry}, api_key)
+            rules = QUESTION_RULE.format(
+                lang_name=LANGUAGES[language]["lang_name"],
+                search_hint=f' (here: "{search_term}")' if search_term else "")
+            spec = _write_once(format, {**common, "owner_notes": common["owner_notes"] + rules + accuracy.ACCURACY_RULES + retry}, api_key)
             problem = budget_problem(spec)
         except ValueError as exc:  # unusable answer: too few boxes, no answer to the quiz...
             problem = str(exc)
@@ -778,6 +808,7 @@ def write_cheatsheet(
         print(f"[script] attempt {attempt} of {ATTEMPTS} rejected: {problem}")
     else:
         raise BadScript(f"the script was rejected {ATTEMPTS} times, last because {problem}")
+    spec["title"] = question_title(spec["title"], search_term)
     spec["language"] = language
     spec["subject"] = subject or "programming"
     spec["brand"] = channel_name

@@ -491,6 +491,14 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
       </div>
       <div class="chips filt" id="ideaAreas"></div>
     </div>
+    <div class="card" id="ideaSearch" hidden>
+      <h2>What people search</h2>
+      <p class="hint">Your channel: what viewers typed into YouTube before watching your videos (last 90 days).</p>
+      <div class="chips" id="ideaOwnSearch"></div>
+      <p class="hint" style="margin-top:12px">Most searched in your niche: YouTube's own search suggestions, top first.</p>
+      <div class="chips" id="ideaPopular"></div>
+      <details style="margin-top:12px"><summary><b>How ideas are picked</b></summary><ol id="ideaHow" class="hint" style="margin:8px 0 0 18px"></ol></details>
+    </div>
     <div class="ideas" id="ideaList"><div class="empty">No ideas yet. Press Refresh ideas.</div></div>
   </section>
 
@@ -734,7 +742,8 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
       <p class="hint">The same journey in plain words.</p>
       <h3 style="--ph:#2563eb;--phs:#f0f4fe;--phl:#a9bfee"><span class="hw-n">1</span>Pick the topic</h3>
       <ul>
-        <li>Every morning at about 6:15 AM the Ideas job reads what is trending on YouTube, Hacker News and GitHub and fills the Ideas tab.</li>
+        <li>Every morning at about 6:15 AM the Ideas job reads your channel's YouTube search terms, YouTube's most searched topics for C#, .NET and AI tools, and what is trending on YouTube, Hacker News and GitHub, and fills the Ideas tab. The tab shows these search lists and how ideas are picked.</li>
+        <li>The daily Short is one interview question built from those searches, with a question title that keeps the search words.</li>
         <li>You can press Make this on an idea, type your own topic in New videos, or leave it to the app.</li>
         <li>When the app chooses, code picks the format (story, grid, spotlight, explainer) and the subject (programming, AI, DevOps, cloud) from your Settings, and never uses the same format three days running.</li>
         <li>AI call 1 writes the topic. It reads your newest 15 notes and skips the last 20 topics, so there are no repeats.</li>
@@ -757,6 +766,9 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
       <ul>
         <li>The daily run at about 6:10 AM takes the earliest video that is due. You can also press Upload now on any queued video.</li>
         <li>If the safety check passed, the video is uploaded private and goes public in an evening slot. The slots take turns (the Queue shows the time for each video). If it failed, it is held: it stays private and a red box at the top of this page says why.</li>
+        <li>The first line of the description links a related long video of yours. Set the same video as the Related video in YouTube Studio by hand (YouTube has no API for it).</li>
+        <li>The video goes into the playlist that fits its topic. A new playlist is made only when none fits.</li>
+        <li>Once it is public, a first comment goes up with the long video's link and a short question for viewers. YouTube's API can't pin it, so pin it in Studio if you want.</li>
         <li>Once it is public, it is cross-posted to LinkedIn, Instagram and Facebook where those keys are set.</li>
         <li>The video then leaves the Queue and its upload record is saved.</li>
       </ul>
@@ -1586,14 +1598,19 @@ async function loadIdeas() {
 }
 function renderIdeas() {
   if (!IDEAS || !(IDEAS.ideas || []).length) { $("#ideaAreas").innerHTML = ""; return; }
-  $("#ideaMeta").textContent = `Trending in technology this week, picked for your channel. Updated ${ago(IDEAS.updated_at)}.`;
+  $("#ideaMeta").textContent = `From your search terms, top YouTube searches and this week's trends. Updated ${ago(IDEAS.updated_at)}.`;
+  const own = IDEAS.search_terms || [], pop = IDEAS.popular_searches || [];
+  $("#ideaSearch").hidden = !(own.length || pop.length || (IDEAS.how_picked || []).length);
+  $("#ideaOwnSearch").innerHTML = own.length ? own.map((t) => `<span>${esc(t.term)}<b>${t.views}</b></span>`).join("") : `<span>Not available yet</span>`;
+  $("#ideaPopular").innerHTML = pop.length ? pop.map((t) => `<span title="Suggestion ${t.rank} for &quot;${esc(t.seed)}&quot;">${esc(t.term)}</span>`).join("") : `<span>Not available yet</span>`;
+  $("#ideaHow").innerHTML = (IDEAS.how_picked || []).map((h) => `<li>${esc(h)}</li>`).join("");
   const areas = [...new Set(IDEAS.ideas.map((i) => i.area).filter(Boolean))];
   $("#ideaAreas").innerHTML = ["", ...areas].map((a) => `<span data-a="${esc(a)}" class="${a === IDEA_AREA ? "on" : ""}">${esc(a || "All")}</span>`).join("");
   $$("#ideaAreas span").forEach((x) => (x.onclick = () => { IDEA_AREA = x.dataset.a; renderIdeas(); }));
   const list = IDEAS.ideas.filter((i) => !IDEA_AREA || i.area === IDEA_AREA);
   const dots = (h) => "\u25CF".repeat(h) + "\u25CB".repeat(5 - h);
   $("#ideaList").innerHTML = list.map((i) => `<div class="idea">
-      <div class="row" style="margin:0"><span class="area">${esc(i.area || "Tech")}</span><span class="heat" title="How hot this topic is">${dots(i.heat || 3)}</span></div>
+      <div class="row" style="margin:0"><span class="area">${esc(i.area || "Tech")}</span>${i.source && i.source !== "trending" ? `<span class="area" style="background:#e0f2fe;color:#075985">${i.source === "your search" ? "Your search" : "YouTube search"}</span>` : ""}<span class="heat" title="How hot this topic is">${dots(i.heat || 3)}</span></div>
       <h3>${esc(i.title)}</h3>
       <p class="why">${esc(i.why || "")}</p>
       ${i.search_term ? `<div class="meta">People search: ${esc(i.search_term)}</div>` : ""}

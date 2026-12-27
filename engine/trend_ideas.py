@@ -1,8 +1,10 @@
 """Trending video ideas across technology for the board's Ideas tab.
 
 Reads what is getting views on YouTube this week (search.list ordered by views,
-published in the last 7 days), what developers upvote on Hacker News and which
-new GitHub projects are collecting stars, then asks Gemini to turn that into a
+published in the last 7 days), what developers upvote on Hacker News, which
+new GitHub projects are collecting stars, what viewers typed into YouTube to
+find this channel and what YouTube suggests people search in the niche
+(engine/search_topics.py), then asks Gemini (one call) to turn that into a
 ranked list of ideas that fit this channel. Read-only everywhere. Writes
 data/ideas.json. Each source is optional: a source that fails is skipped and
 named in "sources_missing".
@@ -13,11 +15,13 @@ from __future__ import annotations
 import json
 import os
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 import requests
+
+from engine import search_topics
 
 AREAS = {
     "AI and LLMs": ["new AI model", "LLM explained", "ChatGPT Claude Gemini"],
@@ -123,12 +127,22 @@ Most upvoted on Hacker News this week (title | points):
 New GitHub projects collecting stars fast (name | about | stars):
 {github}
 
+What viewers typed into YouTube before watching THIS channel, last 90 days (search term | views):
+{own_search}
+
+Most searched in this niche: YouTube's own search suggestions, best first (search term | typed seed):
+{popular}
+
 Topics the channel already covered (do not repeat):
 {covered}
 
 Pick 12 video ideas this channel could make now that are most likely to get views.
-Mix the areas. Prefer topics that are new this week or that people search for, and that a
-developer can learn something concrete from. For each idea give the evidence from the signals
+Mix the areas. At least 4 of the 12 must come from the two search lists (the channel's own
+search terms first), keeping the viewer's English search words in "search_term". Prefer
+topics that are new this week or that people search for, and that a developer can learn
+something concrete from. Today is {today}: the current versions are .NET {dotnet} and C# {csharp}.
+Never pitch an older version as new (no "Minimal API in .NET 8"). Never name a product,
+language or tool that does not appear in the signals above. For each idea give the evidence from the signals
 above in plain words (for example "3 videos on this got over 50K views a day this week").
 
 Respond with ONLY JSON, no markdown:
@@ -138,6 +152,8 @@ Respond with ONLY JSON, no markdown:
   "why": "one sentence: why it may get views, with the evidence",
   "best_as": "short or long",
   "search_term": "what a viewer would type into YouTube",
+  "source": "your search, youtube search or trending",
+  "evidence": "copy the signal line this idea comes from, word for word",
   "heat": 1 to 5
 }}]}}
 """
@@ -172,16 +188,85 @@ def build(signals: dict, root: Path) -> list[dict]:
                    for v in signals.get("youtube", [])[:40]) or "(not available)"
     hn = "\n".join(f"- {h['title']} | {h['points']}" for h in signals.get("hn", [])[:25]) or "(not available)"
     gh = "\n".join(f"- {g['name']} | {g['about']} | {g['stars']}" for g in signals.get("github", [])[:15]) or "(not available)"
-    covered = "\n".join(f"- {t}" for t in _covered(root)) or "(none yet)"
+    covered_list = _covered(root)
+    covered = "\n".join(f"- {t}" for t in covered_list) or "(none yet)"
+    own = "\n".join(f"- {t['term']} | {t['views']}" for t in signals.get("own_search", [])[:25]) or "(not available)"
+    pop = "\n".join(f"- {p['term']} | {p['seed']}" for p in signals.get("popular", [])[:40]) or "(not available)"
+    dn = dotnet_version()
+    search_extra = search_topics.search_ideas(signals.get("own_search", []), signals.get("popular", []), covered_list)
     try:
-        data = gemini_client.generate_json(PROMPT.format(youtube=yt, hn=hn, github=gh, covered=covered),
-                                           required_fields=("ideas",))
+        data = gemini_client.generate_json(
+            PROMPT.format(youtube=yt, hn=hn, github=gh, covered=covered, own_search=own, popular=pop,
+                          today=_now().date().isoformat(), dotnet=dn, csharp=dn + 4),
+            required_fields=("ideas",))
         ideas = [i for i in data.get("ideas", []) if isinstance(i, dict) and i.get("title")]
-        if ideas:
-            return ideas[:15]
+        text = signals_text(signals)
+        kept = []
+        for i in ideas:
+            why_not = doubtful(i, text)
+            if why_not:
+                print(f"[ideas] dropped {i.get('title')!r}: {why_not}")
+            else:
+                kept.append(i)
+        if kept:
+            return add_missing_search(kept, search_extra)[:15]
     except Exception as e:  # noqa: BLE001 - fall back to the raw signals
-        print(f"Gemini didn't answer ({e}); using the top YouTube videos as ideas.")
-    return fallback(signals)
+        print(f"Gemini didn't answer ({e}); using the search lists and top YouTube videos as ideas.")
+    return (search_extra + fallback(signals))[:15]
+
+
+def dotnet_version(today: date | None = None) -> int:
+    """The newest .NET release: one every November since .NET 5 in 2020."""
+    d = today or _now().date()
+    return d.year - 2015 - (0 if d.month >= 11 else 1)
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9#+]+", (text or "").lower())
+
+
+def signals_text(signals: dict) -> str:
+    parts = [v.get("title", "") + " " + v.get("query", "") for v in signals.get("youtube", [])]
+    parts += [h.get("title", "") for h in signals.get("hn", [])]
+    parts += [g.get("name", "") + " " + g.get("about", "") for g in signals.get("github", [])]
+    parts += [t.get("term", "") for t in signals.get("own_search", [])]
+    parts += [p.get("term", "") + " " + p.get("seed", "") for p in signals.get("popular", [])]
+    return " ".join(parts).lower()
+
+
+def doubtful(idea: dict, text: str, today: date | None = None) -> str | None:
+    """Why an AI idea should be dropped: an old .NET or C# version pitched as new, or
+    evidence that isn't in the signals (a name the AI may have made up). None = keep."""
+    words = f"{idea.get('title', '')} {idea.get('search_term', '')}".lower()
+    dn = dotnet_version(today)
+    for m in re.finditer(r"\.net\s*(?:core\s*)?(\d+)", words):
+        if int(m.group(1)) < dn - 1:
+            return f"dated: .NET {m.group(1)} (current is .NET {dn})"
+    for m in re.finditer(r"c#\s*(\d+)", words):
+        if int(m.group(1)) < dn + 4 - 1:
+            return f"dated: C# {m.group(1)} (current is C# {dn + 4})"
+    ev = [w for w in _words(idea.get("evidence", "")) if not w.isdigit() and w not in {"yes", "no", "k"}]
+    if not ev:
+        return "no evidence from the signals"
+    have = set(_words(text))
+    found = sum(1 for w in ev if w in have)
+    if found / len(ev) < 0.7:
+        return "its evidence isn't in this week's signals"
+    return None
+
+
+def add_missing_search(ideas: list[dict], search_extra: list[dict], most: int = 3) -> list[dict]:
+    """Adds your own top search terms the AI left out, up to `most` of them."""
+    have = " | ".join(f"{i.get('title', '')} {i.get('search_term', '')}".lower() for i in ideas)
+    added = 0
+    for s in search_extra:
+        if s.get("source") != "your search" or added >= most:
+            continue
+        if search_topics._norm(s["search_term"]) in search_topics._norm(have):
+            continue
+        ideas.append(s)
+        added += 1
+    return ideas
 
 
 def fallback(signals: dict) -> list[dict]:
@@ -189,24 +274,34 @@ def fallback(signals: dict) -> list[dict]:
     for v in signals.get("youtube", [])[:12]:
         out.append({"title": v["title"][:70], "area": v["area"], "best_as": "short" if v.get("short") else "long",
                     "why": f"A video on this got about {v['views_per_day']:,} views a day this week.",
-                    "search_term": v["query"], "heat": 3})
+                    "search_term": v["query"], "heat": 3, "source": "trending"})
     return out
 
 
 def fetch_and_build(root: Path, youtube: Any = None) -> dict:
     signals: dict[str, list] = {}
     missing: list[str] = []
-    for name, fn in (("youtube", lambda: youtube_trending(youtube)), ("hn", hacker_news), ("github", github_rising)):
+    for name, fn in (("youtube", lambda: youtube_trending(youtube)), ("hn", hacker_news), ("github", github_rising),
+                     ("own_search", lambda: search_topics.own_search_terms(channel_file=root / "data" / "channel.json"))):
         try:
             signals[name] = fn()
         except Exception as e:  # noqa: BLE001
             print(f"{name} skipped: {e}")
             missing.append(name)
             signals[name] = []
+    try:
+        signals["popular"] = search_topics.popular_searches(signals["own_search"])
+    except Exception as e:  # noqa: BLE001
+        print(f"popular searches skipped: {e}")
+        missing.append("popular")
+        signals["popular"] = []
     ideas = build(signals, root)
     for n, i in enumerate(ideas, 1):
         i["id"] = f"{_now():%Y%m%d}-{n:02d}"
         i["best_as"] = "long" if str(i.get("best_as", "")).lower().startswith("long") else "short"
+        src = str(i.get("source", "")).lower()
+        i["source"] = "your search" if "your" in src else "youtube search" if "search" in src else "trending"
+        i.pop("evidence", None)
         try:
             i["heat"] = max(1, min(5, int(i.get("heat", 3))))
         except (TypeError, ValueError):
@@ -222,6 +317,9 @@ def fetch_and_build(root: Path, youtube: Any = None) -> dict:
         "made": made,
         "top_youtube": [{k: v[k] for k in ("title", "channel", "views_per_day", "area", "id")} for v in signals["youtube"][:10]],
         "sources_missing": missing,
+        "search_terms": signals["own_search"][:15],
+        "popular_searches": [{k: p[k] for k in ("term", "seed", "area", "rank")} for p in signals["popular"][:20]],
+        "how_picked": search_topics.HOW_PICKED,
     }
 
 

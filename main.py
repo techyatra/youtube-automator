@@ -44,6 +44,7 @@ from engine import channel_insights, channel_report, channel_snapshot, video_que
 from engine.cheatsheet_renderer import probe_seconds, render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_check, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
+from engine import first_comment, long_videos, playlists, search_topics  # noqa: E402
 from engine.scene_renderer import render_video  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
@@ -51,6 +52,7 @@ CONFIG_DIR = ROOT / "config"
 DATA_DIR = ROOT / "data"
 OUTPUT_DIR = ROOT / "output"
 STATE_PATH = DATA_DIR / "state.json"
+LONG_VIDEOS_PATH = DATA_DIR / "long_videos.json"  # your long videos, for the link in each Short
 VOICE_STATUS_PATH = DATA_DIR / "voice_status.json"  # why the last video could not be made (the board shows it)
 # The failures that mean "no video", as opposed to a bug.
 NO_VIDEO = (narration.VoiceUnavailable, narration.WrongLength, cheatsheet_writer.BadScript)
@@ -216,6 +218,58 @@ def review_issue_body(record: dict, script: dict, captions: dict, settings: dict
         lines += [f"**{name}**{'' if enabled else ' (turned off)'}", "```", captions.get(platform, ""), "```"]
     lines += ["", f"<sub>run {record['run_id']} · topic pool: {record.get('pool')}</sub>"]
     return "\n".join(lines)
+
+
+def link_long_video(script: dict, topic: dict, settings: dict, *, dry_run: bool) -> dict | None:
+    """Puts a related long video of yours on the first line of the description.
+    Returns that video, or None. YouTube Studio's "Related video" has no API: set it by hand."""
+    if not settings.get("link_long_video", True):
+        return None
+    try:
+        client = yt.youtube_client() if yt.has_credentials() and not dry_run else None
+        videos = long_videos.load(LONG_VIDEOS_PATH, client)
+        text = f"{script['title']} {topic.get('topic', '')} {topic.get('search_term', '')} {' '.join(script.get('tags', []))}"
+        video, why = long_videos.pick(text, videos)
+    except Exception as exc:  # noqa: BLE001 - a missing link never stops an upload
+        print(f"[link] long video skipped: {str(exc)[:120]}")
+        return None
+    if not video:
+        print("[link] no long video of yours to link yet")
+        return None
+    script["description"] = long_videos.description_with_link(script["description"], video, settings.get("language", "hinglish"))
+    print(f"[link] Long video ({why}): {video['title']} {long_videos.url(video['id'])}. "
+          "Set it as the Related video in YouTube Studio by hand (no API for that).")
+    return video
+
+
+def after_upload(record: dict, settings: dict) -> None:
+    """Playlist and first comment for one record, each at most once. Safe to call often."""
+    if record.get("dry_run") or not record.get("video_id") or not yt.has_credentials():
+        return
+    pl = record.get("playlist")
+    safe = (record.get("safety") or {}).get("safe") or record.get("approved")
+    if isinstance(pl, dict) and pl.get("status") not in ("added",) and pl.get("attempts", 0) < 3 \
+            and safe and not record.get("rejected"):
+        try:
+            text = f"{record.get('title', '')} {record.get('topic', '')} {pl.get('text', '')}"
+            record["playlist"] = playlists.add_video(yt.youtube_client(), record["video_id"], text, settings.get("playlists"))
+            print(f"[playlist] {record['title']!r} -> {record['playlist']['playlist']!r}"
+                  f"{' (new playlist)' if record['playlist']['created'] else ''}: {record['playlist']['why']}")
+        except Exception as exc:  # noqa: BLE001
+            record["playlist"] = {**pl, "status": "failed", "reason": str(exc)[:160], "attempts": pl.get("attempts", 0) + 1}
+            print(f"[playlist] not added: {str(exc)[:160]}")
+    if first_comment.due(record, now_utc()):
+        try:
+            client = yt.youtube_client()
+            videos = long_videos.load(LONG_VIDEOS_PATH, client)
+            record["first_comment"] = first_comment.post_for(
+                record, client, videos, settings.get("language", "hinglish"),
+                fallback_to_top=(settings.get("first_comment") or {}).get("fallback_to_top", True))
+        except Exception as exc:  # noqa: BLE001
+            fc = record["first_comment"]
+            record["first_comment"] = {**fc, "status": "failed", "reason": str(exc)[:160], "attempts": fc.get("attempts", 0) + 1}
+        fc = record["first_comment"]
+        print(f"[comment] {fc['status']}: {fc.get('linked_title') or fc.get('reason', '')}")
 
 
 def crosspost_record(record: dict, settings: dict, *, video_path: Path | None) -> dict:
@@ -450,6 +504,7 @@ def cmd_sweep(state: dict, settings: dict) -> None:
             failed = any(r.get("status") == "failed" for r in (record.get("crosspost") or {}).values())
             if not record.get("crossposted_at") or (failed and record.get("crosspost_attempts", 0) < 3):
                 crosspost_record(record, settings, video_path=None)
+        after_upload(record, settings)
     save_state(state)
     try:
         cmd_channel()
@@ -571,6 +626,8 @@ def cmd_create(
             performance=performance(state, int(settings.get("analytics_lookback_videos", 30))),
             channel_name=channel,
             owner_notes=notes,
+            search_terms=search_topics.for_prompt(ROOT),
+            interview_question=bool(settings.get("shorts_as_interview_questions", True)),
         )
     print(f"[1/8] Format: {fmt}. Subject: {subject}. Topic: {topic['topic']} ({topic['pool']})")
 
@@ -610,7 +667,7 @@ def cmd_create(
             made = cheatsheet_writer.write_cheatsheet(
                 format=fmt, topic=topic["topic"], angle=topic["angle"], niche_config=niche, subject=subject,
                 channel_name=channel, language=settings.get("language", "english"),
-                owner_notes=notes, redo_note=note,
+                owner_notes=notes, redo_note=note, search_term=topic.get("search_term"),
             )
             made["look"] = look
             return made
@@ -693,6 +750,8 @@ def cmd_create(
         print(f"[6/8] Cross-post captions skipped: {str(exc)[:120]}")
         captions = {}
 
+    long_video = link_long_video(script, topic, settings, dry_run=dry_run)
+
     yt_cfg = settings.get("youtube", {})
     publish_at = None
     privacy = "private"
@@ -741,13 +800,20 @@ def cmd_create(
         "queue_id": queued["id"] if queued else None,
         "dry_run": dry_run,
         "created_at": iso(now_utc()),
+        "long_video": {"id": long_video["id"], "title": long_video.get("title", "")} if long_video else None,
     }
+    # Pending until done; records from before these features have no field and are left alone.
+    if (settings.get("playlists") or {}).get("enabled", True):
+        record["playlist"] = {"status": "pending", "text": " ".join([topic.get("pool") or "", *script.get("tags", [])])[:300]}
+    if (settings.get("first_comment") or {}).get("enabled", True):
+        record["first_comment"] = {"status": "pending"}
     if privacy == "public":
         record["published_at"] = record["created_at"]
 
     if not dry_run:
         state["videos"].append(record)
         save_state(state)
+        after_upload(record, settings)
         if privacy == "public":
             crosspost_record(record, settings, video_path=final_mp4)
         else:
@@ -784,6 +850,7 @@ def cmd_approve(state: dict, settings: dict, issue: int | None, record: dict | N
     record.update(privacy_status="public", published_at=iso(now_utc()), approved=True, rejected=False)
     save_state(state)
     crosspost_record(record, settings, video_path=None)
+    after_upload(record, settings)
     save_state(state)
 
 
@@ -895,7 +962,8 @@ def cmd_make(
             else:
                 t = topic_generator.pick_topic(
                     niche_config=niche, format=this_fmt, subject=this_subject, recent_topics=recent,
-                    channel_name=channel, owner_notes=notes,
+                    channel_name=channel, owner_notes=notes, search_terms=search_topics.for_prompt(ROOT),
+                    interview_question=bool(settings.get("shorts_as_interview_questions", True)),
                 )
             print(f"[make {i + 1}/{count}] {this_fmt} / {this_subject}: {t['topic']}")
         # chosen on the board's Designs gallery, else picked for the subject
@@ -908,7 +976,7 @@ def cmd_make(
             made_spec = cheatsheet_writer.write_cheatsheet(
                 format=this_fmt, topic=t["topic"], angle=t["angle"], niche_config=niche,
                 subject=this_subject, channel_name=channel, language=language,
-                owner_notes=notes, redo_note=note,
+                owner_notes=notes, redo_note=note, search_term=t.get("search_term"),
             )
             made_spec.update(topic=t["topic"], look=this_look)
             return made_spec

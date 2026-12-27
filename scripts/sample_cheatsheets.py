@@ -299,6 +299,10 @@ def _sample(name: str) -> dict:
     return json.loads((Path(__file__).parent / "samples" / f"{name}.json").read_text(encoding="utf-8"))
 
 
+# The hook card: the question in big text from the first frame, on a light and a dark look.
+ALL["grid_hook"] = _with_look({**GRID, "hook": "SQL JOIN aur LINQ Join mein kya fark hai?"}, "light")
+ALL["spot_hook"] = _with_look({**SPOTLIGHT, "hook": "SQL query kis order mein chalti hai?"}, "dark")
+
 # The two non-3D layouts, each in a look that suits it.
 ALL["editor_linq"] = _with_look(_sample("editor_linq"), "dark")
 ALL["versus_abstract_interface"] = _with_look(_sample("versus_abstract_interface"), "light")
