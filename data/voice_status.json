@@ -1,7 +1,4 @@
 {
-  "ok": false,
-  "at": "2026-12-26T12:05:11Z",
-  "what": "a remake",
-  "reason": "script",
-  "message": "the script was rejected 4 times, last because the hook and spoken lines are 155 words, they need 130 to 150: make every say shorter"
+  "ok": true,
+  "at": "2026-12-27T01:34:53Z"
 }
