@@ -223,6 +223,52 @@
         20,
         21
       ]
+    },
+    {
+      "id": "5bf0399f85",
+      "at": "2026-12-27T11:17:36Z",
+      "source": "Weekly report 2026-12-18 to 2026-12-24",
+      "link": null,
+      "status": "open",
+      "advice": "Produce more deep-dive AI content, as 'How Claude and LLMs Work Under the Hood' delivered 5 of your net subscribers and an average watch time of 74 seconds.",
+      "kind": "setting",
+      "title": "Increase AI subject weight",
+      "text": "Increase AI weight",
+      "key": "subjects",
+      "value": {
+        "programming": 1,
+        "ai": 5,
+        "devops": 1,
+        "cloud": 1
+      },
+      "was": {
+        "programming": 1,
+        "ai": 1,
+        "devops": 1,
+        "cloud": 1
+      }
+    },
+    {
+      "id": "6346ad8186",
+      "at": "2026-12-27T11:17:36Z",
+      "source": "Weekly report 2026-12-18 to 2026-12-24",
+      "link": null,
+      "status": "open",
+      "advice": "Optimize video titles and keywords for search queries, since YouTube search accounts for 62% of your total traffic share.",
+      "kind": "note",
+      "title": "Optimize titles for YouTube search",
+      "text": "Include high-intent search keywords naturally in the first 40 characters of video titles."
+    },
+    {
+      "id": "d988c0e696",
+      "at": "2026-12-27T11:17:36Z",
+      "source": "Weekly report 2026-12-18 to 2026-12-24",
+      "link": null,
+      "status": "open",
+      "advice": "Prioritize the story format over grid formats, given that the grid format video 'Top 10 MCP Servers Every Developer Should Use' retained viewers for only 20 average seconds compared to 74 seconds for the story format LLM video.",
+      "kind": "note",
+      "title": "Boost story format and drop grid format",
+      "text": "Update format weights"
     }
   ]
 }
