@@ -279,30 +279,58 @@ def scene_audio(*, scenes: list[dict], voice: dict, work_dir: Path) -> dict:
             "characters": session.characters_used}
 
 
-def mix(*, clips: list[dict], music: Path | None, seconds: float, out_audio: Path) -> Path:
-    """Lays the voice clips at their start times over quieter music."""
+LOUDNESS = -14.0     # LUFS, what YouTube plays everything at
+MUSIC_UNDER_VOICE = 0.30  # the music's level; it dips further while the voice speaks
+# The voice pushes the music down while it speaks, and lets it back up in the pauses.
+DUCK = "sidechaincompress=threshold=0.025:ratio=8:attack=20:release=450"
+
+
+def mix(*, clips: list[dict], music: Path | None, seconds: float, out_audio: Path,
+        sfx: list[dict] | None = None) -> Path:
+    """Lays the voice clips at their start times over music that dips under the voice,
+    adds the sound effects (engine/sfx.py), and evens the loudness out to YouTube's level."""
+    sfx = list(sfx or [])
     cmd = ["ffmpeg", "-y"]
     for c in clips:
         cmd += ["-i", str(c["path"])]
+    for c in sfx:
+        cmd += ["-i", str(c["path"])]
     if music:
         cmd += ["-stream_loop", "-1", "-i", str(music)]
-    parts, labels = [], []
+    parts, labels, fx = [], [], []
     for i, c in enumerate(clips):
         ms = int(round(c["start"] * 1000))
         parts.append(f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume=1.6[v{i}]")
         labels.append(f"[v{i}]")
+    for j, c in enumerate(sfx):
+        k, ms = len(clips) + j, int(round(c["start"] * 1000))
+        parts.append(f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume={c.get('gain', 0.5)}[x{j}]")
+        fx.append(f"[x{j}]")
+    final = []
     if labels:
         parts.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0[voice]")
     if music:
-        m = len(clips)
+        m = len(clips) + len(sfx)
         fade = max(0.0, seconds - 0.8)
         parts.append(
             f"[{m}:a]aresample=44100,aformat=channel_layouts=stereo,atrim=0:{seconds:.2f},"
-            f"afade=t=in:d=0.4,afade=t=out:st={fade:.2f}:d=0.8,volume={0.18 if labels else 0.9}[bg]"
+            f"afade=t=in:d=0.4,afade=t=out:st={fade:.2f}:d=0.8,volume={MUSIC_UNDER_VOICE if labels else 0.9}[bg0]"
         )
-        parts.append("[voice][bg]amix=inputs=2:normalize=0:duration=longest[out]" if labels else "[bg]anull[out]")
-    else:
-        parts.append("[voice]anull[out]")
+        if labels:
+            parts.append("[voice]asplit=2[voice][sc]")
+            parts.append(f"[bg0][sc]{DUCK}[bg]")
+        else:
+            parts.append("[bg0]anull[bg]")
+        final.append("[bg]")
+    if labels:
+        final.insert(0, "[voice]")
+    if fx:
+        parts.append(f"{''.join(fx)}amix=inputs={len(fx)}:normalize=0[fx]")
+        final.append("[fx]")
+    if not final:
+        raise ValueError("nothing to mix")
+    mixed = f"{''.join(final)}amix=inputs={len(final)}:normalize=0:duration=longest" if len(final) > 1 else f"{final[0]}anull"
+    parts.append(f"{mixed},apad,atrim=0:{seconds:.2f},loudnorm=I={LOUDNESS}:TP=-1.5:LRA=11,aresample=44100[out]")
     cmd += ["-filter_complex", ";".join(parts), "-map", "[out]", "-t", f"{seconds:.2f}",
             "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(out_audio)]
     result = subprocess.run(cmd, capture_output=True, text=True)

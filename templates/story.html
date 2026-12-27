@@ -76,6 +76,7 @@
 <div id="hook" class="ov"><div></div></div>
 <script src="shared/look.js"></script>
 <script src="shared/banner.js"></script>
+<script src="shared/fx.js"></script>
 <script type="module">
 // When caption chunk k starts, in seconds from the step's start. With the voice's word
 // timings, chunk k starts when the voice reaches the same share of its words, so captions
@@ -561,9 +562,8 @@ function renderFrame(now) {
     const at = chunkStarts(st, chunks.length, size, words.length);
     let k = 0; while (k + 1 < chunks.length && t - st.t >= at[k + 1]) k++;
     const ch = chunks[k] || [];
-    const len = (w) => w.replace(/[^\w]/g, "").length;
-    const keyIdx = ch.reduce((b, w, i) => (len(w) > len(ch[b] || "") ? i : b), 0);
-    line = ch.map((w, i) => (i === keyIdx ? `<b>${esc(w)}</b>` : esc(w))).join(" ");
+    // The word being said right now is the one in colour.
+    line = Fx.karaoke(ch, k * size, words.length, st.said, t - st.t, at[k], at[k + 1] ?? (st.end - st.t));
     pop = 1 - clamp((t - (st.t + at[k])) / 0.15);
   }
   if (subs.dataset.k !== line) { subs.dataset.k = line; subs.innerHTML = line; }
@@ -571,7 +571,11 @@ function renderFrame(now) {
   $("#subs").style.opacity = (1 - hookA) * (line ? 1 : 0);
   $("#title").style.opacity = 1 - hookA;
   // A quick dip hides the cut from the preview back to the start.
-  $("#c").style.opacity = SPEC.hook ? clamp(Math.abs(now - T.hookEnd) / 0.2) : 1;
+  const dip = SPEC.hook ? clamp(Math.abs(now - T.hookEnd) / 0.2) : 1;
+  // Each new step comes in with a quick move and a band of light (engine/sfx.py adds the whoosh).
+  const from = now < T.hookEnd || !st ? null : st.t;
+  Fx.apply($("#c"), t, from, si, "", dip, true);
+  Fx.sweep(t, from, document.body.classList.contains("light"));
   renderer.render(scene, camera);
 }
 
