@@ -47,7 +47,8 @@
       "id": "hook-rules",
       "who": "claude",
       "text": "Use the hook and title rules from claude-youtube (once you say go)",
-      "done": false
+      "done": true,
+      "done_at": "2026-12-27T01:17:52.954Z"
     },
     {
       "id": "search-shorts",
