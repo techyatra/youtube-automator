@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <!--
   "Visual cheat sheet" formats, rendered frame by frame like scene.html.
-  - grid:      one screen, a title and 6-16 labelled tiles, each tile a small
+  - grid:      one screen, a title and 3-16 labelled tiles, each tile a small
                looping animation of the concept (LINQ Where, SQL JOIN, git push...)
   - spotlight: 3-9 rows; one row at a time lights up with a coloured glow
                while the rest stay dim.
@@ -445,7 +445,8 @@ function head(spec, top) {
 function buildGrid(spec) {
   const tiles = spec.tiles || [];
   const n = tiles.length;
-  const cols = n <= 4 ? 2 : n <= 9 ? 3 : 4;
+  // Three tiles ("top 3") stack as wide cards; four make a 2x2; then 3 or 4 columns.
+  const cols = n <= 3 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
   const rows = Math.ceil(n / cols);
   const width = (984 - 18 * (cols - 1)) / cols;
   // Fill the space between the title and the footer, like a printed cheat sheet.

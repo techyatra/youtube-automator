@@ -86,6 +86,8 @@ VALID = {
     "pulse", "split", "vector", "clock",
 }
 
+MIN_TILES = 3  # a "top 3" list is a grid of 3 big tiles
+
 GRID_PROMPT = """You design a one-screen animated "visual cheat sheet" YouTube Short for
 "{channel}" ({audience}). The whole topic fits on one screen: a bold two-line
 title and a grid of labelled tiles. Each tile shows ONE item with a tiny looping
@@ -98,6 +100,8 @@ Angle: {angle}
 Rules:
 - {min_tiles} to {max_tiles} tiles. Each tile is one concrete item of the topic
   (for "LINQ methods": Where, Select, OrderBy...). Same kind of thing in every tile.
+  Use 3 to 5 big tiles when the topic or the owner's feedback asks for a short list
+  ("top 3", "3 mistakes"); otherwise use 8 to 16.
 - label: the exact technical name, <= 13 characters, in English (e.g. "WHERE", "git push", "404").
 - caption: what it does, in {lang_name}, <= 22 characters
   (e.g. {caption_ex}).
@@ -850,15 +854,15 @@ def _write_once(format: str, common: dict, api_key: str | None) -> dict[str, Any
             raise ValueError("Gemini returned fewer than 3 spotlight rows")
         spec["seconds_per_row"] = 3
     else:
-        spec = _ask(GRID_PROMPT.format(min_tiles=8, max_tiles=16, **common),
+        spec = _ask(GRID_PROMPT.format(min_tiles=MIN_TILES, max_tiles=16, **common),
                     ("title", "description", "tags", "title_top", "tiles"), api_key)
         tiles = [_clean_item(t) for t in spec["tiles"][:16]]
         for t in tiles:
             t["anim"] = t["anim"] or "badge"
             if t["anim"] == "badge" and not t["params"].get("text"):
                 t["params"]["text"] = str(t.get("label", "?"))[:14]
-        if len(tiles) < 4:
-            raise ValueError("Gemini returned fewer than 4 grid tiles")
+        if len(tiles) < MIN_TILES:
+            raise ValueError(f"Gemini returned fewer than {MIN_TILES} grid tiles")
         spec["tiles"] = tiles
         spec["seconds"] = 12
     spec["format"] = format

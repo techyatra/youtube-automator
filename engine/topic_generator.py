@@ -80,10 +80,10 @@ FORMAT_RULES = {
         "a before/after, an AI prompt that saves time), not vague ('intro to X')."
     ),
     "grid": (
-        "a one-screen animated cheat sheet: a title plus 8-16 labelled tiles, each "
+        "a one-screen animated cheat sheet: a title plus 3-16 labelled tiles, each "
         "tile one item of the same kind (e.g. 'SQL JOIN types', 'LINQ methods', "
-        "'HTTP status codes'). Pick a topic that naturally IS a set of 8-16 items "
-        "a viewer would screenshot and save."
+        "'top 3 LINQ mistakes'). Pick a topic that naturally IS a set of items "
+        "a viewer would screenshot and save: 8-16 items, or 3-5 for a short 'top 3' list."
     ),
     "spotlight": (
         "a list of 3-5 rows that light up one at a time. Pick a topic that is an "
