@@ -1,86 +1,135 @@
 {
-  "updated_at": "2026-12-26T06:42:35Z",
+  "updated_at": "2026-12-27T03:04:28Z",
   "ideas": [
     {
-      "title": "C# vs JavaScript for API Development: Speed Test",
+      "title": "LINQ Select vs SelectMany in C# 15",
       "area": "Programming",
-      "why": "C# and JavaScript API speed is a common dev query; channel already ranks for C# and Web API and short comparison videos often get >100K views/day",
+      "why": "It answers a recurring search query in Hinglish while leveraging the current C# 15 context.",
       "best_as": "short",
-      "search_term": "C# vs JavaScript API speed",
+      "search_term": "linq c#",
+      "source": "your search",
       "heat": 5,
-      "id": "20261226-01"
+      "id": "20261227-01"
     },
     {
-      "title": "SQL JOIN vs Subquery: Which Is Faster?",
+      "title": "SOLID Principles in C# Interview Question",
       "area": "Programming",
-      "why": "SQL join vs subquery is a daily search; similar DB videos got 21,612 views this week",
+      "why": "Interview topics consistently drive top channel views from Indian developers.",
       "best_as": "short",
-      "search_term": "SQL join vs subquery",
+      "search_term": "solid principles interview questions in c#",
+      "source": "your search",
       "heat": 5,
-      "id": "20261226-02"
+      "id": "20261227-02"
     },
     {
-      "title": "Minimal API in .NET 8 – 60‑Second Setup",
+      "title": "Async Await in C# Done Right",
       "area": "Programming",
-      "why": "Minimal APIs are hot in .NET 8; quick demos attract developers and .NET topics are top‑ranking for the channel",
+      "why": "Asynchronous programming in C# remains an evergreen search favorite.",
       "best_as": "short",
-      "search_term": "Minimal API .NET tutorial",
-      "heat": 5,
-      "id": "20261226-03"
-    },
-    {
-      "title": "C# Async vs Await – Interview Explained in 1 Minute",
-      "area": "Programming",
-      "why": "Async/await interview question is searched often; interview topics drive most channel views",
-      "best_as": "short",
-      "search_term": "C# async await interview question",
-      "heat": 5,
-      "id": "20261226-04"
-    },
-    {
-      "title": "Deploy a .NET Core App to Azure in 1 Minute",
-      "area": "Cloud",
-      "why": "Azure deployment for .NET is a frequent search; cloud tutorials get solid view rates",
-      "best_as": "short",
-      "search_term": "Deploy .NET Azure quick",
+      "search_term": "async await c#",
+      "source": "your search",
       "heat": 4,
-      "id": "20261226-06"
+      "id": "20261227-03"
     },
     {
-      "title": "Anthropic’s Rattle Language – Can It Replace C#?",
-      "area": "AI agents and tools",
-      "why": "Anthropic’s Rattle language video got 184,246 views/day this week, showing strong interest",
-      "best_as": "long",
-      "search_term": "Anthropic Rattle language review",
+      "title": "JWT Token Authentication in Web API C#",
+      "area": "Programming",
+      "why": "Web API security and JWT authentication are high-intent search terms for developers.",
+      "best_as": "short",
+      "search_term": "jwt token authentication web api c#",
+      "source": "your search",
       "heat": 4,
-      "id": "20261226-08"
+      "id": "20261227-04"
     },
     {
-      "title": "GitHub Actions: Auto‑Build Docker Image for .NET Apps",
+      "title": "What is Claude Code? Quick Breakdown",
+      "area": "AI and LLMs",
+      "why": "Claude Code is heavily trending across recent YouTube and Hacker News signals.",
+      "best_as": "short",
+      "search_term": "claude code tutorial",
+      "source": "youtube search",
+      "heat": 5,
+      "id": "20261227-05"
+    },
+    {
+      "title": "SQL Partition By vs Group By",
+      "area": "Programming",
+      "why": "Database window functions are frequent interview questions that developers search daily.",
+      "best_as": "short",
+      "search_term": "partition by in sql",
+      "source": "your search",
+      "heat": 4,
+      "id": "20261227-06"
+    },
+    {
+      "title": "How LLMs Work Under the Hood",
+      "area": "AI and LLMs",
+      "why": "LLM mechanics remain a top search query for developers wanting deeper understanding.",
+      "best_as": "short",
+      "search_term": "how llms work",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20261227-07"
+    },
+    {
+      "title": "Docker vs Kubernetes in 60 Seconds",
       "area": "DevOps",
-      "why": "CI/CD content already successful on channel; practical need for Docker builds with GitHub Actions",
-      "best_as": "long",
-      "search_term": "GitHub Actions .NET Docker build",
-      "heat": 3,
-      "id": "20261226-10"
+      "why": "DevOps tool comparisons perform exceptionally well as short-form content.",
+      "best_as": "short",
+      "search_term": "docker tutorial in hindi",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20261227-08"
     },
     {
-      "title": "SQL Indexing Hacks for Huge Tables",
+      "title": "Entity Framework Core vs Dapper in .NET 11",
       "area": "Programming",
-      "why": "SQL indexing is a high‑traffic query; database videos attracted >21K views this week",
+      "why": "ORM performance comparisons are critical for .NET backend engineers.",
       "best_as": "long",
-      "search_term": "SQL indexing best practices",
-      "heat": 3,
-      "id": "20261226-11"
+      "search_term": "entity framework core tutorial",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20261227-09"
     },
     {
-      "title": "Freefall Open‑Source AI Agent – Build a Simple Bot",
+      "title": "Setup MCP Server in VS Code Fast",
       "area": "AI agents and tools",
-      "why": "Freefall project has 43,835 stars, indicating strong developer interest; a tutorial would capture that audience",
+      "why": "Model Context Protocol tools are capturing high interest among developer workflows.",
       "best_as": "long",
-      "search_term": "Freefall AI agent tutorial",
-      "heat": 3,
-      "id": "20261226-12"
+      "search_term": "mcp server in vscode",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20261227-10"
+    },
+    {
+      "title": "ASP.NET Core Web API Versioning Guide",
+      "area": "Programming",
+      "why": "API versioning is a practical enterprise requirement searched by mid-level developers.",
+      "best_as": "long",
+      "search_term": "api versioning asp.net core web api",
+      "source": "your search",
+      "heat": 4,
+      "id": "20261227-11"
+    },
+    {
+      "title": "Azure Aspire Dashboard for .NET Microservices",
+      "area": "Cloud",
+      "why": ".NET Aspire is a high-interest topic for modern cloud-native developers.",
+      "best_as": "long",
+      "search_term": ".net aspire",
+      "source": "your search",
+      "heat": 4,
+      "id": "20261227-12"
+    },
+    {
+      "title": "Events in c#",
+      "area": "Programming",
+      "why": "65 views came from people searching \"events in c#\" on YouTube and finding your channel.",
+      "best_as": "long",
+      "search_term": "events in c#",
+      "heat": 5,
+      "source": "your search",
+      "id": "20261227-13"
     }
   ],
   "made": [
@@ -109,73 +158,265 @@
     {
       "title": "The reason OpenAI just shut down its latest model | BBC News",
       "channel": "BBC News",
-      "views_per_day": 1004450,
+      "views_per_day": 865212,
       "area": "AI and LLMs",
       "id": "p6Dua-2c4XY"
     },
     {
       "title": "Anthropic&#39;s best model now comes with a very long naughty list...",
       "channel": "Fireship",
-      "views_per_day": 750127,
+      "views_per_day": 620452,
       "area": "AI and LLMs",
       "id": "aPqG5OIbiJo"
     },
     {
       "title": "Introducing OpenAI Voyager",
       "channel": "OpenAI",
-      "views_per_day": 369560,
+      "views_per_day": 316314,
       "area": "AI and LLMs",
       "id": "k6k-l4MAPCg"
     },
     {
       "title": "Anthropic, Claude, Claude Code, AI Agents &amp; the Future of Programming | Lex Fridman Podcast #507",
       "channel": "Lex Fridman",
-      "views_per_day": 241697,
+      "views_per_day": 218432,
       "area": "AI and LLMs",
       "id": "Ghu6Od2nCuA"
     },
     {
-      "title": "What Is Meta Muse? ⚡️ 3 Months Real Use, Daily Tasks &amp; India Review (in Hindi)",
-      "channel": "Trakin AI Hindi",
-      "views_per_day": 206901,
-      "area": "AI agents and tools",
-      "id": "Sq0jAWwL7pA"
-    },
-    {
       "title": "Rogue model holds virtual wedding, creates daughter: OpenAI cuts it off",
       "channel": "CNN",
-      "views_per_day": 201647,
+      "views_per_day": 171563,
       "area": "AI and LLMs",
       "id": "dz1MC7_v7L0"
     },
     {
       "title": "Anthropic now has its own coding language, called Rattle",
       "channel": "Connor Davis",
-      "views_per_day": 184246,
+      "views_per_day": 162227,
       "area": "AI agents and tools",
       "id": "zCQHIT2mbyk"
     },
     {
       "title": "Opus 4.5 vs Opus 5.6: 12 Months of AI in One Prompt",
       "channel": "AI with Pallav",
-      "views_per_day": 183842,
+      "views_per_day": 155748,
       "area": "AI and LLMs",
       "id": "k-hxDxvVZfg"
     },
     {
       "title": "瓶のじゃがりこは何本？4つのAIに当てさせて、全部数えてみた",
       "channel": "AIゆるっと夫婦会議",
-      "views_per_day": 130508,
+      "views_per_day": 129465,
       "area": "AI and LLMs",
       "id": "BVTWLCS885o"
     },
     {
-      "title": "Yapay Zeka Araçlarını Sıraladım: Harika, İyi, Kötü! Sizce Hangisi En İyisi? #Shorts",
-      "channel": "Yalçın Karakoç",
-      "views_per_day": 122920,
-      "area": "AI and LLMs",
-      "id": "L8v4BRsBxvM"
+      "title": "How I Make ANY Style of Videos with DeepSeek’s Newest Flash Model",
+      "channel": "Practical AI with Azou",
+      "views_per_day": 91412,
+      "area": "AI agents and tools",
+      "id": "1GKm1B-YI8E"
+    },
+    {
+      "title": "Google Antigravity Mobile Walkthrough",
+      "channel": "Google Antigravity",
+      "views_per_day": 83645,
+      "area": "AI agents and tools",
+      "id": "KTVEPLptLH0"
     }
   ],
-  "sources_missing": []
+  "sources_missing": [],
+  "search_terms": [
+    {
+      "term": "linq",
+      "views": 95
+    },
+    {
+      "term": "events in c#",
+      "views": 65
+    },
+    {
+      "term": "linq c#",
+      "views": 40
+    },
+    {
+      "term": "solid principles interview questions in c#",
+      "views": 31
+    },
+    {
+      "term": "linq in asp.net c#",
+      "views": 30
+    },
+    {
+      "term": "async await c#",
+      "views": 23
+    },
+    {
+      "term": "asynchronous programming c#",
+      "views": 19
+    },
+    {
+      "term": "solid principles interview questions",
+      "views": 18
+    },
+    {
+      "term": "linq in c#",
+      "views": 15
+    },
+    {
+      "term": "solid principles in c#",
+      "views": 15
+    },
+    {
+      "term": ".net aspire",
+      "views": 14
+    },
+    {
+      "term": "jwt token authentication web api c#",
+      "views": 14
+    },
+    {
+      "term": "repository pattern",
+      "views": 14
+    },
+    {
+      "term": "solid principles c#",
+      "views": 14
+    },
+    {
+      "term": "abstraction in c#",
+      "views": 13
+    }
+  ],
+  "popular_searches": [
+    {
+      "term": "azure tutorial for beginners",
+      "seed": "azure tutorial",
+      "area": "Cloud",
+      "rank": 1
+    },
+    {
+      "term": "c# tanpura",
+      "seed": "c#",
+      "area": "Programming",
+      "rank": 1
+    },
+    {
+      "term": "how llms work",
+      "seed": "how llm works",
+      "area": "AI and LLMs",
+      "rank": 1
+    },
+    {
+      "term": "linq c# telugu",
+      "seed": "linq c#",
+      "area": "Programming",
+      "rank": 1
+    },
+    {
+      "term": "linq in asp.net c# in hindi",
+      "seed": "linq in asp.net c#",
+      "area": "Programming",
+      "rank": 1
+    },
+    {
+      "term": "mcp server and ai agents",
+      "seed": "mcp server",
+      "area": "AI agents and tools",
+      "rank": 1
+    },
+    {
+      "term": "sql interview questions for freshers",
+      "seed": "sql interview questions",
+      "area": "Programming",
+      "rank": 1
+    },
+    {
+      "term": "ai tools for developers 2026",
+      "seed": "ai tools for developers",
+      "area": "AI agents and tools",
+      "rank": 2
+    },
+    {
+      "term": "asp.net core web api tutorial",
+      "seed": "asp.net core web api",
+      "area": "Programming",
+      "rank": 2
+    },
+    {
+      "term": "c# interview questions and answers",
+      "seed": "c# interview questions",
+      "area": "Programming",
+      "rank": 2
+    },
+    {
+      "term": "claude code tutorial",
+      "seed": "claude code",
+      "area": "AI agents and tools",
+      "rank": 2
+    },
+    {
+      "term": "docker tutorial in tamil",
+      "seed": "docker tutorial",
+      "area": "DevOps",
+      "rank": 2
+    },
+    {
+      "term": "entity framework core tutorial",
+      "seed": "entity framework core",
+      "area": "Programming",
+      "rank": 2
+    },
+    {
+      "term": "events in c# in hindi",
+      "seed": "events in c#",
+      "area": "Programming",
+      "rank": 2
+    },
+    {
+      "term": "github actions tutorial",
+      "seed": "github actions",
+      "area": "DevOps",
+      "rank": 2
+    },
+    {
+      "term": "github copilot tutorial",
+      "seed": "github copilot",
+      "area": "AI agents and tools",
+      "rank": 2
+    },
+    {
+      "term": "how llm works hindi",
+      "seed": "how llm works",
+      "area": "AI and LLMs",
+      "rank": 2
+    },
+    {
+      "term": "linq c# tamil",
+      "seed": "linq c#",
+      "area": "Programming",
+      "rank": 2
+    },
+    {
+      "term": "linq interview questions and answers",
+      "seed": "linq",
+      "area": "Programming",
+      "rank": 2
+    },
+    {
+      "term": "mcp server in vscode",
+      "seed": "mcp server",
+      "area": "AI agents and tools",
+      "rank": 2
+    }
+  ],
+  "how_picked": [
+    "Your channel's search terms: what viewers typed into YouTube before watching your videos (last 90 days).",
+    "Most searched in your niche: YouTube's own search suggestions for C#, .NET, LINQ, interview questions and AI tools for developers.",
+    "Trending this week: YouTube videos with the most views per day, top Hacker News posts and fast-rising GitHub projects.",
+    "One AI call ranks 12 ideas from all of these, skips topics you already made or hid, and drops dated versions and names it can't confirm.",
+    "Your top search terms that the AI left out are added as extra ideas, so they always show here.",
+    "The daily video also reads these search lists when it picks its topic, with no extra AI call."
+  ]
 }
