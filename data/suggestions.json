@@ -164,6 +164,65 @@
       "title": "Add a Call-to-Action for Comments",
       "text": "End the video with a specific question or call-to-action in the final seconds to boost comments.",
       "decided_at": "2026-12-27T01:18:10Z"
+    },
+    {
+      "id": "d2ab9443f2",
+      "at": "2026-12-27T01:21:05Z",
+      "source": "Weekly report 2026-12-18 to 2026-12-24",
+      "link": null,
+      "status": "open",
+      "advice": "Prioritize conceptual AI deep dives like 'How Claude and LLMs Work Under the Hood', which successfully retained viewers for 74 seconds and brought in 5 of your 11 new subscribers.",
+      "kind": "setting",
+      "title": "Boost AI subject weight for deep dives",
+      "text": "Prioritize conceptual AI deep dives like 'How Claude and LLMs Work Under the Hood', which successfully retained viewers for 74 seconds and brought in 5 of your 11 new subscribers.",
+      "key": "subjects",
+      "value": {
+        "programming": 1,
+        "ai": 5,
+        "devops": 1,
+        "cloud": 1
+      },
+      "was": {
+        "programming": 1,
+        "ai": 1,
+        "devops": 1,
+        "cloud": 1
+      }
+    },
+    {
+      "id": "9210926763",
+      "at": "2026-12-27T01:21:05Z",
+      "source": "Weekly report 2026-12-18 to 2026-12-24",
+      "link": null,
+      "status": "open",
+      "advice": "Improve your opening two-second hooks to stop early swiping, as 'GitHub Actions CI CD Pipeline from scratch in Hindi' dropped to a 0.0% average view percentage despite accumulating 72 views.",
+      "kind": "note",
+      "title": "Improve 2-second hooks to prevent early swiping",
+      "text": "Start every Short with a strong visual or problem statement in the first two seconds to stop swiping."
+    },
+    {
+      "id": "9f5b03b9dc",
+      "at": "2026-12-27T01:21:05Z",
+      "source": "Weekly report 2026-12-18 to 2026-12-24",
+      "link": null,
+      "status": "open",
+      "advice": "Shift your upload schedule toward 09:00 UTC instead of 01:00 UTC, as hour 9 delivered a higher median of 66 views compared to 49.",
+      "kind": "setting",
+      "title": "Update publish hours to align with 09:00 UTC",
+      "text": "Shift your upload schedule toward 09:00 UTC instead of 01:00 UTC, as hour 9 delivered a higher median of 66 views compared to 49.",
+      "key": "publish_hours_ist",
+      "value": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "was": [
+        18,
+        19,
+        20,
+        21
+      ]
     }
   ]
 }

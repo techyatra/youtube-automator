@@ -1,17 +1,17 @@
 {
-  "start": "2026-12-15",
-  "end": "2026-12-21",
-  "file": "2026-12-21.md",
-  "summary": "Overall traffic softened this week as views fell from 713 to 593 and watch time dropped to 809 minutes, though net subscribers rebounded from -1 to 5. The top-performing upload was \"How Claude and LLMs Work Under the Hood,\" securing 47 views and 6 likes.",
+  "start": "2026-12-18",
+  "end": "2026-12-24",
+  "file": "2026-12-24.md",
+  "summary": "Tech Yatra experienced a solid turnaround this week, reaching 829 views and gaining 11 net subscribers compared to losing 1 subscriber the previous week. The top-performing video was 'How Claude and LLMs Work Under the Hood', which generated 5 subscribers and achieved a 148.4% average watch percentage.",
   "changes": [
-    "Capitalize on your 63% YouTube search traffic share by titling upcoming Shorts around high-volume developer queries rather than niche topics like \"Top 10 MCP Servers Every Developer Should Use,\" which generated 0 views.",
-    "Rework the first 2 seconds with a dynamic visual text hook to fix the 0.0% average percentage viewed and 0 average seconds recorded on both uploads.",
-    "Adjust upload times from off-peak hours like 19:41:18Z to Indian evening hours to better reach the 1528 views originating from India (IN)."
+    "Prioritize conceptual AI deep dives like 'How Claude and LLMs Work Under the Hood', which successfully retained viewers for 74 seconds and brought in 5 of your 11 new subscribers.",
+    "Improve your opening two-second hooks to stop early swiping, as 'GitHub Actions CI CD Pipeline from scratch in Hindi' dropped to a 0.0% average view percentage despite accumulating 72 views.",
+    "Shift your upload schedule toward 09:00 UTC instead of 01:00 UTC, as hour 9 delivered a higher median of 66 views compared to 49."
   ],
   "traffic": [
     {
       "source": "YouTube search",
-      "share": 63
+      "share": 62
     },
     {
       "source": "Subscriptions",
