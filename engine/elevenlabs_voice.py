@@ -134,6 +134,12 @@ def _record_balance(sub: dict) -> None:
                         sub.get("next_character_count_reset_unix"))
 
 
+# Keys whose subscription read was refused in this run. A key without the "User: read"
+# permission is refused every time, and one run opens many sessions (each video, each
+# remake, each voice check), so it is asked once per run instead of 7 or 8 times.
+_REFUSED: dict[str, str] = {}
+
+
 def refresh_balance(http=None) -> str:
     """Reads this month's characters for the board. Makes no voice and costs nothing."""
     key = (os.environ.get("ELEVENLABS_API_KEY") or "").strip()
@@ -186,6 +192,10 @@ class Session:
         """Characters left this month, or None if the key may not read the subscription."""
         if self.credit_error:
             return None  # already refused once this run: asking again before every line only adds calls
+        if self.key in _REFUSED:  # another session in this run was already refused
+            self.credits_checked = False
+            self.credit_error = _REFUSED[self.key]
+            return None
         r = self._get("/user/subscription")
         if "invalid_api_key" in r.text:
             raise Unavailable("bad_key", "ElevenLabs refused the API key (it should start with sk_)")
@@ -194,7 +204,10 @@ class Session:
             # credits left fails with a quota error, and then no video is made.
             self.credits_checked = False
             self.credit_error = f"HTTP {r.status_code}: {r.text[:200]}"
-            print(f"[voice] could not read ElevenLabs credits ({self.credit_error})")
+            if r.status_code in (401, 403):
+                _REFUSED[self.key] = self.credit_error
+            print(f"[voice] could not read ElevenLabs credits ({self.credit_error}); not asking again this run. "
+                  "To see credits, give the key the \"User: read\" permission in ElevenLabs.")
             usage.voice_error("no_permission" if "user_read" in r.text else "balance_unreadable")
             return None
         sub = r.json()

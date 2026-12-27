@@ -73,5 +73,15 @@
     "facebook": false,
     "instagram": false
   },
-  "analytics_lookback_videos": 30
+  "analytics_lookback_videos": 30,
+  "shorts_as_interview_questions": true,
+  "link_long_video": true,
+  "playlists": {
+    "enabled": true,
+    "privacy_for_new": "public"
+  },
+  "first_comment": {
+    "enabled": true,
+    "fallback_to_top": true
+  }
 }

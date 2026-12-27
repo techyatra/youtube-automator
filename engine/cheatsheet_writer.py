@@ -86,6 +86,8 @@ VALID = {
     "pulse", "split", "vector", "clock",
 }
 
+MIN_TILES = 3  # a "top 3" list is a grid of 3 big tiles
+
 GRID_PROMPT = """You design a one-screen animated "visual cheat sheet" YouTube Short for
 "{channel}" ({audience}). The whole topic fits on one screen: a bold two-line
 title and a grid of labelled tiles. Each tile shows ONE item with a tiny looping
@@ -98,6 +100,8 @@ Angle: {angle}
 Rules:
 - {min_tiles} to {max_tiles} tiles. Each tile is one concrete item of the topic
   (for "LINQ methods": Where, Select, OrderBy...). Same kind of thing in every tile.
+  Use 3 to 5 big tiles when the topic or the owner's feedback asks for a short list
+  ("top 3", "3 mistakes"); otherwise use 8 to 16.
 - label: the exact technical name, <= 13 characters, in English (e.g. "WHERE", "git push", "404").
 - caption: what it does, in {lang_name}, <= 22 characters
   (e.g. {caption_ex}).
@@ -784,6 +788,31 @@ EXPLAIN_LAYOUTS = {
 FORMATS = ("story", "grid", "spotlight", *EXPLAIN_LAYOUTS)
 
 
+QUESTION_RULE = """
+Title and opening (these win over the title and hook rules above):
+- title: a question that keeps the viewer's exact English search words{search_hint}, then a
+  short {lang_name} hook, e.g. "IEnumerable vs IQueryable? Interview mein sab galat bolte hain".
+  Put the question mark straight after the search words. <= 60 characters.
+- hook: the interview question itself (or the error message), <= 10 words. It is shown in
+  big text from the first second, so it must make sense without the rest of the video.
+"""
+
+
+def question_title(title: str, search_term: str | None = None) -> str:
+    """Makes sure the title reads as a question that starts with the search words."""
+    t = (title or "").strip()
+    if "?" in t or not t:
+        return t
+    if search_term and t.lower().startswith(search_term.lower().strip()):
+        n = len(search_term.strip())
+        rest = t[n:].lstrip(" :-|,")
+        return f"{t[:n]}? {rest}".strip()[:100]
+    m = re.search(r"\s*(?::|\s-\s|\s\|\s)\s*", t)
+    if m:
+        return f"{t[:m.start()]}? {t[m.end():]}".strip()[:100]
+    return (t + "?")[:100]
+
+
 def write_cheatsheet(
     *,
     format: str,
@@ -796,9 +825,11 @@ def write_cheatsheet(
     language: str | None = None,
     owner_notes: list[str] | None = None,
     redo_note: str | None = None,
+    search_term: str | None = None,
 ) -> dict[str, Any]:
     """A spec inside the step and word budget, written again (up to ATTEMPTS times) until it
-    is. redo_note: the owner's note, or why the last video was the wrong length."""
+    is. redo_note: the owner's note, or why the last video was the wrong length.
+    search_term: what viewers type into YouTube for this topic; the title keeps it."""
     language = normalize_language(language)
     subj = (niche_config.get("subjects") or {}).get(subject or "", {})
     hashtags = list(niche_config.get("hashtags", ["#Shorts"]))
@@ -821,7 +852,10 @@ def write_cheatsheet(
     for attempt in range(1, ATTEMPTS + 1):
         retry = "" if not problem else f"\nYour last answer was rejected: {problem}. Write the whole JSON again.{draft}\n"
         try:
-            spec = _write_once(format, {**common, "owner_notes": common["owner_notes"] + accuracy.ACCURACY_RULES + retry}, api_key)
+            rules = QUESTION_RULE.format(
+                lang_name=LANGUAGES[language]["lang_name"],
+                search_hint=f' (here: "{search_term}")' if search_term else "")
+            spec = _write_once(format, {**common, "owner_notes": common["owner_notes"] + rules + accuracy.ACCURACY_RULES + retry}, api_key)
             if budget_problem(spec):
                 spec = lengthen(spec, common, api_key)
             problem = budget_problem(spec)
@@ -835,6 +869,7 @@ def write_cheatsheet(
         raise BadScript(f"the script was rejected {ATTEMPTS} times, last because {problem}")
     if language == "hinglish":
         screen_text.to_english(spec, api_key)
+    spec["title"] = question_title(spec["title"], search_term)
     spec["language"] = language
     spec["subject"] = subject or "programming"
     spec["brand"] = channel_name
@@ -876,15 +911,15 @@ def _write_once(format: str, common: dict, api_key: str | None) -> dict[str, Any
             raise ValueError("Gemini returned fewer than 3 spotlight rows")
         spec["seconds_per_row"] = 3
     else:
-        spec = _ask(GRID_PROMPT.format(min_tiles=8, max_tiles=16, **common),
+        spec = _ask(GRID_PROMPT.format(min_tiles=MIN_TILES, max_tiles=16, **common),
                     ("title", "description", "tags", "title_top", "tiles"), api_key)
         tiles = [_clean_item(t) for t in spec["tiles"][:16]]
         for t in tiles:
             t["anim"] = t["anim"] or "badge"
             if t["anim"] == "badge" and not t["params"].get("text"):
                 t["params"]["text"] = str(t.get("label", "?"))[:14]
-        if len(tiles) < 4:
-            raise ValueError("Gemini returned fewer than 4 grid tiles")
+        if len(tiles) < MIN_TILES:
+            raise ValueError(f"Gemini returned fewer than {MIN_TILES} grid tiles")
         spec["tiles"] = tiles
         spec["seconds"] = 12
     spec["format"] = format

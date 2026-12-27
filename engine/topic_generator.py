@@ -26,7 +26,7 @@ What has worked on this channel so far (views after 48 hours or more):
 Lean towards the kind of topic and hook that did well, and away from what did
 badly, but keep variety: do not pick the same pool three times in a row.
 
-{owner_notes}Pick from or stay close to these topic pools, but make it SPECIFIC (not the
+{owner_notes}{search_block}Pick from or stay close to these topic pools, but make it SPECIFIC (not the
 pool name itself):
 {topic_pools}
 
@@ -34,7 +34,8 @@ Respond with ONLY a JSON object, no markdown fences, no commentary:
 {{
   "topic": "a specific topic in <= 12 words, in English",
   "angle": "the specific hook for this video in one sentence, in English",
-  "pool": "which topic pool this came from"
+  "pool": "which topic pool this came from",
+  "search_term": "the English words a viewer types into YouTube for this topic"
 }}
 """
 
@@ -79,10 +80,10 @@ FORMAT_RULES = {
         "a before/after, an AI prompt that saves time), not vague ('intro to X')."
     ),
     "grid": (
-        "a one-screen animated cheat sheet: a title plus 8-16 labelled tiles, each "
+        "a one-screen animated cheat sheet: a title plus 3-16 labelled tiles, each "
         "tile one item of the same kind (e.g. 'SQL JOIN types', 'LINQ methods', "
-        "'HTTP status codes'). Pick a topic that naturally IS a set of 8-16 items "
-        "a viewer would screenshot and save."
+        "'top 3 LINQ mistakes'). Pick a topic that naturally IS a set of items "
+        "a viewer would screenshot and save: 8-16 items, or 3-5 for a short 'top 3' list."
     ),
     "spotlight": (
         "a list of 3-5 rows that light up one at a time. Pick a topic that is an "
@@ -90,6 +91,21 @@ FORMAT_RULES = {
         "lifecycle, top 5 interview questions)."
     ),
 }
+
+
+SEARCH_BLOCK = """What viewers type into YouTube: this channel's own search terms and the most
+searched topics in its niche. Prefer a topic built on one of these when it fits this
+Short's format and subject, and keep its English search words in "search_term":
+{terms}
+
+"""
+
+INTERVIEW_RULE = """Make this Short ONE interview question developers get asked (for example
+"IEnumerable vs IQueryable?", "What is the difference between Task and Thread?"), taken
+from the search terms above when one fits. The topic is the question; the angle is the
+answer most people get wrong.
+
+"""
 
 
 def pick_topic(
@@ -102,6 +118,8 @@ def pick_topic(
     channel_name: str = "Tech Yatra",
     api_key: str | None = None,
     owner_notes: list[str] | None = None,
+    search_terms: list[str] | None = None,
+    interview_question: bool = False,
 ) -> dict[str, str]:
     subj = (niche_config.get("subjects") or {}).get(subject or "", {})
     pools = (
@@ -123,11 +141,14 @@ def pick_topic(
             "The channel owner's feedback on earlier videos (follow anything about topics):\n"
             + "\n".join(f"- {n}" for n in owner_notes) + "\n\n"
         ) if owner_notes else "",
+        search_block=(SEARCH_BLOCK.format(terms="\n".join(f"- {t}" for t in search_terms)) if search_terms else "")
+        + (INTERVIEW_RULE if interview_question else ""),
     )
     topic = gemini_client.generate_json(
         prompt, required_fields=("topic", "angle", "pool"), api_key=api_key
     )
     topic["subject"] = subject or "programming"
+    topic.setdefault("search_term", "")
     return topic
 
 
