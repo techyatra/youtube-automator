@@ -93,7 +93,7 @@ workflow's `language` input.
 
 Every Short is **50 to 60 seconds** and spoken by **your ElevenLabs voice
 clone**, at speed 0.95 with a short pause between lines (about 2.5 words a
-second). A script has 7 to 9 steps and 145 to 170 spoken words; one outside
+second). A script has 7 to 9 steps and 150 to 165 spoken words; one outside
 that is written again, and a video that would fall outside 50 to 60 seconds is
 not kept.
 
@@ -101,6 +101,9 @@ There is no other voice. If the clone can't run (no keys, no credits, a failed
 call), nothing is made or queued, the queue stays as it is, and the board shows
 the reason (`data/voice_status.json`). The free Microsoft voice is used only by
 the test renders in `scripts/smoke_test.py`, which are never posted.
+
+In a Hinglish video the voice is Hinglish and the headings, points and labels on
+screen are English; the word-by-word captions follow what is spoken.
 
 Script prompts carry accuracy rules (`engine/accuracy.py`). A script that names
 a package missing or deprecated on npm, PyPI or NuGet, puts comments in JSON, or
@@ -158,7 +161,7 @@ for those directly. To drop a note, delete its line in `data/feedback.json`.
            1. sweep: refresh views/likes of earlier Shorts, cross-post any that went public
            (if a queued video is due, it is uploaded as is and steps 2-6 are skipped)
            2. topic  (Gemini, steered by which earlier Shorts got the most and least views)
-           3. script (Gemini, Hinglish, 7-9 steps, 145-170 words)
+           3. script (Gemini, Hinglish, 7-9 steps, 150-165 words)
            4. voice  (your ElevenLabs clone, word timings)
            5. render (HTML scenes -> Playwright frames -> ffmpeg, 1080x1920)
            6. thumbnail
