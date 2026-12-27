@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T03:42:35+00:00",
+  "generated_at": "2026-12-27T03:54:19+00:00",
   "end": "2026-12-24",
   "notes": [],
   "by_month": [
@@ -1242,6 +1242,18 @@
       "seconds": 808
     },
     {
+      "video": "3EPl5a5KkOQ",
+      "views": 589,
+      "subscribersGained": 2,
+      "averageViewPercentage": 25.230000000000004,
+      "averageViewDuration": 185,
+      "likes": 4,
+      "shares": 3,
+      "title": "SQL Server Deadlock: Causes, Detection & Solutions",
+      "published": "2023-06-21",
+      "seconds": 737
+    },
+    {
       "video": "5jiBQlb1stw",
       "views": 240,
       "subscribersGained": 2,
@@ -1252,18 +1264,6 @@
       "title": "SQL Server Concurrency Problems & Solutions 2024",
       "published": "2023-06-16",
       "seconds": 529
-    },
-    {
-      "video": "B_M-JTz0s6E",
-      "views": 265,
-      "subscribersGained": 2,
-      "averageViewPercentage": 24.45,
-      "averageViewDuration": 208,
-      "likes": 4,
-      "shares": 3,
-      "title": "Basic Authentication in ASP.NET Core Web API Middleware",
-      "published": "2023-08-09",
-      "seconds": 854
     }
   ],
   "top_by_views_365": [
