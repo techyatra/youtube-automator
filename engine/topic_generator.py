@@ -94,8 +94,11 @@ FORMAT_RULES = {
 
 
 SEARCH_BLOCK = """What viewers type into YouTube: this channel's own search terms and the most
-searched topics in its niche. Prefer a topic built on one of these when it fits this
-Short's format and subject, and keep its English search words in "search_term":
+searched topics in its niche. Terms marked "your channel" are proven: people already find
+this channel with them, so build on one of those first (a narrower question inside it is
+fine, e.g. "linq" -> "LINQ GroupBy vs ToLookup"). Use a "YouTube search" term only when no
+channel term fits this Short's format and subject. Keep the English search words in
+"search_term", the way a viewer types them (e.g. "events in c#", "linq c#"):
 {terms}
 
 """

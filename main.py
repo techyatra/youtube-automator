@@ -163,7 +163,8 @@ def choose_format(state: dict, settings: dict, forced: str | None) -> str:
 
 
 def choose_subject(state: dict, settings: dict, niche: dict, forced: str | None) -> str | None:
-    """Rotates programming, AI, DevOps and cloud by weight, never the same one twice running."""
+    """Rotates programming, AI, DevOps and cloud by weight. The main subject (highest weight,
+    programming: what viewers search the channel for) may run twice in a row; the others never do."""
     names = topic_generator.subject_names(niche)
     if forced:
         if names and forced not in names:
@@ -176,7 +177,9 @@ def choose_subject(state: dict, settings: dict, niche: dict, forced: str | None)
     if not weights:
         return None
     last = state["videos"][-1].get("subject") if state["videos"] else None
-    if last in weights and len(weights) > 1:
+    before = state["videos"][-2].get("subject") if len(state["videos"]) > 1 else None
+    main_subject = max(weights, key=weights.get)
+    if last in weights and len(weights) > 1 and (last != main_subject or before == last):
         weights.pop(last)
     pick = list(weights)
     return random.choices(pick, weights=[weights[n] for n in pick])[0]
