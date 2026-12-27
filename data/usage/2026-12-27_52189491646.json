@@ -1,0 +1,37 @@
+{
+  "day": "2026-12-27",
+  "run": "52189491646",
+  "workflow": "Video ideas for the board (read-only)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 0,
+      "failed": 2,
+      "last": {
+        "at": "2026-12-27T23:42:59Z",
+        "ok": false,
+        "error": "busy"
+      },
+      "last_error": {
+        "at": "2026-12-27T23:42:59Z",
+        "error": "busy"
+      }
+    },
+    "gemini-3.6-flash": {
+      "ok": 1,
+      "failed": 0,
+      "prompt_tokens": 3935,
+      "output_tokens": 5007,
+      "tokens": 8942,
+      "last": {
+        "at": "2026-12-27T23:43:22Z",
+        "ok": true
+      }
+    }
+  },
+  "youtube": {
+    "units": 2,
+    "uploads": 0,
+    "searches": 13,
+    "last_at": "2026-12-27T23:40:30Z"
+  }
+}
