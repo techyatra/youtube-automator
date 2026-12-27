@@ -14,8 +14,8 @@ from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# The spoken budget of a 38 to 45 second Short (hook and every line; about 2.7 words a second).
-MIN_WORDS, MAX_WORDS = 110, 122  # fewer words would stretch the pauses between lines
+# The spoken budget of a 50 to 60 second Short (hook and every line; about 2.5 words a second).
+MIN_WORDS, MAX_WORDS = 150, 165  # fewer words would stretch the pauses between lines
 ATTEMPTS = 4  # how often a script outside the budget is written again
 
 
@@ -128,7 +128,7 @@ Rules:
 Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or code):
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
-- narration: 7 or 8 short spoken sentences that walk through the grid, 100 to 110 words.
+- narration: 10 or 11 short spoken sentences that walk through the grid, 150 to 160 words.
 - outro: a closing line, <= 12 words, asking viewers to subscribe to {channel} for more.
 
 {voice_rule}{owner_notes}
@@ -149,7 +149,7 @@ Topic: {topic}
 Angle: {angle}
 
 Rules:
-- 6 or 7 rows, in a meaningful order (steps in order, or easiest to hardest).
+- 7 or 8 rows, in a meaningful order (steps in order, or easiest to hardest).
 - label: the technical name, <= 18 characters, English.
 - meaning: what it means or when to use it, in {lang_name}, <= 55 characters.
 - anim + params: OPTIONAL small animation on the left of the row, from this library
@@ -170,7 +170,7 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
 - say (in every row): what the narrator says while that row is lit, 2 short
-  sentences, 14 to 16 words. Explain the idea simply; don't just repeat the label.
+  sentences, 19 to 21 words. Explain the idea simply; don't just repeat the label.
 - outro: a closing line, <= 12 words, asking viewers to subscribe to {channel} for more.
 
 {voice_rule}{owner_notes}
@@ -231,9 +231,9 @@ Teach in this order across the steps:
 5. the last step: a one-line takeaway to remember.
 
 Rules:
-- 6 to 8 steps. Each step: caption (<= 34 characters, {lang_name}, the idea of this
+- 7 to 9 steps. Each step: caption (<= 34 characters, {lang_name}, the idea of this
   step), code (one real, correct line, <= 32 characters, or "" if none fits),
-  say (what the narrator says, 2 short sentences, 14 to 16 words, {lang_name},
+  say (what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain words, no symbols), actions (1 to 5).
 - hook: first spoken line, <= 10 words, a question that makes a student keep
   watching (e.g. {hook_ex}).
@@ -267,7 +267,7 @@ def word_count(spec: dict) -> int:
 
 
 def budget_problem(spec: dict) -> str | None:
-    """Why this script would not make a good 38 to 45 second Short, or None."""
+    """Why this script would not make a good 50 to 60 second Short, or None."""
     items = spec.get("steps") or spec.get("rows")
     words = word_count(spec)
     problems = []
@@ -280,7 +280,7 @@ def budget_problem(spec: dict) -> str | None:
         problems.append(f"the hook and spoken lines are {words} words, they need {MIN_WORDS} to {MAX_WORDS}: "
                         "make every say shorter")
     if problems and items is not None:  # smaller models follow a per-line target better than a total
-        problems.append("write exactly 7 items, and make each say two sentences of 7 or 8 words each")
+        problems.append("write exactly 8 items, and make each say two sentences of 9 or 10 words each")
     return "; ".join(problems) or None
 
 
@@ -289,7 +289,7 @@ def draft_lines(spec: dict) -> str:
     lines far better than it writes to a total."""
     lines = [x.get("say") for x in [*(spec.get("steps") or []), *(spec.get("rows") or [])]]
     listed = "\n".join(f"- ({len(str(s).split())} words) {s}" for s in lines if s)
-    return f"\nThe spoken lines of that answer were:\n{listed}\nKeep their facts and make each one 15 words." if listed else ""
+    return f"\nThe spoken lines of that answer were:\n{listed}\nKeep their facts and make each one 19 words." if listed else ""
 
 
 LENGTHEN_PROMPT = """These are the spoken lines of a short coding video about "{topic}", in {lang_name}:
@@ -425,7 +425,7 @@ Language for captions and voice: {lang_name}
 - editor.lines: the snippet, 6 to 14 lines, each <= 34 characters, real working code a
   developer would write at work (real names, not foo/bar). Include one line that shows
   the common mistake as a comment when it fits.
-- steps: 6 to 8. Each step: caption, lines (1-based line numbers it explains, in
+- steps: 7 to 9. Each step: caption, lines (1-based line numbers it explains, in
   order through the snippet), note (<= 30 characters, what those lines do), say.
   Teach in this order: the problem in a real situation, the core lines, a concrete
   detail, the common mistake, a one-line takeaway.
@@ -444,7 +444,7 @@ Language for captions and voice: {lang_name}
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
   watches again hears the question right after its answer and the Short loops smoothly.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 2 short sentences, 14 to 16 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -486,7 +486,7 @@ Language for captions and voice: {lang_name}
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
   watches again hears the question right after its answer and the Short loops smoothly.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 2 short sentences, 14 to 16 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -518,7 +518,7 @@ Language for captions and voice: {lang_name}
 - flow.edges: the arrows, {{"from": n, "to": n, "label": "..."}} with 1-based box numbers;
   label is optional, <= 10 characters ("yes", "no", "401", "token"). Arrows go down or
   sideways; one arrow may go back up for a retry or a loop.
-- steps: 6 to 8. Each step: caption, nodes (1-based box numbers it lights up, usually one
+- steps: 7 to 9. Each step: caption, nodes (1-based box numbers it lights up, usually one
   new box, in flow order; several steps may stay on one box), note (<= 30 characters, what happens there), say. The steps
   walk the flow from start to end; the last step can light the whole path as the takeaway.
 - Pick a flow developers really meet at work (HTTP request to a .NET API, CI/CD from push
@@ -538,7 +538,7 @@ Language for captions and voice: {lang_name}
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
   watches again hears the question right after its answer and the Short loops smoothly.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 2 short sentences, 14 to 16 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -567,7 +567,7 @@ Language for captions and voice: {lang_name}
   "err" for an error; "info" for a hint or warning) and text (<= 40 characters). Real
   commands and realistic, shortened output (git, docker, dotnet, npm, kubectl, az). A cmd
   may end with a short "# comment". Show the common mistake as an "err" line when it fits.
-- steps: 6 to 8. Each step: caption, lines (1-based line numbers it types and explains,
+- steps: 7 to 9. Each step: caption, lines (1-based line numbers it types and explains,
   in order: usually one cmd plus its output lines), note (<= 30 characters), say.
   Teach in this order: the situation, the main command, what the output means, the
   mistake or a useful flag, a one-line takeaway.
@@ -586,7 +586,7 @@ Language for captions and voice: {lang_name}
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
   watches again hears the question right after its answer and the Short loops smoothly.
 - outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 2 short sentences, 14 to 16 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}

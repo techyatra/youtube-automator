@@ -593,7 +593,7 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
           <div><label for="language">Language</label><select id="language"><option value="hinglish" selected>Hinglish</option><option value="english">English</option></select></div>
           <div><label for="firstDate">Post from</label><input id="firstDate" type="date"></div>
         </div>
-        <p class="hint">Every video is 38 to 45 seconds, in your ElevenLabs voice.</p>
+        <p class="hint">Every video is 50 to 60 seconds, in your ElevenLabs voice.</p>
         <label class="check"><input id="queue" type="checkbox" checked> Add to the upload queue (posted one a day)</label>
         <div class="actions"><button class="btn" id="makeBtn">Make videos</button></div>
       </div>
@@ -768,7 +768,7 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
       <ul>
         <li>AI call 2 writes the Hinglish script plus the YouTube title, description and tags, again following your notes.</li>
         <li>Code picks a colour look and a layout that suit the topic and differ from recent videos, unless you chose one in Designs.</li>
-        <li>The voice is your ElevenLabs clone. If that can't run, no video is made and this page says why. A Short is 38 to 45 seconds.</li>
+        <li>The voice is your ElevenLabs clone. If that can't run, no video is made and this page says why. A Short is 50 to 60 seconds.</li>
         <li>Headless Chrome (Playwright) draws every frame and ffmpeg joins them with the voice and music into the video and its poster.</li>
         <li>AI writing uses Gemini 3.8 Flash first. When it is busy or used up, it tries the backup Gemini models, then Groq.</li>
       </ul>
@@ -1067,7 +1067,7 @@ function ago(iso) {
 
 // ---------------------------------------------------------------- queue
 // Why the last video could not be made (data/voice_status.json, written by main.py).
-const VOICE_HELP = { low_credits: "ElevenLabs credits ran out.", bad_key: "ElevenLabs refused the API key.", missing_keys: "The ElevenLabs secrets are not set.", length: "The video was not 38 to 45 seconds.", script: "No script of the right length could be written." };
+const VOICE_HELP = { low_credits: "ElevenLabs credits ran out.", bad_key: "ElevenLabs refused the API key.", missing_keys: "The ElevenLabs secrets are not set.", length: "The video was not 50 to 60 seconds.", script: "No script of the right length could be written." };
 async function loadVoiceStatus() {
   const f = await readFile("data/voice_status.json"), s = f ? JSON.parse(f.text) : null, el = $("#voiceAlert");
   el.hidden = !s || s.ok;
@@ -1098,7 +1098,7 @@ function waitLine(m) {
 // The Voice label on each queue card, from the voice check saved with the video.
 // Why a video used the free voice instead of the ElevenLabs clone (saved by the voice check).
 const VOICE_WHY = { missing_keys: "ElevenLabs key not set", bad_key: "ElevenLabs key refused", low_credits: "ElevenLabs credits ran out", error: "ElevenLabs call failed" };
-// The same rules as engine/video_queue.py: only your voice may post, and only 35 to 60 seconds (older videos were 50 to 60).
+// The same rules as engine/video_queue.py: only your voice may post, and only 50 to 60 seconds.
 function voiceProblem(m) {
   const v = m.voice || {};
   if (v.status === "missing") return `no voice, ${v.reason || "no speech found"}`;
@@ -1107,7 +1107,7 @@ function voiceProblem(m) {
 function holdReason(m) {
   const p = voiceProblem(m); if (p) return p;
   const s = Number((m.voice || {}).seconds);
-  if (s && (s < 34.9 || s > 60.1)) return `${Math.round(s)} s long, not 35 to 60 s`;
+  if (s && (s < 49.9 || s > 60.1)) return `${Math.round(s)} s long, not 50 to 60 s`;
   return m.hold || null;
 }
 function voiceTag(m) {
@@ -1651,7 +1651,7 @@ async function dropIdea(i) {
 async function makeIdea(i) {
   if (!i) return;
   const html = `<div class="pick">
-      <label><input type="radio" name="fmt" value="short" checked><span><b>Short</b><small>38 to 45 seconds, upright, in your voice. Goes into the Queue.</small></span></label>
+      <label><input type="radio" name="fmt" value="short" checked><span><b>Short</b><small>50 to 60 seconds, upright, in your voice. Goes into the Queue.</small></span></label>
       <label class="off"><input type="radio" name="fmt" value="long" disabled><span><b>Long video</b><small>8 to 12 minutes in chapters. Coming soon.</small></span></label>
     </div>
     <div class="pick" style="margin-top:10px">

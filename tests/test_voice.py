@@ -1,4 +1,4 @@
-"""Every new Short is 38 to 45 seconds in the owner's voice, or it is not made or posted."""
+"""Every Short is 50 to 60 seconds in the owner's voice, or it is not made or posted."""
 
 import os
 import tempfile
@@ -12,7 +12,7 @@ from engine import cheatsheet_writer, narration, video_queue
 MINE = {"status": "ok", "provider": "elevenlabs", "seconds": 55.0}
 
 
-def spec(steps=7, words=16):
+def spec(steps=8, words=19):
     say = " ".join(["shabd"] * words)
     return {"format": "story", "hook": "Ye kaise kaam karta hai", "steps": [{"say": say} for _ in range(steps)]}
 
@@ -25,10 +25,10 @@ def voiced(script, seconds_per_line):
 
 class LengthTest(unittest.TestCase):
     def test_pause_moves_to_keep_the_video_inside_the_limits(self):
-        for seconds_per_line in (4.5, 4.9, 5.2):
+        for seconds_per_line in (5.3, 5.9, 6.3):
             with self.subTest(seconds_per_line=seconds_per_line):
                 end = voiced(spec(), seconds_per_line)["timing"]["end"]
-                self.assertTrue(38 <= end <= 45, end)
+                self.assertTrue(50 <= end <= 60, end)
 
     def test_too_short_or_too_long_is_rejected(self):
         for seconds_per_line in (2.5, 8.0):
@@ -36,16 +36,16 @@ class LengthTest(unittest.TestCase):
                 voiced(spec(), seconds_per_line)
 
     def test_script_budget(self):
-        self.assertIsNone(cheatsheet_writer.budget_problem(spec()))  # 7 steps, 117 words
+        self.assertIsNone(cheatsheet_writer.budget_problem(spec()))  # 8 steps, 157 words
         self.assertIn("words", cheatsheet_writer.budget_problem(spec(words=10)))
-        self.assertIn("words", cheatsheet_writer.budget_problem(spec(words=19)))
-        self.assertIn("steps", cheatsheet_writer.budget_problem(spec(steps=5, words=22)))
+        self.assertIn("words", cheatsheet_writer.budget_problem(spec(words=23)))
+        self.assertIn("steps", cheatsheet_writer.budget_problem(spec(steps=5, words=27)))
 
     def test_short_draft_gets_a_sentence_added_to_each_line(self):
         def fake(prompt, **kw):
-            return {"extra": [{"say": "aur ek chhota sa real example bhi"}] * 7}
+            return {"extra": [{"say": "aur ek chhota sa real example bhi"}] * 8}
 
-        short = spec(words=9)
+        short = spec(words=14)
         with mock.patch("engine.gemini_client.generate_json", fake):
             made = cheatsheet_writer.lengthen(short, {"topic": "t", "lang_name": "hinglish", "voice_rule": ""}, None)
         self.assertIsNone(cheatsheet_writer.budget_problem(made))
@@ -55,18 +55,18 @@ class LengthTest(unittest.TestCase):
             return {"title": "t", "description": "d", "tags": [], "title_top": "A",
                     "zones": [{"id": "z", "kind": "box"}], "hook": "Ye kaise kaam karta hai",
                     "steps": [{"say": " ".join(["shabd"] * words), "actions": [{"do": "add", "id": f"x{i}", "zone": "z"}]}
-                              for i in range(7)]}
+                              for i in range(8)]}
 
         prompts = []
 
         def fake(prompt, **kw):
             prompts.append(prompt)
-            return answer(6 if len(prompts) == 1 else 16)
+            return answer(6 if len(prompts) == 1 else 19)
 
         with mock.patch("engine.gemini_client.generate_json", fake):
             made = cheatsheet_writer.write_cheatsheet(format="story", topic="t", angle="t",
                                                       niche_config={"audience": "devs"})
-        self.assertEqual(cheatsheet_writer.word_count(made), 117)
+        self.assertEqual(cheatsheet_writer.word_count(made), 157)
         self.assertIn("was rejected", prompts[-1])  # prompts[1] asks for longer lines
         with mock.patch("engine.gemini_client.generate_json", lambda *a, **k: answer(6)):
             with self.assertRaises(cheatsheet_writer.BadScript):
@@ -152,7 +152,7 @@ class VoiceOnlyTest(unittest.TestCase):
 
         def draw(made):
             if len(notes) == 1:
-                raise narration.WrongLength(30)
+                raise narration.WrongLength(44)
             return Path("video.mp4")
 
         made, video = main.right_length(lambda note: notes.append(note) or {}, draw)

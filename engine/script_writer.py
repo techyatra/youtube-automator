@@ -42,8 +42,8 @@ Story rules:
   a simpler claim you are sure about.
 - End with this call to action, worked naturally into the outro_card:
   "{cta}"
-- 6 to 8 scenes total, 110 to 122 spoken words across all of them (the video
-  must be 38 to 45 seconds).
+- 7 to 9 scenes total, 150 to 165 spoken words across all of them (the video
+  must be 50 to 60 seconds).
 - Use these scene types only:
 {scene_types}
 
@@ -94,7 +94,7 @@ def write_script(
         )
         words = sum(len(str(s.get("narration") or "").split()) for s in data["scenes"])
         wrong = accuracy.problem(data)
-        if not wrong and 6 <= len(data["scenes"]) <= 8 and MIN_WORDS <= words <= MAX_WORDS:
+        if not wrong and 7 <= len(data["scenes"]) <= 9 and MIN_WORDS <= words <= MAX_WORDS:
             break
         problem = wrong or f"it has {len(data['scenes'])} scenes and {words} spoken words"
     else:
