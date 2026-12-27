@@ -6,13 +6,53 @@
   "hook": "Ek IPL season mein 72 chhakke, aur umar sirf 15 saal!",
   "hook_voice": "एक IPL season में बहत्तर छक्के, और उम्र सिर्फ़ पंद्रह साल!",
   "steps": [
-    {"scene": "question", "tag": "ALAG KYA HAI?", "say": "Vaibhav Sooryavanshi aisa kya karte hain jo baaki nahi karte? Teen cheezein dekho.", "voice": "वैभव सूर्यवंशी ऐसा क्या करते हैं, जो बाकी batters नहीं करते? तीन चीज़ें देखो।"},
-    {"scene": "backlift", "tag": "1 · UNCHI BACKLIFT", "say": "Pehli cheez, unchi backlift. Bat jitna upar se aata hai, use speed pakadne ka utna zyada time milta hai.", "voice": "पहली चीज़, ऊँची backlift. Bat जितना ऊपर से आता है, उसे speed पकड़ने का उतना ज़्यादा time मिलता है।"},
-    {"scene": "head", "tag": "2 · SAR STILL", "say": "Doosri cheez, sar bilkul still. Aankhein nahi hilti, isliye ball ki line aur length saaf dikhti hai.", "voice": "दूसरी चीज़, सर बिल्कुल still. आँखें नहीं हिलतीं, इसलिए ball की line और length साफ़ दिखती है।"},
-    {"scene": "hips", "tag": "3 · HIPS SE POWER", "say": "Teesri cheez, power sirf haathon se nahi aati. Pehle hips ghoomte hain, phir kandhe, aur aakhir mein bat.", "voice": "तीसरी चीज़, power सिर्फ़ हाथों से नहीं आती। पहले hips घूमते हैं, फिर कंधे, और आख़िर में bat."},
-    {"scene": "impact", "tag": "SEEDHA BAT", "say": "Aur contact ke waqt bat seedha. Isse timing bigadne ka risk kam ho jaata hai.", "voice": "और contact के वक़्त bat सीधा। इससे timing बिगड़ने का risk कम हो जाता है।"},
-    {"scene": "flight", "tag": "SEEDHA STAND MEIN", "say": "Isliye unke bahut se chhakke seedhe saamne jaate hain, long on aur long off ke upar.", "voice": "इसलिए उनके बहुत से छक्के सीधे सामने जाते हैं, long on और long off के ऊपर।"},
-    {"scene": "stat", "tag": "ASLI FARAK", "say": "Asli farak? Good length ball. Jahan aam batter ka strike rate 134 hai, wahan inka 218.", "voice": "असली फ़र्क? Good length ball. जहाँ आम batter का strike rate एक सौ चौंतीस है, वहाँ इनका दो सौ अठारह!"},
-    {"scene": "outro", "tag": "AAPKI BAARI", "say": "Ab batao, agla video kis shot par banayein?", "voice": "अब बताओ, अगला video किस shot पर बनाएँ?"}
+    {
+      "scene": "question",
+      "tag": "ALAG KYA HAI?",
+      "say": "Vaibhav Sooryavanshi aisa kya karte hain jo baaki nahi karte? Teen cheezein dekho. Har ek ko dhyaan se samajhna.",
+      "voice": "वैभव सूर्यवंशी ऐसा क्या करते हैं, जो बाकी batters नहीं करते? तीन चीज़ें देखो। हर एक को ध्यान से समझना।"
+    },
+    {
+      "scene": "backlift",
+      "tag": "1 · UNCHI BACKLIFT",
+      "say": "Pehli cheez, unchi backlift. Bat jitna upar se aata hai, use speed pakadne ka utna zyada time milta hai. Isi liye halka sa connect bhi door jaata hai.",
+      "voice": "पहली चीज़, ऊँची backlift. Bat जितना ऊपर से आता है, उसे speed पकड़ने का उतना ज़्यादा time मिलता है। इसी लिए हल्का सा connect भी दूर जाता है।"
+    },
+    {
+      "scene": "head",
+      "tag": "2 · SAR STILL",
+      "say": "Doosri cheez, sar bilkul still. Aankhein nahi hilti, isliye ball ki line aur length saaf dikhti hai. Sar hila, toh timing bhi hil jaati hai.",
+      "voice": "दूसरी चीज़, सर बिल्कुल still. आँखें नहीं हिलतीं, इसलिए ball की line और length साफ़ दिखती है। सर हिला, तो timing भी हिल जाती है।"
+    },
+    {
+      "scene": "hips",
+      "tag": "3 · HIPS SE POWER",
+      "say": "Teesri cheez, power sirf haathon se nahi aati. Pehle hips ghoomte hain, phir kandhe, aur aakhir mein bat. Isse poore shareer ki taakat ek shot mein aa jaati hai.",
+      "voice": "तीसरी चीज़, power सिर्फ़ हाथों से नहीं आती। पहले hips घूमते हैं, फिर कंधे, और आख़िर में bat. इससे पूरे शरीर की ताक़त एक shot में आ जाती है।"
+    },
+    {
+      "scene": "impact",
+      "tag": "SEEDHA BAT",
+      "say": "Aur contact ke waqt bat seedha. Isse timing bigadne ka risk kam ho jaata hai. Gully cricket mein bhi ye try karke dekho.",
+      "voice": "और contact के वक़्त bat सीधा। इससे timing बिगड़ने का risk कम हो जाता है। Gully cricket में भी ये try करके देखो।"
+    },
+    {
+      "scene": "flight",
+      "tag": "SEEDHA STAND MEIN",
+      "say": "Isliye unke bahut se chhakke seedhe saamne jaate hain, long on aur long off ke upar. Seedha maarne mein ball bat ke beech se lagne ka mauka zyada.",
+      "voice": "इसलिए उनके बहुत से छक्के सीधे सामने जाते हैं, long on और long off के ऊपर। सीधा मारने में ball के bat के बीच से लगने का मौका ज़्यादा होता है।"
+    },
+    {
+      "scene": "stat",
+      "tag": "ASLI FARAK",
+      "say": "Asli farak? Good length ball. Jahan aam batter ka strike rate 134 hai, wahan inka 218. Yaani jis ball pe baaki rukte hain, ye maarte hain.",
+      "voice": "असली फ़र्क? Good length ball. जहाँ आम batter का strike rate एक सौ चौंतीस है, वहाँ इनका दो सौ अठारह! यानी जिस ball पे बाकी रुकते हैं, ये मारते हैं।"
+    },
+    {
+      "scene": "outro",
+      "tag": "AAPKI BAARI",
+      "say": "Ab batao, agla video kis shot par banayein? Pull shot, helicopter, ya cover drive? Comment karo.",
+      "voice": "अब बताओ, अगला video किस shot पर बनाएँ? Pull shot, helicopter, या cover drive? Comment करो।"
+    }
   ]
 }
