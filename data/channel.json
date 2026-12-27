@@ -1,15 +1,27 @@
 {
-  "updated_at": "2026-12-27T16:07:54Z",
+  "updated_at": "2026-12-27T18:28:45Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
     "handle": "@tech_yatra",
     "thumbnail": "https://yt3.ggpht.com/QbiQ9GGs9IzbHNudxqnjGE246qvpMkdUNSZ7DP_ZZ5TEyDTk4Gr7CS3sKKZ3odgxFFGRS4msdr0=s240-c-k-c0x00ffffff-no-rj",
     "subscribers": 3820,
-    "views": 289053,
-    "videos": 236
+    "views": 289130,
+    "videos": 237
   },
   "recent": [
+    {
+      "id": "7EeIvu5tus0",
+      "title": "Docker vs Kubernetes for .NET Microservices guide 🚀",
+      "published_at": "2026-12-27T16:15:19Z",
+      "thumbnail": "https://i.ytimg.com/vi/7EeIvu5tus0/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT51S",
+      "views": 14,
+      "likes": 1,
+      "comments": 0,
+      "avg_pct": null
+    },
     {
       "id": "GJ37CWhWAMk",
       "title": "Ollama Uncensored AI: Run Models Locally in 1 Command 🚀",
@@ -17,7 +29,7 @@
       "thumbnail": "https://i.ytimg.com/vi/GJ37CWhWAMk/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 70,
+      "views": 77,
       "likes": 4,
       "comments": 1,
       "avg_pct": null
@@ -26,7 +38,7 @@
       "id": "srvtZ1_U354",
       "title": "Build Autonomous AI Agents with Google Gemini",
       "published_at": "2026-12-26T06:36:53Z",
-      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CKzuxNkG&rs=AOn4CLBqJFvX27yRN9Xm9_zCBwOcy2EQUg",
+      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CPyvxdkG&rs=AOn4CLAjpLpcRpXQMruXxKDEHZzc8VAeBA",
       "privacy": "private",
       "duration": "PT1M1S",
       "views": 0,
@@ -41,7 +53,7 @@
       "thumbnail": "https://i.ytimg.com/vi/wJM7BbxhBU4/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT30S",
-      "views": 119,
+      "views": 126,
       "likes": 7,
       "comments": 1,
       "avg_pct": null
@@ -53,7 +65,7 @@
       "thumbnail": "https://i.ytimg.com/vi/VabJQAIhKHE/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT25S",
-      "views": 113,
+      "views": 116,
       "likes": 5,
       "comments": 1,
       "avg_pct": 82.7
@@ -141,18 +153,6 @@
       "likes": 19,
       "comments": 4,
       "avg_pct": 9.0
-    },
-    {
-      "id": "zVOLGnVBGb0",
-      "title": "C# Garbage Collector: Memory Management in .NET 8",
-      "published_at": "2024-10-17T03:05:44Z",
-      "thumbnail": "https://i.ytimg.com/vi/zVOLGnVBGb0/mqdefault.jpg",
-      "privacy": "public",
-      "duration": "PT56S",
-      "views": 393,
-      "likes": 15,
-      "comments": 2,
-      "avg_pct": 53.1
     }
   ],
   "last_28_days": {
