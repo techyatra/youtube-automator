@@ -54,9 +54,9 @@
     },
     "subjects": {
       "programming": {
-        "label": "Programming (C#/.NET, SQL, JavaScript, Git, data structures)",
+        "label": "C# and .NET concepts and interview questions first (LINQ, events and delegates, async await, SOLID, OOP, EF Core, ASP.NET Core Web API, JWT), then SQL, Git and data structures",
         "hashtags": [
-          "#programming",
+          "#csharp",
           "#dotnet",
           "#sql"
         ],
@@ -89,7 +89,7 @@
         ]
       },
       "ai": {
-        "label": "AI and machine learning (LLMs, prompts, RAG, agents, ML basics)",
+        "label": "AI for C#/.NET developers (how LLMs work, RAG, agents and MCP shown with C# or Visual Studio examples, Semantic Kernel, Azure OpenAI, GitHub Copilot, AI interview questions)",
         "hashtags": [
           "#AI",
           "#ChatGPT",
@@ -114,7 +114,7 @@
         ]
       },
       "devops": {
-        "label": "DevOps (Git, CI/CD, Docker, Kubernetes, monitoring)",
+        "label": "DevOps for .NET developers (Git, GitHub Actions CI/CD for a .NET app, Docker for ASP.NET Core, Kubernetes basics)",
         "hashtags": [
           "#DevOps",
           "#Docker",
@@ -138,7 +138,7 @@
         ]
       },
       "cloud": {
-        "label": "Cloud (Azure, AWS, GCP basics: compute, storage, networking, security)",
+        "label": "Azure for .NET developers (App Service, Functions, SQL, Blob Storage, Key Vault, deploying an ASP.NET Core API)",
         "hashtags": [
           "#cloud",
           "#Azure",

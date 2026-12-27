@@ -6,10 +6,13 @@ animation fits each item; it never writes drawing code."""
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Any
 
-from engine import accuracy, gemini_client, screen_text
+from engine import accuracy, gemini_client, packaging, screen_text
 from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
+
+ROOT = Path(__file__).resolve().parent.parent
 
 # The spoken budget of a 50 to 60 second Short (hook and every line; about 2.5 words a second).
 MIN_WORDS, MAX_WORDS = 150, 165  # fewer words would stretch the pauses between lines
@@ -873,8 +876,8 @@ def write_cheatsheet(
     spec["language"] = language
     spec["subject"] = subject or "programming"
     spec["brand"] = channel_name
-    if "#shorts" not in spec["description"].lower():
-        spec["description"] = spec["description"].rstrip() + "\n\n#Shorts"
+    packaging.apply(spec, search_term=search_term, topic=topic, root=ROOT,
+                    subject_tags=subj.get("hashtags"), language=language, brand=niche_config.get("brand_hashtag", "#TechYatra"))
     print(f"[script] {len(spec.get('steps') or spec.get('rows') or [])} steps, {word_count(spec)} spoken words")
     return spec
 

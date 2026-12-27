@@ -187,14 +187,18 @@ def search_ideas(own_terms: list[dict], popular: list[dict], covered: list[str],
     return out
 
 
-def for_prompt(root: Path, limit: int = 12) -> list[str]:
+def for_prompt(root: Path, limit: int = 15) -> list[str]:
     """Search terms for the daily topic picker, read from data/ideas.json (no API call)."""
     try:
         d = json.loads((root / "data" / "ideas.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         d = {}
-    terms = [f"{t['term']} (your channel, {t.get('views', 0)} views)" for t in (d.get("search_terms") or [])[:limit // 2]]
-    terms += [f"{p['term']} (YouTube search)" for p in (d.get("popular_searches") or [])[: limit - len(terms)]]
+    from engine.packaging import is_noise  # other-language and music suggestions
+
+    own = [t for t in (d.get("search_terms") or []) if not is_noise(t.get("term", ""))]
+    popular = [p for p in (d.get("popular_searches") or []) if not is_noise(p.get("term", ""))]
+    terms = [f"{t['term']} (your channel, {t.get('views', 0)} views)" for t in own[:limit * 2 // 3]]
+    terms += [f"{p['term']} (YouTube search)" for p in popular[: limit - len(terms)]]
     if not terms:  # Ideas job hasn't saved the lists yet: use the channel snapshot
         try:
             ch = json.loads((root / "data" / "channel.json").read_text(encoding="utf-8"))
