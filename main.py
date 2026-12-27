@@ -236,7 +236,9 @@ def link_long_video(script: dict, topic: dict, settings: dict, *, dry_run: bool)
     if not video:
         print("[link] no long video of yours to link yet")
         return None
-    script["description"] = long_videos.description_with_link(script["description"], video, settings.get("language", "hinglish"))
+    script["description"] = long_videos.description_with_link(script["description"], video, settings.get("language", "hinglish"),
+                                                              related=why == "related")
+    video = {**video, "why": why}
     print(f"[link] Long video ({why}): {video['title']} {long_videos.url(video['id'])}. "
           "Set it as the Related video in YouTube Studio by hand (no API for that).")
     return video
@@ -800,7 +802,8 @@ def cmd_create(
         "queue_id": queued["id"] if queued else None,
         "dry_run": dry_run,
         "created_at": iso(now_utc()),
-        "long_video": {"id": long_video["id"], "title": long_video.get("title", "")} if long_video else None,
+        "long_video": {"id": long_video["id"], "title": long_video.get("title", ""),
+                       "why": long_video.get("why", "related")} if long_video else None,
     }
     # Pending until done; records from before these features have no field and are left alone.
     if (settings.get("playlists") or {}).get("enabled", True):

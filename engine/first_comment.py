@@ -22,13 +22,13 @@ from engine import long_videos
 QUESTIONS = {
     "hinglish": [
         "Aapse interview mein yeh question pucha gaya hai kabhi? Comment mein batao 👇",
-        "Aap {topic} kahan use karte ho? Apna example comment mein likho 👇",
+        "Aap isse kahan use karte ho? Apna example comment mein likho 👇",
         "Is topic par aapka sabse bada doubt kya hai? Neeche likho, agli video usi par 👇",
         "Aapka answer kya hota? Comment mein likho, phir video se match karo 👇",
     ],
     "english": [
         "Have you been asked this in an interview? Tell me in the comments 👇",
-        "Where do you use {topic}? Share your example below 👇",
+        "Where do you use this? Share your example below 👇",
         "What's your biggest doubt on this topic? The next video could answer it 👇",
         "What would your answer be? Comment it, then check it against the video 👇",
     ],
@@ -39,14 +39,17 @@ RETRY_DAYS = 3
 def question(record: dict, language: str = "hinglish") -> str:
     qs = QUESTIONS.get(language, QUESTIONS["hinglish"])
     seed = zlib.crc32(str(record.get("video_id") or record.get("title") or "").encode())
-    topic = str(record.get("topic") or "this").strip()
-    if len(topic) > 40:
-        topic = "this"
-    return qs[seed % len(qs)].format(topic=topic)
+    return qs[seed % len(qs)]
 
 
-def text(record: dict, video: dict, language: str = "hinglish") -> str:
-    lead = "Poori detail wali video yahan dekho" if language == "hinglish" else "Watch the full video on this"
+def text(record: dict, video: dict, language: str = "hinglish", *, related: bool = True) -> str:
+    """related=False: the video is your most viewed one, not about this topic, so it isn't
+    called the full video on it."""
+    if related:
+        lead = "Poori detail wali video yahan dekho" if language == "hinglish" else "Watch the full video on this"
+    else:
+        lead = ("Aur seekhna hai? Channel ki sabse popular video yahan dekho" if language == "hinglish"
+                else "Want to learn more? Here's the channel's most popular video")
     return f"{lead}: {video.get('title', '')}\n{long_videos.url(video['id'])}\n\n{question(record, language)}"
 
 
@@ -79,12 +82,14 @@ def post_for(record: dict, youtube: Any, videos: list[dict], language: str = "hi
     own = {v["id"]: v for v in videos}
     chosen = record.get("long_video") or {}
     video = own.get(chosen.get("id")) if chosen else None
+    related = (chosen or {}).get("why", "related") == "related"
     if not video:  # only ever link a video from your own uploads list
-        video, _ = long_videos.pick(f"{record.get('title', '')} {record.get('topic', '')}", videos,
-                                    fallback_to_top=fallback_to_top)
+        video, why = long_videos.pick(f"{record.get('title', '')} {record.get('topic', '')}", videos,
+                                      fallback_to_top=fallback_to_top)
+        related = why == "related"
     if not video:
         return {**fc, "status": "skipped", "reason": "no long video of yours to link"}
-    body = text(record, video, language)
+    body = text(record, video, language, related=related)
     try:
         cid = post(youtube, record["video_id"], body)
     except Exception as exc:  # noqa: BLE001

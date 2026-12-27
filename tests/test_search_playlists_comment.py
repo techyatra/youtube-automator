@@ -193,6 +193,23 @@ class FirstCommentTest(unittest.TestCase):
         self.assertEqual(fc.get("attempts", 0), 0)
 
 
+class CommentWordingTest(unittest.TestCase):
+    def test_unrelated_video_is_not_called_the_full_video(self):
+        yt = FakeYouTube({"commentThreads.insert": {"id": "C1"}})
+        rec = {"video_id": "S9", "title": "Ollama Uncensored AI: Run Models Locally in 1 Command", "topic": "Ollama"}
+        first_comment.post_for(rec, yt, LONG)
+        text = yt.calls("commentThreads.insert")[0]["body"]["snippet"]["topLevelComment"]["snippet"]["textOriginal"]
+        self.assertNotIn("Poori detail", text)
+        self.assertIn("sabse popular", text)
+        self.assertNotIn("Poori", long_videos.description_with_link("d", LONG[0], related=False))
+
+    def test_no_question_has_a_placeholder_left(self):
+        for lang, qs in first_comment.QUESTIONS.items():
+            for q in qs:
+                self.assertNotIn("{", q)
+                self.assertNotIn(" this kahan", q)
+
+
 class QuestionTitleTest(unittest.TestCase):
     def test_question_mark_after_search_words(self):
         self.assertEqual(cheatsheet_writer.question_title("IEnumerable vs IQueryable: interview mein galat", "IEnumerable vs IQueryable"),
