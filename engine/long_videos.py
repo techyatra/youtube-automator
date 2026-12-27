@@ -135,10 +135,14 @@ def url(video_id: str) -> str:
     return f"https://youtu.be/{video_id}"
 
 
-def description_with_link(description: str, video: dict, language: str = "hinglish") -> str:
-    """Puts the long video's link on the first line of the description (once)."""
+def description_with_link(description: str, video: dict, language: str = "hinglish", *, related: bool = True) -> str:
+    """Puts the long video's link on the first line of the description (once). related=False:
+    it is the most viewed video, not one on this topic, so it isn't called the full video."""
     link = url(video["id"])
     if link in (description or ""):
         return description
-    lead = "Poori video yahan dekho" if language == "hinglish" else "Watch the full video"
+    if related:
+        lead = "Poori video yahan dekho" if language == "hinglish" else "Watch the full video"
+    else:
+        lead = "Aur seekhna hai? Yeh dekho" if language == "hinglish" else "Learn more"
     return f"▶ {lead}: {link}\n{video.get('title', '')}\n\n{description or ''}".strip()
