@@ -21,7 +21,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output" / "_qa"
-TABS = ["home", "videos", "learn", "channel", "goal", "next", "ideas", "suggestions", "create", "designs", "settings", "howitworks", "questions", "aistatus"]
+TABS = ["channel", "goal", "ideas", "suggestions", "create", "designs", "queue", "activity", "uploaded", "feedback", "settings", "howitworks", "questions", "learnings", "aistatus"]
 # The Designs tab reads stills from a branch; runs on claude/ branches check the preview stills.
 _STILLS = os.environ.get("DESIGNS_STILLS") or ("claude/designs-preview" if os.environ.get("GITHUB_REF_NAME", "").startswith("claude/") else "designs-stills")
 EXTRA = {"designs": f"&stills={_STILLS}"}
@@ -112,21 +112,21 @@ def main() -> None:
                     res = page.evaluate(CHECK_JS)
                     key = f"{bname} {w} {tab}"
                     report["pages"][key] = {k: (cap(v) if isinstance(v, list) and k != "headings" else v) for k, v in res.items()}
-                    if bname == "chromium" and (tab in ("home", "videos", "learn", "channel", "ideas", "aistatus") or w in (375, 1440)):
+                    if bname == "chromium" and (tab in ("channel", "queue", "ideas", "aistatus") or w in (375, 1440)):
                         page.screenshot(path=str(OUT / f"{bname}_{w}_{tab}_top.png"))
-                        if tab in ("home", "videos") and res["doc_height"] > h * 1.3:
+                        if tab == "channel" and res["doc_height"] > h * 1.3:
                             page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight / 2 - innerHeight / 2)")
                             page.wait_for_timeout(250)
                             page.screenshot(path=str(OUT / f"{bname}_{w}_{tab}_mid.png"))
                             page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
                             page.wait_for_timeout(250)
                             page.screenshot(path=str(OUT / f"{bname}_{w}_{tab}_bottom.png"))
-                    elif bname != "chromium" and tab in ("home", "videos"):
+                    elif bname != "chromium" and tab in ("channel", "queue"):
                         page.screenshot(path=str(OUT / f"{bname}_{w}_{tab}_top.png"))
                 report["console"][f"{bname} {w}"] = cap(logs, 20)
                 # keyboard: Tab order and visible focus on the channel tab
                 if w in (375, 1440):
-                    page.goto(f"{url}?demo=1&tab=home")
+                    page.goto(f"{url}?demo=1&tab=channel")
                     page.wait_for_timeout(400)
                     order = []
                     for _ in range(14):
@@ -138,7 +138,7 @@ def main() -> None:
                     if bname == "chromium":
                         page.screenshot(path=str(OUT / f"{bname}_{w}_focus.png"))
                     # dialog: open Upload now on the first queued video, check Esc and inner scroll
-                    page.goto(f"{url}?demo=1&tab=videos")
+                    page.goto(f"{url}?demo=1&tab=queue")
                     page.wait_for_timeout(400)
                     btn = page.locator("#queueList [data-act=upload]").first
                     if btn.count():
@@ -159,29 +159,13 @@ def main() -> None:
         for label, (w, h) in {"landscape 812x375": (812, 375), "zoom150 of 1280": (853, 600), "zoom200 of 1280": (640, 450)}.items():
             ctx = browser.new_context(viewport={"width": w, "height": h}, has_touch=label.startswith("landscape"))
             page = ctx.new_page()
-            for tab in ("home", "videos", "learn", "ideas"):
+            for tab in ("channel", "goal", "queue", "ideas"):
                 page.goto(f"{url}?demo=1&tab={tab}")
                 page.wait_for_timeout(400)
                 res = page.evaluate(CHECK_JS)
                 report["pages"][f"chromium {label} {tab}"] = {k: (cap(v) if isinstance(v, list) and k != "headings" else v) for k, v in res.items()}
                 page.screenshot(path=str(OUT / f"chromium_{label.replace(' ', '_')}_{tab}.png"))
             ctx.close()
-
-        # every look (design and colours) on the three main tabs, desktop and phone
-        for look in ("theme=command&palette=blue", "theme=command&palette=indigo", "theme=command&palette=orange", "theme=studio", "theme=vivid"):
-            name = look.replace("theme=", "").replace("&palette=", "-")
-            for w, h in ((1440, 900), (375, 812)):
-                ctx = browser.new_context(viewport={"width": w, "height": h}, is_mobile=w < 600)
-                page = ctx.new_page()
-                for tab in ("home", "videos", "learn"):
-                    page.goto(f"{url}?demo=1&tab={tab}&{look}")
-                    page.wait_for_timeout(600)
-                    page.screenshot(path=str(OUT / f"look_{name}_{w}_{tab}.png"), full_page=w > 600)
-                if w < 600 and "command" in look:
-                    page.click("#menuBtn")
-                    page.wait_for_timeout(400)
-                    page.screenshot(path=str(OUT / f"look_{name}_{w}_menu.png"))
-                ctx.close()
 
         # load time and layout shift: throttled 4G and normal
         for net, cond in {"4g": {"offline": False, "latency": 150, "downloadThroughput": 1.6e6 / 8, "uploadThroughput": 0.75e6 / 8},
