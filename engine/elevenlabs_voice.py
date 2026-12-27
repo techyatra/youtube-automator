@@ -260,8 +260,12 @@ class Session:
         out_mp3.write_bytes(audio)
         self.previous_text = text
         self.characters_used += len(text)
+        from engine import voice_level
         from engine.voice_generator import _probe_duration_seconds
 
+        cut = voice_level.even(out_mp3)  # the same loudness for every line, no silence of its own
+        for w in words:
+            w["start"], w["end"] = max(0.0, w["start"] - cut), max(0.0, w["end"] - cut)
         return {"duration_seconds": _probe_duration_seconds(out_mp3), "words": words}
 
     def synth(self, *, text: str, voice: str = "", out_mp3: Path, rate: str = "") -> dict[str, Any]:

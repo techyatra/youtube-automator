@@ -8,11 +8,11 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from engine import accuracy, gemini_client
+from engine import accuracy, gemini_client, screen_text
 from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
 
 # The spoken budget of a 50 to 60 second Short (hook and every line; about 2.5 words a second).
-MIN_WORDS, MAX_WORDS = 145, 170  # fewer words would stretch the pauses between lines
+MIN_WORDS, MAX_WORDS = 150, 165  # fewer words would stretch the pauses between lines
 ATTEMPTS = 4  # how often a script outside the budget is written again
 
 
@@ -66,9 +66,9 @@ LANGUAGES = {
     ),
     "hinglish": dict(
         lang_name="simple Hinglish (Hindi in Roman script, tech words in English)",
-        caption_ex='"sirf matching rows", "local se GitHub"',
-        title_bottom_ex='"IN MOTION", "CHEAT SHEET", "1 SCREEN MEIN"',
-        cta_ex='"Save karo, interview se pehle kaam aayega"',
+        caption_ex='"only matching rows", "local to GitHub"',
+        title_bottom_ex='"IN MOTION", "CHEAT SHEET", "IN 1 SCREEN"',
+        cta_ex='"Save this before your next interview"',
         hook_ex='"Query mein duplicate kyun aa rahe hain?"',
     ),
 }
@@ -275,6 +275,53 @@ def budget_problem(spec: dict) -> str | None:
     if problems and items is not None:  # smaller models follow a per-line target better than a total
         problems.append("write exactly 8 items, and make each say two sentences of 9 or 10 words each")
     return "; ".join(problems) or None
+
+
+def draft_lines(spec: dict) -> str:
+    """The rejected draft's spoken lines with their lengths. A small model fixes its own
+    lines far better than it writes to a total."""
+    lines = [x.get("say") for x in [*(spec.get("steps") or []), *(spec.get("rows") or [])]]
+    listed = "\n".join(f"- ({len(str(s).split())} words) {s}" for s in lines if s)
+    return f"\nThe spoken lines of that answer were:\n{listed}\nKeep their facts and make each one 19 words." if listed else ""
+
+
+LENGTHEN_PROMPT = """These are the spoken lines of a short coding video about "{topic}", in {lang_name}:
+{lines}
+
+Write ONE more sentence of about {extra} words to follow each line: a real, correct detail or
+example that continues it. Do not repeat the line. Name no new package or command.
+{voice_rule}Respond with ONLY a JSON object, no markdown fences, one entry per line in the same order:
+{{"extra": [{{"say": "...", "voice": "..."}}]}}
+"""
+
+
+def lengthen(spec: dict, common: dict, api_key: str | None) -> dict:
+    """Adds a sentence to every spoken line of a draft that is only too short. Smaller
+    models can't write to a word total, but can do this."""
+    lines = [x for x in (spec.get("steps") or spec.get("rows") or []) if x.get("say")]
+    short = MIN_WORDS - word_count(spec)
+    if short <= 0 or len(lines) < MIN_STEPS:
+        return spec
+    prompt = LENGTHEN_PROMPT.format(
+        topic=common["topic"], lang_name=common["lang_name"], voice_rule=common["voice_rule"],
+        extra=max(5, (short + 10) // len(lines) + 1), lines="\n".join(f"- {x['say']}" for x in lines))
+    extra = _ask(prompt, ("extra",), api_key).get("extra") or []
+    if len(extra) != len(lines):
+        return spec
+    # Shortest lines first, and only until the script is long enough: models often write
+    # more than they were asked for.
+    for line, more in sorted(zip(lines, extra), key=lambda pair: len(str(pair[0]["say"]).split())):
+        total = word_count(spec)
+        if total >= MIN_WORDS + 3:
+            break
+        more = more if isinstance(more, dict) else {"say": more}
+        added = str(more.get("say") or "").strip()
+        if not added or total + len(added.split()) > MAX_WORDS:
+            continue
+        if line.get("voice"):  # the narrator reads this copy, so it has to grow too
+            line["voice"] = f"{line['voice']} {str(more.get('voice') or added).strip()}"
+        line["say"] = f"{line['say']} {added}"
+    return spec
 
 
 def owner_notes_block(notes: list[str] | None, redo_note: str | None = None) -> str:
@@ -592,6 +639,11 @@ def clean_editor(spec: dict) -> dict:
     return spec
 
 
+def _whole_words(text: str, limit: int) -> str:
+    """Cut to `limit` characters without breaking a word."""
+    return text if len(text) <= limit else text[:limit + 1].rsplit(" ", 1)[0].rstrip(" ,;:")
+
+
 def clean_versus(spec: dict) -> dict:
     v = spec.get("versus") or {}
     if not v.get("left") or not v.get("right"):
@@ -600,7 +652,7 @@ def clean_versus(spec: dict) -> dict:
     for st in (spec.get("steps") or [])[:MAX_STEPS]:
         base = {"caption": str(st.get("caption", ""))[:40], "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")}
         if st.get("side") == "both":
-            steps.append({**base, "side": "both", "point": str(st.get("point", ""))[:70]})
+            steps.append({**base, "side": "both", "point": _whole_words(str(st.get("point", "")), 90)})
         elif st.get("left") or st.get("right"):
             steps.append({**base, "left": str(st.get("left", ""))[:34], "right": str(st.get("right", ""))[:34]})
     if len(steps) < 3:
@@ -762,15 +814,18 @@ def write_cheatsheet(
         animations=ANIMATIONS,
         hashtags=" ".join(hashtags),
         owner_notes=owner_notes_block(owner_notes, redo_note),
-        voice_rule=VOICE_RULE if language == "hinglish" else "",
+        voice_rule=VOICE_RULE + screen_text.RULE if language == "hinglish" else "",
         **LANGUAGES[language],
     )
-    problem = None
+    problem, draft = None, ""
     for attempt in range(1, ATTEMPTS + 1):
-        retry = "" if not problem else f"\nYour last answer was rejected: {problem}. Write the whole JSON again.\n"
+        retry = "" if not problem else f"\nYour last answer was rejected: {problem}. Write the whole JSON again.{draft}\n"
         try:
             spec = _write_once(format, {**common, "owner_notes": common["owner_notes"] + accuracy.ACCURACY_RULES + retry}, api_key)
+            if budget_problem(spec):
+                spec = lengthen(spec, common, api_key)
             problem = budget_problem(spec)
+            draft = draft_lines(spec) if problem else ""
         except ValueError as exc:  # unusable answer: too few boxes, no answer to the quiz...
             problem = str(exc)
         if not problem:
@@ -778,6 +833,8 @@ def write_cheatsheet(
         print(f"[script] attempt {attempt} of {ATTEMPTS} rejected: {problem}")
     else:
         raise BadScript(f"the script was rejected {ATTEMPTS} times, last because {problem}")
+    if language == "hinglish":
+        screen_text.to_english(spec, api_key)
     spec["language"] = language
     spec["subject"] = subject or "programming"
     spec["brand"] = channel_name
