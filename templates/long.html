@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  Long videos, 16:9 (1920x1080). One page draws every kind of scene; engine/long_video.py
+  sets the spec and asks for the frame at time t. Nothing is kept between frames, so any
+  frame can be drawn on its own (the renderer draws with several browsers at once).
+
+  Scene types: code (editor + output panel), flow (boxes and arrows), compare (two editors),
+  chapter (section card), recap. Each scene has "beats": one spoken line and what the
+  picture shows while it is said.
+-->
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { font-family: "Noto Sans", "Noto Sans Devanagari", "Segoe UI", Arial, sans-serif; color: var(--ink); background: #000; }
+#bg { position: absolute; inset: 0; }
+.mono { font-family: "Noto Sans Mono", "DejaVu Sans Mono", Consolas, monospace; }
+
+#top { position: absolute; left: 70px; right: 70px; top: 40px; height: 84px; display: flex; align-items: center; justify-content: space-between; }
+#heading { font-size: 50px; font-weight: 900; white-space: nowrap; }
+#heading b { color: var(--acc); }
+#brand { font-size: 30px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+#progress { position: absolute; left: 70px; right: 70px; top: 138px; height: 8px; display: flex; gap: 8px; }
+#progress div { background: var(--line); border-radius: 4px; overflow: hidden; }
+#progress i { display: block; height: 100%; width: 0; background: var(--acc); }
+
+#stage { position: absolute; left: 70px; top: 184px; width: 1780px; height: 800px; }
+.win { position: absolute; border-radius: 24px; overflow: hidden; border: 2px solid var(--code-line); background: var(--code-bg); color: var(--code-ink); box-shadow: 0 24px 70px rgba(0,0,0,.35); }
+.bar { height: 68px; display: flex; align-items: center; gap: 12px; padding: 0 26px; background: var(--code-bar); border-bottom: 2px solid var(--code-line); font-size: 30px; font-weight: 700; }
+.bar i { width: 18px; height: 18px; border-radius: 50%; }
+.bar span { margin-left: 14px; }
+.body { padding: 26px 0; }
+.ln { display: flex; align-items: center; white-space: pre; border-left: 10px solid transparent; }
+.ln .n { width: 76px; text-align: right; padding-right: 26px; color: var(--num); flex: none; }
+.ln.on { background: color-mix(in srgb, var(--acc) 22%, transparent); border-left-color: var(--acc); }
+.ln.dim { opacity: .42; }
+.kw { color: var(--kw); } .ty { color: var(--ty); } .st { color: var(--st); } .cm { color: var(--cm); } .nu { color: var(--nu); }
+.out { padding: 26px 34px; white-space: pre; line-height: 1.55; }
+
+.badge { position: absolute; border-radius: 22px; padding: 20px 38px; font-size: 46px; font-weight: 900; background: var(--acc); color: var(--acc-ink); box-shadow: 0 18px 50px rgba(0,0,0,.4); white-space: nowrap; }
+.badge.bad { background: var(--bad); color: #111; }
+.badge.good { background: var(--good); color: #111; }
+
+.node { position: absolute; border-radius: 28px; border: 4px solid var(--line); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 0 24px; box-shadow: 0 18px 50px rgba(0,0,0,.3); }
+.node.on { border-color: var(--acc); box-shadow: 0 0 0 8px color-mix(in srgb, var(--acc) 30%, transparent), 0 18px 50px rgba(0,0,0,.3); }
+.node b { font-size: 48px; font-weight: 900; }
+.node small { font-size: 34px; color: var(--muted); font-weight: 700; }
+.arrow { position: absolute; height: 8px; background: var(--muted); border-radius: 4px; }
+.arrow::after { content: ""; position: absolute; right: -4px; top: -14px; border: 18px solid transparent; border-left-color: var(--muted); border-right: 0; }
+.chip { position: absolute; width: 116px; height: 76px; border-radius: 18px; background: var(--acc); color: var(--acc-ink); display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 900; }
+.chip.no { background: var(--bad); color: #111; }
+.note { position: absolute; left: 0; width: 1780px; text-align: center; font-size: 52px; font-weight: 900; }
+
+.card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 30px; }
+.card .num { font-size: 40px; font-weight: 900; letter-spacing: 6px; color: var(--acc); }
+.card .big { font-size: 108px; font-weight: 900; line-height: 1.15; max-width: 1600px; }
+.point { width: 1400px; display: flex; gap: 34px; align-items: center; text-align: left; font-size: 52px; font-weight: 800; background: var(--surface); border: 3px solid var(--line); border-radius: 24px; padding: 28px 40px; }
+.point em { font-style: normal; color: var(--acc); font-weight: 900; }
+.next { font-size: 44px; font-weight: 800; color: var(--muted); margin-top: 20px; }
+.next b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="top"><div id="heading"></div><div id="brand">Tech Yatra</div></div>
+<div id="progress"></div>
+<div id="stage"></div>
+<script src="shared/look.js"></script>
+<script>
+let SPEC = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+
+const WORDS = /(\/\/.*$)|(\$?"(?:[^"\\]|\\.)*")|\b(var|new|return|foreach|in|if|using|int|string|bool)\b|\b(Console|List|Enumerable)\b|\b(\d+)\b/g;
+// Terminal lines: a # comment, quoted text and --flags. (A // in a web address is not a comment here.)
+const SHELL = /(^\s*#.*$)|("[^"]*")|(--[a-z-]+)/g;
+function colourShell(line) {
+  return esc(line).replace(SHELL, (m, cm, st, flag) => `<span class="${cm ? "cm" : st ? "st" : "kw"}">${m}</span>`);
+}
+function colour(line) {
+  let out = "", last = 0, m;
+  WORDS.lastIndex = 0;
+  while ((m = WORDS.exec(line))) {
+    const cls = m[1] ? "cm" : m[2] ? "st" : m[3] ? "kw" : m[4] ? "ty" : "nu";
+    out += esc(line.slice(last, m.index)) + `<span class="${cls}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(line.slice(last));
+}
+
+// A code window whose font fits its widest line and its line count.
+function editor(file, lines, box, on, numbers = true, paint = colour) {
+  const longest = Math.max(...lines.map((l) => l.length), 24);
+  const size = Math.min(46, (box.w - (numbers ? 150 : 90)) / (longest * 0.61), (box.h - 130) / (lines.length * 1.62));
+  const rows = lines.map((l, i) => {
+    const cls = on && on.length ? (on.includes(i + 1) ? "on" : "dim") : "";
+    return `<div class="ln ${cls}" style="height:${size * 1.62}px">${numbers ? `<span class="n">${i + 1}</span>` : `<span class="n" style="width:24px"></span>`}<span>${paint(l)}</span></div>`;
+  }).join("");
+  return win(file, box, `<div class="body mono" style="font-size:${size}px">${rows}</div>`);
+}
+function win(title, box, inner) {
+  return `<div class="win" style="left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px">
+    <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="mono">${esc(title)}</span></div>${inner}</div>`;
+}
+function badge(b, x, y, k) {
+  if (!b) return "";
+  const pop = 0.7 + 0.3 * ease(k / 0.3);
+  return `<div class="badge ${b.tone || ""}" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) scale(${pop});opacity:${ease(k / 0.2)}">${esc(b.text)}</div>`;
+}
+
+const DRAW = {
+  code(s, beat, k) {
+    const wide = !s.output;
+    let html = editor(s.file || "Program.cs", s.lines, { x: 0, y: 0, w: wide ? 1780 : 1160, h: 800 }, beat.on, !s.shell, s.shell ? colourShell : colour);
+    if (!wide) {
+      const before = beat.shownBefore, now = beat.output ?? before;
+      // Output lines added by this beat appear one by one.
+      const count = before + Math.ceil((now - before) * clamp(k / Math.max(1, beat.length * 0.7)));
+      const size = Math.min(40, 500 / (Math.max(...s.output.map((l) => l.length), 14) * 0.61));
+      html += win(s.outputTitle || "Output", { x: 1200, y: 0, w: 580, h: 800 }, `<div class="out mono" style="font-size:${size}px">${s.output.slice(0, count).map(esc).join("\n")}</div>`);
+    }
+    return html + badge(beat.badge, wide ? 1350 : 890, 700, k);
+  },
+
+  compare(s, beat, k) {
+    const sides = [s.left, s.right].map((side, i) => {
+      const focus = beat.side === undefined || beat.side === i;
+      const box = { x: i * 910, y: 0, w: 870, h: 620 };
+      const paint = s.shell ? colourShell : colour;
+      const verdict = beat.verdicts && beat.verdicts.includes(i)
+        ? badge({ text: side.verdict, tone: side.tone }, box.x + 435, 710, k) : "";
+      return `<div style="opacity:${focus ? 1 : 0.4}">${editor(side.title, side.lines, box, null, false, paint)}</div>${verdict}`;
+    });
+    return sides.join("");
+  },
+
+  flow(s, beat, k) {
+    const n = s.nodes.length, w = 440, gap = (1780 - n * w) / (n - 1), y = 250, h = 250;
+    let html = "";
+    s.nodes.forEach((node, i) => {
+      const x = i * (w + gap);
+      html += `<div class="node ${beat.lit && beat.lit.includes(i) ? "on" : ""}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><b class="mono">${esc(node.name)}</b><small>${esc(node.sub)}</small></div>`;
+      if (i < n - 1) html += `<div class="arrow" style="left:${x + w + 16}px;top:${y + h / 2 - 4}px;width:${gap - 32}px"></div>`;
+    });
+    const items = s.items || [];
+    if (beat.run) {
+      // Each item walks from the first box to the last, one after another; a rejected one stops at the filter.
+      const each = Math.max(1.2, beat.length / items.length);
+      let done = 0;
+      items.forEach((item, i) => {
+        const p = (k - i * each) / each;
+        if (p < 0) return;
+        const centre = (j) => j * (w + gap) + w / 2 - 58;
+        const stop = item.pass ? n - 1 : 1;
+        const at = centre(0) + (centre(stop) - centre(0)) * ease(p / 0.8);
+        const rejected = !item.pass && p > 0.55;
+        if (item.pass && p >= 0.8) done++;
+        html += `<div class="chip ${rejected ? "no" : ""}" style="left:${at}px;top:${rejected ? y + h + 40 + i * 4 : y - 110}px;opacity:${rejected && p > 1 ? 0.55 : 1}">${esc(item.value)}</div>`;
+      });
+      if (s.counter) html += `<div class="note" style="top:660px">${esc(s.counter)} = ${done}</div>`;
+    } else {
+      items.forEach((item, i) => html += `<div class="chip" style="left:${w / 2 - 190 + i * 132}px;top:${y - 110}px">${esc(item.value)}</div>`);
+    }
+    if (beat.note) html += `<div class="note" style="top:${beat.run ? 750 : 640}px;color:var(--acc)">${esc(beat.note)}</div>`;
+    return html;
+  },
+
+  chapter(s, beat, k) {
+    const up = (1 - ease(k / 0.5)) * 40;
+    return `<div class="card" style="transform:translateY(${up}px);opacity:${ease(k / 0.4)}"><div class="num">PART ${s.number} OF ${s.of}</div><div class="big">${esc(s.title)}</div></div>`;
+  },
+
+  recap(s, beat) {
+    const shown = beat.points ?? s.points.length;
+    return `<div class="card">${s.points.map((p, i) => `<div class="point" style="opacity:${i < shown ? 1 : 0.12}"><em>${i + 1}</em><span>${esc(p)}</span></div>`).join("")}
+      <div class="next">Agla video: <b>${esc(s.next)}</b></div></div>`;
+  },
+};
+
+window.setSpec = function (spec) {
+  SPEC = spec;
+  const L = spec.look, C = L.code, root = document.documentElement.style;
+  const vars = { surface: L.surface, ink: L.ink, muted: L.muted, acc: L.accent, "acc-ink": inkOn(L.accent), good: L.success, bad: L.danger,
+    line: C.line, "code-bg": C.bg, "code-bar": C.bar, "code-line": C.line, "code-ink": C.ink, num: C.num, kw: C.kw, ty: C.ty, st: C.st, cm: C.cm, nu: C.nu };
+  for (const [name, value] of Object.entries(vars)) root.setProperty(`--${name}`, value);
+  $("bg").style.background = backdropCss(L);
+  // How many output lines were already on screen when each beat starts.
+  for (const s of spec.scenes) {
+    let shown = 0;
+    for (const b of s.beats) { b.shownBefore = shown; shown = b.output ?? shown; }
+  }
+  $("progress").innerHTML = spec.chapters.map((c) => `<div style="flex:${c.end - c.start}"><i></i></div>`).join("");
+};
+
+window.renderFrame = function (t) {
+  const scene = [...SPEC.scenes].reverse().find((s) => t >= s.start) || SPEC.scenes[0];
+  const beat = [...scene.beats].reverse().find((b) => t >= b.start) || scene.beats[0];
+  const card = scene.type === "chapter";
+  $("heading").innerHTML = card ? "" : (scene.heading || "").replace(/\*(.+?)\*/g, "<b>$1</b>");
+  $("stage").innerHTML = DRAW[scene.type](scene, beat, t - beat.start);
+  [...$("progress").children].forEach((el, i) => {
+    const c = SPEC.chapters[i];
+    el.firstChild.style.width = `${100 * clamp((t - c.start) / (c.end - c.start))}%`;
+  });
+};
+</script>
+</body>
+</html>

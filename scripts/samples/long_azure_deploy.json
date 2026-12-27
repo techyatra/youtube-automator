@@ -1,0 +1,91 @@
+{
+ "title": "ASP.NET Core app ko Azure par deploy kaise karein (2026, Hindi)",
+ "poster_at": 3.0,
+ "scenes": [
+  {
+   "type": "flow",
+   "chapter": "Laptop se internet tak",
+   "heading": "Laptop se *internet* tak",
+   "nodes": [{"name": "Laptop", "sub": "aapka .NET app"}, {"name": "app.zip", "sub": "publish output"}, {"name": "Azure", "sub": "App Service"}],
+   "items": [{"value": ".NET", "pass": true}],
+   "beats": [
+    {"say": "आपका ASP.NET app अभी सिर्फ आपके laptop पर चल रहा है। इसे internet पर डालते हैं।", "lit": [0]},
+    {"say": "रास्ता सीधा है। app को publish करो, zip बनाओ, और Azure App Service पर भेज दो।", "lit": [2], "run": true, "hold": 6},
+    {"say": "एक बात ध्यान रहे। पुराना az webapp up command अब बंद हो चुका है।", "note": "az webapp up: ab band (deprecated)"}
+   ]
+  },
+  {"type": "chapter", "chapter": "App banao", "number": 1, "of": 4, "title": "Pehle app banao", "beats": [{"say": "पहले एक app बनाते हैं।", "hold": 2.2}]},
+  {
+   "type": "code",
+   "shell": true,
+   "file": "PowerShell",
+   "heading": "Naya *web app*",
+   "lines": ["dotnet new webapp -n MyApp --framework net10.0", "cd MyApp", "dotnet run"],
+   "beats": [
+    {"say": "dotnet new webapp से नया project बन जाता है। यहाँ हम dot NET दस use कर रहे हैं।", "on": [1]},
+    {"say": "folder के अंदर जाकर dotnet run चलाओ, और app local पर check कर लो।", "on": [2, 3], "hold": 6}
+   ]
+  },
+  {"type": "chapter", "chapter": "Azure par jagah banao", "number": 2, "of": 4, "title": "Azure par jagah banao", "beats": [{"say": "अब Azure पर इस app के लिए जगह बनानी है।", "hold": 2.4}]},
+  {
+   "type": "flow",
+   "heading": "*3 cheezein* chahiye",
+   "nodes": [{"name": "Group", "sub": "sab ka folder"}, {"name": "Plan", "sub": "server ka size"}, {"name": "Web App", "sub": "aapki site"}],
+   "beats": [
+    {"say": "पहली, resource group। ये एक folder जैसा है, जिसमें सब कुछ रहता है।", "lit": [0]},
+    {"say": "दूसरी, App Service plan। यानी server कितना बड़ा होगा।", "lit": [1]},
+    {"say": "तीसरी, web app। यही आपकी website है।", "lit": [2]}
+   ]
+  },
+  {
+   "type": "code",
+   "shell": true,
+   "file": "PowerShell",
+   "heading": "Teen *commands*",
+   "lines": ["az login", "az group create --name rg-demo --location eastus", "az appservice plan create --name demo-plan `", "    --resource-group rg-demo --sku F1 --is-linux", "az webapp create --name <app-name> `", "    --resource-group rg-demo --plan demo-plan `", "    --runtime \"DOTNETCORE:10.0\""],
+   "beats": [
+    {"say": "सबसे पहले az login से अपने Azure account में sign in करो।", "on": [1]},
+    {"say": "फिर resource group बनाओ।", "on": [2], "hold": 3},
+    {"say": "अब plan। sku F1 का मतलब है free tier, सीखने के लिए बढ़िया।", "on": [3, 4], "badge": {"text": "F1 = Free tier", "tone": "good"}},
+    {"say": "और फिर web app। app का नाम पूरे Azure में unique होना चाहिए।", "on": [5, 6, 7], "badge": {"text": "Naam unique rakho"}}
+   ]
+  },
+  {"type": "chapter", "chapter": "Publish aur deploy", "number": 3, "of": 4, "title": "Publish aur deploy", "beats": [{"say": "जगह तैयार है। अब code भेजते हैं।", "hold": 2.4}]},
+  {
+   "type": "code",
+   "shell": true,
+   "file": "PowerShell",
+   "heading": "Publish, zip, *deploy*",
+   "lines": ["dotnet publish -c Release -o publish", "tar.exe -a -cf app.zip -C publish '*'", "az webapp deploy --resource-group rg-demo `", "    --name <app-name> --src-path app.zip --type zip", "az webapp show -g rg-demo -n <app-name> `", "    --query defaultHostName -o tsv"],
+   "beats": [
+    {"say": "dotnet publish से release build एक folder में आ जाता है।", "on": [1]},
+    {"say": "अब tar से उस folder के अंदर की files को zip करो। Windows का Compress-Archive Linux पर file paths बिगाड़ सकता है।", "on": [2], "badge": {"text": "Sirf andar ki files zip karo"}},
+    {"say": "अब az webapp deploy से zip Azure पर भेज दो।", "on": [3, 4], "hold": 4},
+    {"say": "आखिर में ये command आपकी site का address बताती है। उसे browser में खोलो, और app live है।", "on": [5, 6], "badge": {"text": "App live!", "tone": "good"}}
+   ]
+  },
+  {"type": "chapter", "chapter": "Bill se bacho", "number": 4, "of": 4, "title": "Bill se kaise bachein?", "beats": [{"say": "एक आखिरी ज़रूरी बात। bill से कैसे बचें।", "hold": 2.4}]},
+  {
+   "type": "compare",
+   "shell": true,
+   "heading": "Kaam khatam? *Delete* karo",
+   "left": {"title": "Seekhne ke liye", "lines": ["az appservice plan create `", "    ... --sku F1"], "verdict": "F1: free tier", "tone": "good"},
+   "right": {"title": "Demo ke baad", "lines": ["az group delete `", "    --name rg-demo"], "verdict": "Sab kuch delete", "tone": "bad"},
+   "beats": [
+    {"say": "सीखते समय F1 plan ही रखो।", "side": 0, "verdicts": [0], "hold": 3.5},
+    {"say": "और काम खत्म हो जाए, तो resource group delete कर दो। उसके अंदर का सब कुछ हट जाएगा।", "side": 1, "verdicts": [0, 1], "hold": 6}
+   ]
+  },
+  {
+   "type": "recap",
+   "heading": "Yaad rakho: *3 steps*",
+   "points": ["Azure par jagah: group, plan, web app", "Publish karke zip banao", "az webapp deploy se bhejo"],
+   "next": "GitHub Actions se auto deploy",
+   "beats": [
+    {"say": "तो पहले जगह बनाओ।", "points": 1},
+    {"say": "फिर publish करके zip बनाओ।", "points": 2},
+    {"say": "और deploy कर दो। अगली video में हम GitHub Actions से ये सब automatic करेंगे।", "points": 3}
+   ]
+  }
+ ]
+}

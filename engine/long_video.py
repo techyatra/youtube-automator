@@ -1,0 +1,143 @@
+"""Renders a long 16:9 video from a script of scenes (templates/long.html).
+
+A script is {"title", "scenes": [{"type", "heading", "chapter"?, "beats": [...]}]}.
+A beat is one spoken line ("say") and what the picture shows while it is said; a beat
+without "say" is held for "hold" seconds. A scene with "chapter" starts a new chapter.
+
+Writes video.mp4, captions.srt, chapters.txt and poster.png into out_dir. Nothing is
+uploaded or queued.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import math
+import os
+import subprocess
+import time
+from pathlib import Path
+from typing import Any
+
+from engine import cheatsheet_renderer as frames_engine
+from engine import looks, music, narration, voice_generator
+
+TEMPLATE = frames_engine.TEMPLATES_DIR / "long.html"
+SIZE = {"width": 1920, "height": 1080}
+LEAD_IN = 0.3
+GAP = 0.35          # silence after each spoken line
+TAIL = 1.5
+CUE_CHARS = 80      # longest caption
+
+
+def build_timeline(script: dict, spoken: dict[tuple[int, int], dict]) -> dict:
+    """A copy of the script with "start" and "length" on every scene and beat, the list of
+    chapters and the total "seconds". spoken[(scene, beat)] is that line's audio info."""
+    out = copy.deepcopy(script)
+    t = LEAD_IN
+    chapters: list[dict[str, Any]] = []
+    for i, scene in enumerate(out["scenes"]):
+        scene["start"] = round(t, 3) if i else 0.0
+        if scene.get("chapter"):
+            chapters.append({"title": scene["chapter"], "start": scene["start"]})
+        for j, beat in enumerate(scene["beats"]):
+            beat["start"] = round(t, 3)
+            said = spoken.get((i, j))
+            length = max(float(beat.get("hold") or 0), said["duration_seconds"] + GAP if said else 0.0)
+            beat["length"] = round(length, 3)
+            t += length
+    out["seconds"] = round(t + TAIL, 3)
+    for c, after in zip(chapters, chapters[1:] + [{"start": out["seconds"]}]):
+        c["end"] = after["start"]
+    out["chapters"] = chapters
+    return out
+
+
+def chapter_lines(chapters: list[dict]) -> str:
+    """The list YouTube turns into chapters: it must start at 0:00, have three or more, each 10 s or longer."""
+    if len(chapters) < 3 or chapters[0]["start"] != 0 or any(c["end"] - c["start"] < 10 for c in chapters):
+        raise ValueError("YouTube needs 3 or more chapters from 0:00, each at least 10 seconds long: "
+                         + ", ".join(f"{c['title']} {c['end'] - c['start']:.1f} s" for c in chapters))
+    return "".join(f"{int(c['start']) // 60:02d}:{int(c['start']) % 60:02d} {c['title']}\n" for c in chapters)
+
+
+def _stamp(seconds: float) -> str:
+    ms = round(seconds * 1000)
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+def captions(timeline: dict, spoken: dict[tuple[int, int], dict]) -> str:
+    """An .srt file from the voice's own word timings, to upload beside the video."""
+    cues: list[tuple[float, float, str]] = []
+    for (i, j), said in sorted(spoken.items()):
+        start = timeline["scenes"][i]["beats"][j]["start"]
+        words: list[dict] = []
+        for word in said["words"]:
+            text = " ".join(w["text"] for w in words + [word])
+            if words and len(text) > CUE_CHARS:
+                cues.append((start + words[0]["start"], start + words[-1]["end"], " ".join(w["text"] for w in words)))
+                words = []
+            words.append(word)
+        if words:
+            cues.append((start + words[0]["start"], start + words[-1]["end"], " ".join(w["text"] for w in words)))
+    return "".join(f"{n}\n{_stamp(a)} --> {_stamp(b)}\n{text}\n\n" for n, (a, b, text) in enumerate(cues, 1))
+
+
+def render(script: dict, *, voice: dict, out_dir: Path, fps: int = 30, look: str = "indigo") -> Path:
+    """voice: a free voice {"name", "rate"} or narration.clone(settings)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    session = narration.open_session(voice) if voice.get("engine") == "elevenlabs" else None
+    lines = [(i, j, b) for i, s in enumerate(script["scenes"]) for j, b in enumerate(s["beats"]) if b.get("say")]
+    if session:
+        from engine import elevenlabs_voice as el
+
+        session.ensure_credits(sum(len(el.spoken_text(b["say"])) for _, _, b in lines))
+    spoken: dict[tuple[int, int], dict] = {}
+    clips: list[Path] = []
+    for i, j, beat in lines:
+        mp3 = out_dir / "voice" / f"{i:02d}_{j:02d}.mp3"
+        mp3.parent.mkdir(exist_ok=True)
+        if session:
+            spoken[i, j] = session.speak(beat["say"], mp3)
+        else:
+            spoken[i, j] = voice_generator.generate_scene_audio(
+                text=beat["say"], voice=voice["name"], out_mp3=mp3, rate=voice.get("rate", "+0%"))
+
+    timeline = build_timeline(script, spoken)
+    timeline["look"] = looks.by_name(look)
+    chapters = chapter_lines(timeline["chapters"])
+    (out_dir / "chapters.txt").write_text(chapters, encoding="utf-8")
+    (out_dir / "captions.srt").write_text(captions(timeline, spoken), encoding="utf-8")
+    seconds = timeline["seconds"]
+
+    frames_dir = out_dir / "frames"
+    frames_dir.mkdir(exist_ok=True)
+    launch: dict[str, Any] = {}
+    if os.environ.get("PLAYWRIGHT_CHROMIUM_PATH"):
+        launch["executable_path"] = os.environ["PLAYWRIGHT_CHROMIUM_PATH"]
+    total = math.ceil(seconds * fps)
+    jobs = [{"url": TEMPLATE.as_uri(), "story": False, "launch": launch, "spec": timeline, "fps": fps,
+             "viewport": SIZE, "frames_dir": str(frames_dir), "frames": part}
+            for part in frames_engine.split_frames(total, frames_engine.render_workers(total))]
+    jobs[0].update(poster_png=str(out_dir / "poster.png"), poster_t=float(script.get("poster_at", 2.0)))
+    started = time.monotonic()
+    errors = frames_engine.capture_frames(jobs)
+    if errors:
+        raise RuntimeError(f"template error: {errors[0]}")
+    took = time.monotonic() - started
+    print(f"[render] {total} frames in {took:.0f} s with {len(jobs)} browser(s), {took / total:.2f} s a frame")
+
+    audio = narration.mix(
+        clips=[{"path": out_dir / "voice" / f"{i:02d}_{j:02d}.mp3", "start": timeline["scenes"][i]["beats"][j]["start"]}
+               for i, j in sorted(spoken)],
+        music=music.pick_music(seconds, out_dir, seed=1), seconds=seconds, out_audio=out_dir / "mix.m4a")
+    video = out_dir / "video.mp4"
+    result = subprocess.run(
+        ["ffmpeg", "-y", "-framerate", str(fps), "-i", str(frames_dir / f"frame_%05d.{frames_engine.FRAME_EXT}"),
+         "-i", str(audio), "-t", f"{seconds:.2f}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
+         "-c:a", "copy", "-movflags", "+faststart", str(video)],
+        capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"ffmpeg failed:\n{result.stderr[-2000:]}")
+    (out_dir / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=1), encoding="utf-8")
+    return video
