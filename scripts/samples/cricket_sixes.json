@@ -33,14 +33,14 @@
     {
       "scene": "impact",
       "tag": "SEEDHA BAT",
-      "say": "Aur contact ke waqt bat seedha. Isse timing bigadne ka risk kam ho jaata hai. Gully cricket mein bhi ye try karke dekho.",
-      "voice": "और contact के वक़्त bat सीधा। इससे timing बिगड़ने का risk कम हो जाता है। Gully cricket में भी ये try करके देखो।"
+      "say": "Aur contact ke waqt bat seedha. Isse timing bigadne ka risk kam ho jaata hai.",
+      "voice": "और contact के वक़्त bat सीधा। इससे timing बिगड़ने का risk कम हो जाता है।"
     },
     {
       "scene": "flight",
       "tag": "SEEDHA STAND MEIN",
-      "say": "Isliye unke bahut se chhakke seedhe saamne jaate hain, long on aur long off ke upar. Seedha maarne mein ball bat ke beech se lagne ka mauka zyada.",
-      "voice": "इसलिए उनके बहुत से छक्के सीधे सामने जाते हैं, long on और long off के ऊपर। सीधा मारने में ball के bat के बीच से लगने का मौका ज़्यादा होता है।"
+      "say": "Isliye unke bahut se chhakke seedhe saamne jaate hain, long on aur long off ke upar.",
+      "voice": "इसलिए उनके बहुत से छक्के सीधे सामने जाते हैं, long on और long off के ऊपर।"
     },
     {
       "scene": "stat",
@@ -51,8 +51,8 @@
     {
       "scene": "outro",
       "tag": "AAPKI BAARI",
-      "say": "Ab batao, agla video kis shot par banayein? Pull shot, helicopter, ya cover drive? Comment karo.",
-      "voice": "अब बताओ, अगला video किस shot पर बनाएँ? Pull shot, helicopter, या cover drive? Comment करो।"
+      "say": "Ab batao, agla video kis shot par banayein? Pull shot, helicopter, ya cover drive?",
+      "voice": "अब बताओ, अगला video किस shot पर बनाएँ? Pull shot, helicopter, या cover drive?"
     }
   ]
 }
