@@ -154,7 +154,7 @@ for those directly. To drop a note, delete its line in `data/feedback.json`.
 ## What happens every day
 
 ```
-06:00 IST  Daily Short
+01:55 IST  Daily Short (backup run 08:25 IST if the first one did not run)
            1. sweep: refresh views/likes of earlier Shorts, cross-post any that went public
            (if a queued video is due, it is uploaded as is and steps 2-6 are skipped)
            2. topic  (Gemini, steered by which earlier Shorts got the most and least views)

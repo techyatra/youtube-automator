@@ -1,11 +1,16 @@
 name: Daily Short (create, upload, schedule)
 
 on:
-  # 00:30 UTC = 6:00 AM IST. The scheduled run only uploads when the board's
-  # "Daily upload" switch is on (data/schedule.json); each Short goes public at
-  # 6:00 PM IST. Upload now on the board starts this run by hand at any time.
+  # The scheduled run only uploads when the board's "Daily upload" switch is on
+  # (data/schedule.json); each Short goes public in an evening slot. Upload now on
+  # the board starts this run by hand at any time.
+  # GitHub runs schedules late when many jobs start together, worst around 00:00 UTC
+  # (the old 00:41 UTC run started about 6 hours late). So the main run is at a quiet
+  # time, 20:23 UTC (1:53 AM IST), and a backup at 02:53 UTC (8:23 AM IST) runs only if
+  # no scheduled run has finished yet that IST day (see the "switch" job).
   schedule:
-    - cron: '41 0 * * *'   # about 6:10 AM IST; an odd minute, because GitHub delays runs set on :00 and :30 by hours
+    - cron: '23 20 * * *'   # about 1:53 AM IST
+    - cron: '53 2 * * *'    # about 8:23 AM IST, backup
   workflow_dispatch:
     inputs:
       topic:
@@ -54,6 +59,9 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       on: ${{ steps.read.outputs.on }}
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -64,7 +72,21 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" != "schedule" ]; then echo "on=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           on=$(python3 -c "import json;print(str(json.load(open('data/schedule.json')).get('daily_upload', False)).lower())" 2>/dev/null || echo false)
           echo "Daily upload switch: $on"
+          if [ "$on" = "true" ]; then
+            # Backup run: skip when a scheduled run already started earlier this IST day
+            # and did not fail, so there is never a second upload in one day.
+            today=$(TZ=Asia/Kolkata date +%F)
+            done=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/daily-short.yml/runs?event=schedule&per_page=10" \
+              --jq "[.workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | select(.conclusion != \"failure\" and .conclusion != \"cancelled\" and .conclusion != \"startup_failure\") | .run_started_at] | map(select(. != null)) | .[]" 2>/dev/null \
+              | while read -r t; do TZ=Asia/Kolkata date -d "$t" +%F; done | grep -c "^${today}$" || true)
+            if [ "${done:-0}" -gt 0 ]; then
+              echo "A scheduled run already ran today (IST); this one skips."
+              on=false
+            fi
+          fi
           echo "on=$on" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   create:
     needs: switch
