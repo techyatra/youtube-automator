@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from engine import cheatsheet_renderer as frames_engine
-from engine import looks, music, narration, voice_generator
+from engine import music, narration, sfx, voice_generator
 
 TEMPLATE = frames_engine.TEMPLATES_DIR / "long.html"
 SIZE = {"width": 1920, "height": 1080}
@@ -28,6 +28,7 @@ LEAD_IN = 0.3
 GAP = 0.35          # silence after each spoken line
 TAIL = 1.5
 CUE_CHARS = 80      # longest caption
+TYPE_SPEED = 38     # characters a second typed in the terminal
 
 
 def build_timeline(script: dict, spoken: dict[tuple[int, int], dict]) -> dict:
@@ -43,7 +44,9 @@ def build_timeline(script: dict, spoken: dict[tuple[int, int], dict]) -> dict:
         for j, beat in enumerate(scene["beats"]):
             beat["start"] = round(t, 3)
             said = spoken.get((i, j))
-            length = max(float(beat.get("hold") or 0), said["duration_seconds"] + GAP if said else 0.0)
+            length = max(float(beat.get("hold") or 0), said["duration_seconds"] + GAP if said else 0.0,
+                         typing_seconds(beat) + 0.6 if beat.get("run") else 0.0)
+            beat["words_said"] = [{"text": w["text"], "start": round(w["start"], 2)} for w in said["words"]] if said else []
             beat["length"] = round(length, 3)
             t += length
     out["seconds"] = round(t + TAIL, 3)
@@ -51,6 +54,36 @@ def build_timeline(script: dict, spoken: dict[tuple[int, int], dict]) -> dict:
         c["end"] = after["start"]
     out["chapters"] = chapters
     return out
+
+
+def sound_events(timeline: dict) -> list[tuple[float, str]]:
+    """When each effect plays. Follows the same timing as templates/long.html."""
+    events: list[tuple[float, str]] = []
+    for i, scene in enumerate(timeline["scenes"]):
+        if i:
+            events.append((scene["start"] - 0.35, "whoosh"))
+        for beat in scene["beats"]:
+            start = beat["start"]
+            for n in range(len(beat.get("words") or [])):
+                events.append((start + n * float(beat.get("step", 0.45)) + 0.1, "boom"))
+            if beat.get("stamp"):
+                events.append((start + float(beat["stamp"].get("at", 0.25)) + 0.15, "pop"))
+            events += [(start + 0.1, "pop")] * bool(beat.get("show") or beat.get("card") or scene["type"] == "recap")
+            if beat.get("result") or beat.get("status") == "Running":
+                events.append((start + 0.2, "ding"))
+            at = start + 0.15
+            for run in beat.get("run") or []:
+                if scene["type"] != "term":
+                    break
+                typing = len(run["cmd"]) / TYPE_SPEED
+                events += [(at + c * 0.075, "click") for c in range(int(typing / 0.075))]
+                at += typing + 0.4 + len(run.get("out") or []) * 0.3
+    return events
+
+
+def typing_seconds(beat: dict) -> float:
+    return sum(len(r["cmd"]) / TYPE_SPEED + 0.4 + len(r.get("out") or []) * 0.3 for r in beat.get("run") or []
+               if isinstance(r, dict))
 
 
 def chapter_lines(chapters: list[dict]) -> str:
@@ -83,7 +116,7 @@ def captions(timeline: dict, spoken: dict[tuple[int, int], dict]) -> str:
     return "".join(f"{n}\n{_stamp(a)} --> {_stamp(b)}\n{text}\n\n" for n, (a, b, text) in enumerate(cues, 1))
 
 
-def render(script: dict, *, voice: dict, out_dir: Path, fps: int = 30, look: str = "indigo") -> Path:
+def render(script: dict, *, voice: dict, out_dir: Path, assets: Path, fps: int = 30) -> Path:
     """voice: a free voice {"name", "rate"} or narration.clone(settings)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     session = narration.open_session(voice) if voice.get("engine") == "elevenlabs" else None
@@ -104,7 +137,11 @@ def render(script: dict, *, voice: dict, out_dir: Path, fps: int = 30, look: str
                 text=beat["say"], voice=voice["name"], out_mp3=mp3, rate=voice.get("rate", "+0%"))
 
     timeline = build_timeline(script, spoken)
-    timeline["look"] = looks.by_name(look)
+    timeline["type_speed"] = TYPE_SPEED
+    for scene in timeline["scenes"]:
+        for key in ("image", "phone"):
+            if scene.get(key):
+                scene[key] = (assets / scene[key]).resolve().as_uri()
     chapters = chapter_lines(timeline["chapters"])
     (out_dir / "chapters.txt").write_text(chapters, encoding="utf-8")
     (out_dir / "captions.srt").write_text(captions(timeline, spoken), encoding="utf-8")
@@ -127,15 +164,16 @@ def render(script: dict, *, voice: dict, out_dir: Path, fps: int = 30, look: str
     took = time.monotonic() - started
     print(f"[render] {total} frames in {took:.0f} s with {len(jobs)} browser(s), {took / total:.2f} s a frame")
 
+    effects = sfx.track(sound_events(timeline), seconds, out_dir / "sfx.wav")
     audio = narration.mix(
-        clips=[{"path": out_dir / "voice" / f"{i:02d}_{j:02d}.mp3", "start": timeline["scenes"][i]["beats"][j]["start"]}
+        clips=[{"path": effects, "start": 0.0}] + [{"path": out_dir / "voice" / f"{i:02d}_{j:02d}.mp3", "start": timeline["scenes"][i]["beats"][j]["start"]}
                for i, j in sorted(spoken)],
         music=music.pick_music(seconds, out_dir, seed=1), seconds=seconds, out_audio=out_dir / "mix.m4a")
     video = out_dir / "video.mp4"
     result = subprocess.run(
         ["ffmpeg", "-y", "-framerate", str(fps), "-i", str(frames_dir / f"frame_%05d.{frames_engine.FRAME_EXT}"),
-         "-i", str(audio), "-t", f"{seconds:.2f}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
-         "-c:a", "copy", "-movflags", "+faststart", str(video)],
+         "-i", str(audio), "-t", f"{seconds:.2f}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22",
+         "-af", "alimiter=limit=0.9:level=false", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(video)],
         capture_output=True, text=True)
     if result.returncode != 0:
         raise RuntimeError(f"ffmpeg failed:\n{result.stderr[-2000:]}")
