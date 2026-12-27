@@ -14,7 +14,7 @@ and leaves videos with a future date alone. Only the daily run uploads, so
 there is never more than one upload a day.
 
 A video is held (hold_reason) when it is not in the owner's ElevenLabs voice,
-when no voice was heard in it, or when it is not 50 to 60 seconds long: the daily
+when no voice was heard in it, or when it is not 35 to 60 seconds long: the daily
 run skips it until it is remade with /redo. Upload now still refuses a video that
 is not in the owner's voice; one that is only the wrong length can be picked.
 """
@@ -28,7 +28,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from engine import github_api, voice_check
-from engine.narration import MAX_SECONDS, MIN_SECONDS
+from engine.narration import QUEUE_MAX_SECONDS, QUEUE_MIN_SECONDS
 
 TAG_PREFIX = "queue-"
 QUEUE_LABEL = "short-queue"
@@ -74,8 +74,8 @@ def hold_reason(meta: dict) -> str | None:
     if problem:
         return problem
     seconds = (meta.get("voice") or {}).get("seconds")
-    if seconds and not MIN_SECONDS - 0.1 <= float(seconds) <= MAX_SECONDS + 0.1:
-        return f"{float(seconds):.0f} s long, not {MIN_SECONDS:.0f} to {MAX_SECONDS:.0f} s"
+    if seconds and not QUEUE_MIN_SECONDS - 0.1 <= float(seconds) <= QUEUE_MAX_SECONDS + 0.1:
+        return f"{float(seconds):.0f} s long, not {QUEUE_MIN_SECONDS:.0f} to {QUEUE_MAX_SECONDS:.0f} s"
     return meta.get("hold")
 
 

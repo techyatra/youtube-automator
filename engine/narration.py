@@ -34,10 +34,12 @@ DEFAULT_VOICES = {
     "hinglish": {"name": "hi-IN-MadhurNeural", "rate": "+22%"},
 }
 
-MIN_SECONDS = 50.0  # every Short is this long...
-MAX_SECONDS = 60.0  # ...to this long
-GAP = 0.3           # silence after each spoken line
-GAP_MIN, GAP_MAX = 0.15, 0.4  # how far the pause may move to land inside the length
+MIN_SECONDS = 38.0  # every new Short is this long...
+MAX_SECONDS = 45.0  # ...to this long (shorter Shorts are watched to the end more often)
+# Videos made before the change were 50 to 60 s; the queue still posts anything in this range.
+QUEUE_MIN_SECONDS, QUEUE_MAX_SECONDS = 35.0, 60.0
+GAP = 0.22          # silence after each spoken line
+GAP_MIN, GAP_MAX = 0.12, 0.35  # how far the pause may move to land inside the length
 ROW_MIN = 2.2       # a row stays lit at least this long
 LEAD_IN = 0.25      # before the hook starts
 TAIL = 0.8          # after the last word

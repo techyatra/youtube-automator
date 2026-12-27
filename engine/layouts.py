@@ -14,7 +14,7 @@ ICONS = ("client", "browser", "phone", "user", "api", "server", "db", "cache", "
 ICON_ALIASES = {"client": "browser"}
 SHAPES = ("box", "circle", "db", "cloud", "diamond", "text")
 COUNTDOWN = 5.0  # seconds of the quiz ring
-MIN_STEPS, MAX_STEPS = 7, 9  # steps in every 50 to 60 second Short
+MIN_STEPS, MAX_STEPS = 6, 8  # steps in every 38 to 45 second Short
 
 _HEAD = """You write a YouTube Short for "{{channel}}" ({{audience}}).
 {intro}
@@ -26,7 +26,7 @@ Language for captions and voice: {{lang_name}}
 
 {fields}
 - steps: {step_count}. Each step: caption (<= 30 characters, {{lang_name}}), say (what the
-  narrator says, 2 short sentences, 18 to 20 words, {{lang_name}}, plain spoken words, no
+  narrator says, 2 short sentences, 14 to 16 words, {{lang_name}}, plain spoken words, no
   symbols), cue (ONE word copied from that step's say, preferably an English tech term:
   the picture for the step appears when the narrator says it){step_fields}
 - title_top: 1-3 words in English, the subject (e.g. {{title_top_ex}}); title_bottom: 1-3 words.
@@ -604,7 +604,7 @@ drawn stroke by stroke while the narrator explains. Best for "how X works".""",
   A straight top-to-bottom flow keeps every shape in col 0.
 - draw.arrows: {from, to, label}, ids of shapes; label optional, <= 6 characters. Join
   neighbouring shapes.""",
-        step_count="7 to 9, teaching the idea in order and ending on the takeaway",
+        step_count="6 to 8, teaching the idea in order and ending on the takeaway",
         step_fields=", show (ids of the shapes this step draws, [] for a step that only explains; every shape drawn\n  exactly once).",
         example='"draw": {"shapes": [{"id": "a", "kind": "box", "label": "...", "col": 0, "row": 0}], '
                 '"arrows": [{"from": "a", "to": "b", "label": ""}]},\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": ["a"]}]',
@@ -617,7 +617,7 @@ and a request dot travels between them; a failing path flashes red.""",
   "Redis", "SQL DB"), col (0 or 1) and row (0 to 3). Never two in the same col and row.
   Put the client at the top and databases lower down.
 - links: the connections, pairs of node ids, e.g. [["web","api"],["api","db"]].""",
-        step_count="7 to 9: the normal request first, then what goes wrong or gets faster, then the takeaway",
+        step_count="6 to 8: the normal request first, then what goes wrong or gets faster, then the takeaway",
         step_fields=""", path (2 to 4 node ids the request visits in this step, in order; every hop
   must be a link), fail (true only when the last hop of this path fails).""",
         example='"nodes": [{"id": "web", "icon": "browser", "label": "...", "col": 0, "row": 0}], "links": [["web", "api"]],\n'
@@ -718,7 +718,7 @@ interview questions.""",
         intro="""It busts MYTHS: cards showing a common belief flip over to show the fact.""",
         fields="""- cards: 3 or 4. Each: myth (something developers really believe, <= 50 characters) and
   fact (the correction, <= 60 characters, precise and true).""",
-        step_count="two per card in card order (7 to 9 in all, so add a closing step if needed)",
+        step_count="two per card in card order (6 to 8 in all, so add a closing step if needed)",
         step_fields=""", card (the card's number, from 1; 0 for a closing step). The first step of a card
   states the myth first and then the fact; cue is the first word of the fact part (the card
   flips there), a word not used earlier in that say. Its second step gives the reason or a
@@ -730,7 +730,7 @@ interview questions.""",
         fields="""- items: 3 to 5 points, oldest first. Each: label (<= 12 characters, e.g. ".NET 8"), date
   (<= 8 characters, e.g. "Nov 2023") and note (the headline change, <= 34 characters).
   Only real releases with dates and features you are certain of.""",
-        step_count="7 to 9, in item order, about two per item",
+        step_count="6 to 8, in item order, about two per item",
         step_fields=", show (the item's number, from 1; steps about the same item repeat it). cue is the version\n  or name in its say.",
         example='"items": [{"label": "...", "date": "...", "note": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": 1}]',
     ), '".NET HISTORY"', clean_timeline),
@@ -769,7 +769,7 @@ unbranded, made-up app.""",
 - screens: 2 to 4, in order. Each: title (<= 16 characters), items (0 to 3 rows, each
   {label <= 18 characters, note <= 22 characters}), button (<= 16 characters, or "") and
   toast (a short success banner that appears after the tap, <= 20 characters, or "").""",
-        step_count="7 to 9, following the user's journey through the screens in order",
+        step_count="6 to 8, following the user's journey through the screens in order",
         step_fields=""", screen (the screen's number, from 1) and tap (what the finger taps in this
   step: an item's number from 1, "button", or 0 for nothing).""",
         example='"app": "...", "screens": [{"title": "...", "items": [{"label": "...", "note": "..."}], "button": "...", "toast": ""}],\n'
@@ -786,7 +786,7 @@ codes, CORS, slow requests, JavaScript errors.""",
   (a real HTTP status code, or 0 when the browser blocked it), ms}.
 - logs: 0 to 4 Console rows, each {level: "log", "warn" or "error", text <= 56 characters,
   worded like the real browser or framework message}. At least 2 rows in all.""",
-        step_count="7 to 9: what the user sees, what DevTools shows, the cause, the fix",
+        step_count="6 to 8: what the user sees, what DevTools shows, the cause, the fix",
         step_fields=""", tab ("network" or "console"), row (number from 1 of the row explained in
   that tab, or 0) and page ("loading", "done" or "error").""",
         example='"url": "...", "page": {"title": "...", "text": "...", "button": "...", "error": "..."},\n'
@@ -802,7 +802,7 @@ joins the matching columns of two tables. Best for joins, keys and how SQL reads
   characters, made-up data).
 - join: with two tables that relate, {"from": "table.column", "to": "table.column"};
   otherwise leave it out.""",
-        step_count="7 to 9: meet each table, then the keys, then the join and the takeaway",
+        step_count="6 to 8: meet each table, then the keys, then the join and the takeaway",
         step_fields=""", show (the number of the table this step brings in, from 1, else 0),
   column ("table.column" to highlight, or ""), join (true on the step where the join line
   is drawn and after) and match (the shared key value whose rows to light up, or "").""",
@@ -815,7 +815,7 @@ joins the matching columns of two tables. Best for joins, keys and how SQL reads
 being explained slides out of the stack and lights up.""",
         fields="""- layers: 3 to 7, TOP first. Each: label (<= 18 characters, e.g. "Transport") and note
   (what it does, <= 50 characters).""",
-        step_count="7 to 9, going through the stack in order and ending on the takeaway",
+        step_count="6 to 8, going through the stack in order and ending on the takeaway",
         step_fields=", layer (the layer's number from 1 at the top; 0 for the whole stack).",
         example='"layers": [{"label": "...", "note": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "layer": 1}]',
     ), '"OSI MODEL"', clean_layers),
@@ -825,7 +825,7 @@ Best for "what happens when you hit a URL" and networking.""",
         fields="""- packet: what travels, <= 16 characters (e.g. "GET /orders").
 - hops: 3 to 6, in order. Each: kind (laptop, phone, router, firewall, dns, server, database
   or cloud), label (<= 12 characters) and note (<= 50 characters).""",
-        step_count="7 to 9, following the packet forward (several steps may stay on one hop)",
+        step_count="6 to 8, following the packet forward (several steps may stay on one hop)",
         step_fields=""", hop (number from 1 of the hop the packet reaches; 1 in the first step) and
   drop (true only if the packet is blocked there).""",
         example='"packet": "...", "hops": [{"kind": "laptop", "label": "...", "note": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "hop": 1, "drop": false}]',
@@ -834,7 +834,7 @@ Best for "what happens when you hit a URL" and networking.""",
         intro="""It shows MEMORY in 3D: variables pile up on the stack, objects appear on the heap, arrows
 are the references and the garbage collector sweeps away objects nothing points to.""",
         fields="""- There is room for 5 stack variables and 4 heap objects at a time.""",
-        step_count="7 to 9",
+        step_count="6 to 8",
         step_fields=""", ops (the memory changes of this step, in order) and note (<= 50
   characters). An op is one of: {"do": "value", "name": "age", "value": "25"} for a value
   type on the stack; {"do": "new", "name": "user", "type": "User"} for an object on the heap
@@ -849,7 +849,7 @@ are the references and the garbage collector sweeps away objects nothing points 
 a crashed pod is replaced and a new version rolls out pod by pod.""",
         fields="""- nodes: 2 or 3. app: the app's name, <= 12 characters. version: "v1".
 - replicas: pods already running at the start (0 to 6).""",
-        step_count="7 to 9",
+        step_count="6 to 8",
         step_fields=""", action ("deploy" or "scale" with replicas = the new total up to 6, "crash"
   with pod = its number, "update" with version = the new one, "traffic", or "") and note
   (<= 50 characters).""",
@@ -861,7 +861,7 @@ at a time.""",
         fields="""- structure: "array", "stack", "queue" or "tree" (a binary search tree).
 - items: the starting values, 2 to 4 of them, each <= 4 characters (whole numbers below
   1000 for a tree). An array, stack or queue never holds more than 6.""",
-        step_count="7 to 9, one operation each (mix inserts, removes and searches so it never gets full)",
+        step_count="6 to 8, one operation each (mix inserts, removes and searches so it never gets full)",
         step_fields=""", op ("insert", "remove", "search" or ""), value (inserted, deleted from a tree
   or searched for), index (arrays only, from 0), cost (that operation's cost, e.g. "O(1)") and
   note (<= 50 characters).""",
@@ -875,7 +875,7 @@ flows between them as lights on the roads.""",
   function, db, storage, queue, cache, gateway, monitor, identity, ai or cdn) and note (what
   it does, <= 50 characters).
 - links: pairs of service ids that talk to each other.""",
-        step_count="7 to 9, following the data through the system",
+        step_count="6 to 8, following the data through the system",
         step_fields=", path (1 to 3 service ids the data visits in this step, in order).",
         example='"services": [{"id": "web", "label": "...", "kind": "web", "note": "..."}], "links": [["web", "api"]],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "path": ["web", "api"]}]',
     ), '"AZURE APP"', clean_cloudcity),

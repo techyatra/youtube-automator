@@ -16,7 +16,7 @@
 create: topic (steered by past views) -> Hinglish script -> the owner's voice clone ->
 render -> thumbnail -> safety + accuracy check -> upload -> review issue.
 
-Every video is 50 to 60 seconds and spoken by the ElevenLabs clone. When that
+Every video is 38 to 45 seconds and spoken by the ElevenLabs clone. When that
 can't be done, nothing is made or queued and data/voice_status.json says why.
 
 publish_mode in config/settings.json decides what happens after upload:
@@ -886,7 +886,7 @@ def cheatsheet_voice(settings: dict, enabled: bool = True) -> dict | None:
 
 
 def right_length(write, draw, attempts: int = 2) -> tuple[dict, Path]:
-    """write(note) -> spec, draw(spec) -> video. A script that would not make a 50 to 60 second
+    """write(note) -> spec, draw(spec) -> video. A script that would not make a 38 to 45 second
     video is written once more (draw stops before any frame is drawn)."""
     note = None
     for attempt in range(1, attempts + 1):
@@ -896,14 +896,14 @@ def right_length(write, draw, attempts: int = 2) -> tuple[dict, Path]:
         except narration.WrongLength as exc:
             if attempt == attempts:
                 raise
-            change = "longer: use more words, near 148" if exc.seconds < narration.MIN_SECONDS else "shorter: use fewer words, near 132"
+            change = "longer: use more words, near 120" if exc.seconds < narration.MIN_SECONDS else "shorter: use fewer words, near 112"
             note = f"The last script made a {exc.seconds:.0f} second video. Make the spoken lines {change}."
             print(f"[length] {exc}; writing the script again")
     raise AssertionError("unreachable")
 
 
 def finished_check(heard: dict, video: Path) -> None:
-    """The last gate on a finished video: your voice is in it and it is 50 to 60 seconds long."""
+    """The last gate on a finished video: your voice is in it and it is 38 to 45 seconds long."""
     if not heard.get("ok"):
         raise narration.VoiceUnavailable("missing", f"your voice can't be heard in the video: {heard.get('reason')}")
     seconds = probe_seconds(video)

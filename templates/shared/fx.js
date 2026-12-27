@@ -60,5 +60,30 @@ const Fx = (() => {
     return chunk.map((w, j) => (j === lit ? `<b>${esc(w)}</b>` : esc(w))).join(" ");
   }
 
-  return { DUR, enter, apply, sweep, karaoke };
+  // ---- the hook: the first two seconds decide whether people keep watching ----
+  // The hook card's words, each in its own span so they can pop in one by one;
+  // the last two words are the accent colour, as before.
+  function hookHtml(words) {
+    return words.map((w, i) => {
+      const inner = i >= words.length - 2 ? `<em>${esc(w)}</em>` : esc(w);
+      return `<span class="hw" style="display:inline-block">${inner}</span>`;
+    }).join(" ");
+  }
+  // Words pop in quickly, all there by 0.75 s (so the thumbnail frame at 1 s has the whole hook).
+  function hookPop(box, t) {
+    if (!box) return;
+    const ws = box.querySelectorAll(".hw"), gap = Math.min(0.09, 0.55 / Math.max(1, ws.length));
+    ws.forEach((el, j) => {
+      const u = clamp((t - j * gap) / 0.2), b = u < 1 ? 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2) : 1;
+      el.style.opacity = u > 0 ? Math.min(1, u * 2) : 0;
+      el.style.transform = u >= 1 ? "" : `translateY(${(1 - u) * 26}px) scale(${0.6 + 0.4 * b})`;
+    });
+  }
+  // The picture under the hook starts a little close and settles back: a punch-in that the
+  // eye follows. Returns the scale for time t (1 once the hook is over).
+  const punch = (t, hookEnd) => (hookEnd > 0 && t < hookEnd ? 1.1 - 0.1 * out3(t / hookEnd) : 1);
+  // A slow push-in across each step, so the picture is never quite still.
+  const drift = (t, start, end) => (start == null || end == null ? 1 : 1 + 0.02 * clamp((t - start) / Math.max(0.5, end - start)));
+
+  return { DUR, enter, apply, sweep, karaoke, hookHtml, hookPop, punch, drift };
 })();
