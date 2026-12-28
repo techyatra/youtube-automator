@@ -537,7 +537,7 @@ function renderFrame(now) {
   $("#hook").style.opacity = hookA;
   $("#hook div").style.transform = `scale(${0.94 + 0.06 * ease(now / 0.4)})`;
   Fx.hookPop($("#hook div"), now);
-  drawBanner(now, SPEC.outro !== "" ? Math.max(T.hookEnd, T.outroStart - 1) : null, SPEC.brand);
+  drawBanner(now, SPEC.outro !== "" ? Math.max(T.hookEnd, T.outroStart - 1) : null, SPEC.brand, SPEC.outro);
   let si = -1; STEPS.forEach((s, i) => { if (t >= s.t) si = i; });
   const st = STEPS[si];
   [...document.querySelectorAll("#dots i")].forEach((el, i) => el.classList.toggle("done", i <= si));

@@ -26,7 +26,7 @@ Language for captions and voice: {{lang_name}}
 
 {fields}
 - steps: {step_count}. Each step: caption (<= 30 characters, {{lang_name}}), say (what the
-  narrator says, 2 short sentences, 18 to 20 words, {{lang_name}}, plain spoken words, no
+  narrator says, 2 short sentences, 17 to 19 words, {{lang_name}}, plain spoken words, no
   symbols), cue (ONE word copied from that step's say, preferably an English tech term:
   the picture for the step appears when the narrator says it){step_fields}
 - title_top: 1-3 words in English, the subject (e.g. {{title_top_ex}}); title_bottom: 1-3 words.
@@ -41,7 +41,8 @@ Language for captions and voice: {{lang_name}}
   Hinglish word order, and "<topic> interview question" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {{hook_ex}}). Shown big on screen for the first two seconds.
-- outro: <= 10 words, asking viewers to subscribe to {{channel}}.
+- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+  (shown on the end banner; the video's spoken ending is added for you).
 - Every statement and every line of code must be technically correct.
 
 {{voice_rule}}{{owner_notes}}

@@ -537,7 +537,7 @@ function setSpec(spec) {
 
 function renderFrame(t) {
   if (!SPEC) return;
-  drawBanner(t, SPEC.outro && typeof SPEC._outro_start === "number" ? SPEC._outro_start : null, SPEC.brand);
+  drawBanner(t, SPEC.outro && typeof SPEC._outro_start === "number" ? SPEC._outro_start : null, SPEC.brand, SPEC.outro);
   drawHook(t);
   const period = 3;
   document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t * 1000; });
