@@ -170,7 +170,7 @@
       "at": "2026-12-27T01:21:05Z",
       "source": "Weekly report 2026-12-18 to 2026-12-24",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Prioritize conceptual AI deep dives like 'How Claude and LLMs Work Under the Hood', which successfully retained viewers for 74 seconds and brought in 5 of your 11 new subscribers.",
       "kind": "setting",
       "title": "Boost AI subject weight for deep dives",
@@ -187,7 +187,8 @@
         "ai": 1,
         "devops": 1,
         "cloud": 1
-      }
+      },
+      "decided_at": "2026-12-28T19:50:16Z"
     },
     {
       "id": "9210926763",
