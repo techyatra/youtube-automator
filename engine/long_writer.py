@@ -30,7 +30,7 @@ All on-screen text is Roman Hinglish or English, never Devanagari.
 SHAPES = {
     "code": """A C# program in an editor.
 {"type":"code","file":"Program.cs","lines":["..."],"output":["..."],"beats":[{"say":"...","on":[1,2],"show_output":false,"stamp":{"text":"..."}}]}
-lines: a COMPLETE .NET 10 console program with top-level statements and no NuGet packages, 7 to 12 lines, each at most 60 characters. Types go below the statements.
+lines: a COMPLETE .NET 10 console program with top-level statements. No NuGet packages; the ASP.NET Core libraries are available, so add the using lines you need (using Microsoft.Extensions.DependencyInjection;), 7 to 12 lines, each at most 60 characters. Types go below the statements.
 Make it a small realistic case from a real app (orders, users, payments), never a bare Start/End demo. Fake slow work with Task.Delay.
 Never start a web server or a host, even for ASP.NET topics: show the idea with plain classes. Only your Console.WriteLine calls print.
 output: exactly what it prints, at most 6 lines of at most 30 characters. Exactly one beat has "show_output": true.
@@ -263,27 +263,26 @@ def write(topic: str, minutes: int = 6) -> tuple[dict, list[str]]:
     hook = _scene(hook_prompt(topic, plan), "hook")
     hook["chapter"] = "Asli problem"
     scenes = [hook]
-    concerns: list[str] = []
 
     def chapter(index: int, fix: str = "") -> dict:
         kind = plan["chapters"][index]["type"]
         try:
             scene = _scene(chapter_prompt(topic, plan, index, fix), kind)
+            if kind == "code":
+                error = check_code(scene)
+                if error:
+                    print(f"[write] chapter {index + 1}: {error[:200]}")
+                    scene = _scene(chapter_prompt(topic, plan, index, f"\nYour last program failed: {error}\nFix it."), kind)
+                    error = check_code(scene)
+                    if error:
+                        raise ValueError(error)
         except ValueError as exc:
             if kind == "flow":
                 raise
-            # A diagram is better than losing the whole video to one stubborn scene.
-            print(f"[write] chapter {index + 1}: {exc}; drawing it as a diagram instead")
-            plan["chapters"][index]["type"] = kind = "flow"
-            scene = _scene(chapter_prompt(topic, plan, index), kind)
-        if kind == "code":
-            error = check_code(scene)
-            if error:
-                print(f"[write] chapter {index + 1}: {error[:200]}")
-                scene = _scene(chapter_prompt(topic, plan, index, f"\nYour last program failed: {error}\nFix it."), kind)
-                error = check_code(scene)
-                if error:
-                    concerns.append(f"chapter {index + 1}: {error}")
+            # A diagram is better than wrong code on screen, or no video at all.
+            print(f"[write] chapter {index + 1}: {str(exc)[:200]}; drawing it as a diagram instead")
+            plan["chapters"][index]["type"] = "flow"
+            scene = _scene(chapter_prompt(topic, plan, index), "flow")
         scene.update(chapter=str(plan["chapters"][index]["title"])[:26], number=index + 1)
         return scene
 
@@ -292,6 +291,7 @@ def write(topic: str, minutes: int = 6) -> tuple[dict, list[str]]:
         scenes.append(chapter(i))
     scenes.append(recap(plan))
 
+    concerns: list[str] = []
     found = review(plan, scenes)
     flagged: dict[int, list[str]] = {}
     for item in found:
@@ -300,7 +300,6 @@ def write(topic: str, minutes: int = 6) -> tuple[dict, list[str]]:
             flagged.setdefault(number, []).append(str(item["problem"]))
     for number, problems in flagged.items():
         print(f"[write] rewriting chapter {number}: {problems}")
-        concerns[:] = [c for c in concerns if not c.startswith(f"chapter {number}:")]
         scenes[number] = chapter(number - 1, "\nA reviewer found these mistakes. Fix them:\n- " + "\n- ".join(problems))
     if found:
         concerns += [f"chapter {x.get('chapter')}: {x['problem']}" for x in review(plan, scenes)]

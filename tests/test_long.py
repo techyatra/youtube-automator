@@ -12,7 +12,8 @@ PLAN = {"title": "T", "thumbnail_text": "T", "description": "d", "tags": [], "ne
 
 def fake_ask(prompt, fields):
     if "thumbnail_text" in fields:
-        return dict(PLAN)
+        import copy
+        return copy.deepcopy(PLAN)
     if "cards" in fields:
         return {"cards": [{"icon": "nope", "text": "a"}] * 3, "says": ["a", "b", "c"]}
     if "problems" in fields:
@@ -31,11 +32,21 @@ class LongWriter(unittest.TestCase):
         self.assertNotIn("on", script["scenes"][1]["beats"][0])
         self.assertEqual(script["scenes"][-1]["cards"][0]["icon"], "box")
 
-    def test_code_that_fails_stops_the_upload(self):
-        with mock.patch.object(long_writer, "_ask", fake_ask), \
+    def test_code_that_fails_becomes_a_diagram(self):
+        flow = {"type": "flow", "nodes": [{"name": "a"}, {"name": "b"}],
+                "beats": [{"say": "x", "show": 1}, {"say": "y", "show": 2}]}
+
+        def ask(prompt, fields):
+            if "A diagram of" in prompt and "A C# program" not in prompt:
+                import copy
+                return copy.deepcopy(flow)
+            return fake_ask(prompt, fields)
+
+        with mock.patch.object(long_writer, "_ask", ask), \
                 mock.patch.object(long_writer.long_check, "run_csharp", lambda lines: (False, ["error CS1002"])):
-            _, concerns = long_writer.write("x", 3)
-        self.assertEqual(len(concerns), 3)
+            script, concerns = long_writer.write("x", 3)
+        self.assertEqual([s["type"] for s in script["scenes"]], ["hook", "flow", "flow", "flow", "recap"])
+        self.assertEqual(concerns, [])
 
     def test_too_long_line_is_rejected(self):
         bad = dict(CODE, lines=["x" * 90, "y"])
