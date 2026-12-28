@@ -543,7 +543,10 @@ function renderFrame(now) {
   [...document.querySelectorAll("#dots i")].forEach((el, i) => el.classList.toggle("done", i <= si));
   const capA = st ? ease((t - st.t) / 0.35) : 0;
   const cap = $("#caption");
-  if (cap.dataset.i !== String(si)) { cap.dataset.i = String(si); cap.textContent = st ? st.caption || "" : ""; }
+  // The headline types out letter by letter.
+  const capText = st ? st.caption || "" : "";
+  const typedCap = SPEC.typewriter === false || !st ? Fx.typeHtml(capText, 0, null) : Fx.typeHtml(capText, t, st.t);
+  if (cap.dataset.i !== typedCap) { cap.dataset.i = typedCap; cap.innerHTML = typedCap; }
   cap.style.opacity = capA; cap.style.transform = `translateY(${(1 - capA) * 24}px)`;
   const code = $("#code div");
   const ct = st && st.code ? st.code : "";
@@ -575,7 +578,12 @@ function renderFrame(now) {
   const dip = SPEC.hook ? clamp(Math.abs(now - T.hookEnd) / 0.2) : 1;
   // Each new step comes in with a quick move and a band of light (engine/sfx.py adds the whoosh).
   const from = now < T.hookEnd || !st ? null : st.t;
-  Fx.apply($("#c"), t, from, si, now < T.hookEnd ? `scale(${Fx.punch(now, T.hookEnd)})` : "", dip, true);
+  // Punch-in under the hook, then a slow push-in across each step and a small push as its
+  // second sentence starts (the 3D view had neither before). Full frame, so no edge shows.
+  const mid = SPEC._plan?.steps?.[si]?.mid;
+  const camZoom = now < T.hookEnd ? Fx.punch(now, T.hookEnd)
+    : Fx.drift(t, st?.t, st?.end) * (1 + (mid == null ? 0 : Fx.PUSH * ease((t - mid) / 0.5)));
+  Fx.apply($("#c"), t, from, si, `scale(${camZoom})`, dip, true);
   Fx.sweep(t, from, document.body.classList.contains("light"));
   renderer.render(scene, camera);
 }

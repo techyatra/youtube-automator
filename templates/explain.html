@@ -444,7 +444,9 @@ function renderFrame(now) {
   [...document.querySelectorAll("#dots i")].forEach((el, i) => el.classList.toggle("done", i <= si));
   const cap = $("#stepcap");
   const ct = st ? st.caption || "" : "";
-  if (cap.dataset.k !== ct) { cap.dataset.k = ct; cap.textContent = ct; }
+  // The headline types out letter by letter.
+  const typedCap = SPEC.typewriter === false || !st ? Fx.typeHtml(ct, 0, null) : Fx.typeHtml(ct, t, st.t);
+  if (cap.dataset.k !== typedCap) { cap.dataset.k = typedCap; cap.innerHTML = typedCap; }
   const capA = st ? ease((t - st.t) / 0.3) : 0;
   cap.style.opacity = capA * (1 - hookA);
   // A quick dip hides the cut from the preview back to the start.
@@ -453,7 +455,7 @@ function renderFrame(now) {
   // A small push in as the second sentence starts (A vs B instead brings in its right side then).
   const mid = SPEC._plan?.steps?.[si]?.mid;
   const zoom = intro ? Fx.punch(now, T.hookEnd) : Fx.drift(t, st?.t, st?.end);
-  const push = zoom * (1 + (intro || mid == null || SPEC.layout === "versus" ? 0 : 0.035 * ease((t - mid) / 0.5)));
+  const push = zoom * (1 + (intro || mid == null || SPEC.layout === "versus" ? 0 : Fx.PUSH * ease((t - mid) / 0.5)));
   ["#flow", "#term", "#editor"].forEach((id) => { $(id).style.transform = `scale(${push})`; });
   if (SPEC.layout === "versus") { renderVersus(t, si); $("#versus").style.opacity = body; }
   else if (SPEC.layout === "flowchart") { renderFlow(t, si); $("#flow").style.opacity = body; $("#callout").style.opacity *= body * (1 - hookA); }

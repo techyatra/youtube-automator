@@ -191,7 +191,10 @@ const Kit = (() => {
       drawBanner(t, spec.outro !== "" ? Math.max(plan.hook_end, plan.outro_start - 1) : null, spec.brand, spec.outro);
       const cap = $("#stepcap"), step = spec.steps[si];
       const text = step ? step.caption || "" : "";
-      if (cap.__t !== text) { cap.__t = text; cap.textContent = text; cap.style.fontSize = ""; cap.style.whiteSpace = ""; fit(cap); }
+      if (cap.__t !== text) { cap.__t = text; cap.__h = null; cap.textContent = text; cap.style.fontSize = ""; cap.style.whiteSpace = ""; fit(cap); }
+      // The headline types out letter by letter (sized above on the whole line).
+      const typedCap = spec.typewriter === false || !step ? Fx.typeHtml(text, 0, null) : Fx.typeHtml(text, t, plan.steps[si].start);
+      if (cap.__h !== typedCap) { cap.__h = typedCap; cap.innerHTML = typedCap; }
       const capA = step ? easeOut(prog(t, plan.steps[si].start, 0.3)) : 0;
       cap.style.opacity = capA * (1 - hookA);
       cap.style.transform = `translateY(${(1 - capA) * 20}px)`;
@@ -201,7 +204,7 @@ const Kit = (() => {
       // A small push in as the second sentence starts, so the picture doesn't sit still.
       const mid = plan.steps[si]?.mid;
       const zoom = intro ? Fx.punch(t, plan.hook_end) : Fx.drift(at, plan.steps[si]?.start, plan.steps[si]?.end);
-      const push = `scale(${zoom * (1 + (intro || mid == null ? 0 : 0.045 * ease(prog(at, mid, 0.5))))})`;
+      const push = `scale(${zoom * (1 + (intro || mid == null ? 0 : Fx.PUSH * ease(prog(at, mid, 0.5))))})`;
       // Each new step comes in with a quick move and a band of light (engine/sfx.py adds the whoosh).
       const from = intro || si < 0 ? null : plan.steps[si].start;
       Fx.apply($("#stage"), at, from, si, push, dip);
