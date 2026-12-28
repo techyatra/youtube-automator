@@ -31,6 +31,17 @@ CUE_CHARS = 80      # longest caption
 TYPE_SPEED = 38     # characters a second typed in the terminal
 
 
+def _shown_words(shown: str, words: list[dict]) -> list[dict]:
+    """The words as written on screen, each with the time the voice says it (the voice reads
+    "API" as three words)."""
+    starts, texts = narration._per_shown_word(shown, shown, [round(w["start"], 2) for w in words],
+                                              [w["text"] for w in words], None)
+    screen = shown.split()
+    if len(screen) == len(starts):
+        texts = screen
+    return [{"text": a, "start": b} for a, b in zip(texts, starts)]
+
+
 def build_timeline(script: dict, spoken: dict[tuple[int, int], dict]) -> dict:
     """A copy of the script with "start" and "length" on every scene and beat, the list of
     chapters and the total "seconds". spoken[(scene, beat)] is that line's audio info."""
@@ -46,10 +57,11 @@ def build_timeline(script: dict, spoken: dict[tuple[int, int], dict]) -> dict:
             said = spoken.get((i, j))
             length = max(float(beat.get("hold") or 0), said["duration_seconds"] + GAP if said else 0.0,
                          typing_seconds(beat) + 0.6 if beat.get("run") else 0.0)
-            beat["words_said"] = [{"text": w["text"], "start": round(w["start"], 2)} for w in said["words"]] if said else []
+            beat["words_said"] = _shown_words(beat["say"], said["words"]) if said else []
             beat["length"] = round(length, 3)
             t += length
     out["seconds"] = round(t + TAIL, 3)
+    chapters = merge_short(chapters, out["seconds"])
     for c, after in zip(chapters, chapters[1:] + [{"start": out["seconds"]}]):
         c["end"] = after["start"]
     out["chapters"] = chapters
@@ -69,7 +81,9 @@ def sound_events(timeline: dict) -> list[tuple[float, str]]:
             if beat.get("stamp"):
                 events.append((start + float(beat["stamp"].get("at", 0.25)) + 0.15, "pop"))
             events += [(start + 0.1, "pop")] * bool(beat.get("show") or beat.get("card") or scene["type"] == "recap")
-            if beat.get("result") or beat.get("status") == "Running":
+            if scene["type"] == "code" and beat is scene["beats"][0]:
+                events += [(start + 0.1 + c * 0.11, "click") for c in range(int(min(beat["length"], len(scene["lines"]) / 7) / 0.11))]
+            if beat.get("result") or beat.get("status") == "Running" or beat.get("show_output"):
                 events.append((start + 0.2, "ding"))
             at = start + 0.15
             for run in beat.get("run") or []:
@@ -84,6 +98,23 @@ def sound_events(timeline: dict) -> list[tuple[float, str]]:
 def typing_seconds(beat: dict) -> float:
     return sum(len(r["cmd"]) / TYPE_SPEED + 0.4 + len(r.get("out") or []) * 0.3 for r in beat.get("run") or []
                if isinstance(r, dict))
+
+
+def merge_short(chapters: list[dict], seconds: float) -> list[dict]:
+    """YouTube ignores all chapters if one is under 10 seconds, so a short one joins its neighbour."""
+    kept = list(chapters)
+    i = 0
+    while i < len(kept) and len(kept) > 3:
+        end = kept[i + 1]["start"] if i + 1 < len(kept) else seconds
+        if end - kept[i]["start"] < 10:
+            if i:
+                del kept[i]
+                i -= 1
+            else:
+                del kept[1]
+        else:
+            i += 1
+    return kept
 
 
 def chapter_lines(chapters: list[dict]) -> str:
@@ -166,7 +197,8 @@ def render(script: dict, *, voice: dict, out_dir: Path, assets: Path, fps: int =
 
     effects = long_sfx.track(sound_events(timeline), seconds, out_dir / "sfx.wav")
     audio = narration.mix(
-        clips=[{"path": effects, "start": 0.0}] + [{"path": out_dir / "voice" / f"{i:02d}_{j:02d}.mp3", "start": timeline["scenes"][i]["beats"][j]["start"]}
+        sfx=[{"path": effects, "start": 0.0, "gain": 1.0}],
+        clips=[{"path": out_dir / "voice" / f"{i:02d}_{j:02d}.mp3", "start": timeline["scenes"][i]["beats"][j]["start"]}
                for i, j in sorted(spoken)],
         music=music.pick_music(seconds, out_dir, seed=1), seconds=seconds, out_audio=out_dir / "mix.m4a")
     video = out_dir / "video.mp4"

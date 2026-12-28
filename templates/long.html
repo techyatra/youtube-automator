@@ -9,6 +9,7 @@
   captions that follow the voice, and the scene-change wipe.
 -->
 <style>
+  .mono { font-variant-ligatures: none; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 1920px; height: 1080px; overflow: hidden; background: #020617; }
 body { font-family: "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", Arial, sans-serif; color: #f4f8ff; }
@@ -139,7 +140,79 @@ function browser(x, y, w, url, image, style = "") {
   return `<div class="abs glass win" style="left:${x}px;top:${y}px;width:${w}px;height:${h + 66}px;${style}"><div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><div class="url">🔒 ${esc(url)}</div></div><img src="${image}" style="width:${w - 4}px;display:block"></div>`;
 }
 
+// C# colouring: comments, strings, keywords, types and numbers.
+function csharp(line) {
+  const words = /(\/\/.*$)|(\$?"(?:[^"\\]|\\.)*")|\b(var|new|return|foreach|for|while|in|if|else|using|class|record|public|private|static|async|await|void|int|string|bool|true|false|null)\b|\b(Console|List|Task|Dictionary|Enumerable|String)\b|\b(\d+)\b/g;
+  let out = "", last = 0, m;
+  while ((m = words.exec(line))) {
+    const colour = m[1] ? "#7d8fb3" : m[2] ? "#8ff0b0" : m[3] ? "#ff8fa3" : m[4] ? "#6fd8ff" : "#ffbf80";
+    out += esc(line.slice(last, m.index)) + `<span style="color:${colour}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(line.slice(last));
+}
+// An editor whose font fits its longest line and its line count; lines appear as if written.
+function editorWin(title, lines, x, y, w, h, on, written, style = "") {
+  const longest = Math.max(30, ...lines.map((l) => l.length));
+  const size = Math.min(44, (w - 140) / (longest * 0.6), (h - 120) / (lines.length * 1.6));
+  const rows = lines.map((l, i) => {
+    const lit = on && on.length ? on.includes(i + 1) : null;
+    const shown = i < written ? "" : "visibility:hidden;";
+    return `<div style="display:flex;white-space:pre;height:${size * 1.6}px;align-items:center;border-left:10px solid ${lit ? "#50e6ff" : "transparent"};background:${lit ? "rgba(80,230,255,.18)" : "none"};opacity:${lit === false ? 0.45 : 1}"><span style="width:76px;text-align:right;margin-right:28px;color:#6c7fa8;flex:none">${i + 1}</span><span style="${shown}">${csharp(l)}</span></div>`;
+  }).join("");
+  return `<div class="abs glass win" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${style}"><div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="mono" style="margin-left:16px">${esc(title)}</span></div><div class="mono" style="padding-top:22px;font-size:${size}px">${rows}</div></div>`;
+}
+
 const DRAW = {
+  code(s, b, k) {
+    const i = s.beats.indexOf(b), since = b.start - s.start + k;
+    const from = s.beats.findIndex((x) => x.show_output);
+    const hasOutput = s.output && s.output.length;
+    const width = hasOutput ? 1230 : 1808, enter = ease(since / 0.7);
+    let html = `<div style="perspective:2200px">${editorWin(s.file || "Program.cs", s.lines, 56, 136, width, 770, b.on, since * 7, `transform:rotateY(${(1 - enter) * 20}deg)`)}</div>`;
+    if (hasOutput) {
+      const shown = from >= 0 && i >= from;
+      const after = i === from ? k : 99;
+      const size = Math.min(36, 470 / (Math.max(14, ...s.output.map((l) => l.length)) * 0.6));
+      const rows = shown ? s.output.map((o, n) => (after > 0.2 + n * 0.25 ? `<div style="line-height:1.7;white-space:pre">${esc(o)}</div>` : "")).join("") : "";
+      html += `<div class="abs glass win" style="left:1320px;top:136px;width:544px;height:770px;${shown ? "border-color:#3ee58a" : ""}"><div class="winbar">Output</div><div class="mono" style="padding:28px 34px;font-size:${size}px;color:#3ee58a">${rows || '<span style="color:#6c7fa8">…</span>'}</div></div>`;
+    }
+    return html + stamp(b.stamp, width - 300, 840, k);
+  },
+
+  flow(s, b, k, t) {
+    const i = s.beats.indexOf(b), n = s.nodes.length, gap = 1800 / n;
+    const shownAt = (j) => { const first = s.beats.findIndex((x) => (x.show || 0) > j); return first < 0 || first > i ? -1 : first === i ? k : 99; };
+    const centre = (j) => 60 + gap * j + gap / 2;
+    let html = "", lines = "";
+    for (let j = 0; j < n - 1; j++) {
+      if (shownAt(j + 1) < 0) continue;
+      const a = centre(j) + 120, z = centre(j + 1) - 120;
+      lines += `<path d="M${a} 505 H${z}" stroke="#7fb8ff" stroke-width="7" stroke-dasharray="18 14" stroke-dashoffset="${-t * 70}"/><path d="M${z - 22} 485 L${z + 4} 505 L${z - 22} 525" fill="none" stroke="#7fb8ff" stroke-width="7"/>`;
+      if (b.flow) for (let d = 0; d < 3; d++) lines += `<circle cx="${lerp(a, z, (t * 0.8 + d / 3) % 1)}" cy="505" r="15" fill="#50e6ff"/>`;
+    }
+    html += `<svg class="abs" style="left:0;top:0;filter:drop-shadow(0 0 10px #50e6ff)" width="1920" height="1080">${lines}</svg>`;
+    s.nodes.forEach((node, j) => {
+      const a = shownAt(j);
+      if (a < 0) return;
+      const lit = b.lit === j;
+      html += `<div class="node" style="left:${centre(j) - 150}px;top:${400 + Math.sin(t * 2 + j * 2) * 8}px;${pop(a)}"><div class="tile" style="${lit ? "width:220px;height:220px;margin-top:-15px;box-shadow:0 0 90px #50e6ff;border-color:#50e6ff" : ""}">${icon(ICONS[node.icon] ? node.icon : "box", 120)}</div><b>${esc(node.name)}</b><small>${esc(node.sub || "")}</small></div>`;
+    });
+    if (b.title) html += `<div class="big" style="top:175px;font-size:82px;${rise(k)}">${esc(b.title)}</div>`;
+    return html + stamp(b.stamp, 960, 830, k);
+  },
+
+  compare(s, b, k) {
+    let html = "";
+    [s.left, s.right].forEach((side, j) => {
+      const focus = b.side === undefined || b.side === j, x = 56 + j * 924;
+      const v = ease((b.start - s.start + k - j * 0.25) / 0.7);
+      html += `<div style="opacity:${focus ? 1 : 0.4};perspective:2000px">${editorWin(side.title, side.lines, x, 136, 884, 610, null, 99, `transform:rotateY(${(1 - v) * (j ? -35 : 35)}deg);opacity:${v}`)}</div>`;
+      if ((b.verdicts || []).includes(j)) html += stamp({ text: side.verdict, tone: side.tone === "bad" ? "red" : "green" }, x + 442, 830, k, 0);
+    });
+    return html;
+  },
+
   /* Big words slammed in, or the finished result on a laptop window and a phone. */
   hook(s, b, k, t) {
     let html = "";
@@ -254,7 +327,7 @@ const DRAW = {
 
   recap(s, b, k) {
     const i = s.beats.indexOf(b);
-    let html = `<div class="big grad" style="top:150px;font-size:104px">3 steps. Bas.</div><div style="perspective:1800px">`;
+    let html = `<div class="big grad" style="top:150px;font-size:104px">${esc(s.title || "3 steps. Bas.")}</div><div style="perspective:1800px">`;
     s.cards.forEach((c, n) => {
       const a = n < i ? 99 : n === i ? k : -1, v = a < 0 ? 0 : ease(a / 0.7);
       html += `<div class="abs glass" style="left:${150 + n * 560}px;top:330px;width:500px;height:460px;text-align:center;padding:44px 30px;opacity:${v};transform:rotateY(${(1 - v) * 100}deg)">${icon(c.icon, 180)}<div style="font-size:34px;font-weight:900;color:#50e6ff;margin-top:18px">STEP ${n + 1}</div><div style="font-size:44px;font-weight:900;margin-top:10px;line-height:1.2">${esc(c.text)}</div></div>`;

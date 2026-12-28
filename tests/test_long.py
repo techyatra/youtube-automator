@@ -1,0 +1,50 @@
+import unittest
+from unittest import mock
+
+from engine import long_video, long_writer
+
+HOOK = {"type": "hook", "beats": [{"say": "पहली line", "words": [{"text": "STUCK?"}]}, {"say": "दूसरी line", "words": [{"text": "FIX"}]}]}
+CODE = {"type": "code", "lines": ["var x = 1;", "Console.WriteLine(x);"], "output": ["1"],
+        "beats": [{"say": "एक", "on": 1}, {"say": "दो", "show_output": True}]}
+PLAN = {"title": "T", "thumbnail_text": "T", "description": "d", "tags": [], "next_video": "n",
+        "chapters": [{"title": f"C{i}", "type": "code"} for i in range(3)]}
+
+
+def fake_ask(prompt, fields):
+    if "thumbnail_text" in fields:
+        return dict(PLAN)
+    if "cards" in fields:
+        return {"cards": [{"icon": "nope", "text": "a"}] * 3, "says": ["a", "b", "c"]}
+    if "problems" in fields:
+        return {"problems": []}
+    import copy
+    return copy.deepcopy(HOOK if "first 15 seconds" in prompt else CODE)
+
+
+class LongWriter(unittest.TestCase):
+    def test_writes_hook_chapters_and_recap(self):
+        with mock.patch.object(long_writer, "_ask", fake_ask), \
+                mock.patch.object(long_writer.long_check, "run_csharp", lambda lines: (True, ["1"])):
+            script, concerns = long_writer.write("x", 3)
+        self.assertEqual([s["type"] for s in script["scenes"]], ["hook", "code", "code", "code", "recap"])
+        self.assertEqual(concerns, [])
+        self.assertNotIn("on", script["scenes"][1]["beats"][0])
+        self.assertEqual(script["scenes"][-1]["cards"][0]["icon"], "box")
+
+    def test_code_that_fails_stops_the_upload(self):
+        with mock.patch.object(long_writer, "_ask", fake_ask), \
+                mock.patch.object(long_writer.long_check, "run_csharp", lambda lines: (False, ["error CS1002"])):
+            _, concerns = long_writer.write("x", 3)
+        self.assertEqual(len(concerns), 3)
+
+    def test_too_long_line_is_rejected(self):
+        bad = dict(CODE, lines=["x" * 90, "y"])
+        self.assertTrue(long_writer.problems_in(bad, "code"))
+
+    def test_short_chapters_are_merged(self):
+        chapters = [{"title": str(i), "start": s} for i, s in enumerate((0, 6, 20, 40, 60))]
+        self.assertEqual([c["start"] for c in long_video.merge_short(chapters, 80)], [0, 20, 40, 60])
+
+
+if __name__ == "__main__":
+    unittest.main()
