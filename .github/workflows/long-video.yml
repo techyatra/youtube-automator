@@ -87,5 +87,5 @@ jobs:
           cd output/long
           gh release create "long-video-${GITHUB_RUN_ID}" --repo "$GITHUB_REPOSITORY" --draft \
             --title "Long video ${GITHUB_RUN_ID}" --notes-file report.md \
-            video.mp4 captions.srt youtube.txt script.json thumbnails/thumbnail_00.png
+            video.mp4 captions.srt youtube.txt script.json thumbnail.png
           cat report.md >> "$GITHUB_STEP_SUMMARY"

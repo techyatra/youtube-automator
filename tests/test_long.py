@@ -4,7 +4,7 @@ from unittest import mock
 from engine import long_video, long_writer
 
 HOOK = {"type": "hook", "beats": [{"say": "पहली line", "words": [{"text": "STUCK?"}]}, {"say": "दूसरी line", "words": [{"text": "FIX"}]}]}
-CODE = {"type": "code", "lines": ["var x = 1;", "Console.WriteLine(x);"], "output": ["1"],
+CODE = {"type": "code", "lines": ["var x = 1;"] * 5 + ["Console.WriteLine(x);"], "output": ["1"],
         "beats": [{"say": "एक", "on": 1}, {"say": "दो", "show_output": True}]}
 PLAN = {"title": "T", "thumbnail_text": "T", "description": "d", "tags": [], "next_video": "n",
         "chapters": [{"title": f"C{i}", "type": "code"} for i in range(3)]}
@@ -40,6 +40,10 @@ class LongWriter(unittest.TestCase):
     def test_too_long_line_is_rejected(self):
         bad = dict(CODE, lines=["x" * 90, "y"])
         self.assertTrue(long_writer.problems_in(bad, "code"))
+
+    def test_captions_keep_the_written_words(self):
+        said = long_video._shown_words("next C# video", [{"text": t, "start": i} for i, t in enumerate(("next", "C", "#", "video"))])
+        self.assertEqual([w["text"] for w in said], ["next", "C#", "video"])
 
     def test_short_chapters_are_merged(self):
         chapters = [{"title": str(i), "start": s} for i, s in enumerate((0, 6, 20, 40, 60))]

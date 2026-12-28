@@ -23,6 +23,7 @@ from engine import cheatsheet_renderer as frames_engine
 from engine import long_sfx, music, narration, voice_generator
 
 TEMPLATE = frames_engine.TEMPLATES_DIR / "long.html"
+THUMBNAIL = TEMPLATE.with_name("long_thumb.html")
 SIZE = {"width": 1920, "height": 1080}
 LEAD_IN = 0.3
 GAP = 0.35          # silence after each spoken line
@@ -32,14 +33,13 @@ TYPE_SPEED = 38     # characters a second typed in the terminal
 
 
 def _shown_words(shown: str, words: list[dict]) -> list[dict]:
-    """The words as written on screen, each with the time the voice says it (the voice reads
-    "API" as three words)."""
-    starts, texts = narration._per_shown_word(shown, shown, [round(w["start"], 2) for w in words],
-                                              [w["text"] for w in words], None)
+    """The words as written in the script, each with the time the voice says it. The voice may
+    split "C#" or "Task.Delay" into pieces, so the written words are spread over its timings."""
     screen = shown.split()
-    if len(screen) == len(starts):
-        texts = screen
-    return [{"text": a, "start": b} for a, b in zip(texts, starts)]
+    if not words:
+        return []
+    return [{"text": word, "start": round(words[j * len(words) // len(screen)]["start"], 2)}
+            for j, word in enumerate(screen)]
 
 
 def build_timeline(script: dict, spoken: dict[tuple[int, int], dict]) -> dict:
@@ -159,6 +159,28 @@ def _free_speech(text: str, voice: dict, mp3: Path, tries: int = 4) -> dict:
                 raise
             print(f"[voice] {exc}; trying again ({attempt}/{tries - 1})")
             time.sleep(5 * attempt)
+
+
+def thumbnail(script: dict, out: Path) -> Path:
+    """1280x720: the big words, and the wrong-against-right code from the video when it has one."""
+    from playwright.sync_api import sync_playwright
+
+    compare = next((s for s in script["scenes"] if s["type"] == "compare"), None)
+    code = next((s for s in script["scenes"] if s["type"] == "code"), None)
+    cards = [{"lines": compare[k]["lines"][:5], "tone": k} for k in ("left", "right")] if compare else \
+        [{"lines": code["lines"][:8], "tone": "right"}] if code else []
+    launch: dict[str, Any] = {}
+    if os.environ.get("PLAYWRIGHT_CHROMIUM_PATH"):
+        launch["executable_path"] = os.environ["PLAYWRIGHT_CHROMIUM_PATH"]
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(**launch)
+        page = browser.new_page(viewport={"width": 1280, "height": 720})
+        page.goto(THUMBNAIL.as_uri())
+        page.wait_for_function("window.draw !== undefined")
+        page.evaluate("draw", {"text": script["thumbnail_text"], "cards": cards})
+        page.screenshot(path=str(out))
+        browser.close()
+    return out
 
 
 def render(script: dict, *, voice: dict, out_dir: Path, assets: Path, fps: int = 30) -> Path:

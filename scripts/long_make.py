@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from engine import long_video, long_writer, narration, thumbnail_generator  # noqa: E402
+from engine import long_video, long_writer, narration  # noqa: E402
 
 
 def pick_topic() -> str:
@@ -50,8 +50,7 @@ def main() -> None:
     script, concerns = long_writer.write(topic, args.minutes)
     (out / "script.json").write_text(json.dumps(script, ensure_ascii=False, indent=1), encoding="utf-8")
     video = long_video.render(script, voice=voice, out_dir=out, assets=out)
-    thumbnail = thumbnail_generator.generate_thumbnails(
-        variant_texts=[script["thumbnail_text"]], out_dir=out / "thumbnails", badge="Tech Yatra")[0]
+    thumbnail = long_video.thumbnail(script, out / "thumbnail.png")
     chapters = (out / "chapters.txt").read_text(encoding="utf-8")
     text = script["description"]
     text = "\n".join(map(str, text)) if isinstance(text, list) else str(text)

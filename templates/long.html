@@ -154,7 +154,7 @@ function csharp(line) {
 // An editor whose font fits its longest line and its line count; lines appear as if written.
 function editorWin(title, lines, x, y, w, h, on, written, style = "") {
   const longest = Math.max(30, ...lines.map((l) => l.length));
-  const size = Math.min(44, (w - 140) / (longest * 0.6), (h - 120) / (lines.length * 1.6));
+  const size = Math.min(52, (w - 140) / (longest * 0.6), (h - 120) / (lines.length * 1.6));
   const rows = lines.map((l, i) => {
     const lit = on && on.length ? on.includes(i + 1) : null;
     const shown = i < written ? "" : "visibility:hidden;";
@@ -196,7 +196,7 @@ const DRAW = {
       const a = shownAt(j);
       if (a < 0) return;
       const lit = b.lit === j;
-      html += `<div class="node" style="left:${centre(j) - 150}px;top:${400 + Math.sin(t * 2 + j * 2) * 8}px;${pop(a)}"><div class="tile" style="${lit ? "width:220px;height:220px;margin-top:-15px;box-shadow:0 0 90px #50e6ff;border-color:#50e6ff" : ""}">${icon(ICONS[node.icon] ? node.icon : "box", 120)}</div><b>${esc(node.name)}</b><small>${esc(node.sub || "")}</small></div>`;
+      html += `<div class="node" style="left:${centre(j) - 150}px;top:${400 + Math.sin(t * 2 + j * 2) * 8}px;${pop(a)};transform-origin:center 95px;scale:1.25"><div class="tile" style="${lit ? "width:220px;height:220px;margin-top:-15px;box-shadow:0 0 90px #50e6ff;border-color:#50e6ff" : ""}">${icon(ICONS[node.icon] ? node.icon : "box", 120)}</div><b>${esc(node.name)}</b><small>${esc(node.sub || "")}</small></div>`;
     });
     if (b.title) html += `<div class="big" style="top:175px;font-size:82px;${rise(k)}">${esc(b.title)}</div>`;
     return html + stamp(b.stamp, 960, 830, k);
@@ -216,11 +216,15 @@ const DRAW = {
   /* Big words slammed in, or the finished result on a laptop window and a phone. */
   hook(s, b, k, t) {
     let html = "";
+    if (b.words && ICONS[b.icon]) {
+      const rings = [0, 1, 2].map((n) => { const p = (t * 0.6 + n / 3) % 1; return `<div style="position:absolute;left:${960 - 90 - p * 260}px;top:${230 - 90 - p * 260}px;width:${180 + p * 520}px;height:${180 + p * 520}px;border-radius:50%;border:5px solid rgba(80,230,255,${0.55 * (1 - p)})"></div>`; }).join("");
+      html += rings + `<div style="position:absolute;left:840px;top:${110 + Math.sin(t * 2) * 10}px;filter:drop-shadow(0 0 40px #50e6ff)"><div style="${pop(k)}">${icon(b.icon, 240)}</div></div>`;
+    }
     if (b.words) {
       b.words.forEach((w, i) => {
         const v = clamp((k - i * (b.step || 0.45)) / 0.28);
         if (!v) return;
-        const y = 500 - b.words.length * 110 + i * 240;
+        const y = (ICONS[b.icon] ? 660 : 500) - b.words.length * 110 + i * 220;
         const colour = w.tone === "red" ? "color:#ff4d5e" : "";
         html += `<div class="big ${w.tone === "grad" ? "grad" : ""}" style="top:${y}px;font-size:${w.size || 150}px;opacity:${v};transform:scale(${2.4 - 1.4 * ease(v)});${colour}">${esc(w.text)}</div>`;
       });

@@ -15,18 +15,25 @@ from engine import feedback, gemini_client, long_check
 ICONS = ("cloud", "folder", "server", "globe", "laptop", "user", "zip", "key", "rocket", "box", "trash")
 TRIES = 3
 
+FACTS = """Be technically exact; a developer channel loses trust on one loose claim. Traps to avoid:
+async/await does not create a thread or move work to the background (it frees the thread while waiting for I/O;
+Task.Run is what moves CPU work); a claim true only under a condition must state the condition; no "guaranteed",
+"always", "instantly" or "zero" unless literally true."""
+
 VOICE_RULES = """Audience: Hindi-speaking students, freshers and junior developers in India.
 Every "say" is one or two short spoken sentences (60 to 170 characters) in natural Hinglish:
 Hindi words in Devanagari, technical words in English (Roman). No greetings, no "welcome",
 no "subscribe" except in the recap. Talk to one person. Explain WHY, not only what.
-All on-screen text is Roman Hinglish or English, never Devanagari."""
+All on-screen text is Roman Hinglish or English, never Devanagari.
+""" + FACTS
 
 SHAPES = {
     "code": """A C# program in an editor.
 {"type":"code","file":"Program.cs","lines":["..."],"output":["..."],"beats":[{"say":"...","on":[1,2],"show_output":false,"stamp":{"text":"..."}}]}
-lines: a COMPLETE .NET 10 console program with top-level statements and no NuGet packages, 3 to 12 lines, each at most 60 characters. Types go below the statements.
+lines: a COMPLETE .NET 10 console program with top-level statements and no NuGet packages, 7 to 12 lines, each at most 60 characters. Types go below the statements.
+Make it a small realistic case from a real app (orders, users, payments), never a bare Start/End demo. Fake slow work with Task.Delay.
 output: exactly what it prints, at most 6 lines of at most 30 characters. Exactly one beat has "show_output": true.
-"on" is the line numbers lit while that line is said. 4 to 6 beats. "stamp" is optional, at most 24 characters.""",
+"on" is the line numbers lit while that line is said. 5 or 6 beats, each explaining one more line and why. "stamp" is optional, at most 24 characters.""",
     "term": """Terminal commands, typed one by one, with a card saying what each does.
 {"type":"term","beats":[{"say":"...","run":[{"cmd":"...","out":["..."]}],"card":{"icon":"rocket","title":"...","text":"..."},"stamp":{"text":"...","tone":"red"}}]}
 Only real, current commands (Windows PowerShell). At most 4 commands in the whole scene, cmd at most 120 characters.
@@ -83,7 +90,7 @@ def problems_in(scene: Any, kind: str) -> list[str]:
             for w in words:
                 _text(p, w.get("text") if isinstance(w, dict) else None, 18, "words.text")
     elif kind == "code":
-        _lines(p, scene.get("lines"), 12, 60, "lines", 2)
+        _lines(p, scene.get("lines"), 12, 60, "lines", 6)
         _lines(p, scene.get("output", []), 6, 30, "output")
     elif kind == "term":
         if not all(isinstance(b.get("run") or [], list) for b in beats):
@@ -195,8 +202,9 @@ def hook_prompt(topic: str, plan: dict) -> str:
 Line 1: a sharp question or surprising claim about the viewer's own problem (never a greeting).
 Line 2: why it matters to them. Line 3: what they will be able to do at the end. Line 4: tease one mistake shown later.
 Reply with ONLY this JSON:
-{{"type":"hook","beats":[{{"say":"...","words":[{{"text":"BIG WORDS","tone":"red"}},{{"text":"second line","tone":"grad"}}],"shake":true}}]}}
-4 beats. "words" are 1 or 2 huge on-screen texts of at most 18 characters each, Roman letters. tone is "red", "grad" or ""."""
+{{"type":"hook","beats":[{{"say":"...","icon":"rocket","words":[{{"text":"BIG WORDS","tone":"red"}},{{"text":"second line","tone":"grad"}}],"shake":true}}]}}
+4 beats. Each beat also has "icon": the picture for it, one of {", ".join(ICONS)}.
+"words" are 1 or 2 huge on-screen texts of at most 18 characters each, Roman letters. tone is "red", "grad" or ""."""
 
 
 def recap(plan: dict) -> dict:
@@ -204,7 +212,7 @@ def recap(plan: dict) -> dict:
     prompt = f"""Write the ending of this Hinglish tutorial: {plan['title']}. Chapters: {[c['title'] for c in plan['chapters']]}
 {VOICE_RULES}
 Reply with ONLY this JSON: {{"cards":[{{"icon":"rocket","text":"at most 34 characters"}}], "says":["...","...","..."]}}
-Exactly 3 cards (icons: {", ".join(ICONS)}) and 3 spoken lines, one per card. The third line also invites to watch next: {plan['next_video']}."""
+Exactly 3 cards (icons: {", ".join(ICONS)}) and 3 spoken lines, one per card. Every card is a lesson from the video, never the next video. The third line also invites to watch next: {plan['next_video']}."""
     for _ in range(TRIES):
         data = _ask(prompt, ("cards", "says"))
         if len(data["cards"]) >= 3 and len(data["says"]) >= 3:
@@ -236,6 +244,8 @@ def review(plan: dict, scenes: list[dict]) -> list[dict]:
     result = _ask(f"""You are a strict technical reviewer of a developer tutorial (C#, .NET, Azure, DevOps, AI). Title: {plan['title']}
 Script as JSON:
 {body}
+{FACTS}
+Check every spoken sentence and every box label of a diagram against that, one by one.
 List only real problems that would mislead a viewer: wrong or deprecated commands, flags or APIs, a claim that is false
 or true only under an unstated condition, narration that contradicts the code or its output, a secret shown on screen.
 Style is not a problem. Reply with ONLY: {{"problems": [{{"chapter": 1, "problem": "..."}}]}} (empty list if none).""",
