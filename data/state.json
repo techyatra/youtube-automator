@@ -479,17 +479,19 @@
         "why": "related"
       },
       "playlist": {
-        "status": "failed",
-        "text": "queue Claude Code MCP setup Claude Code tutorial Model Context Protocol Claude Code MCP setup in Hindi Claude Code tools setup Claude Code MCP setup interview question",
-        "reason": "<HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details",
-        "attempts": 1
+        "status": "added",
+        "playlist_id": "PLIiTZaZEdsj0",
+        "playlist": "Interview Questions (Shorts)",
+        "created": false,
+        "why": "same name as the 'Interview Questions (Shorts)' rule",
+        "item_id": "UExJaVRaYVpFZHNqMC41NkI0NEY2RDEwNTU3Q0M2"
       },
       "first_comment": {
         "status": "needs_permission",
         "reason": "the YouTube key lacks the youtube.force-ssl permission"
       },
       "issue": null,
-      "published_at": "2026-12-28T15:02:23Z",
+      "published_at": "2026-12-28T15:03:13Z",
       "approved": true,
       "rejected": false,
       "crosspost": {
@@ -506,7 +508,7 @@
           "reason": "turned off in settings"
         }
       },
-      "crossposted_at": "2026-12-28T15:02:24Z",
+      "crossposted_at": "2026-12-28T15:03:16Z",
       "crosspost_attempts": 1
     }
   ]

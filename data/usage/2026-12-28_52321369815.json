@@ -1,0 +1,16 @@
+{
+  "day": "2026-12-28",
+  "run": "52321369815",
+  "workflow": "Video commands (/approve, /reject, /feedback, /redo, /date, /remove)",
+  "models": {},
+  "youtube": {
+    "units": 152,
+    "uploads": 0,
+    "searches": 0,
+    "last_at": "2026-12-28T15:03:17Z",
+    "last_error": {
+      "at": "2026-12-28T15:03:17Z",
+      "error": "HTTP 403"
+    }
+  }
+}
