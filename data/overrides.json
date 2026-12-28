@@ -4,5 +4,11 @@
     19,
     20,
     21
-  ]
+  ],
+  "subjects": {
+    "programming": 1,
+    "ai": 5,
+    "devops": 1,
+    "cloud": 1
+  }
 }
