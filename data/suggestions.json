@@ -253,11 +253,12 @@
       "at": "2026-12-27T11:17:36Z",
       "source": "Weekly report 2026-12-18 to 2026-12-24",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Optimize video titles and keywords for search queries, since YouTube search accounts for 62% of your total traffic share.",
       "kind": "note",
       "title": "Optimize titles for YouTube search",
-      "text": "Include high-intent search keywords naturally in the first 40 characters of video titles."
+      "text": "Include high-intent search keywords naturally in the first 40 characters of video titles.",
+      "decided_at": "2026-12-28T19:49:07Z"
     },
     {
       "id": "d988c0e696",
