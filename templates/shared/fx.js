@@ -129,9 +129,11 @@ const Fx = (() => {
     if (!big) return;
     const t1 = takeoverEnd(hookEnd), u = clamp((t - t1) / 0.35), e = out3(u);
     big.bg.style.opacity = 1 - e;
-    big.box.style.opacity = 1 - e;
+    // The big words leave fast, so they never sit on top of the picture.
+    big.box.style.opacity = 1 - clamp(u * 2.5);
     big.box.style.transform = `translateY(${-430 * e}px) scale(${1 - 0.4 * e})`;
-    hookPop(big.q, t);
+    // A head start, so even the very first frame already shows most of the question.
+    hookPop(big.q, t + 0.3);
     big.bar.style.width = `${Math.round(360 * out3((t - 0.35) / 0.4))}px`;
     const small = document.querySelector("#hook");
     if (small) small.style.opacity = (parseFloat(small.style.opacity) || 0) * e;
