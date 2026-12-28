@@ -264,11 +264,12 @@
       "at": "2026-12-27T11:17:36Z",
       "source": "Weekly report 2026-12-18 to 2026-12-24",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Prioritize the story format over grid formats, given that the grid format video 'Top 10 MCP Servers Every Developer Should Use' retained viewers for only 20 average seconds compared to 74 seconds for the story format LLM video.",
       "kind": "note",
       "title": "Boost story format and drop grid format",
-      "text": "Update format weights"
+      "text": "Update format weights",
+      "decided_at": "2026-12-28T19:48:39Z"
     },
     {
       "id": "ac42516569",
