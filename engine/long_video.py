@@ -147,6 +147,19 @@ def captions(timeline: dict, spoken: dict[tuple[int, int], dict]) -> str:
     return "".join(f"{n}\n{_stamp(a)} --> {_stamp(b)}\n{text}\n\n" for n, (a, b, text) in enumerate(cues, 1))
 
 
+def _free_speech(text: str, voice: dict, mp3: Path, tries: int = 4) -> dict:
+    """The free voice service drops connections now and then, so ask again before giving up."""
+    for attempt in range(1, tries + 1):
+        try:
+            return voice_generator.generate_scene_audio(
+                text=text, voice=voice["name"], out_mp3=mp3, rate=voice.get("rate", "+0%"))
+        except Exception as exc:  # noqa: BLE001 - any failure here is worth one more try
+            if attempt == tries:
+                raise
+            print(f"[voice] {exc}; trying again ({attempt}/{tries - 1})")
+            time.sleep(5 * attempt)
+
+
 def render(script: dict, *, voice: dict, out_dir: Path, assets: Path, fps: int = 30) -> Path:
     """voice: a free voice {"name", "rate"} or narration.clone(settings)."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -164,8 +177,7 @@ def render(script: dict, *, voice: dict, out_dir: Path, assets: Path, fps: int =
         if session:
             spoken[i, j] = session.speak(beat["say"], mp3)
         else:
-            spoken[i, j] = voice_generator.generate_scene_audio(
-                text=beat["say"], voice=voice["name"], out_mp3=mp3, rate=voice.get("rate", "+0%"))
+            spoken[i, j] = _free_speech(beat["say"], voice, mp3)
 
     timeline = build_timeline(script, spoken)
     timeline["type_speed"] = TYPE_SPEED
