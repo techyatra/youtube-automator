@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-28",
+  "run": "52320229670",
+  "workflow": "Daily Short (create, upload, schedule)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 0,
+      "failed": 3,
+      "last": {
+        "at": "2026-12-28T14:59:20Z",
+        "ok": false,
+        "error": "busy"
+      },
+      "last_error": {
+        "at": "2026-12-28T14:59:20Z",
+        "error": "busy"
+      }
+    },
+    "gemini-3.6-flash": {
+      "ok": 1,
+      "failed": 1,
+      "prompt_tokens": 435,
+      "output_tokens": 1090,
+      "tokens": 1525,
+      "last": {
+        "at": "2026-12-28T14:59:20Z",
+        "ok": false,
+        "error": "busy"
+      },
+      "last_error": {
+        "at": "2026-12-28T14:59:20Z",
+        "error": "busy"
+      }
+    },
+    "gemini-3.5-flash-lite": {
+      "ok": 1,
+      "failed": 0,
+      "prompt_tokens": 584,
+      "output_tokens": 56,
+      "tokens": 640,
+      "last": {
+        "at": "2026-12-28T14:59:22Z",
+        "ok": true
+      }
+    }
+  },
+  "youtube": {
+    "units": 104,
+    "uploads": 1,
+    "searches": 0,
+    "last_at": "2026-12-28T14:59:25Z",
+    "last_error": {
+      "at": "2026-12-28T14:56:55Z",
+      "error": "HTTP 403"
+    }
+  }
+}
