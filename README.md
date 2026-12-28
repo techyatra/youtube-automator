@@ -89,6 +89,15 @@ twice in a row.
 `config/settings.example.json`, the `--language english|hinglish` flag, or the
 workflow's `language` input.
 
+## Long videos (16:9)
+
+Actions → **Make a long video (16:9)** → Run workflow. Give a topic (or leave it empty to use a phrase people
+searched on your channel) and a length. The run writes the script, compiles and runs the C# it shows, renders
+the video in your voice with a thumbnail, and saves everything in a draft release (`video.mp4`, `thumbnail.png`,
+`captions.srt`, `youtube.txt`, `script.json`). With **upload** ticked it also goes to YouTube as private; if the
+AI review doubts something, it is not uploaded and the release notes say why. The review can miss mistakes, so
+watch every video before you publish it. Untick **clone_voice** to test without using ElevenLabs credits.
+
 ## Length and voice
 
 Every Short is **50 to 60 seconds** and spoken by **your ElevenLabs voice

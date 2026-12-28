@@ -8,6 +8,7 @@ with the script, and such a video is never uploaded.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 from engine import feedback, gemini_client, long_check
@@ -25,6 +26,7 @@ Every "say" is one or two short spoken sentences (60 to 170 characters) in natur
 Hindi words in Devanagari, technical words in English (Roman). No greetings, no "welcome",
 no "subscribe" except in the recap. Talk to one person. Explain WHY, not only what.
 All on-screen text is Roman Hinglish or English, never Devanagari.
+A "stamp" is a 1 to 3 word verdict slapped on the screen, never a time or a number on its own.
 """ + FACTS
 
 SHAPES = {
@@ -135,6 +137,9 @@ def tidy(scene: dict) -> dict:
         output = scene.get("output")
         scene["output"] = [str(x)[:40] for x in output[:6]] if isinstance(output, list) else []
     for beat in scene["beats"]:
+        stamp = beat.get("stamp")
+        if isinstance(stamp, dict) and re.match(r"\s*\d{1,2}:\d{2}", str(stamp.get("text", ""))):
+            del beat["stamp"]  # a time code is not a label
         for key in ("on", "verdicts"):
             if key in beat and not isinstance(beat[key], list):
                 del beat[key]
