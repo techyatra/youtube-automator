@@ -275,11 +275,12 @@
       "at": "2026-12-27T16:14:33Z",
       "source": "After \"Ollama Uncensored AI: Run Models Locally in 1 Command 🚀\" (day1)",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Add a text overlay in the first 3 seconds that explicitly states the specific benefit or 'killer use case' for running an uncensored model to increase viewer retention.",
       "kind": "note",
       "title": "Add benefit text overlay in first 3 seconds",
-      "text": "Include a text overlay in the first 3 seconds stating the key benefit or killer use case of the topic."
+      "text": "Include a text overlay in the first 3 seconds stating the key benefit or killer use case of the topic.",
+      "decided_at": "2026-12-28T19:47:48Z"
     },
     {
       "id": "86cc5570f7",
