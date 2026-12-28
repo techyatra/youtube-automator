@@ -194,11 +194,12 @@
       "at": "2026-12-27T01:21:05Z",
       "source": "Weekly report 2026-12-18 to 2026-12-24",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Improve your opening two-second hooks to stop early swiping, as 'GitHub Actions CI CD Pipeline from scratch in Hindi' dropped to a 0.0% average view percentage despite accumulating 72 views.",
       "kind": "note",
       "title": "Improve 2-second hooks to prevent early swiping",
-      "text": "Start every Short with a strong visual or problem statement in the first two seconds to stop swiping."
+      "text": "Start every Short with a strong visual or problem statement in the first two seconds to stop swiping.",
+      "decided_at": "2026-12-28T19:49:27Z"
     },
     {
       "id": "9f5b03b9dc",
