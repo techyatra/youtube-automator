@@ -32,6 +32,7 @@ SHAPES = {
 {"type":"code","file":"Program.cs","lines":["..."],"output":["..."],"beats":[{"say":"...","on":[1,2],"show_output":false,"stamp":{"text":"..."}}]}
 lines: a COMPLETE .NET 10 console program with top-level statements and no NuGet packages, 7 to 12 lines, each at most 60 characters. Types go below the statements.
 Make it a small realistic case from a real app (orders, users, payments), never a bare Start/End demo. Fake slow work with Task.Delay.
+Never start a web server or a host, even for ASP.NET topics: show the idea with plain classes. Only your Console.WriteLine calls print.
 output: exactly what it prints, at most 6 lines of at most 30 characters. Exactly one beat has "show_output": true.
 "on" is the line numbers lit while that line is said. 5 or 6 beats, each explaining one more line and why. "stamp" is optional, at most 24 characters.""",
     "term": """Terminal commands, typed one by one, with a card saying what each does.
@@ -90,8 +91,7 @@ def problems_in(scene: Any, kind: str) -> list[str]:
             for w in words:
                 _text(p, w.get("text") if isinstance(w, dict) else None, 18, "words.text")
     elif kind == "code":
-        _lines(p, scene.get("lines"), 12, 60, "lines", 6)
-        _lines(p, scene.get("output", []), 6, 30, "output")
+        _lines(p, scene.get("lines"), 14, 72, "lines", 6)
     elif kind == "term":
         if not all(isinstance(b.get("run") or [], list) for b in beats):
             return p + ["run must be a list"]
@@ -131,6 +131,9 @@ def problems_in(scene: Any, kind: str) -> list[str]:
 
 def tidy(scene: dict) -> dict:
     """Drops or repairs the optional fields the page could not draw."""
+    if scene["type"] == "code":
+        output = scene.get("output")
+        scene["output"] = [str(x)[:40] for x in output[:6]] if isinstance(output, list) else []
     for beat in scene["beats"]:
         for key in ("on", "verdicts"):
             if key in beat and not isinstance(beat[key], list):
@@ -233,7 +236,7 @@ def check_code(scene: dict) -> str:
         return ""
     if not ok:
         return "the program does not compile or run: " + " | ".join(out)[:600]
-    scene["output"] = [line[:30] for line in out[:6]]
+    scene["output"] = [line[:40] for line in out[:6]]
     return ""
 
 
@@ -264,7 +267,15 @@ def write(topic: str, minutes: int = 6) -> tuple[dict, list[str]]:
 
     def chapter(index: int, fix: str = "") -> dict:
         kind = plan["chapters"][index]["type"]
-        scene = _scene(chapter_prompt(topic, plan, index, fix), kind)
+        try:
+            scene = _scene(chapter_prompt(topic, plan, index, fix), kind)
+        except ValueError as exc:
+            if kind == "flow":
+                raise
+            # A diagram is better than losing the whole video to one stubborn scene.
+            print(f"[write] chapter {index + 1}: {exc}; drawing it as a diagram instead")
+            plan["chapters"][index]["type"] = kind = "flow"
+            scene = _scene(chapter_prompt(topic, plan, index), kind)
         if kind == "code":
             error = check_code(scene)
             if error:
