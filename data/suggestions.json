@@ -286,11 +286,12 @@
       "at": "2026-12-28T14:59:22Z",
       "source": "After \"GitHub Actions CI CD Pipeline from scratch in Hindi\" (day3)",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Hook search viewers immediately by displaying the final working pipeline result in the first 3 seconds before starting the setup steps.",
       "kind": "note",
       "title": "Show final pipeline result in the first 3 seconds",
-      "text": "Display the final working pipeline result immediately within the first 3 seconds before explaining the setup steps."
+      "text": "Display the final working pipeline result immediately within the first 3 seconds before explaining the setup steps.",
+      "decided_at": "2026-12-28T19:47:41Z"
     }
   ]
 }
