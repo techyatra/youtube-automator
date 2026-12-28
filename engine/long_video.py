@@ -155,6 +155,7 @@ def _free_speech(text: str, voice: dict, mp3: Path, tries: int = 4) -> dict:
                 text=text, voice=voice["name"], out_mp3=mp3, rate=voice.get("rate", "+0%"))
         except Exception as exc:  # noqa: BLE001 - any failure here is worth one more try
             if attempt == tries:
+                print(f"[voice] could not speak this line: {text!r}")
                 raise
             print(f"[voice] {exc}; trying again ({attempt}/{tries - 1})")
             time.sleep(5 * attempt)

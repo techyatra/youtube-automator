@@ -73,6 +73,13 @@ jobs:
             if [ "$INPUT_UPLOAD" = "true" ]; then args+=(--upload); fi
           fi
           python scripts/long_make.py "${args[@]}"
+      # Kept even when a later step fails, so the script can be looked at.
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: script
+          path: output/long/script.json
+          if-no-files-found: ignore
       - name: Save it in a draft release
         env:
           GH_TOKEN: ${{ github.token }}

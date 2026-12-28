@@ -36,5 +36,8 @@ def run_csharp(lines: list[str]) -> tuple[bool | None, list[str]]:
                 capture_output=True, text=True, timeout=180)
         except subprocess.TimeoutExpired:
             return False, ["the program did not finish in time"]
-    out = [x.rstrip() for x in (result.stdout or result.stderr).splitlines() if x.strip()]
+    said = result.stdout if result.returncode == 0 else f"{result.stderr}\n{result.stdout}"
+    out = [x.rstrip() for x in said.splitlines() if x.strip()]
+    if result.returncode != 0:
+        out.insert(0, f"exit code {result.returncode}")
     return result.returncode == 0, out[:8]
