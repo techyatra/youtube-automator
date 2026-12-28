@@ -455,7 +455,7 @@
       "title": "Claude Code MCP Setup: Connect external tools 🚀",
       "video_id": "vb0pRGQceNg",
       "publish_mode": "held",
-      "privacy_status": "private",
+      "privacy_status": "public",
       "publish_at": null,
       "safety": {
         "safe": false,
@@ -479,13 +479,35 @@
         "why": "related"
       },
       "playlist": {
-        "status": "pending",
-        "text": "queue Claude Code MCP setup Claude Code tutorial Model Context Protocol Claude Code MCP setup in Hindi Claude Code tools setup Claude Code MCP setup interview question"
+        "status": "failed",
+        "text": "queue Claude Code MCP setup Claude Code tutorial Model Context Protocol Claude Code MCP setup in Hindi Claude Code tools setup Claude Code MCP setup interview question",
+        "reason": "<HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details",
+        "attempts": 1
       },
       "first_comment": {
-        "status": "pending"
+        "status": "needs_permission",
+        "reason": "the YouTube key lacks the youtube.force-ssl permission"
       },
-      "issue": null
+      "issue": null,
+      "published_at": "2026-12-28T15:02:23Z",
+      "approved": true,
+      "rejected": false,
+      "crosspost": {
+        "linkedin": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        },
+        "facebook": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        },
+        "instagram": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        }
+      },
+      "crossposted_at": "2026-12-28T15:02:24Z",
+      "crosspost_attempts": 1
     }
   ]
 }
