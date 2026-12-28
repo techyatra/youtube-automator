@@ -183,6 +183,7 @@ function setSpec(spec) {
   // A long hook shrinks to two lines, so it never covers the picture below.
   const box = $("#hook div"); box.style.fontSize = "";
   for (let px = 68; box.offsetHeight > 240 && px > 46; px -= 2) box.style.fontSize = `${px - 2}px`;
+  Fx.bigHookInit(spec.hook ? words : null, L);
   $("#dots").innerHTML = spec.steps.map(() => "<i></i>").join("");
   T = planTimes();
   STEPS = spec.steps.map((s, i) => ({ ...s, t: T.starts[i], end: i + 1 < spec.steps.length ? T.starts[i + 1] : T.outroStart, said: ((spec._timing || {}).steps_said || [])[i] || null }));
@@ -438,6 +439,7 @@ function renderFrame(now) {
   $("#hook").style.opacity = hookA;
   $("#hook div").style.transform = `scale(${0.94 + 0.06 * ease(now / 0.4)})`;
   Fx.hookPop($("#hook div"), now);
+  Fx.bigHook(now, T.hookEnd);
   drawBanner(now, SPEC.outro !== "" ? Math.max(T.hookEnd, T.outroStart - 1) : null, SPEC.brand, SPEC.outro);
   let si = -1; STEPS.forEach((s, i) => { if (t >= s.t) si = i; });
   const st = STEPS[si];

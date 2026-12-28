@@ -97,3 +97,17 @@ jobs:
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" preview-stills:claude/preview-stills
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # TEMPORARY (hook opening preview): put the clips on their own throwaway branch,
+      # because artifact downloads don't reach the session. Remove before merging.
+      - name: Put the clips on a throwaway branch
+        if: hashFiles('scripts/voice_preview.txt') == '' && startsWith(github.ref_name, 'claude/hook-')
+        run: |
+          mkdir -p /tmp/clips && cp output/_*.mp4 /tmp/clips/ && cp output/_smoke_frames/*.png /tmp/clips/ 2>/dev/null || true
+          cd /tmp/clips
+          git init -q -b clips
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "Preview clips for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "clips:claude/preview-clips-${GITHUB_REF_NAME#claude/}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
