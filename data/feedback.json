@@ -47,6 +47,12 @@
       "issue": null,
       "video": null,
       "at": "2026-12-27T01:18:07Z"
+    },
+    {
+      "text": "Display the final working pipeline result immediately within the first 3 seconds before explaining the setup steps.",
+      "issue": null,
+      "video": null,
+      "at": "2026-12-28T19:47:39Z"
     }
   ]
 }
