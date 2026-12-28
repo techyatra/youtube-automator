@@ -15,7 +15,8 @@ from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
 ROOT = Path(__file__).resolve().parent.parent
 
 # The spoken budget of a 50 to 60 second Short (hook and every line; about 2.5 words a second).
-MIN_WORDS, MAX_WORDS = 150, 165  # fewer words would stretch the pauses between lines
+# The closing call-out (narration.CTA_LINES, about 12 words) comes on top of these.
+MIN_WORDS, MAX_WORDS = 140, 155  # fewer words would stretch the pauses between lines
 ATTEMPTS = 4  # how often a script outside the budget is written again
 
 
@@ -128,8 +129,9 @@ Rules:
 Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or code):
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
-- narration: 10 or 11 short spoken sentences that walk through the grid, 150 to 160 words.
-- outro: a closing line, <= 12 words, asking viewers to subscribe to {channel} for more.
+- narration: 10 or 11 short spoken sentences that walk through the grid, 140 to 150 words.
+- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+  (shown on the end banner; the video's spoken ending is added for you).
 
 {voice_rule}{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
@@ -170,8 +172,9 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
 - say (in every row): what the narrator says while that row is lit, 2 short
-  sentences, 19 to 21 words. Explain the idea simply; don't just repeat the label.
-- outro: a closing line, <= 12 words, asking viewers to subscribe to {channel} for more.
+  sentences, 18 to 20 words. Explain the idea simply; don't just repeat the label.
+- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+  (shown on the end banner; the video's spoken ending is added for you).
 
 {voice_rule}{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
@@ -233,11 +236,12 @@ Teach in this order across the steps:
 Rules:
 - 7 to 9 steps. Each step: caption (<= 34 characters, {lang_name}, the idea of this
   step), code (one real, correct line, <= 32 characters, or "" if none fits),
-  say (what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
+  say (what the narrator says, 2 short sentences, 17 to 19 words, {lang_name},
   plain words, no symbols), actions (1 to 5).
 - hook: first spoken line, <= 10 words, a question that makes a student keep
   watching (e.g. {hook_ex}).
-- outro: <= 10 words, asking viewers to subscribe to {channel}.
+- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+  (shown on the end banner; the video's spoken ending is added for you).
 - title_top: 1-3 words, the concept (e.g. "STACK vs HEAP"); title_bottom: 1-3 words
   (e.g. "IN C#", "EXPLAINED", "IN 1 MINUTE").
 - cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
@@ -443,8 +447,9 @@ Language for captions and voice: {lang_name}
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
   watches again hears the question right after its answer and the Short loops smoothly.
-- outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
+- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+  (shown on the end banner; the video's spoken ending is added for you).
+- Each step's "say": what the narrator says, 2 short sentences, 17 to 19 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -485,8 +490,9 @@ Language for captions and voice: {lang_name}
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
   watches again hears the question right after its answer and the Short loops smoothly.
-- outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
+- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+  (shown on the end banner; the video's spoken ending is added for you).
+- Each step's "say": what the narrator says, 2 short sentences, 17 to 19 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -537,8 +543,9 @@ Language for captions and voice: {lang_name}
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
   watches again hears the question right after its answer and the Short loops smoothly.
-- outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
+- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+  (shown on the end banner; the video's spoken ending is added for you).
+- Each step's "say": what the narrator says, 2 short sentences, 17 to 19 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -585,8 +592,9 @@ Language for captions and voice: {lang_name}
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
   watches again hears the question right after its answer and the Short loops smoothly.
-- outro: <= 10 words, asking viewers to subscribe to {channel}.
-- Each step's "say": what the narrator says, 2 short sentences, 18 to 20 words, {lang_name},
+- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+  (shown on the end banner; the video's spoken ending is added for you).
+- Each step's "say": what the narrator says, 2 short sentences, 17 to 19 words, {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}

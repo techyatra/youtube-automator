@@ -5,8 +5,9 @@ The spec can carry spoken lines:
   rows[].say (spotlight) - said while that row is lit
   steps[].say (story)    - said while that step plays
   narration (grid)       - one short paragraph over the grid
-  (the script's "outro" follow line is not read: the video ends on its last
-  step, under a silent subscribe banner, and loops back to the opening)
+  cta    - the fixed closing call-out (CTA_LINES), said under the end banner:
+           like, share and subscribe. The script's "outro" is the comment
+           question shown on that banner; it is not read.
 
 plan() turns those into audio clips and a timeline. The timeline goes into
 spec["_timing"]; the template uses it to light each row exactly while its
@@ -40,6 +41,16 @@ GAP = 0.3           # silence after each spoken line
 GAP_MIN, GAP_MAX = 0.15, 0.4  # how far the pause may move to land inside the length
 ROW_MIN = 2.2       # a row stays lit at least this long
 LEAD_IN = 0.25      # before the hook starts
+# The closing call-out every video ends with, in the owner's voice.
+# Hinglish is said from Devanagari (the voice reads it naturally), as the scripts' voice lines are.
+CTA_LINES = {
+    "hinglish": "वीडियो अच्छी लगी? तो like, share और Tech Yatra को subscribe करो!",
+    "english": "Liked this video? Like, share and subscribe to Tech Yatra!",
+}
+
+
+def cta_line(spec: dict) -> str:
+    return spec.get("cta_voice") or CTA_LINES.get(str(spec.get("language") or "hinglish").lower(), CTA_LINES["hinglish"])
 TAIL = 0.8          # after the last word
 
 # Why the last plan() returned None, so the voice check can say what went wrong.
@@ -92,7 +103,8 @@ def free_used(voice: dict) -> dict:
 def spoken_lines(spec: dict) -> list[str]:
     lines = [spec.get("hook_voice") or spec.get("hook"), spec.get("narration_voice") or spec.get("narration")]
     lines += [r.get("voice") or r.get("say") for r in spec.get("rows", []) + spec.get("steps", [])]
-    return [x for x in lines if x]
+    lines = [x for x in lines if x]
+    return lines + [cta_line(spec)] if lines else lines
 
 
 def has_lines(spec: dict) -> bool:
@@ -198,6 +210,10 @@ def _timeline(spec: dict, lines: dict, gap: float) -> tuple[dict, list[dict]]:
         t = max(t, float(spec.get("seconds", 12)))
 
     timing["outro_start"] = round(t, 3)
+    if "cta" in lines:
+        path, d = lines["cta"]
+        clips.append({"path": path, "start": t})
+        t += d
     timing["end"] = round(t + TAIL, 3)
     return timing, clips
 
@@ -250,6 +266,9 @@ def _plan(spec: dict, voice: dict, work_dir: Path, synth=None, strict: bool = Fa
         elif spec.get("narration"):
             d = _say(spec.get("narration_voice") or spec["narration"], voice, audio / "narration.mp3", synth)
             lines["narration"] = (audio / "narration.mp3", d)
+        if lines:
+            d = _say(cta_line(spec), voice, audio / "cta.mp3", synth)
+            lines["cta"] = (audio / "cta.mp3", d)
         timing, clips = _fit_length(spec, lines) if strict else _timeline(spec, lines, GAP)
     except Exception as exc:  # network, voice name, empty audio...
         if strict:
