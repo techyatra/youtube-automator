@@ -97,3 +97,15 @@ jobs:
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" preview-stills:claude/preview-stills
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Put the preview videos on a throwaway branch (temporary, for the typewriter check)
+        if: hashFiles('scripts/voice_preview.txt') == '' && startsWith(github.ref_name, 'claude/')
+        run: |
+          mkdir -p /tmp/clips && cp output/_*.mp4 /tmp/clips/
+          cd /tmp/clips
+          git init -q -b clips
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "Preview clips for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" clips:claude/preview-clips-${GITHUB_REF_NAME##*/}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
