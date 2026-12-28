@@ -1,0 +1,16 @@
+{
+  "day": "2026-12-27",
+  "run": "52152500636",
+  "workflow": "Sweep (stats + cross-post published Shorts)",
+  "models": {},
+  "youtube": {
+    "units": 54,
+    "uploads": 0,
+    "searches": 0,
+    "last_at": "2026-12-27T18:28:45Z",
+    "last_error": {
+      "at": "2026-12-27T18:28:45Z",
+      "error": "HTTP 403"
+    }
+  }
+}

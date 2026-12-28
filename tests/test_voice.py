@@ -12,7 +12,7 @@ from engine import cheatsheet_writer, narration, video_queue
 MINE = {"status": "ok", "provider": "elevenlabs", "seconds": 55.0}
 
 
-def spec(steps=8, words=19):
+def spec(steps=8, words=17):
     say = " ".join(["shabd"] * words)
     return {"format": "story", "hook": "Ye kaise kaam karta hai", "steps": [{"say": say} for _ in range(steps)]}
 
@@ -24,8 +24,14 @@ def voiced(script, seconds_per_line):
 
 
 class LengthTest(unittest.TestCase):
+    def test_every_video_ends_with_the_spoken_call_out(self):
+        clips = voiced(spec(), 5.2)["clips"]
+        self.assertEqual(len(clips), 10)  # hook, 8 steps, then like / share / subscribe
+        self.assertTrue(clips[-1]["path"].name == "cta.mp3")
+        self.assertIn("subscribe", narration.spoken_lines(spec())[-1])
+
     def test_pause_moves_to_keep_the_video_inside_the_limits(self):
-        for seconds_per_line in (5.3, 5.9, 6.3):
+        for seconds_per_line in (4.7, 5.2, 5.5):  # 9 lines plus the closing call-out
             with self.subTest(seconds_per_line=seconds_per_line):
                 end = voiced(spec(), seconds_per_line)["timing"]["end"]
                 self.assertTrue(50 <= end <= 60, end)
@@ -36,10 +42,19 @@ class LengthTest(unittest.TestCase):
                 voiced(spec(), seconds_per_line)
 
     def test_script_budget(self):
-        self.assertIsNone(cheatsheet_writer.budget_problem(spec()))  # 8 steps, 157 words
+        self.assertIsNone(cheatsheet_writer.budget_problem(spec()))  # 8 steps, 141 words
         self.assertIn("words", cheatsheet_writer.budget_problem(spec(words=10)))
-        self.assertIn("words", cheatsheet_writer.budget_problem(spec(words=22)))
+        self.assertIn("words", cheatsheet_writer.budget_problem(spec(words=23)))
         self.assertIn("steps", cheatsheet_writer.budget_problem(spec(steps=5, words=27)))
+
+    def test_short_draft_gets_a_sentence_added_to_each_line(self):
+        def fake(prompt, **kw):
+            return {"extra": [{"say": "aur ek chhota sa real example bhi"}] * 8}
+
+        short = spec(words=14)
+        with mock.patch("engine.gemini_client.generate_json", fake):
+            made = cheatsheet_writer.lengthen(short, {"topic": "t", "lang_name": "hinglish", "voice_rule": ""}, None)
+        self.assertIsNone(cheatsheet_writer.budget_problem(made))
 
     def test_short_script_is_written_again(self):
         def answer(words):
@@ -52,13 +67,13 @@ class LengthTest(unittest.TestCase):
 
         def fake(prompt, **kw):
             prompts.append(prompt)
-            return answer(6 if len(prompts) == 1 else 19)
+            return answer(6 if len(prompts) == 1 else 17)
 
         with mock.patch("engine.gemini_client.generate_json", fake):
             made = cheatsheet_writer.write_cheatsheet(format="story", topic="t", angle="t",
                                                       niche_config={"audience": "devs"})
-        self.assertEqual(cheatsheet_writer.word_count(made), 157)
-        self.assertIn("was rejected", prompts[1])
+        self.assertEqual(cheatsheet_writer.word_count(made), 141)
+        self.assertIn("was rejected", prompts[-1])  # prompts[1] asks for longer lines
         with mock.patch("engine.gemini_client.generate_json", lambda *a, **k: answer(6)):
             with self.assertRaises(cheatsheet_writer.BadScript):
                 cheatsheet_writer.write_cheatsheet(format="story", topic="t", angle="t",

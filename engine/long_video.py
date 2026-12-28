@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from engine import cheatsheet_renderer as frames_engine
-from engine import music, narration, sfx, voice_generator
+from engine import long_sfx, music, narration, voice_generator
 
 TEMPLATE = frames_engine.TEMPLATES_DIR / "long.html"
 SIZE = {"width": 1920, "height": 1080}
@@ -164,7 +164,7 @@ def render(script: dict, *, voice: dict, out_dir: Path, assets: Path, fps: int =
     took = time.monotonic() - started
     print(f"[render] {total} frames in {took:.0f} s with {len(jobs)} browser(s), {took / total:.2f} s a frame")
 
-    effects = sfx.track(sound_events(timeline), seconds, out_dir / "sfx.wav")
+    effects = long_sfx.track(sound_events(timeline), seconds, out_dir / "sfx.wav")
     audio = narration.mix(
         clips=[{"path": effects, "start": 0.0}] + [{"path": out_dir / "voice" / f"{i:02d}_{j:02d}.mp3", "start": timeline["scenes"][i]["beats"][j]["start"]}
                for i, j in sorted(spoken)],

@@ -20,7 +20,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from engine import looks, music, narration, timing
+from engine import looks, music, narration, sfx, timing
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_PATH = TEMPLATES_DIR / "cheatsheet.html"
@@ -171,6 +171,8 @@ def render_cheatsheet(
     if own_page:
         spec["_plan"] = timing.plan(spec)
         seconds = spec["_plan"]["end"]
+    elif layout:  # explain.html: when each step's second sentence starts
+        spec["_plan"] = timing.plan(spec)
     frames_dir = work_dir / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
     launch: dict[str, Any] = {}
@@ -213,9 +215,11 @@ def render_cheatsheet(
 
     track = music.pick_music(seconds, work_dir, seed=seed)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
-    if voice_plan:
-        audio = narration.mix(clips=voice_plan["clips"], music=track, seconds=seconds,
-                              out_audio=work_dir / "mix.m4a")
+    plan = spec.get("_plan") or (timing.plan(spec) if spec.get("steps") else None)
+    effects = sfx.build(spec, plan, seconds, work_dir)
+    if voice_plan or effects:
+        audio = narration.mix(clips=voice_plan["clips"] if voice_plan else [], music=track, seconds=seconds,
+                              out_audio=work_dir / "mix.m4a", sfx=effects)
         audio_in = ["-i", str(audio)]
         audio_filter: list[str] = []
     else:

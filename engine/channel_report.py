@@ -151,8 +151,11 @@ def publish_time_table(records: list[dict], analytics_videos: dict, now: datetim
     ]
 
 
+MIN_PER_SLOT = 2  # Shorts needed at one publish time before it counts
+
+
 def best_hour(table: list[dict]) -> dict | None:
-    ready = [row for row in table if row["shorts"] >= 2]
+    ready = [row for row in table if row["shorts"] >= MIN_PER_SLOT]
     if len(ready) < 2:
         return None
     return max(ready, key=lambda row: row["median_views"])
@@ -180,6 +183,9 @@ def build(records: list[dict], data: dict, *, now: datetime | None = None) -> di
         if not vid or r.get("rejected") or r.get("dry_run"):
             continue
         a = vids.get(vid) or {}
+        # YouTube leaves a Short out (or at 0) until it has watch data: that is "no data", not 0%.
+        pct = float(a.get("averageViewPercentage") or 0)
+        has_watch = bool(a) and (pct > 0 or int(a.get("averageViewDuration") or 0) > 0)
         rows.append({
             "title": r.get("title") or r.get("topic") or vid,
             "video_id": vid,
@@ -187,7 +193,7 @@ def build(records: list[dict], data: dict, *, now: datetime | None = None) -> di
             "subject": r.get("subject"),
             "published_at": r.get("published_at"),
             "views": int(a.get("views") or (r.get("stats") or {}).get("views") or 0),
-            "avg_pct": round(float(a.get("averageViewPercentage") or 0), 1),
+            "avg_pct": round(pct, 1) if has_watch else None,
             "avg_sec": int(a.get("averageViewDuration") or 0),
             "likes": int(a.get("likes") or (r.get("stats") or {}).get("likes") or 0),
             "shares": int(a.get("shares") or 0),
@@ -231,7 +237,10 @@ def build(records: list[dict], data: dict, *, now: datetime | None = None) -> di
 SUGGEST_PROMPT = """You are the growth adviser for "{channel}", a YouTube Shorts channel
 that teaches programming, AI, DevOps and cloud to students and junior developers.
 Below are last week's numbers as JSON. "avg_pct" is the average percent of each
-Short that people watched; under 60 means many swiped away early.
+Short that people watched; under 60 means many swiped away early. avg_pct null
+means YouTube has no watch data for that Short yet: never call it 0% or a drop.
+All times are India time (IST), written like "6:00 PM IST". Never write UTC.
+{times_rule}
 
 {numbers}
 
@@ -248,11 +257,21 @@ def suggest(report: dict, channel: str) -> dict | None:
 
     from engine import gemini_client
 
-    slim = {k: report[k] for k in ("week", "prev_week", "traffic", "countries", "audience", "publish_times")}
+    slim = {k: report[k] for k in ("week", "prev_week", "traffic", "countries", "audience")}
     slim["videos"] = report["videos"][:10]
+    # Only times with 2 or more Shorts can be compared; one video per slot is luck, not a pattern.
+    ready = [r for r in report["publish_times"] if r["shorts"] >= MIN_PER_SLOT]
+    slim["publish_times_ist"] = [{"goes_public": f"{_hour_label(r['hour'])} IST", "shorts": r["shorts"],
+                                  "median_views": r["median_views"]} for r in ready]
+    times_rule = (
+        "Publish times: only suggest a change if \"publish_times_ist\" has 2 or more rows; it lists only\n"
+        "times with at least 2 Shorts each.\n"
+        if report.get("best_hour") else
+        "Publish times: there isn't enough data to compare times yet. Do not suggest a publish time.\n"
+    )
     try:
         out = gemini_client.generate_json(
-            SUGGEST_PROMPT.format(channel=channel, numbers=json.dumps(slim, ensure_ascii=False)),
+            SUGGEST_PROMPT.format(channel=channel, numbers=json.dumps(slim, ensure_ascii=False), times_rule=times_rule),
             required_fields=("summary", "changes"),
         )
         return {"summary": str(out["summary"]), "changes": [str(c) for c in out["changes"]][:3]}
@@ -283,7 +302,7 @@ def to_markdown(report: dict, advice: dict | None) -> str:
     if report["videos"]:
         out += ["| Short | Views | Watched | Likes | Shares | Subs |", "|---|---:|---:|---:|---:|---:|"]
         for v in report["videos"][:15]:
-            pct = f"{v['avg_pct']:.0f}%" if v["avg_pct"] else "-"
+            pct = f"{v['avg_pct']:.0f}%" if v["avg_pct"] is not None else "no data yet"
             title = v["title"].replace("|", "/")[:60]
             out.append(
                 f"| [{title}](https://youtube.com/shorts/{v['video_id']}) | {v['views']:,} | {pct} | {v['likes']} | {v['shares']} | {v['subs']} |"

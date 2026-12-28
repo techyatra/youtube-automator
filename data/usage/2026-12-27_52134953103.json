@@ -1,0 +1,69 @@
+{
+  "day": "2026-12-27",
+  "run": "52134953103",
+  "workflow": "Daily Short (create, upload, schedule)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 0,
+      "failed": 3,
+      "last": {
+        "at": "2026-12-27T16:14:00Z",
+        "ok": false,
+        "error": "busy"
+      },
+      "last_error": {
+        "at": "2026-12-27T16:14:00Z",
+        "error": "busy"
+      }
+    },
+    "gemini-3.6-flash": {
+      "ok": 1,
+      "failed": 1,
+      "last": {
+        "at": "2026-12-27T16:14:33Z",
+        "ok": true
+      },
+      "last_error": {
+        "at": "2026-12-27T16:12:28Z",
+        "error": "busy"
+      },
+      "prompt_tokens": 595,
+      "output_tokens": 878,
+      "tokens": 1473
+    },
+    "gemini-3.5-flash-lite": {
+      "ok": 0,
+      "failed": 1,
+      "last": {
+        "at": "2026-12-27T16:12:29Z",
+        "ok": false,
+        "error": "busy"
+      },
+      "last_error": {
+        "at": "2026-12-27T16:12:29Z",
+        "error": "busy"
+      }
+    },
+    "gemini-3.1-flash-lite": {
+      "ok": 1,
+      "failed": 0,
+      "prompt_tokens": 324,
+      "output_tokens": 115,
+      "tokens": 439,
+      "last": {
+        "at": "2026-12-27T16:12:31Z",
+        "ok": true
+      }
+    }
+  },
+  "youtube": {
+    "units": 168,
+    "uploads": 1,
+    "searches": 0,
+    "last_at": "2026-12-27T16:14:45Z",
+    "last_error": {
+      "at": "2026-12-27T16:14:46Z",
+      "error": "HTTP 403"
+    }
+  }
+}

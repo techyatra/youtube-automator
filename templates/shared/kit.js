@@ -138,9 +138,8 @@ const Kit = (() => {
       ? said.words[Math.min(said.words.length - 1, Math.round(((k * size) / words.length) * said.words.length))]
       : (k * Math.max(0.5, (w.end - w.start) * 0.94)) / chunks.length));
     let k = 0; while (k + 1 < chunks.length && t - w.start >= at[k + 1]) k++;
-    const len = (x) => x.replace(/[^\w]/g, "").length;
-    const key = chunks[k].reduce((b, x, i) => (len(x) > len(chunks[k][b]) ? i : b), 0);
-    return chunks[k].map((x, i) => (i === key ? `<b>${esc(x)}</b>` : esc(x))).join(" ");
+    // The word being said right now is the one in colour.
+    return Fx.karaoke(chunks[k], k * size, words.length, said, t - w.start, at[k], at[k + 1] ?? (w.end - w.start));
   }
 
   // What to show when a spec has no content of its own: one short line per step.
@@ -170,7 +169,7 @@ const Kit = (() => {
       document.body.innerHTML = `
         <div id="title"><div class="t1">${esc(spec.title_top)}</div><div class="t2">${esc(spec.title_bottom)}</div></div>
         <div id="stepcap"></div><div id="stage"></div><div id="subs"><span></span></div>
-        <div id="hook"><div class="card">${words.map((w, i) => (i >= words.length - 2 ? `<em>${esc(w)}</em>` : esc(w))).join(" ")}</div></div>`;
+        <div id="hook"><div class="card">${Fx.hookHtml(words)}</div></div>`;
       document.querySelectorAll("#title div").forEach((e) => { e.style.width = "1000px"; e.style.overflow = "hidden"; fit(e, 40, false); });
       // A very long unbroken word shrinks the hook (then breaks) instead of leaving its card.
       fit($("#hook .card"), 48);
@@ -188,7 +187,8 @@ const Kit = (() => {
       const hookA = spec.hook ? 1 - ease(prog(t, plan.hook_end - 0.25, 0.25)) : 0;
       $("#hook").style.opacity = hookA;
       $("#hook .card").style.transform = `scale(${0.94 + 0.06 * back(prog(t, 0, 0.5))})`;
-      drawBanner(t, spec.outro !== "" ? Math.max(plan.hook_end, plan.outro_start - 1) : null, spec.brand);
+      Fx.hookPop($("#hook .card"), t);
+      drawBanner(t, spec.outro !== "" ? Math.max(plan.hook_end, plan.outro_start - 1) : null, spec.brand, spec.outro);
       const cap = $("#stepcap"), step = spec.steps[si];
       const text = step ? step.caption || "" : "";
       if (cap.__t !== text) { cap.__t = text; cap.textContent = text; cap.style.fontSize = ""; cap.style.whiteSpace = ""; fit(cap); }
@@ -196,11 +196,16 @@ const Kit = (() => {
       cap.style.opacity = capA * (1 - hookA);
       cap.style.transform = `translateY(${(1 - capA) * 20}px)`;
       // A quick dip hides the cut from the preview back to the start.
-      $("#stage").style.opacity = spec.hook ? clamp(Math.abs(t - plan.hook_end) / 0.2) : 1;
+      const dip = spec.hook ? clamp(Math.abs(t - plan.hook_end) / 0.2) : 1;
       $("#title").style.opacity = 1 - hookA;
       // A small push in as the second sentence starts, so the picture doesn't sit still.
       const mid = plan.steps[si]?.mid;
-      $("#stage").style.transform = `scale(${1 + (intro || mid == null ? 0 : 0.045 * ease(prog(at, mid, 0.5)))})`;
+      const zoom = intro ? Fx.punch(t, plan.hook_end) : Fx.drift(at, plan.steps[si]?.start, plan.steps[si]?.end);
+      const push = `scale(${zoom * (1 + (intro || mid == null ? 0 : 0.045 * ease(prog(at, mid, 0.5))))})`;
+      // Each new step comes in with a quick move and a band of light (engine/sfx.py adds the whoosh).
+      const from = intro || si < 0 ? null : plan.steps[si].start;
+      Fx.apply($("#stage"), at, from, si, push, dip);
+      Fx.sweep(at, from, !spec.look.dark);
       const line = intro ? "" : subtitles(spec, plan, t, si);
       html($("#subs span"), line);
       $("#subs").style.opacity = line ? 1 - hookA : 0;

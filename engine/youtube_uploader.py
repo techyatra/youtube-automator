@@ -24,6 +24,8 @@ from engine import usage
 SCOPES: tuple[str, ...] = (
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube",
+    # Comments: the first comment under each new video (engine/first_comment.py).
+    "https://www.googleapis.com/auth/youtube.force-ssl",
     # Read-only channel analytics for the weekly report (engine/channel_report.py).
     "https://www.googleapis.com/auth/yt-analytics.readonly",
 )

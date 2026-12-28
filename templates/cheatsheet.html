@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <!--
   "Visual cheat sheet" formats, rendered frame by frame like scene.html.
-  - grid:      one screen, a title and 6-16 labelled tiles, each tile a small
+  - grid:      one screen, a title and 3-16 labelled tiles, each tile a small
                looping animation of the concept (LINQ Where, SQL JOIN, git push...)
   - spotlight: 3-9 rows; one row at a time lights up with a coloured glow
                while the rest stay dim.
@@ -60,6 +60,13 @@
   #rows.many .row .mean { font-size: 26px; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #rows.many .row .code { display: none; }
 
+  /* ---------- hook card: the question in big text from the first frame ---------- */
+  #hook { position: absolute; left: 0; right: 0; top: 560px; z-index: 30; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  #hook div { font-size: 76px; font-weight: 900; line-height: 1.1; padding: 34px 48px; margin: 0 44px; border-radius: 36px; text-align: center;
+    background: var(--hook-bg); color: var(--hook-ink); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  #hook em { font-style: normal; color: var(--acc); }
+  #veil { position: absolute; inset: 0; z-index: 29; background: var(--bg-solid); pointer-events: none; }
+
   /* ---------- animation primitives ---------- */
   .a { animation-duration: var(--p, 3s); animation-iteration-count: infinite;
     animation-timing-function: ease-in-out; animation-fill-mode: both;
@@ -96,6 +103,8 @@
 </head>
 <body class="grid">
 <div id="stage"></div>
+<div id="veil"></div>
+<div id="hook"><div></div></div>
 <script src="shared/look.js"></script>
 <script src="shared/banner.js"></script>
 <script>
@@ -436,7 +445,8 @@ function head(spec, top) {
 function buildGrid(spec) {
   const tiles = spec.tiles || [];
   const n = tiles.length;
-  const cols = n <= 4 ? 2 : n <= 9 ? 3 : 4;
+  // Three tiles ("top 3") stack as wide cards; four make a 2x2; then 3 or 4 columns.
+  const cols = n <= 3 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
   const rows = Math.ceil(n / cols);
   const width = (984 - 18 * (cols - 1)) / cols;
   // Fill the space between the title and the footer, like a printed cheat sheet.
@@ -476,6 +486,32 @@ function buildSpotlight(spec) {
   box.style.top = `${AREA_TOP + Math.max(0, (AREA_BOTTOM - AREA_TOP - h) * 0.4)}px`;
 }
 
+// The question (or error) from the spoken hook, big, from the very first frame.
+// It stays while the hook is spoken (or HOOK_MIN seconds without a voice), then fades.
+const HOOK_MIN = 1.6, HOOK_FADE = 0.3;
+function hookText(spec) { return String(spec.hook_text || spec.hook || "").trim(); }
+function hookEnd(spec) {
+  if (!hookText(spec)) return 0;
+  const tm = spec._timing || {};
+  return Math.max(HOOK_MIN, Number(tm.hook_end) || 0);
+}
+function buildHook(spec) {
+  const box = document.querySelector("#hook div");
+  const words = hookText(spec).split(/\s+/).filter(Boolean);
+  box.innerHTML = words.map((w, i) => i >= words.length - 2 ? `<em>${esc(w)}</em>` : esc(w)).join(" ");
+  box.style.fontSize = "";
+  // A long question shrinks so it stays inside four lines.
+  for (let size = 76; size >= 48 && box.getBoundingClientRect().height > 420; size -= 4) box.style.fontSize = `${size}px`;
+}
+function drawHook(t) {
+  const end = hookEnd(SPEC);
+  const a = end ? Math.min(1, Math.max(0, (end - t) / HOOK_FADE)) : 0;
+  document.getElementById("hook").style.opacity = a;
+  // Behind the card the cheat sheet is dimmed, so the question reads at a glance.
+  document.getElementById("veil").style.opacity = 0.82 * a;
+  document.querySelector("#hook div").style.transform = `scale(${0.95 + 0.05 * Math.min(1, t / 0.35)})`;
+}
+
 function setSpec(spec) {
   SPEC = spec; UID = 0;
   document.body.className = spec.format === "spotlight" ? "spotlight" : "grid";
@@ -487,7 +523,10 @@ function setSpec(spec) {
   };
   for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
   document.getElementById("stage").style.background = backdropCss(L);
+  document.documentElement.style.setProperty("--hook-bg", L.dark ? "rgba(255,255,255,.94)" : L.ink);
+  document.documentElement.style.setProperty("--hook-ink", L.dark ? "#111827" : "#ffffff");
   if (spec.format === "spotlight") buildSpotlight(spec); else buildGrid(spec);
+  buildHook(spec);
   document.getAnimations().forEach((a) => a.pause());
   window.__movers = [...document.querySelectorAll(".mover")].map((el) => {
     const path = document.getElementById(el.dataset.path);
@@ -498,7 +537,8 @@ function setSpec(spec) {
 
 function renderFrame(t) {
   if (!SPEC) return;
-  drawBanner(t, SPEC.outro && typeof SPEC._outro_start === "number" ? SPEC._outro_start : null, SPEC.brand);
+  drawBanner(t, SPEC.outro && typeof SPEC._outro_start === "number" ? SPEC._outro_start : null, SPEC.brand, SPEC.outro);
+  drawHook(t);
   const period = 3;
   document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t * 1000; });
   for (const m of window.__movers || []) {
@@ -520,7 +560,8 @@ function renderFrame(t) {
     const idx = starts
       ? starts.reduce((k, s, i) => (t >= s ? i : k), -1)
       : Math.min(rows.length - 1, Math.floor(t / per));
-    // Before the first row is spoken every row is lit: the opening shows the whole list.
+    // Before the first row is spoken every row is lit: the opening shows the whole list
+    // (behind the hook card).
     rows.forEach((r, i) => r.classList.toggle("on", idx < 0 || i === idx));
   }
 }

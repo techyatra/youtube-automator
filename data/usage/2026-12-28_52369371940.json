@@ -1,0 +1,70 @@
+{
+  "day": "2026-12-28",
+  "run": "52369371940",
+  "workflow": "Make videos (no upload)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 0,
+      "failed": 6,
+      "last": {
+        "at": "2026-12-28T19:41:36Z",
+        "ok": false,
+        "error": "busy"
+      },
+      "last_error": {
+        "at": "2026-12-28T19:41:36Z",
+        "error": "busy"
+      }
+    },
+    "gemini-3.6-flash": {
+      "ok": 0,
+      "failed": 5,
+      "last": {
+        "at": "2026-12-28T19:43:05Z",
+        "ok": false,
+        "error": "busy"
+      },
+      "last_error": {
+        "at": "2026-12-28T19:43:05Z",
+        "error": "busy"
+      }
+    },
+    "gemini-3.5-flash-lite": {
+      "ok": 2,
+      "failed": 3,
+      "last": {
+        "at": "2026-12-28T19:43:06Z",
+        "ok": true
+      },
+      "last_error": {
+        "at": "2026-12-28T19:40:05Z",
+        "error": "busy"
+      },
+      "prompt_tokens": 1418,
+      "output_tokens": 416,
+      "tokens": 1834
+    },
+    "gemini-3.1-flash-lite": {
+      "ok": 3,
+      "failed": 0,
+      "prompt_tokens": 4206,
+      "output_tokens": 2620,
+      "tokens": 6826,
+      "last": {
+        "at": "2026-12-28T19:40:06Z",
+        "ok": true
+      }
+    }
+  },
+  "elevenlabs": {
+    "characters": 410,
+    "calls": 9,
+    "videos": 1,
+    "balance": {
+      "used": 13885,
+      "limit": 131000,
+      "reset_unix": 1800817984,
+      "at": "2026-12-28T19:36:17Z"
+    }
+  }
+}

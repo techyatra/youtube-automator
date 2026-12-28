@@ -1,0 +1,1377 @@
+{
+  "updated_at": "2026-12-27T16:14:38Z",
+  "videos": [
+    {
+      "id": "qvbUqjr747c",
+      "title": "JWT Authentication in ASP.NET Core 7 Web API Tutorial",
+      "views": 27915,
+      "published_at": "2023-08-22T02:30:19Z",
+      "seconds": 3352
+    },
+    {
+      "id": "ZmvJm1nxT7Q",
+      "title": "JWT Authentication and Role-Based Authorization in ASP.NET Core 7",
+      "views": 23397,
+      "published_at": "2023-09-03T02:30:12Z",
+      "seconds": 4326
+    },
+    {
+      "id": "NNT0-6moCJM",
+      "title": "Unit of Work Pattern in .NET 7 - Repository Pattern Guide",
+      "views": 7081,
+      "published_at": "2023-07-09T07:00:09Z",
+      "seconds": 1023
+    },
+    {
+      "id": "BIAj_vCXNWA",
+      "title": "LINQ Tutorial for Beginners: Master Language Integrated Query",
+      "views": 6892,
+      "published_at": "2023-03-29T02:30:12Z",
+      "seconds": 635
+    },
+    {
+      "id": "dVR_sijgauw",
+      "title": "EF Core Relationships: One-to-One, One-to-Many & Many-to-Many",
+      "views": 6577,
+      "published_at": "2023-07-12T04:30:23Z",
+      "seconds": 1600
+    },
+    {
+      "id": "YB_AajrrWaU",
+      "title": "Over and Partition By Clause in SQL Server #sql #sqlforbeginners #ssms #sqlserver",
+      "views": 6073,
+      "published_at": "2023-05-29T02:30:23Z",
+      "seconds": 665
+    },
+    {
+      "id": "vRh4zGjLmPU",
+      "title": "Managed vs Unmanaged Code in .NET Explained",
+      "views": 5867,
+      "published_at": "2023-03-22T02:30:10Z",
+      "seconds": 558
+    },
+    {
+      "id": "_5vLwxe2vcY",
+      "title": "Getting Started with Asynchronous Programming in C#: An Introduction #csharp #techyatra",
+      "views": 5578,
+      "published_at": "2023-03-13T02:30:08Z",
+      "seconds": 1316
+    },
+    {
+      "id": "3yln0RtMC1g",
+      "title": "API Versioning in ASP.NET Core 7 - Complete Guide",
+      "views": 5384,
+      "published_at": "2023-09-11T12:45:00Z",
+      "seconds": 1710
+    },
+    {
+      "id": "977mEQH5i_g",
+      "title": "Build CRUD Web API with .NET 7, EF Core 7 and SQL Server",
+      "views": 4867,
+      "published_at": "2023-07-03T03:30:03Z",
+      "seconds": 2330
+    },
+    {
+      "id": "2Co1UA9VQRk",
+      "title": "Sorting, Filtering and Pagination in .NET 7 Web API",
+      "views": 4786,
+      "published_at": "2023-07-15T04:30:00Z",
+      "seconds": 1174
+    },
+    {
+      "id": "Xdit5ozkopc",
+      "title": "Dapper Micro ORM: Build .NET 7 Web API CRUD Operations",
+      "views": 4784,
+      "published_at": "2023-07-21T05:45:01Z",
+      "seconds": 2562
+    },
+    {
+      "id": "yPzzX3kIjw8",
+      "title": "Dependency Injection in ASP.NET Core .NET 7 - Complete Guide",
+      "views": 4670,
+      "published_at": "2023-07-30T04:30:18Z",
+      "seconds": 1238
+    },
+    {
+      "id": "o1-dwubk3R8",
+      "title": "SOLID Principles in C# - Complete Guide for Clean Code",
+      "views": 4523,
+      "published_at": "2023-03-23T02:30:08Z",
+      "seconds": 560
+    },
+    {
+      "id": "UUQINOLxNaA",
+      "title": "Global Exception Handling in .NET 7 Web API",
+      "views": 4479,
+      "published_at": "2023-07-18T06:30:13Z",
+      "seconds": 1043
+    },
+    {
+      "id": "P3uFPB7C4UI",
+      "title": "ALL and ANY Operators in SQL Server - Complete Guide",
+      "views": 4253,
+      "published_at": "2023-05-17T03:30:10Z",
+      "seconds": 599
+    },
+    {
+      "id": "hSOflv7ls9c",
+      "title": "ASP.NET Core 7 Middleware Tutorial: Build Custom Pipeline",
+      "views": 3790,
+      "published_at": "2023-08-06T03:30:29Z",
+      "seconds": 1259
+    },
+    {
+      "id": "IGWz0_Gk06Q",
+      "title": "Service Lifetimes in .NET 7: Transient vs Scoped vs Singleton",
+      "views": 3614,
+      "published_at": "2023-08-02T04:30:09Z",
+      "seconds": 1112
+    },
+    {
+      "id": "FVsHryTwfYY",
+      "title": "Task.WhenAll() in C# - Execute Multiple Tasks Asynchronously",
+      "views": 3127,
+      "published_at": "2023-03-16T02:30:08Z",
+      "seconds": 855
+    },
+    {
+      "id": "QUuCqOyfJs8",
+      "title": "Generic Repository Pattern in .NET 7 | Complete Tutorial",
+      "views": 3101,
+      "published_at": "2023-07-07T04:30:09Z",
+      "seconds": 1411
+    },
+    {
+      "id": "B_M-JTz0s6E",
+      "title": "Basic Authentication in ASP.NET Core Web API Middleware",
+      "views": 2984,
+      "published_at": "2023-08-09T02:45:00Z",
+      "seconds": 854
+    },
+    {
+      "id": "AzQPYbejeRg",
+      "title": "C# Events Tutorial: Master Delegates & Event Handling",
+      "views": 2815,
+      "published_at": "2023-03-02T02:30:09Z",
+      "seconds": 1184
+    },
+    {
+      "id": "WdKUyL93pX8",
+      "title": "LINQ Query Syntax vs Method Syntax - Complete Guide",
+      "views": 2505,
+      "published_at": "2023-03-30T02:30:08Z",
+      "seconds": 852
+    },
+    {
+      "id": "2Ocbee-04wg",
+      "title": "IEnumerable vs IQueryable in C# | Complete LINQ Guide",
+      "views": 2392,
+      "published_at": "2023-03-31T02:30:09Z",
+      "seconds": 808
+    },
+    {
+      "id": "FYR4eDXE3Qw",
+      "title": "Cancel Running Tasks in C# with CancellationToken | Async Tutorial",
+      "views": 2342,
+      "published_at": "2023-03-17T02:30:12Z",
+      "seconds": 607
+    },
+    {
+      "id": "rMGrz4TjXi4",
+      "title": ".NET Framework Basics: CLR, BCL & Architecture Explained",
+      "views": 2212,
+      "published_at": "2023-03-19T02:30:10Z",
+      "seconds": 667
+    },
+    {
+      "id": "mPQBGy05_a4",
+      "title": "IEnumerable vs IQueryable in C#: Complete Guide",
+      "views": 2164,
+      "published_at": "2023-04-01T02:30:10Z",
+      "seconds": 1240
+    },
+    {
+      "id": "-yEeLcGA9wQ",
+      "title": "Select and SelectMany LINQ Methods in C# - Complete Guide",
+      "views": 2161,
+      "published_at": "2023-04-02T02:30:08Z",
+      "seconds": 1469
+    },
+    {
+      "id": "Th71s_Wkd8M",
+      "title": "Single Responsibility Principle in C# | SOLID Design",
+      "views": 2066,
+      "published_at": "2023-03-24T02:30:10Z",
+      "seconds": 683
+    },
+    {
+      "id": "P9BVv69Y0oY",
+      "title": "Async Await in C#: Master Asynchronous Programming",
+      "views": 2053,
+      "published_at": "2023-03-14T02:30:08Z",
+      "seconds": 1162
+    },
+    {
+      "id": "l4p9i4Y2tg0",
+      "title": "SQL Server Deadlock Analysis and Prevention Guide",
+      "views": 2052,
+      "published_at": "2023-06-23T02:30:30Z",
+      "seconds": 633
+    },
+    {
+      "id": "H720v8X9DQA",
+      "title": "Repository Pattern in .NET Core | Implementation Guide",
+      "views": 1901,
+      "published_at": "2023-07-05T04:30:04Z",
+      "seconds": 859
+    },
+    {
+      "id": "3EPl5a5KkOQ",
+      "title": "SQL Server Deadlock: Causes, Detection & Solutions",
+      "views": 1817,
+      "published_at": "2023-06-21T02:30:01Z",
+      "seconds": 737
+    },
+    {
+      "id": "qRlcPOQHJrY",
+      "title": "C# Tuples Complete Guide - Return Multiple Values Easily",
+      "views": 1813,
+      "published_at": "2023-03-04T04:19:58Z",
+      "seconds": 564
+    },
+    {
+      "id": "dp08MIPYBEg",
+      "title": ".NET Aspire Tutorial: Build Cloud-Native Apps with .NET 8",
+      "views": 1781,
+      "published_at": "2024-09-30T14:30:27Z",
+      "seconds": 2413
+    },
+    {
+      "id": "bb7Lwz9qkrE",
+      "title": "Understanding Task in  C#: Simplifying Asynchronous Programmingv#techyatra #nishantgupta #csharp",
+      "views": 1776,
+      "published_at": "2023-03-15T02:30:08Z",
+      "seconds": 656
+    },
+    {
+      "id": "HyZeTREnOok",
+      "title": "C# Variables: Local, Instance, Static, Const & ReadOnly",
+      "views": 1702,
+      "published_at": "2023-01-14T11:14:34Z",
+      "seconds": 876
+    },
+    {
+      "id": "m0pK8oEzf1Q",
+      "title": "FileStream Class in C# - Read and Write Files Tutorial",
+      "views": 1679,
+      "published_at": "2023-03-10T02:30:11Z",
+      "seconds": 711
+    },
+    {
+      "id": "2TY3V2LiNeU",
+      "title": "CLR in .NET: Memory Management, JIT Compilation & Security",
+      "views": 1659,
+      "published_at": "2023-03-20T02:30:09Z",
+      "seconds": 688
+    },
+    {
+      "id": "5w3ZZI5e_v4",
+      "title": "LINQ Join Operations in C#: Inner, Left, Right & Full Joins",
+      "views": 1653,
+      "published_at": "2023-04-29T02:30:08Z",
+      "seconds": 2008
+    },
+    {
+      "id": "S6L115tN0NE",
+      "title": "Liskov Substitution Principle in C# - SOLID Design Principles",
+      "views": 1549,
+      "published_at": "2023-03-26T02:30:09Z",
+      "seconds": 529
+    },
+    {
+      "id": "m0nFh5FqHk0",
+      "title": "API Rate Limiting in .NET 7 - Implementation Guide",
+      "views": 1507,
+      "published_at": "2024-01-01T03:30:20Z",
+      "seconds": 967
+    },
+    {
+      "id": "e_lVhvzuAqw",
+      "title": "Scalar Valued Functions in SQL Server: Complete Guide",
+      "views": 1474,
+      "published_at": "2023-06-02T02:30:13Z",
+      "seconds": 833
+    },
+    {
+      "id": "yqRSfuboItk",
+      "title": "Open Closed Principle in C#: Design Flexible Code",
+      "views": 1470,
+      "published_at": "2023-03-25T02:30:11Z",
+      "seconds": 767
+    },
+    {
+      "id": "ow1ZsqJGQQ8",
+      "title": "SQL Server Introduction for Beginners | Complete Guide",
+      "views": 1467,
+      "published_at": "2023-04-30T02:30:12Z",
+      "seconds": 360
+    },
+    {
+      "id": "eiKBa0810Lg",
+      "title": "SQL Server Deadlock Logging: Detect & Resolve Performance Issues",
+      "views": 1419,
+      "published_at": "2023-06-22T04:45:02Z",
+      "seconds": 462
+    },
+    {
+      "id": "KiUPeBr4kbE",
+      "title": "SQL Pivot and Unpivot Operators: Master Data Transformation",
+      "views": 1330,
+      "published_at": "2023-06-27T02:30:13Z",
+      "seconds": 844
+    },
+    {
+      "id": "AxsAZj2LN9g",
+      "title": "IL Code in .NET: Understanding Intermediate Language & CLR",
+      "views": 1310,
+      "published_at": "2023-03-21T02:30:09Z",
+      "seconds": 842
+    },
+    {
+      "id": "WbnwSCyMWkE",
+      "title": "C# Abstraction Explained: Write Better Code with Examples",
+      "views": 1247,
+      "published_at": "2023-02-05T02:52:41Z",
+      "seconds": 1288
+    },
+    {
+      "id": "7thtTWVcm6E",
+      "title": "Dependency Inversion Principle in C#: Loose Coupling & Scalable Code",
+      "views": 1245,
+      "published_at": "2023-03-28T02:30:08Z",
+      "seconds": 789
+    },
+    {
+      "id": "RlwGROw838I",
+      "title": "StreamReader and StreamWriter in C# - File I/O Tutorial",
+      "views": 1237,
+      "published_at": "2023-03-11T02:30:08Z",
+      "seconds": 711
+    },
+    {
+      "id": "hdIW-_x8HHE",
+      "title": "C# .NET WebAPI Tutorial for Beginners: Build RESTful Web Services",
+      "views": 1214,
+      "published_at": "2022-12-25T11:28:13Z",
+      "seconds": 3069
+    },
+    {
+      "id": "5c8Sb4gS6Kg",
+      "title": "C# Recursion Tutorial: Master Recursive Functions with Examples",
+      "views": 1159,
+      "published_at": "2023-02-10T05:17:48Z",
+      "seconds": 684
+    },
+    {
+      "id": "veRnqNIlItA",
+      "title": "C# Data Types Tutorial: Value, Reference & Pointer Types",
+      "views": 1127,
+      "published_at": "2023-01-15T11:01:11Z",
+      "seconds": 646
+    },
+    {
+      "id": "64vzMuXsgCU",
+      "title": "Interface Segregation Principle in C# - SOLID Design",
+      "views": 1073,
+      "published_at": "2023-03-27T02:30:09Z",
+      "seconds": 543
+    },
+    {
+      "id": "tttQqDMGK4M",
+      "title": "C# Classes and Objects: OOP Fundamentals Explained",
+      "views": 1041,
+      "published_at": "2023-01-30T02:51:06Z",
+      "seconds": 1716
+    },
+    {
+      "id": "-8aDsGP7-vA",
+      "title": "TextReader and TextWriter in C# - File I/O Operations",
+      "views": 1015,
+      "published_at": "2023-03-12T02:30:10Z",
+      "seconds": 613
+    },
+    {
+      "id": "DQQQgf97S80",
+      "title": "I'm a C# Expert and I'm About to Reveal the Power of Group By in LinQ",
+      "views": 978,
+      "published_at": "2023-05-18T11:30:05Z",
+      "seconds": 965
+    },
+    {
+      "id": "vLA_nYPlUmU",
+      "title": "C# Console Application Tutorial: Step-by-Step Guide",
+      "views": 970,
+      "published_at": "2023-01-19T06:13:27Z",
+      "seconds": 398
+    },
+    {
+      "id": "h0wAauBxZG8",
+      "title": "Custom Exceptions in C# - Create & Use Step by Step",
+      "views": 947,
+      "published_at": "2023-02-19T02:30:07Z",
+      "seconds": 830
+    },
+    {
+      "id": "N56LudiksiQ",
+      "title": "Non-Generic Collections & ArrayList in C# - Complete Guide",
+      "views": 906,
+      "published_at": "2023-03-05T02:30:10Z",
+      "seconds": 1457
+    },
+    {
+      "id": "IPVh4TmiJLs",
+      "title": "Object-Oriented Programming in C#: Complete Guide",
+      "views": 903,
+      "published_at": "2023-01-29T03:19:47Z",
+      "seconds": 763
+    },
+    {
+      "id": "KRw156WibTA",
+      "title": "C# LINQ WHERE Method: Advanced Data Filtering Explained",
+      "views": 891,
+      "published_at": "2023-04-03T02:30:07Z",
+      "seconds": 719
+    },
+    {
+      "id": "xTqBD5L5f6I",
+      "title": "ValueTask in C# | Async Programming Performance Optimization",
+      "views": 859,
+      "published_at": "2023-03-18T02:30:10Z",
+      "seconds": 464
+    },
+    {
+      "id": "e2xyFBnD9xI",
+      "title": "SQL Server Exception Handling with RAISERROR & ERROR",
+      "views": 843,
+      "published_at": "2023-06-14T02:30:15Z",
+      "seconds": 874
+    },
+    {
+      "id": "c2fHb7mIdg8",
+      "title": "C# Operators Tutorial: Arithmetic, Logical, Relational & Bitwise",
+      "views": 841,
+      "published_at": "2023-01-23T02:02:46Z",
+      "seconds": 1292
+    },
+    {
+      "id": "JvpEZl5ar-o",
+      "title": "Type Casting in C# - Implicit, Explicit & Conversion",
+      "views": 840,
+      "published_at": "2023-01-17T09:43:45Z",
+      "seconds": 450
+    },
+    {
+      "id": "zFpKD6Kj91I",
+      "title": "C# Indexers Tutorial: Array-Like Data Access Explained",
+      "views": 784,
+      "published_at": "2023-03-03T02:30:06Z",
+      "seconds": 1196
+    },
+    {
+      "id": "z9HhPQCwE-A",
+      "title": "SQL Server EXCEPT Operator: Compare & Filter Datasets",
+      "views": 728,
+      "published_at": "2023-05-20T02:30:07Z",
+      "seconds": 346
+    },
+    {
+      "id": "utFahU7oNNA",
+      "title": ".NET 8 Features: C# 12, ASP.NET Core, EF Core & Performance",
+      "views": 727,
+      "published_at": "2024-01-07T03:30:30Z",
+      "seconds": 937
+    },
+    {
+      "id": "7gDXpkIFuDU",
+      "title": "SQL Server Indexes: Advantages & Disadvantages Explained",
+      "views": 727,
+      "published_at": "2023-05-27T02:30:05Z",
+      "seconds": 923
+    },
+    {
+      "id": "0HRm8DoAkec",
+      "title": "C# Encapsulation Tutorial: Secure & Bulletproof Code",
+      "views": 725,
+      "published_at": "2023-01-31T02:44:23Z",
+      "seconds": 831
+    },
+    {
+      "id": "kS3qu7VZ6ts",
+      "title": "UNION vs UNION ALL in SQL Server - Complete Guide",
+      "views": 719,
+      "published_at": "2023-05-21T02:30:10Z",
+      "seconds": 405
+    },
+    {
+      "id": "i51Gr8YD5ds",
+      "title": "ToList and ToArray in LINQ C# | Complete Tutorial with Examples",
+      "views": 707,
+      "published_at": "2023-04-27T02:30:10Z",
+      "seconds": 514
+    },
+    {
+      "id": "gLx601QER9E",
+      "title": "Ref vs Out in C#: Complete Guide with Examples",
+      "views": 705,
+      "published_at": "2023-02-28T02:30:08Z",
+      "seconds": 599
+    },
+    {
+      "id": "fP3mHT-z-xM",
+      "title": "Inline Table Valued Functions in SQL Server Tutorial",
+      "views": 702,
+      "published_at": "2023-06-03T02:30:24Z",
+      "seconds": 604
+    },
+    {
+      "id": "T3YKEITyBbY",
+      "title": "SQL Server Data Types Tutorial - Complete Guide",
+      "views": 693,
+      "published_at": "2023-05-04T02:30:07Z",
+      "seconds": 698
+    },
+    {
+      "id": "5jiBQlb1stw",
+      "title": "SQL Server Concurrency Problems & Solutions 2024",
+      "views": 671,
+      "published_at": "2023-06-16T02:30:02Z",
+      "seconds": 529
+    },
+    {
+      "id": "57Xyxj1tDOI",
+      "title": "First and FirstOrDefault Method in Linq C# #csharp #linq #techyatra #nishantgupta",
+      "views": 668,
+      "published_at": "2023-04-15T02:30:09Z",
+      "seconds": 666
+    },
+    {
+      "id": "5XypH3HdJKQ",
+      "title": "SQL Server Management Studio: Download, Install & Connect",
+      "views": 655,
+      "published_at": "2023-05-01T02:30:12Z",
+      "seconds": 387
+    },
+    {
+      "id": "J6VW8KHoJlE",
+      "title": "C# Multiple Inheritance with Interfaces Explained",
+      "views": 638,
+      "published_at": "2023-02-07T02:30:08Z",
+      "seconds": 525
+    },
+    {
+      "id": "6Bw1gKNAAW8",
+      "title": "ASP.NET Core Identity Authentication Authorization .NET 8",
+      "views": 637,
+      "published_at": "2024-09-17T13:30:07Z",
+      "seconds": 2543
+    },
+    {
+      "id": "i1RiCtbeYqo",
+      "title": "C# Dictionary Tutorial: Create, Access & Manage Key-Value Pairs",
+      "views": 636,
+      "published_at": "2023-03-09T02:56:09Z",
+      "seconds": 1400
+    },
+    {
+      "id": "bwlNH2qjxo4",
+      "title": "C# Interfaces Explained: Why You NEED Them in Your Code",
+      "views": 633,
+      "published_at": "2023-02-06T02:49:18Z",
+      "seconds": 1687
+    },
+    {
+      "id": "sJbO5RqImck",
+      "title": "SQL Server Views: Simple & Complex Views Tutorial",
+      "views": 628,
+      "published_at": "2023-06-05T02:30:30Z",
+      "seconds": 1447
+    },
+    {
+      "id": "0gVkhcB8cKg",
+      "title": "C# Constructors Explained: Types and Examples",
+      "views": 624,
+      "published_at": "2023-02-01T02:29:07Z",
+      "seconds": 1511
+    },
+    {
+      "id": "m4ailsAlmxY",
+      "title": "EXISTS and NOT EXISTS Operators in SQL Server Tutorial",
+      "views": 619,
+      "published_at": "2023-05-18T02:30:08Z",
+      "seconds": 431
+    },
+    {
+      "id": "n-mcQp_RMdI",
+      "title": "Create Alter Delete Database SQL Server Tutorial",
+      "views": 610,
+      "published_at": "2023-05-02T02:30:10Z",
+      "seconds": 773
+    },
+    {
+      "id": "luTQAkqHq-o",
+      "title": "SQL Server Views: Pros, Cons & When to Use Them",
+      "views": 608,
+      "published_at": "2023-06-06T02:30:30Z",
+      "seconds": 781
+    },
+    {
+      "id": "ws3D26eQM1E",
+      "title": "LINQ Distinct Method: Remove Duplicates in C# Efficiently",
+      "views": 597,
+      "published_at": "2023-04-04T02:30:06Z",
+      "seconds": 853
+    },
+    {
+      "id": "pVqLRonmgQE",
+      "title": "LINQ EXCEPT Method in C# - Data Comparison Tutorial",
+      "views": 580,
+      "published_at": "2023-04-05T02:30:09Z",
+      "seconds": 592
+    },
+    {
+      "id": "xnrMyoq9LyM",
+      "title": "C# Inheritance Explained: Base and Derived Classes Tutorial",
+      "views": 578,
+      "published_at": "2023-02-02T02:35:07Z",
+      "seconds": 1091
+    },
+    {
+      "id": "D0rnsO779cs",
+      "title": "C# Access Modifiers Explained: Public, Private, Protected & Internal",
+      "views": 567,
+      "published_at": "2023-02-03T02:50:48Z",
+      "seconds": 1895
+    },
+    {
+      "id": "9FYmxqPaEjM",
+      "title": "SQL Server Transaction Types: Avoid Critical Mistakes",
+      "views": 563,
+      "published_at": "2023-06-12T02:30:04Z",
+      "seconds": 708
+    },
+    {
+      "id": "j8-g5U74H-8",
+      "title": "Hashtable in C#: Key-Value Pairs & Data Retrieval",
+      "views": 562,
+      "published_at": "2023-03-06T02:30:11Z",
+      "seconds": 1323
+    },
+    {
+      "id": "JwjQZH9ih4M",
+      "title": "SQL Server Table Creation, Alteration and Deletion Tutorial",
+      "views": 561,
+      "published_at": "2023-05-03T02:30:09Z",
+      "seconds": 993
+    },
+    {
+      "id": "vWhZz5RZYH0",
+      "title": "C# Methods Tutorial: Complete Guide to Parameters & Return Types",
+      "views": 540,
+      "published_at": "2023-01-28T03:45:50Z",
+      "seconds": 1201
+    },
+    {
+      "id": "d7CAj98rt14",
+      "title": "How to Use Generic List in C# | C# List Tutorial #techyatra #csharp #nishantgupta",
+      "views": 533,
+      "published_at": "2023-03-08T02:30:11Z",
+      "seconds": 1413
+    },
+    {
+      "id": "d4oyMS97MIM",
+      "title": "C# Delegates Tutorial: Complete Guide with Examples",
+      "views": 529,
+      "published_at": "2023-02-20T02:30:11Z",
+      "seconds": 1016
+    },
+    {
+      "id": "zAeSwjMZ54U",
+      "title": "Sealed Classes in C# - Complete Guide with Examples",
+      "views": 528,
+      "published_at": "2023-02-12T03:21:36Z",
+      "seconds": 637
+    },
+    {
+      "id": "hFBKo6lyH9M",
+      "title": "All and Any Operators in C# LINQ - Complete Tutorial",
+      "views": 514,
+      "published_at": "2023-04-12T02:30:11Z",
+      "seconds": 946
+    },
+    {
+      "id": "gXYAog3Rkpk",
+      "title": "C# Polymorphism Explained: Method Overloading & Overriding",
+      "views": 508,
+      "published_at": "2023-02-04T05:42:35Z",
+      "seconds": 2360
+    },
+    {
+      "id": "C_LDZSZCRNU",
+      "title": "Generics in C# - Complete Tutorial for Beginners",
+      "views": 486,
+      "published_at": "2023-03-07T02:30:12Z",
+      "seconds": 962
+    },
+    {
+      "id": "b4biijUwcDY",
+      "title": "C# Error Handling: Exceptions, Try-Catch & Best Practices",
+      "views": 486,
+      "published_at": "2023-02-15T02:30:10Z",
+      "seconds": 1150
+    },
+    {
+      "id": "piwy3RSz31A",
+      "title": "OrderBy and OrderByDescending in C# LINQ - Complete Sorting Guide",
+      "views": 478,
+      "published_at": "2023-04-08T02:30:09Z",
+      "seconds": 1009
+    },
+    {
+      "id": "NEbtEm50bUs",
+      "title": "Concat and Union Operators in LINQ C# - Complete Guide",
+      "views": 471,
+      "published_at": "2023-04-07T02:30:10Z",
+      "seconds": 778
+    },
+    {
+      "id": "LrnyjfqpuM8",
+      "title": "C# Exception Handling: Try Catch Block Tutorial",
+      "views": 470,
+      "published_at": "2023-02-16T02:30:08Z",
+      "seconds": 1046
+    },
+    {
+      "id": "cZtX355n11A",
+      "title": "Web API Tutorial: Entity Framework & Repository Pattern in C#",
+      "views": 470,
+      "published_at": "2022-12-24T09:43:22Z",
+      "seconds": 2606
+    },
+    {
+      "id": "-9UcTWYyHvA",
+      "title": "User Input in C#: Console Input, Validation & Parsing Guide",
+      "views": 467,
+      "published_at": "2023-01-21T16:29:31Z",
+      "seconds": 429
+    },
+    {
+      "id": "-YrAsnvALn4",
+      "title": "C# Conditional Statements: If, Else, Switch & Ternary Operator",
+      "views": 453,
+      "published_at": "2023-01-24T02:20:02Z",
+      "seconds": 1356
+    },
+    {
+      "id": "qM6QJzmyS3c",
+      "title": "LINQ Intersect Method in C# | Find Common Elements",
+      "views": 448,
+      "published_at": "2023-04-06T02:30:07Z",
+      "seconds": 656
+    },
+    {
+      "id": "QKDYL7sU-e0",
+      "title": "SQL INTERSECT Operator Tutorial - Find Common Rows",
+      "views": 447,
+      "published_at": "2023-05-19T02:30:08Z",
+      "seconds": 305
+    },
+    {
+      "id": "0ddKM2XggIE",
+      "title": "LINQ Aggregate Functions in C# - Sum, Count, Average, Min, Max",
+      "views": 446,
+      "published_at": "2023-04-11T02:30:09Z",
+      "seconds": 791
+    },
+    {
+      "id": "FJCpmQ5dNF0",
+      "title": "Multi-Statement Table-Valued Functions in SQL Server",
+      "views": 435,
+      "published_at": "2023-06-04T02:30:05Z",
+      "seconds": 620
+    },
+    {
+      "id": "Yp33SKxhaGI",
+      "title": "Abstract Classes in C# - Complete Guide with Real Examples",
+      "views": 433,
+      "published_at": "2023-02-08T02:30:10Z",
+      "seconds": 1061
+    },
+    {
+      "id": "-N-W3vAC76c",
+      "title": "SQL Server Row Number Function: Complete Guide with Examples",
+      "views": 430,
+      "published_at": "2023-05-30T02:30:00Z",
+      "seconds": 942
+    },
+    {
+      "id": "PAqDj0XJuAA",
+      "title": "C# Arrays Tutorial: Declaration, Initialization, and Operations",
+      "views": 424,
+      "published_at": "2023-01-27T06:24:43Z",
+      "seconds": 1037
+    },
+    {
+      "id": "P17SL5yGpA4",
+      "title": "LINQ Contains Method in C# - Complete Tutorial",
+      "views": 422,
+      "published_at": "2023-04-10T02:30:10Z",
+      "seconds": 629
+    },
+    {
+      "id": "HfttTUn3X0o",
+      "title": "SQL Server INSERT and SELECT Statements Tutorial",
+      "views": 421,
+      "published_at": "2023-05-05T02:30:11Z",
+      "seconds": 564
+    },
+    {
+      "id": "Btj2C1xvsrA",
+      "title": "C# Partial Classes & Methods Explained with Examples",
+      "views": 421,
+      "published_at": "2023-02-14T02:30:08Z",
+      "seconds": 1359
+    },
+    {
+      "id": "ubxEDNa6_RE",
+      "title": "C# Extension Methods: Complete Guide with Real Examples",
+      "views": 413,
+      "published_at": "2023-02-11T05:27:27Z",
+      "seconds": 774
+    },
+    {
+      "id": "bTkatJDLI30",
+      "title": "Entity Framework Core Relationships: One-to-One, One-to-Many, Projections",
+      "views": 412,
+      "published_at": "2022-12-17T11:28:13Z",
+      "seconds": 3766
+    },
+    {
+      "id": "1aqmywdx00s",
+      "title": ".NET 8 Web API Identity Authentication Complete Guide",
+      "views": 407,
+      "published_at": "2024-09-05T05:58:00Z",
+      "seconds": 1143
+    },
+    {
+      "id": "Ikj-nbbizJA",
+      "title": "C# Loops Tutorial: For, While, Do-While Complete Guide",
+      "views": 402,
+      "published_at": "2023-01-26T04:20:08Z",
+      "seconds": 1312
+    },
+    {
+      "id": "ZLmRa0m8yRk",
+      "title": "Single and SingleOrDefault Methods in LINQ C# Tutorial",
+      "views": 399,
+      "published_at": "2023-04-17T02:30:09Z",
+      "seconds": 690
+    },
+    {
+      "id": "mEJYp1K4lwA",
+      "title": "ToDictionary Method in LINQ C# - Complete Tutorial",
+      "views": 379,
+      "published_at": "2023-04-28T02:30:09Z",
+      "seconds": 385
+    },
+    {
+      "id": "nwynSOZ5-3U",
+      "title": "SQL Server Inserted and Deleted Tables Explained",
+      "views": 366,
+      "published_at": "2023-06-08T04:45:03Z",
+      "seconds": 750
+    },
+    {
+      "id": "Qp5rSlkw5ts",
+      "title": "SQL Server Constraints Tutorial: NOT NULL, UNIQUE, CHECK, DEFAULT",
+      "views": 365,
+      "published_at": "2023-05-06T02:30:09Z",
+      "seconds": 1084
+    },
+    {
+      "id": "TV4yxwCXJ24",
+      "title": "SQL Server Denormalization: Performance Optimization Hacks",
+      "views": 356,
+      "published_at": "2023-06-25T02:30:11Z",
+      "seconds": 867
+    },
+    {
+      "id": "Rw6aGX38Y2M",
+      "title": "SQL Server IN, BETWEEN & LIKE Operators Tutorial",
+      "views": 350,
+      "published_at": "2023-05-16T02:30:11Z",
+      "seconds": 824
+    },
+    {
+      "id": "d2TXLqy_Ceo",
+      "title": "Mastering Lambda Expressions in C# - Write Cleaner and More Concise Code",
+      "views": 347,
+      "published_at": "2023-02-23T02:30:07Z",
+      "seconds": 340
+    },
+    {
+      "id": "5g1MbL0lXZg",
+      "title": "ThenBy and ThenByDescending in LINQ - Multi-Level Sorting",
+      "views": 341,
+      "published_at": "2023-04-07T17:34:21Z",
+      "seconds": 813
+    },
+    {
+      "id": "C6P3l3VK80E",
+      "title": "DefaultIfEmpty Method in LINQ C# | Complete Tutorial",
+      "views": 335,
+      "published_at": "2023-04-25T02:30:11Z",
+      "seconds": 524
+    },
+    {
+      "id": "62OUyiXU32M",
+      "title": "SQL Server Internal Data Storage Architecture Explained",
+      "views": 330,
+      "published_at": "2023-06-29T06:30:01Z",
+      "seconds": 1297
+    },
+    {
+      "id": "UkviJsfvdjs",
+      "title": "Visual Studio Endpoints Explorer: Test APIs Without Postman",
+      "views": 320,
+      "published_at": "2024-09-12T05:30:07Z",
+      "seconds": 428
+    },
+    {
+      "id": "-tg1VOXCAk8",
+      "title": "Identity Column vs Sequence Object in SQL Server",
+      "views": 313,
+      "published_at": "2023-05-09T02:30:09Z",
+      "seconds": 638
+    },
+    {
+      "id": "oAp8M2gNvSM",
+      "title": "Keyed Dependency Injection in .NET 8 - Complete Guide",
+      "views": 312,
+      "published_at": "2024-01-13T03:30:25Z",
+      "seconds": 733
+    },
+    {
+      "id": "zTDajStncZc",
+      "title": "Dirty Read Concurrency Problem in SQL Server Explained",
+      "views": 307,
+      "published_at": "2023-06-17T02:30:29Z",
+      "seconds": 551
+    },
+    {
+      "id": "q5PqATzETOg",
+      "title": "SQL Server Stored Procedures Tutorial - Complete Guide",
+      "views": 298,
+      "published_at": "2023-06-01T02:30:19Z",
+      "seconds": 1535
+    },
+    {
+      "id": "7q3HsUojo08",
+      "title": "Call by Value vs Call by Reference in C# Explained",
+      "views": 297,
+      "published_at": "2023-02-09T03:40:34Z",
+      "seconds": 1319
+    },
+    {
+      "id": "3PWqTARV8CM",
+      "title": "SQL Server Indexes: Table Scan vs Index Seek Explained",
+      "views": 294,
+      "published_at": "2023-05-24T02:30:02Z",
+      "seconds": 862
+    },
+    {
+      "id": "6yz0yedS6Gw",
+      "title": "Clustered Index in SQL Server - Complete Guide",
+      "views": 292,
+      "published_at": "2023-05-25T02:30:03Z",
+      "seconds": 600
+    },
+    {
+      "id": "dWVLbAg1m_s",
+      "title": "Add range,Update range and Delete range in Web Api|c#.net progrmming tutorials|learn with tech yatra",
+      "views": 292,
+      "published_at": "2022-12-10T06:53:10Z",
+      "seconds": 2735
+    },
+    {
+      "id": "E-yv4ErFw9M",
+      "title": "Take and TakeWhile Methods in LINQ C# Tutorial",
+      "views": 291,
+      "published_at": "2023-04-19T02:30:11Z",
+      "seconds": 897
+    },
+    {
+      "id": "SpLQ3IJTjzQ",
+      "title": "SQL Server Joins Tutorial: Inner, Left, Right & Full Outer",
+      "views": 288,
+      "published_at": "2023-05-23T02:30:08Z",
+      "seconds": 1634
+    },
+    {
+      "id": "CV6nQHJl29k",
+      "title": "ElementAt and ElementAtOrDefault in LINQ C# Tutorial",
+      "views": 284,
+      "published_at": "2023-04-14T02:30:06Z",
+      "seconds": 833
+    },
+    {
+      "id": "JpVIBaNIlfk",
+      "title": "SQL Server Identity Column Tutorial | Auto-Increment Keys",
+      "views": 283,
+      "published_at": "2023-05-07T02:30:08Z",
+      "seconds": 754
+    },
+    {
+      "id": "IMi7xdYvZFo",
+      "title": "C# Static Classes Explained: Clean Code Organization",
+      "views": 281,
+      "published_at": "2023-02-13T02:30:08Z",
+      "seconds": 778
+    },
+    {
+      "id": "Po7-mXHCaLc",
+      "title": "Skip and SkipWhile Methods in LINQ C# Tutorial",
+      "views": 279,
+      "published_at": "2023-04-20T02:30:07Z",
+      "seconds": 688
+    },
+    {
+      "id": "5u7OISn9Jrk",
+      "title": "Last and LastOrDefault Methods in LINQ C# Tutorial",
+      "views": 275,
+      "published_at": "2023-04-16T02:30:07Z",
+      "seconds": 687
+    },
+    {
+      "id": "5u7OISn9Jrk",
+      "title": "Last and LastOrDefault Methods in LINQ C# Tutorial",
+      "views": 275,
+      "published_at": "2023-04-16T02:30:07Z",
+      "seconds": 687
+    },
+    {
+      "id": "Em01CI-c71s",
+      "title": "LINQ Reverse Method in C# - Complete Tutorial",
+      "views": 275,
+      "published_at": "2023-04-13T02:30:09Z",
+      "seconds": 514
+    },
+    {
+      "id": "JgKKSrtkC-M",
+      "title": "RANK vs DENSE_RANK in SQL Server | Complete Guide",
+      "views": 273,
+      "published_at": "2023-05-31T02:30:07Z",
+      "seconds": 1167
+    },
+    {
+      "id": "1KPa-okNlO8",
+      "title": "C# Multiple Catch Blocks: Exception Handling Guide",
+      "views": 269,
+      "published_at": "2023-02-17T02:30:11Z",
+      "seconds": 673
+    },
+    {
+      "id": "Y7tLamdTNzo",
+      "title": "SQL Server Database Normalization: 1NF, 2NF, 3NF Explained",
+      "views": 263,
+      "published_at": "2023-06-24T02:30:16Z",
+      "seconds": 1203
+    },
+    {
+      "id": "-PwnUNvijUI",
+      "title": "SQL Server GROUP BY Clause: Complete Guide with Examples",
+      "views": 262,
+      "published_at": "2023-05-13T02:30:09Z",
+      "seconds": 515
+    },
+    {
+      "id": "N5PR_1kVDCI",
+      "title": "Big O Notation in C# .NET: Master Algorithm Complexity",
+      "views": 261,
+      "published_at": "2025-04-29T11:30:15Z",
+      "seconds": 1162
+    },
+    {
+      "id": "olnUiNzYuyw",
+      "title": "Entity Framework Core in C# - Database First Approach",
+      "views": 259,
+      "published_at": "2022-12-17T09:37:45Z",
+      "seconds": 2601
+    },
+    {
+      "id": "uWQcRfYi4Hs",
+      "title": "SQL Server Sequence Object Tutorial - Generate Unique IDs",
+      "views": 252,
+      "published_at": "2023-05-08T02:30:10Z",
+      "seconds": 952
+    },
+    {
+      "id": "HiFLcPX9azg",
+      "title": "Lost Update Concurrency Problem in SQL Server - Complete Guide",
+      "views": 248,
+      "published_at": "2023-06-18T02:30:08Z",
+      "seconds": 673
+    },
+    {
+      "id": "WoabnB6zquI",
+      "title": "Where Clause in SQL Server #sql #sqlserver #sqlqueries #sqlforbeginners #database #techyatra #ssms",
+      "views": 245,
+      "published_at": "2023-05-10T02:30:08Z",
+      "seconds": 459
+    },
+    {
+      "id": "sfaGJkfqC_4",
+      "title": "C# Programming Secrets: Real-Life Examples & Best Practices",
+      "views": 233,
+      "published_at": "2023-07-01T12:00:09Z",
+      "seconds": 687
+    },
+    {
+      "id": "VMMa0AgVVWI",
+      "title": "SQL Server TRY-CATCH Block: Master Exception Handling",
+      "views": 229,
+      "published_at": "2023-06-15T02:30:26Z",
+      "seconds": 800
+    },
+    {
+      "id": "SYvGcQLbGq0",
+      "title": "Anonymous Methods in C# - Complete Guide with Examples",
+      "views": 229,
+      "published_at": "2023-02-22T02:30:08Z",
+      "seconds": 931
+    },
+    {
+      "id": "agoBDdb7rbM",
+      "title": "LINQ Range Method in C# - Generate Integer Sequences",
+      "views": 226,
+      "published_at": "2023-04-21T02:30:11Z",
+      "seconds": 359
+    },
+    {
+      "id": "dbvJGMgnQfI",
+      "title": "Multicast Delegates in C#: Combine Multiple Methods",
+      "views": 223,
+      "published_at": "2023-02-21T02:30:10Z",
+      "seconds": 1205
+    },
+    {
+      "id": "5Jd6ejuAWOE",
+      "title": "SQL Server Primary Key & Foreign Key Complete Guide",
+      "views": 222,
+      "published_at": "2023-05-22T02:30:08Z",
+      "seconds": 1433
+    },
+    {
+      "id": "DXFL2qYRlH0",
+      "title": "Non-Repeatable Read Problem in SQL Server - Complete Solution",
+      "views": 220,
+      "published_at": "2023-06-19T04:00:05Z",
+      "seconds": 402
+    },
+    {
+      "id": "pjj6eIEPesg",
+      "title": "SQL Server Transaction Management: Complete Guide",
+      "views": 218,
+      "published_at": "2023-06-11T02:30:30Z",
+      "seconds": 895
+    },
+    {
+      "id": "i5KygMFe41w",
+      "title": "C# Finally Block Explained: Master Exception Handling",
+      "views": 218,
+      "published_at": "2023-02-18T02:30:08Z",
+      "seconds": 682
+    },
+    {
+      "id": "7MOdxfBw4iU",
+      "title": "Append Method in Linq C# #csharp #linq #dotnet #techyatra #nishantgupta #programming #coding",
+      "views": 215,
+      "published_at": "2023-04-24T02:30:08Z",
+      "seconds": 289
+    },
+    {
+      "id": "22HUdc_kMvE",
+      "title": "Phantom Read Concurrency Problem in SQL Server",
+      "views": 213,
+      "published_at": "2023-06-20T02:30:02Z",
+      "seconds": 496
+    },
+    {
+      "id": "gU7FJ36KoOA",
+      "title": "ORDER BY Clause in SQL Server: Sorting Data with OFFSET FETCH",
+      "views": 212,
+      "published_at": "2023-05-11T02:30:10Z",
+      "seconds": 709
+    },
+    {
+      "id": "3O1VpJ8l78c",
+      "title": "C# Enums Tutorial: Declaration, Conversion & Practical Examples",
+      "views": 208,
+      "published_at": "2023-03-01T02:30:09Z",
+      "seconds": 714
+    },
+    {
+      "id": "DcPuFWmJ6ZQ",
+      "title": "Instead of Triggers in SQL Server - Better Alternatives",
+      "views": 207,
+      "published_at": "2023-06-09T02:30:05Z",
+      "seconds": 1340
+    },
+    {
+      "id": "3BsYZBmdvK4",
+      "title": "POST and PUT HTTP Verbs in .NET Web API | Complete Tutorial",
+      "views": 205,
+      "published_at": "2022-12-07T08:45:54Z",
+      "seconds": 1094
+    },
+    {
+      "id": "6VqBB86ViXU",
+      "title": "ACID Properties in SQL Server Explained with Examples",
+      "views": 199,
+      "published_at": "2023-06-13T02:30:04Z",
+      "seconds": 892
+    },
+    {
+      "id": "rBDyhFXLQqY",
+      "title": "SQL Server TOP Clause Tutorial: Limit Rows Effectively",
+      "views": 197,
+      "published_at": "2023-05-12T02:30:10Z",
+      "seconds": 414
+    },
+    {
+      "id": "NIQC0Taa13k",
+      "title": "SequenceEqual Method in LINQ - Complete C# Tutorial",
+      "views": 197,
+      "published_at": "2023-04-26T02:30:10Z",
+      "seconds": 739
+    },
+    {
+      "id": "Ek9h8Q7ywkg",
+      "title": "Non-Clustered Index in SQL Server: Complete Guide",
+      "views": 192,
+      "published_at": "2023-05-26T02:30:04Z",
+      "seconds": 775
+    },
+    {
+      "id": "sVkUfvUUkjQ",
+      "title": "WHERE vs HAVING Clause: SQL Query Performance Guide",
+      "views": 188,
+      "published_at": "2023-05-15T02:30:09Z",
+      "seconds": 385
+    },
+    {
+      "id": "FVxPgD9nJTI",
+      "title": "LINQ Empty Method in C# - Best Practices & Alternatives",
+      "views": 188,
+      "published_at": "2023-04-23T02:30:09Z",
+      "seconds": 334
+    },
+    {
+      "id": "7hQdaRK1yCU",
+      "title": "LINQ Repeat Method in C# - Complete Tutorial 2024",
+      "views": 181,
+      "published_at": "2023-04-22T02:30:10Z",
+      "seconds": 309
+    },
+    {
+      "id": "L7tcTBsPoLM",
+      "title": "C# Dynamic Type Tutorial - Runtime Type Checking Explained",
+      "views": 180,
+      "published_at": "2023-02-24T02:30:08Z",
+      "seconds": 1003
+    },
+    {
+      "id": "dFYwWarmhyk",
+      "title": "HAVING Clause in SQL Server - Filter Grouped Data",
+      "views": 176,
+      "published_at": "2023-05-14T02:30:10Z",
+      "seconds": 348
+    },
+    {
+      "id": "R7sIrlEDwFc",
+      "title": "Reverse Pivot & Unpivot in SQL Server: Dynamic Data Transformation",
+      "views": 169,
+      "published_at": "2023-06-28T02:30:16Z",
+      "seconds": 638
+    },
+    {
+      "id": "V3GoQMQxKj4",
+      "title": "SQL Server String Functions: SUBSTRING, LEN, UPPER, LOWER",
+      "views": 167,
+      "published_at": "2023-05-28T02:30:14Z",
+      "seconds": 1049
+    },
+    {
+      "id": "sw0InrNbBG0",
+      "title": "Primary Constructors in C# 12: Simplify Your Code",
+      "views": 166,
+      "published_at": "2024-01-24T13:30:31Z",
+      "seconds": 644
+    },
+    {
+      "id": "xHR9OOFEUlw",
+      "title": "SQL Server DDL Triggers: Monitor & Control Database Schema",
+      "views": 160,
+      "published_at": "2023-06-10T02:30:32Z",
+      "seconds": 1398
+    },
+    {
+      "id": "MOpiyMMbPeM",
+      "title": "SQL Server DML Triggers: Complete Guide to INSERT UPDATE DELETE",
+      "views": 152,
+      "published_at": "2023-06-07T02:30:08Z",
+      "seconds": 1133
+    },
+    {
+      "id": "1CSsQW1WVKQ",
+      "title": "Var vs Dynamic in C#: Complete Guide to Type Declaration",
+      "views": 152,
+      "published_at": "2023-02-27T02:30:11Z",
+      "seconds": 585
+    },
+    {
+      "id": "qEY8v8da8Mk",
+      "title": "Star Schema vs Snowflake Schema: SQL Server Performance",
+      "views": 150,
+      "published_at": "2023-06-26T02:30:28Z",
+      "seconds": 431
+    },
+    {
+      "id": "8s186FJZ6xI",
+      "title": "C# out Keyword Tutorial - Pass Parameters by Reference",
+      "views": 147,
+      "published_at": "2023-02-25T02:30:11Z",
+      "seconds": 631
+    },
+    {
+      "id": "GY6IKqCpjEI",
+      "title": "Big O Notation in C# LINQ: Time Complexity Optimization",
+      "views": 145,
+      "published_at": "2025-05-06T13:00:35Z",
+      "seconds": 870
+    },
+    {
+      "id": "0w0iX07F0kk",
+      "title": "ChatGPT Introduction & .NET Core API Development Tutorial",
+      "views": 145,
+      "published_at": "2023-01-03T14:05:42Z",
+      "seconds": 1254
+    },
+    {
+      "id": "IpTpOB6OeDc",
+      "title": "Var Keyword in C# - Simplify Your Code with Type Inference",
+      "views": 129,
+      "published_at": "2023-02-26T02:30:07Z",
+      "seconds": 608
+    }
+  ]
+}

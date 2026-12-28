@@ -47,6 +47,36 @@
       "issue": null,
       "video": null,
       "at": "2026-12-27T01:18:07Z"
+    },
+    {
+      "text": "Display the final working pipeline result immediately within the first 3 seconds before explaining the setup steps.",
+      "issue": null,
+      "video": null,
+      "at": "2026-12-28T19:47:39Z"
+    },
+    {
+      "text": "Include a text overlay in the first 3 seconds stating the key benefit or killer use case of the topic.",
+      "issue": null,
+      "video": null,
+      "at": "2026-12-28T19:47:46Z"
+    },
+    {
+      "text": "Prefer step-by-step story explainers over grid listicles: grid videos kept viewers far less (20 s vs 74 s average).",
+      "issue": null,
+      "video": null,
+      "at": "2026-12-28T19:48:37Z"
+    },
+    {
+      "text": "Include high-intent search keywords naturally in the first 40 characters of video titles.",
+      "issue": null,
+      "video": null,
+      "at": "2026-12-28T19:49:05Z"
+    },
+    {
+      "text": "Start every Short with a strong visual or problem statement in the first two seconds to stop swiping.",
+      "issue": null,
+      "video": null,
+      "at": "2026-12-28T19:49:24Z"
     }
   ]
 }

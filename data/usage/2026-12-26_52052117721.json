@@ -1,0 +1,21 @@
+{
+  "day": "2026-12-26",
+  "run": "52052117721",
+  "workflow": "Channel stats for the board (read-only)",
+  "models": {},
+  "youtube": {
+    "units": 16,
+    "uploads": 0,
+    "searches": 0,
+    "last_at": "2026-12-27T03:42:40Z"
+  },
+  "elevenlabs": {
+    "characters": 0,
+    "calls": 0,
+    "videos": 0,
+    "last_error": {
+      "at": "2026-12-27T03:42:41Z",
+      "error": "no_permission"
+    }
+  }
+}

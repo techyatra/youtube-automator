@@ -2,11 +2,11 @@
   "start": "2026-12-18",
   "end": "2026-12-24",
   "file": "2026-12-24.md",
-  "summary": "Tech Yatra experienced a solid turnaround this week, reaching 829 views and gaining 11 net subscribers compared to losing 1 subscriber the previous week. The top-performing video was 'How Claude and LLMs Work Under the Hood', which generated 5 subscribers and achieved a 148.4% average watch percentage.",
+  "summary": "Tech Yatra had a strong week with total views rising to 829 and net subscriber growth turning positive from -1 to 11. The top performing Short was 'How Claude and LLMs Work Under the Hood', which drove 5 subscribers and achieved a 148.4% average percentage viewed.",
   "changes": [
-    "Prioritize conceptual AI deep dives like 'How Claude and LLMs Work Under the Hood', which successfully retained viewers for 74 seconds and brought in 5 of your 11 new subscribers.",
-    "Improve your opening two-second hooks to stop early swiping, as 'GitHub Actions CI CD Pipeline from scratch in Hindi' dropped to a 0.0% average view percentage despite accumulating 72 views.",
-    "Shift your upload schedule toward 09:00 UTC instead of 01:00 UTC, as hour 9 delivered a higher median of 66 views compared to 49."
+    "Produce more deep-dive AI content, as 'How Claude and LLMs Work Under the Hood' delivered 5 of your net subscribers and an average watch time of 74 seconds.",
+    "Optimize video titles and keywords for search queries, since YouTube search accounts for 62% of your total traffic share.",
+    "Prioritize the story format over grid formats, given that the grid format video 'Top 10 MCP Servers Every Developer Should Use' retained viewers for only 20 average seconds compared to 74 seconds for the story format LLM video."
   ],
   "traffic": [
     {

@@ -6,7 +6,7 @@ name: Video ideas for the board (read-only)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '47 0 * * *'   # about 6:15 AM IST; an odd minute, because GitHub delays runs set on :00 and :30 by hours
+    - cron: '7 20 * * *'   # about 1:37 AM IST, before the daily Short reads the ideas; away from 00:00 UTC, when GitHub runs schedules hours late
 
 concurrency:
   group: ideas

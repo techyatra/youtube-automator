@@ -170,7 +170,7 @@
       "at": "2026-12-27T01:21:05Z",
       "source": "Weekly report 2026-12-18 to 2026-12-24",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Prioritize conceptual AI deep dives like 'How Claude and LLMs Work Under the Hood', which successfully retained viewers for 74 seconds and brought in 5 of your 11 new subscribers.",
       "kind": "setting",
       "title": "Boost AI subject weight for deep dives",
@@ -187,18 +187,20 @@
         "ai": 1,
         "devops": 1,
         "cloud": 1
-      }
+      },
+      "decided_at": "2026-12-28T19:50:16Z"
     },
     {
       "id": "9210926763",
       "at": "2026-12-27T01:21:05Z",
       "source": "Weekly report 2026-12-18 to 2026-12-24",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Improve your opening two-second hooks to stop early swiping, as 'GitHub Actions CI CD Pipeline from scratch in Hindi' dropped to a 0.0% average view percentage despite accumulating 72 views.",
       "kind": "note",
       "title": "Improve 2-second hooks to prevent early swiping",
-      "text": "Start every Short with a strong visual or problem statement in the first two seconds to stop swiping."
+      "text": "Start every Short with a strong visual or problem statement in the first two seconds to stop swiping.",
+      "decided_at": "2026-12-28T19:49:27Z"
     },
     {
       "id": "9f5b03b9dc",
@@ -223,6 +225,79 @@
         20,
         21
       ]
+    },
+    {
+      "id": "5bf0399f85",
+      "at": "2026-12-27T11:17:36Z",
+      "source": "Weekly report 2026-12-18 to 2026-12-24",
+      "link": null,
+      "status": "approved",
+      "advice": "Produce more deep-dive AI content, as 'How Claude and LLMs Work Under the Hood' delivered 5 of your net subscribers and an average watch time of 74 seconds.",
+      "kind": "setting",
+      "title": "Increase AI subject weight",
+      "text": "Increase AI weight",
+      "key": "subjects",
+      "value": {
+        "programming": 1,
+        "ai": 5,
+        "devops": 1,
+        "cloud": 1
+      },
+      "was": {
+        "programming": 1,
+        "ai": 1,
+        "devops": 1,
+        "cloud": 1
+      },
+      "decided_at": "2026-12-28T19:49:20Z"
+    },
+    {
+      "id": "6346ad8186",
+      "at": "2026-12-27T11:17:36Z",
+      "source": "Weekly report 2026-12-18 to 2026-12-24",
+      "link": null,
+      "status": "approved",
+      "advice": "Optimize video titles and keywords for search queries, since YouTube search accounts for 62% of your total traffic share.",
+      "kind": "note",
+      "title": "Optimize titles for YouTube search",
+      "text": "Include high-intent search keywords naturally in the first 40 characters of video titles.",
+      "decided_at": "2026-12-28T19:49:07Z"
+    },
+    {
+      "id": "d988c0e696",
+      "at": "2026-12-27T11:17:36Z",
+      "source": "Weekly report 2026-12-18 to 2026-12-24",
+      "link": null,
+      "status": "approved",
+      "advice": "Prioritize the story format over grid formats, given that the grid format video 'Top 10 MCP Servers Every Developer Should Use' retained viewers for only 20 average seconds compared to 74 seconds for the story format LLM video.",
+      "kind": "note",
+      "title": "Boost story format and drop grid format",
+      "text": "Update format weights",
+      "decided_at": "2026-12-28T19:48:39Z"
+    },
+    {
+      "id": "ac42516569",
+      "at": "2026-12-27T16:14:33Z",
+      "source": "After \"Ollama Uncensored AI: Run Models Locally in 1 Command 🚀\" (day1)",
+      "link": null,
+      "status": "approved",
+      "advice": "Add a text overlay in the first 3 seconds that explicitly states the specific benefit or 'killer use case' for running an uncensored model to increase viewer retention.",
+      "kind": "note",
+      "title": "Add benefit text overlay in first 3 seconds",
+      "text": "Include a text overlay in the first 3 seconds stating the key benefit or killer use case of the topic.",
+      "decided_at": "2026-12-28T19:47:48Z"
+    },
+    {
+      "id": "86cc5570f7",
+      "at": "2026-12-28T14:59:22Z",
+      "source": "After \"GitHub Actions CI CD Pipeline from scratch in Hindi\" (day3)",
+      "link": null,
+      "status": "approved",
+      "advice": "Hook search viewers immediately by displaying the final working pipeline result in the first 3 seconds before starting the setup steps.",
+      "kind": "note",
+      "title": "Show final pipeline result in the first 3 seconds",
+      "text": "Display the final working pipeline result immediately within the first 3 seconds before explaining the setup steps.",
+      "decided_at": "2026-12-28T19:47:41Z"
     }
   ]
 }

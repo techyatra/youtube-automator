@@ -93,7 +93,7 @@ workflow's `language` input.
 
 Every Short is **50 to 60 seconds** and spoken by **your ElevenLabs voice
 clone**, at speed 0.95 with a short pause between lines (about 2.5 words a
-second). A script has 7 to 9 steps and 145 to 170 spoken words; one outside
+second). A script has 7 to 9 steps and 150 to 165 spoken words; one outside
 that is written again, and a video that would fall outside 50 to 60 seconds is
 not kept.
 
@@ -101,6 +101,9 @@ There is no other voice. If the clone can't run (no keys, no credits, a failed
 call), nothing is made or queued, the queue stays as it is, and the board shows
 the reason (`data/voice_status.json`). The free Microsoft voice is used only by
 the test renders in `scripts/smoke_test.py`, which are never posted.
+
+In a Hinglish video the voice is Hinglish and the headings, points and labels on
+screen are English; the word-by-word captions follow what is spoken.
 
 Script prompts carry accuracy rules (`engine/accuracy.py`). A script that names
 a package missing or deprecated on npm, PyPI or NuGet, puts comments in JSON, or
@@ -154,11 +157,11 @@ for those directly. To drop a note, delete its line in `data/feedback.json`.
 ## What happens every day
 
 ```
-06:00 IST  Daily Short
+01:55 IST  Daily Short (backup run 08:25 IST if the first one did not run)
            1. sweep: refresh views/likes of earlier Shorts, cross-post any that went public
            (if a queued video is due, it is uploaded as is and steps 2-6 are skipped)
            2. topic  (Gemini, steered by which earlier Shorts got the most and least views)
-           3. script (Gemini, Hinglish, 7-9 steps, 145-170 words)
+           3. script (Gemini, Hinglish, 7-9 steps, 150-165 words)
            4. voice  (your ElevenLabs clone, word timings)
            5. render (HTML scenes -> Playwright frames -> ffmpeg, 1080x1920)
            6. thumbnail
@@ -357,6 +360,34 @@ as the `preview` artifact. It also renders the nine sample cheat sheets in
 `scripts/sample_cheatsheets.py` (all four subjects) with a still and a strip
 of six moments from each, so the motion can be checked from pictures.
 Locally: `python scripts/smoke_test.py [--real-voice] [--cheatsheets]`.
+
+## Search topics, long-video links, playlists and the first comment
+
+- **Topics from searches.** The Ideas job reads what viewers typed into YouTube
+  before watching your videos (Analytics, last 90 days) and YouTube's own search
+  suggestions for C#, .NET, LINQ, interview questions and AI tools
+  (`engine/search_topics.py`). Both go into its one Gemini call, and the board's
+  Ideas tab shows them with "How ideas are picked". The daily topic reads the same
+  lists from `data/ideas.json`, so no extra AI call. Each Short is one interview
+  question (`shorts_as_interview_questions`), titled as a question that keeps the
+  search words, with the question in big text from the first frame.
+- **Long-video link.** The first line of each Short's description links the most
+  related long video of yours (`engine/long_videos.py`, cached a week in
+  `data/long_videos.json`). Set the same video as the **Related video** in
+  YouTube Studio by hand: YouTube has no API for that field.
+- **Playlists.** After upload the video goes into the playlist whose title fits its
+  topic; a new one is made only when none fits (`engine/playlists.py`, rules in
+  settings under `playlists.rules`). Uses the `youtube` permission you already have.
+- **First comment.** Once the video is public, a comment links the long video and
+  asks viewers a short question (`engine/first_comment.py`). This needs the
+  `youtube.force-ssl` permission: run `scripts/youtube_oauth_setup.py` again and
+  replace `YOUTUBE_REFRESH_TOKEN`. Until then the upload record says
+  `needs_permission` and nothing else stops. The API can't pin comments; pin it in
+  Studio if you want. Turn any of these off in settings (`link_long_video`,
+  `playlists.enabled`, `first_comment.enabled`).
+
+Quota per upload: playlist 51 to 101 units, comment 50, long-video list about 10
+once a week. The free 10,000 a day covers it.
 
 ## YouTube API quota
 

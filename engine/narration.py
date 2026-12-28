@@ -5,8 +5,9 @@ The spec can carry spoken lines:
   rows[].say (spotlight) - said while that row is lit
   steps[].say (story)    - said while that step plays
   narration (grid)       - one short paragraph over the grid
-  (the script's "outro" follow line is not read: the video ends on its last
-  step, under a silent subscribe banner, and loops back to the opening)
+  cta    - the fixed closing call-out (CTA_LINES), said under the end banner:
+           like, share and subscribe. The script's "outro" is the comment
+           question shown on that banner; it is not read.
 
 plan() turns those into audio clips and a timeline. The timeline goes into
 spec["_timing"]; the template uses it to light each row exactly while its
@@ -40,6 +41,16 @@ GAP = 0.3           # silence after each spoken line
 GAP_MIN, GAP_MAX = 0.15, 0.4  # how far the pause may move to land inside the length
 ROW_MIN = 2.2       # a row stays lit at least this long
 LEAD_IN = 0.25      # before the hook starts
+# The closing call-out every video ends with, in the owner's voice.
+# Hinglish is said from Devanagari (the voice reads it naturally), as the scripts' voice lines are.
+CTA_LINES = {
+    "hinglish": "वीडियो अच्छी लगी? तो like, share और Tech Yatra को subscribe करो!",
+    "english": "Liked this video? Like, share and subscribe to Tech Yatra!",
+}
+
+
+def cta_line(spec: dict) -> str:
+    return spec.get("cta_voice") or CTA_LINES.get(str(spec.get("language") or "hinglish").lower(), CTA_LINES["hinglish"])
 TAIL = 0.8          # after the last word
 
 # Why the last plan() returned None, so the voice check can say what went wrong.
@@ -92,7 +103,8 @@ def free_used(voice: dict) -> dict:
 def spoken_lines(spec: dict) -> list[str]:
     lines = [spec.get("hook_voice") or spec.get("hook"), spec.get("narration_voice") or spec.get("narration")]
     lines += [r.get("voice") or r.get("say") for r in spec.get("rows", []) + spec.get("steps", [])]
-    return [x for x in lines if x]
+    lines = [x for x in lines if x]
+    return lines + [cta_line(spec)] if lines else lines
 
 
 def has_lines(spec: dict) -> bool:
@@ -110,6 +122,20 @@ def _say(text: str, voice: dict, out: Path, synth, words: list | None = None,
     if texts is not None:
         texts[:] = [str(w.get("text", "")) for w in info.get("words") or []]
     return float(info["duration_seconds"])
+
+
+def _per_shown_word(shown: str, voiced: str, starts: list, texts: list, say_as: dict | None) -> tuple[list, list]:
+    """One start time for each word on screen. The voice reads terms spelled out
+    ("API" is three words), so matching by position alone drifts."""
+    from engine.elevenlabs_voice import spoken_text
+
+    source, screen = voiced.split(), shown.split()
+    counts = [max(1, len(spoken_text(w, say_as).split())) for w in source]
+    if not screen or sum(counts) != len(starts):
+        return starts, texts
+    first = [sum(counts[:i]) for i in range(len(source))]
+    index = [first[min(len(source) - 1, j * len(source) // len(screen))] for j in range(len(screen))]
+    return [starts[i] for i in index], [texts[i] for i in index]
 
 
 def plan(spec: dict, voice: dict, work_dir: Path, synth=None) -> dict[str, Any] | None:
@@ -184,6 +210,10 @@ def _timeline(spec: dict, lines: dict, gap: float) -> tuple[dict, list[dict]]:
         t = max(t, float(spec.get("seconds", 12)))
 
     timing["outro_start"] = round(t, 3)
+    if "cta" in lines:
+        path, d = lines["cta"]
+        clips.append({"path": path, "start": t})
+        t += d
     timing["end"] = round(t + TAIL, 3)
     return timing, clips
 
@@ -230,10 +260,15 @@ def _plan(spec: dict, voice: dict, work_dir: Path, synth=None, strict: bool = Fa
                     words: list = []
                     texts: list = []
                     d = _say(row.get("voice") or row["say"], voice, out, synth, words, texts)
+                    words, texts = _per_shown_word(row["say"], row.get("voice") or row["say"], words, texts,
+                                                   (voice.get("settings") or {}).get("say_as"))
                     lines[i] = (out, d, words, texts)
         elif spec.get("narration"):
             d = _say(spec.get("narration_voice") or spec["narration"], voice, audio / "narration.mp3", synth)
             lines["narration"] = (audio / "narration.mp3", d)
+        if lines:
+            d = _say(cta_line(spec), voice, audio / "cta.mp3", synth)
+            lines["cta"] = (audio / "cta.mp3", d)
         timing, clips = _fit_length(spec, lines) if strict else _timeline(spec, lines, GAP)
     except Exception as exc:  # network, voice name, empty audio...
         if strict:
@@ -263,30 +298,58 @@ def scene_audio(*, scenes: list[dict], voice: dict, work_dir: Path) -> dict:
             "characters": session.characters_used}
 
 
-def mix(*, clips: list[dict], music: Path | None, seconds: float, out_audio: Path) -> Path:
-    """Lays the voice clips at their start times over quieter music."""
+LOUDNESS = -14.0     # LUFS, what YouTube plays everything at
+MUSIC_UNDER_VOICE = 0.30  # the music's level; it dips further while the voice speaks
+# The voice pushes the music down while it speaks, and lets it back up in the pauses.
+DUCK = "sidechaincompress=threshold=0.025:ratio=8:attack=20:release=450"
+
+
+def mix(*, clips: list[dict], music: Path | None, seconds: float, out_audio: Path,
+        sfx: list[dict] | None = None) -> Path:
+    """Lays the voice clips at their start times over music that dips under the voice,
+    adds the sound effects (engine/sfx.py), and evens the loudness out to YouTube's level."""
+    sfx = list(sfx or [])
     cmd = ["ffmpeg", "-y"]
     for c in clips:
         cmd += ["-i", str(c["path"])]
+    for c in sfx:
+        cmd += ["-i", str(c["path"])]
     if music:
         cmd += ["-stream_loop", "-1", "-i", str(music)]
-    parts, labels = [], []
+    parts, labels, fx = [], [], []
     for i, c in enumerate(clips):
         ms = int(round(c["start"] * 1000))
         parts.append(f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume=1.6[v{i}]")
         labels.append(f"[v{i}]")
+    for j, c in enumerate(sfx):
+        k, ms = len(clips) + j, int(round(c["start"] * 1000))
+        parts.append(f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume={c.get('gain', 0.5)}[x{j}]")
+        fx.append(f"[x{j}]")
+    final = []
     if labels:
         parts.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0[voice]")
     if music:
-        m = len(clips)
+        m = len(clips) + len(sfx)
         fade = max(0.0, seconds - 0.8)
         parts.append(
             f"[{m}:a]aresample=44100,aformat=channel_layouts=stereo,atrim=0:{seconds:.2f},"
-            f"afade=t=in:d=0.4,afade=t=out:st={fade:.2f}:d=0.8,volume={0.18 if labels else 0.9}[bg]"
+            f"afade=t=in:d=0.4,afade=t=out:st={fade:.2f}:d=0.8,volume={MUSIC_UNDER_VOICE if labels else 0.9}[bg0]"
         )
-        parts.append("[voice][bg]amix=inputs=2:normalize=0:duration=longest[out]" if labels else "[bg]anull[out]")
-    else:
-        parts.append("[voice]anull[out]")
+        if labels:
+            parts.append("[voice]asplit=2[voice][sc]")
+            parts.append(f"[bg0][sc]{DUCK}[bg]")
+        else:
+            parts.append("[bg0]anull[bg]")
+        final.append("[bg]")
+    if labels:
+        final.insert(0, "[voice]")
+    if fx:
+        parts.append(f"{''.join(fx)}amix=inputs={len(fx)}:normalize=0[fx]")
+        final.append("[fx]")
+    if not final:
+        raise ValueError("nothing to mix")
+    mixed = f"{''.join(final)}amix=inputs={len(final)}:normalize=0:duration=longest" if len(final) > 1 else f"{final[0]}anull"
+    parts.append(f"{mixed},apad,atrim=0:{seconds:.2f},loudnorm=I={LOUDNESS}:TP=-1.5:LRA=11,aresample=44100[out]")
     cmd += ["-filter_complex", ";".join(parts), "-map", "[out]", "-t", f"{seconds:.2f}",
             "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(out_audio)]
     result = subprocess.run(cmd, capture_output=True, text=True)
