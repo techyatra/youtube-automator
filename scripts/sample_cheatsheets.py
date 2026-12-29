@@ -328,3 +328,9 @@ for _layout, _looks in {"whiteboard": ("light", "indigo"), "archmap": ("dark", "
                         "breakfix": ("dark", "light"), "countdown": ("indigo", "orange")}.items():
     for _look in _looks:
         ALL[f"{_layout}_{_look}"] = _with_look(_sample(f"design_{_layout}"), _look)
+
+
+# TEMPORARY (hook opening preview): a real queued Short's script, rendered in the owner's voice.
+import json as _json
+from pathlib import Path as _Path
+ALL["real_linq_where_first"] = _json.loads((_Path(__file__).parent / "samples" / "real_linq_where_first.json").read_text(encoding="utf-8"))

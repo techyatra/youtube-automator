@@ -1,0 +1,153 @@
+{
+ "title": "LINQ Where vs First? Interview mein confuse mat ho jao",
+ "title_top": "LINQ METHODS",
+ "title_bottom": "WHERE VS FIRST",
+ "cta": "Save this before your next interview",
+ "hook": "LINQ Where vs First?",
+ "outro": "Aisi aur videos ke liye Tech Yatra subscribe karein.",
+ "editor": {
+  "file": "OrderService.cs",
+  "lines": [
+   "var list = orders.Where(o =>",
+   "  o.Id == 1); // Returns set",
+   "var item = orders.First(o =>",
+   "  o.Id == 1); // Returns one",
+   "// Error: First throws if null",
+   "var val = orders.FirstOrDefault(",
+   "  o => o.Id == 99); // Safe fix",
+   "// Where is lazy, First is not"
+  ],
+  "nums": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ]
+ },
+ "steps": [
+  {
+   "caption": "Filtering with Where",
+   "lines": [
+    1,
+    2
+   ],
+   "note": "Returns filtered sequence",
+   "say": "Where method ka use tab karte hain jab collection mein multiple matches chahiye hote hain, ye IEnumerable return karta hai.",
+   "voice": "Where method ka use tab karte hain jab collection mein multiple matches chahiye hote hain, ye IEnumerable return karta hai."
+  },
+  {
+   "caption": "Fetching one record",
+   "lines": [
+    3,
+    4
+   ],
+   "note": "Returns exact single item",
+   "say": "First method sirf ek hi record return karta hai, jab aapko exact ek item chahiye ho, tab ise use karein.",
+   "voice": "First method sirf ek hi record return karta hai, jab aapko exact ek item chahiye ho, tab ise use karein."
+  },
+  {
+   "caption": "Handling exceptions",
+   "lines": [
+    5
+   ],
+   "note": "First throws if empty",
+   "say": "Dhyan rahe ki agar First ko match nahi mila, to ye exception throw karega, empty checks hamesha yahan lagayein.",
+   "voice": "Dhyan rahe ki agar First ko match nahi mila, to ye exception throw karega, empty checks hamesha yahan lagayein."
+  },
+  {
+   "caption": "Using FirstOrDefault",
+   "lines": [
+    6,
+    7
+   ],
+   "note": "Prevents runtime crashes",
+   "say": "FirstOrDefault method ka use karein, ye null deta hai bajaye error ke, code safe banane ka ye best tarika.",
+   "voice": "FirstOrDefault method ka use karein, ye null deta hai bajaye error ke, code safe banane ka ye best tarika."
+  },
+  {
+   "caption": "Execution difference",
+   "lines": [
+    8
+   ],
+   "note": "Lazy vs Immediate",
+   "say": "Where lazy evaluate hota hai, par First execution trigger kar deta hai, yahi hai inke beech ka main difference.",
+   "voice": "Where lazy evaluate hota hai, par First execution trigger kar deta hai, yahi hai inke beech ka main difference."
+  },
+  {
+   "caption": "Performance tip",
+   "lines": [
+    8
+   ],
+   "note": "Use Where for chaining",
+   "say": "Agar aapko baad mein filter lagana ho, to Where use karein, kyuki ye query ko aage badhane mein madad.",
+   "voice": "Agar aapko baad mein filter lagana ho, to Where use karein, kyuki ye query ko aage badhane mein madad."
+  },
+  {
+   "caption": "When to choose",
+   "lines": [
+    1,
+    3
+   ],
+   "note": "Choose based on intent",
+   "say": "Jab collection mein se item list chahiye, tab Where lagayein, aur jab sirf ek single object chahiye, First best.",
+   "voice": "Jab collection mein se item list chahiye, tab Where lagayein, aur jab sirf ek single object chahiye, First best."
+  },
+  {
+   "caption": "Summary of LINQ",
+   "lines": [
+    1,
+    3
+   ],
+   "note": "Where returns list, First one",
+   "say": "Where method IEnumerable return karta hai, aur First method object, yahi simple logic hai LINQ mein doston ka jawab.",
+   "voice": "Where method IEnumerable return karta hai, aur First method object, yahi simple logic hai LINQ mein doston ka jawab."
+  }
+ ],
+ "hook_voice": "LINQ Where vs First, interview mein kya bole?",
+ "narration_voice": "LINQ ke basic methods samajhna bahut zaroori hai.",
+ "outro_voice": "Aisi aur videos ke liye Tech Yatra subscribe karein.",
+ "layout": "editor",
+ "seconds_per_step": 4,
+ "format": "story",
+ "language": "hinglish",
+ "subject": "programming",
+ "brand": "Tech Yatra",
+ "topic": "Linq c#",
+ "look": {
+  "name": "light",
+  "label": "Light",
+  "dark": false,
+  "bg": "radial-gradient(ellipse 75% 50% at 50% 45%, #fdfcf9 0%, #f7f4ed 60%, #efeae0 100%)",
+  "surface": "#ffffff",
+  "ink": "#161a23",
+  "muted": "#4b5362",
+  "accent": "#1d4ed8",
+  "accent2": "#a64b06",
+  "success": "#146c34",
+  "danger": "#b3181f",
+  "code": {
+   "bg": "#ffffff",
+   "bar": "#f3f5f9",
+   "line": "#d8dee6",
+   "ink": "#1f2937",
+   "num": "#667085",
+   "kw": "#b31d28",
+   "ty": "#0550ae",
+   "st": "#0a3069",
+   "cm": "#57606a",
+   "nu": "#8a3b00"
+  },
+  "panel": "#ffffff",
+  "panel_ink": "#161a23",
+  "card": "#ffffff",
+  "disc": "#e7e0d2",
+  "ground": "#cfc6b4",
+  "rim": "#ffffff",
+  "backdrop": "dots",
+  "beam": false
+ }
+}

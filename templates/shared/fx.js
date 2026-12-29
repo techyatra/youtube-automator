@@ -132,8 +132,8 @@ const Fx = (() => {
     // The big words leave fast, so they never sit on top of the picture.
     big.box.style.opacity = 1 - clamp(u * 2.5);
     big.box.style.transform = `translateY(${-430 * e}px) scale(${1 - 0.4 * e})`;
-    // A head start, so even the very first frame already shows most of the question.
-    hookPop(big.q, t + 0.3);
+    // The whole question is there on the very first frame (the feed starts playing from it).
+    hookPop(big.q, t + 5);
     big.bar.style.width = `${Math.round(360 * out3((t - 0.35) / 0.4))}px`;
     const small = document.querySelector("#hook");
     if (small) small.style.opacity = (parseFloat(small.style.opacity) || 0) * e;
