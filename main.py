@@ -44,7 +44,7 @@ from engine import channel_insights, channel_report, channel_snapshot, video_que
 from engine.cheatsheet_renderer import probe_seconds, render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_check, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
-from engine import first_comment, hook_test, long_videos, playlists, search_topics  # noqa: E402
+from engine import brand_logo, first_comment, hook_test, long_videos, playlists, search_topics  # noqa: E402
 from engine.scene_renderer import render_video  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
@@ -669,6 +669,10 @@ def cmd_create(
         else:
             thumbnail = None
         print(f"[2-5/8] Took the finished video from the queue: {final_mp4}")
+        if brand_logo.queued_needs_logo(queued):
+            # Made before the logo existed, so its frames have none yet.
+            print("[logo] added the logo to this older queued video" if brand_logo.stamp(final_mp4)
+                  else "[logo] this older queued video goes up without the logo")
     elif fmt in cheatsheet_writer.FORMATS:
         cs_voice = cheatsheet_voice(settings)
         narration.open_session(cs_voice)  # no keys: stop before asking for a script

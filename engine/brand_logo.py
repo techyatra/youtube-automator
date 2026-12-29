@@ -13,6 +13,7 @@ Set "brand_logo": false in config/settings.json to turn it off.
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,3 +45,37 @@ def ffmpeg_parts(*, logo_input: int, kind: str = "short") -> tuple[list[str], li
     graph = (f"[{logo_input}:v]scale={size}:{size}:flags=lanczos,format=rgba,"
              f"colorchannelmixer=aa={opacity}[logo];[0:v][logo]overlay={x}:{y}:format=auto[v]")
     return ["-i", str(LOGO)], ["-filter_complex", graph, "-map", "[v]"]
+
+
+# Queued videos made before the logo existed (PR 67 merged at this time) have no logo in
+# their frames. New queue entries record "logo" themselves.
+LOGO_SINCE = "2026-12-29T04:16:08Z"
+
+
+def queued_needs_logo(meta: dict) -> bool:
+    """True for a queued video whose frames have no logo yet."""
+    if not enabled():
+        return False
+    if "logo" in meta:
+        return not meta["logo"]
+    return (meta.get("created_at") or "") < LOGO_SINCE
+
+
+def stamp(mp4: Path, *, kind: str = "short") -> bool:
+    """Lays the logo over a finished MP4 in place (the sound is copied untouched). For queued
+    videos made before the logo existed. False, and the file left as it was, if it fails."""
+    inputs, video = ffmpeg_parts(logo_input=1, kind=kind)
+    if not video:
+        return False
+    out = mp4.with_name(mp4.stem + "_logo.mp4")
+    result = subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-i", str(mp4), *inputs, *video, "-map", "0:a?",
+         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-c:a", "copy",
+         "-movflags", "+faststart", str(out)],
+        capture_output=True, text=True)
+    if result.returncode != 0 or not out.is_file():
+        print(f"[logo] could not add the logo: {result.stderr[-500:]}")
+        out.unlink(missing_ok=True)
+        return False
+    out.replace(mp4)
+    return True
