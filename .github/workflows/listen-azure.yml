@@ -1,0 +1,30 @@
+name: Listen check Azure (temporary, read only)
+on:
+  push:
+    branches: ['claude/listen-check']
+    paths: ['.github/workflows/listen-azure.yml']
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: '3.11'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q faster-whisper
+      - uses: actions/download-artifact@v4
+        with: {name: short-52544568269, run-id: 52544568269, github-token: '${{ github.token }}', path: art}
+      - name: Prepare
+        run: |
+          find art -type f -exec ls -la {} \;
+          mkdir -p clips out
+          mp4=$(find art -name '*.mp4' | head -1)
+          ffmpeg -loglevel error -y -i "$mp4" -ac 1 -ar 16000 clips/azure.wav
+          find art -name '*.json' -size -200k -exec cp {} out/ \;
+          find art -name '*.srt' -exec cp {} out/ \;
+      - run: python scripts/listen_check.py clips out
+      - uses: actions/upload-artifact@v6
+        with: {name: listen-azure, path: out}
