@@ -45,7 +45,10 @@ class CutSentenceTest(unittest.TestCase):
 class TermsTest(unittest.TestCase):
     def test_unknown_short_names_are_spelled(self):
         self.assertEqual(spoken_text("MCP server aur LLMs"), "M C P server aur L L M s")
-        self.assertEqual(spoken_text("EF Core aur VS Code"), "E F Core aur V S Code")
+        self.assertEqual(spoken_text("EF Core aur VS Code"), "E F कोर aur V S Code")
+
+    def test_words_heard_wrong_in_the_review(self):
+        self.assertEqual(spoken_text("ye null deta hai"), "ye नल deta hai")
 
     def test_joined_code_names_are_split(self):
         self.assertEqual(spoken_text("FirstOrDefault aur OrderService"), "First Or Default aur Order Service")
@@ -53,6 +56,17 @@ class TermsTest(unittest.TestCase):
     def test_names_said_as_words_and_fixed_spellings_stay(self):
         self.assertEqual(spoken_text("SOLID, RAG, JSON, LINQ, ASP.NET, C#, GitHub"),
                          "solid, rag, jason, link, A S P dot net, C sharp, GitHub")
+
+
+class EnglishInDevanagariTest(unittest.TestCase):
+    def test_mostly_english_line_is_read_from_the_roman_copy(self):
+        spec = {"steps": [{"say": "Copilot agent request bhejta hai aur MCP instructions parse karta hai.",
+                           "voice": "को-पायलट एजेंट रिक्वेस्ट भेजता है और एम सी पी इंस्ट्रक्शन्स पार्स करता है।"},
+                          {"say": "Developers sochte hain AI exact text match karta hai.",
+                           "voice": "Developers सोचते हैं A I exact text match करता है।"}]}
+        voice_text.tidy_spec(spec)
+        self.assertEqual(spec["steps"][0]["voice"], "")  # Roman copy is read
+        self.assertIn("सोचते", spec["steps"][1]["voice"])  # mixed line stays as written
 
 
 class WriterTest(unittest.TestCase):

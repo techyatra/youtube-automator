@@ -1,0 +1,181 @@
+{
+  "title": "MCP Server in VS Code? Agent workflows setup guide",
+  "description": "Learn how to configure an MCP server in VS Code for advanced AI agent workflows and code automation. Also search: VS Code MCP setup, GitHub Copilot agent, AI developer tools,.NET AI agents, Semantic Kernel tutorial.\n\n#mcp #ai #interviewquestions #Shorts #TechYatra",
+  "tags": [
+    "MCP Server in VS Code",
+    "AI agent workflow",
+    "VS Code MCP setup",
+    "GitHub Copilot agent",
+    "C sharp AI development",
+    "Semantic Kernel guide",
+    "developer productivity tools",
+    "MCP interview question"
+  ],
+  "title_top": "MCP SERVER",
+  "title_bottom": "VS CODE AGENT",
+  "cta": "Save this for your next AI project build",
+  "hook": "MCP Server in VS Code? Agent workflows setup guide",
+  "hook_voice": "MCP Server in VS Code setup aur agent workflow kaise kaam karta hai? एम सी पी सर्वर इन वी एस कोड सेटअप और एजेंट वर्कफ़्लो कैसे काम करता है?",
+  "outro": "Which MCP server will you try first? Comment below.",
+  "outro_voice": "Kaun sa MCP server aap pehle try karenge? Comment mein batayein. कौन सा एम सी पी सर्वर आप पहले ट्राई करेंगे? कमेंट में बताएं।",
+  "packet": "EXECUTE_AGENT",
+  "hops": [
+    {
+      "label": "Dev Machine",
+      "kind": "laptop",
+      "note": "Local VS Code instance running agent"
+    },
+    {
+      "label": "Local LAN",
+      "kind": "router",
+      "note": "Internal network traffic routing"
+    },
+    {
+      "label": "MCP Server",
+      "kind": "server",
+      "note": "Node or Python based capability provider"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Edit config file",
+      "say": "VS Code config mein naya MCP server details add karo. Terminal mein tools ko verify karo.",
+      "voice": "वी एस कोड कॉन्फ़िग में नया एम सी पी सर्वर डिटेल्स ऐड करो। टर्मिनल में टूल्स को वेरीफाई करो।",
+      "cue": "config",
+      "hop": 1,
+      "drop": false,
+      "note": ""
+    },
+    {
+      "caption": "Start local server",
+      "say": "Localhost par MCP server start karo taaki agent connect ho. Yeh secure tunnel ka use karta hai.",
+      "voice": "लोकलहोस्ट पर एम सी पी सर्वर स्टार्ट करो ताकि एजेंट कनेक्ट हो। यह सिक्योर टनल का यूज़ करता है।",
+      "cue": "server",
+      "hop": 1,
+      "drop": false,
+      "note": ""
+    },
+    {
+      "caption": "Request sent",
+      "say": "Copilot agent request bhejta hai aur MCP instructions parse karta hai. Yeh context fetch karne mein madad hai.",
+      "voice": "को-पायलट एजेंट रिक्वेस्ट भेजता है और एम सी पी इंस्ट्रक्शन्स पार्स करता है। यह कॉन्टेक्स्ट फेच करने में मदद है।",
+      "cue": "agent",
+      "hop": 1,
+      "drop": false,
+      "note": ""
+    },
+    {
+      "caption": "Processing commands",
+      "say": "MCP server ab command execute karke output generate karta hai. System commands ka response turant mil jata hai.",
+      "voice": "एम सी पी सर्वर अब कमांड एग्जीक्यूट करके आउटपुट जनरेट करता है। सिस्टम कमांड्स का रिस्पॉन्स तुरंत मिल जाता है।",
+      "cue": "command",
+      "hop": 3,
+      "drop": false,
+      "note": ""
+    },
+    {
+      "caption": "Modify project files",
+      "say": "AI result return karke code modify karta hai files update. Refactoring mein isse bahut aasani ho jati hai.",
+      "voice": "ए आई रिजल्ट रिटर्न करके कोड मॉडिफाई करता है फाइल्स अपडेट। रिफैक्टरिंग में इससे बहुत आसानी हो जाती है।",
+      "cue": "modify",
+      "hop": 1,
+      "drop": false,
+      "note": ""
+    },
+    {
+      "caption": "Verify changes",
+      "say": "Ab developer code check karke changes merge kar deta hai. Yeh workflow speed ko double badhata hai.",
+      "voice": "अब डेवलपर कोड चेक करके चेंजेस मर्ज कर देता है। यह वर्कफ़्लो स्पीड को डबल बढ़ाता है।",
+      "cue": "merge",
+      "hop": 1,
+      "drop": false,
+      "note": ""
+    },
+    {
+      "caption": "Debug logs",
+      "say": "Agar error aaye toh logs check karke parameters debug karo. MCP logs local folder mein hi rehte.",
+      "voice": "अगर एरर आए तो लॉग्स चेक करके पैरामीटर्स डीबग करो। एम सी पी लॉग्स लोकल फोल्डर में ही रहते।",
+      "cue": "logs",
+      "hop": 3,
+      "drop": false,
+      "note": ""
+    },
+    {
+      "caption": "Agent ready",
+      "say": "Agent ab stable state mein hai aur naye tasks ready. Continuous integration mein yeh setup bohot helpful hai.",
+      "voice": "एजेंट अब स्टेबल स्टेट में है और नए टास्क रेडी। कंटीन्यूअस इंटीग्रेशन में यह सेटअप बहुत हेल्पफुल है।",
+      "cue": "stable",
+      "hop": 1,
+      "drop": false,
+      "note": ""
+    }
+  ],
+  "layout": "packet",
+  "seconds_per_step": 4,
+  "format": "story",
+  "language": "hinglish",
+  "subject": "ai",
+  "brand": "Tech Yatra",
+  "topic": "MCP Server in VS Code: Setup and Agent Workflows",
+  "look": {
+    "name": "indigo",
+    "label": "Indigo",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #3730a3 0%, #231f66 55%, #100e2e 100%)",
+    "surface": "#1e1b4b",
+    "ink": "#ffffff",
+    "muted": "#c7cafc",
+    "accent": "#67e8f9",
+    "accent2": "#d0c3ff",
+    "success": "#6ee7b7",
+    "danger": "#ffb0bb",
+    "code": {
+      "bg": "#14122f",
+      "bar": "#1d1a45",
+      "line": "#3b3782",
+      "ink": "#eceeff",
+      "num": "#9497d6",
+      "kw": "#ff9db0",
+      "ty": "#7ee7f5",
+      "st": "#b9f2c8",
+      "cm": "#a3a6d9",
+      "nu": "#ffc58a"
+    },
+    "panel": "#1e1b4b",
+    "panel_ink": "#ffffff",
+    "card": "#1e1b4b",
+    "disc": "#2d2880",
+    "ground": "#1a1745",
+    "rim": "#a5b4fc",
+    "backdrop": "glow",
+    "beam": false
+  },
+  "opening": "card",
+  "voice_used": {
+    "engine": "elevenlabs",
+    "name": "your voice clone",
+    "model": "eleven_multilingual_v2",
+    "characters": 976
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "your voice clone",
+    "provider": "elevenlabs",
+    "speech_seconds": 44.5,
+    "seconds": 59.5,
+    "checked_at": "2026-12-29T11:26:13Z"
+  },
+  "_upload": {
+    "checked_at": "2026-12-29T11:26:14Z",
+    "safety": {
+      "safe": true,
+      "concerns": [],
+      "reasoning": "The video content accurately describes the setup of an MCP server in VS Code for AI agent workflows without containing any policy violations, misinformation, or technical inaccuracies."
+    },
+    "captions": {
+      "linkedin": "Want to boost your coding speed with AI agent workflows in VS Code? 🚀\nLearn how to configure an MCP server, verify tools, start localhost, and handle code refactoring seamlessly.\nWatch the 50-second Short:\n\n#mcp #ai #TechYatra #developer",
+      "instagram": "VS Code me MCP server set karke AI agent workflows kaise banayein? 🤖\nLocalhost par server start karo aur code refactoring speed double karo.\nFull channel: Tech Yatra on YouTube\n\n#mcp #ai #vscode #githubcopilot #aiagents #coding #developer #techyatra #shorts #programming #softwareengineer",
+      "facebook": "VS Code mein MCP server setup karke AI agent workflows se coding speed double kaise karein? 🚀\nAapne abhi tak VS Code mein MCP server try kiya hai ya nahi? Comments mein batao!"
+    }
+  }
+}

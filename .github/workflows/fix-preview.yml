@@ -1,0 +1,45 @@
+name: Pronunciation fix preview (temporary, spends ElevenLabs credits, posts nothing)
+on:
+  push:
+    branches: ['claude/pronunciation-preview']
+    paths: ['.github/workflows/fix-preview.yml']
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions: {contents: write, actions: read}
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: '3.11', cache: pip}
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono fonts-comic-neue
+          pip install -q -r requirements.txt faster-whisper
+          python -m playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with: {name: short-52544568269, run-id: 52544568269, github-token: '${{ github.token }}', path: art}
+      - name: Before videos
+        run: |
+          mkdir -p out
+          cp art/*/final.mp4 out/azure-before.mp4
+          cp art/*/script.json scripts/fixprev/azure.json
+          aid=$(gh api repos/${{ github.repository }}/releases/502284653 --jq '.assets[]|select(.name=="video.mp4").id')
+          gh api -H "Accept: application/octet-stream" repos/${{ github.repository }}/releases/assets/$aid > out/mcp-before.mp4
+      - run: python scripts/fix_preview.py scripts/fixprev/azure.json out
+      - run: python scripts/fix_preview.py scripts/fixprev/mcp.json out
+      - name: Listen to the after videos
+        run: |
+          mkdir -p clips
+          for n in azure mcp; do ffmpeg -loglevel error -y -i out/$n-after.mp4 -ac 1 -ar 16000 clips/$n-after.wav; done
+          python scripts/listen_check.py clips out
+      - name: Push results to a throwaway branch
+        run: |
+          mkdir -p /tmp/pub && cp out/*.mp4 out/*.json out/*.png /tmp/pub/ 2>/dev/null || true
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan claude/pronunciation-preview-out && git rm -rqf . && cp /tmp/pub/* . && git add -A
+          git commit -qm "Pronunciation preview clips" && git push -f origin claude/pronunciation-preview-out
