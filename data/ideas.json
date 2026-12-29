@@ -1,85 +1,15 @@
 {
-  "updated_at": "2026-12-29T11:14:34Z",
+  "updated_at": "2026-12-29T20:32:53Z",
   "ideas": [
     {
-      "title": "SQL PARTITION BY vs GROUP BY: Interview Question",
+      "title": "Events in c#",
       "area": "Programming",
-      "why": "SQL window functions are heavily asked in developer interviews and actively searched by our core audience.",
-      "best_as": "short",
-      "search_term": "partition by in sql",
-      "source": "your search",
-      "heat": 3,
-      "id": "20261229-02"
-    },
-    {
-      "title": "Events and Delegates in C# Explained in 60 Seconds",
-      "area": "Programming",
-      "why": "Events in C# is the channel's second-highest recurring search topic from developers seeking interview clarity.",
-      "best_as": "short",
+      "why": "65 views came from people searching \"events in c#\" on YouTube and finding your channel.",
+      "best_as": "long",
       "search_term": "events in c#",
+      "heat": 5,
       "source": "your search",
-      "heat": 4,
-      "id": "20261229-03"
-    },
-    {
-      "title": "JWT Token Authentication in ASP.NET Core Web API",
-      "area": "Programming",
-      "why": "Securing Web API endpoints with JWT tokens is an everyday production requirement and key interview question.",
-      "best_as": "long",
-      "search_term": "jwt token authentication web api c#",
-      "source": "your search",
-      "heat": 4,
-      "id": "20261229-04"
-    },
-    {
-      "title": "Liskov Substitution Principle Explained with Code",
-      "area": "Programming",
-      "why": "LSP is the trickiest SOLID principle in C# interviews and remains a top search term on the channel.",
-      "best_as": "short",
-      "search_term": "liskov substitution principle",
-      "source": "your search",
-      "heat": 4,
-      "id": "20261229-05"
-    },
-    {
-      "title": "Entity Framework Core Interview Questions & Answers",
-      "area": "Programming",
-      "why": "EF Core is standard in .NET stacks and sits high on YouTube's autosuggest search queries for Indian devs.",
-      "best_as": "long",
-      "search_term": "entity framework core interview questions and answers",
-      "source": "youtube search",
-      "heat": 4,
-      "id": "20261229-06"
-    },
-    {
-      "title": "SQL Interview Questions for Freshers: Top 5 Queries",
-      "area": "Programming",
-      "why": "Database query questions are searched daily on YouTube by freshers and junior backend developers.",
-      "best_as": "short",
-      "search_term": "sql interview questions for freshers",
-      "source": "youtube search",
-      "heat": 4,
-      "id": "20261229-07"
-    },
-    {
-      "title": "What is JEPA? Architecture Explained in 60 Seconds",
-      "area": "AI and LLMs",
-      "why": "Non-generative architectures like JEPA are trending as developers debate alternatives to standard LLMs.",
-      "best_as": "short",
-      "search_term": "how llm works internally",
-      "source": "trending",
-      "heat": 4,
-      "id": "20261229-09"
-    },
-    {
-      "title": "GitHub Actions vs Docker: CI/CD Pipeline in 60s",
-      "area": "DevOps",
-      "why": "Developers search for both Docker and GitHub Actions tutorials to understand full CI/CD deployment flow.",
-      "best_as": "short",
-      "search_term": "docker tutorial for beginners",
-      "source": "youtube search",
-      "heat": 4,
-      "id": "20261229-12"
+      "id": "20261229-01"
     },
     {
       "title": "Linq in asp.net c#",
@@ -89,7 +19,137 @@
       "search_term": "linq in asp.net c#",
       "heat": 5,
       "source": "your search",
+      "id": "20261229-02"
+    },
+    {
+      "title": "Asynchronous programming c#",
+      "area": "Programming",
+      "why": "19 views came from people searching \"asynchronous programming c#\" on YouTube and finding your channel.",
+      "best_as": "long",
+      "search_term": "asynchronous programming c#",
+      "heat": 5,
+      "source": "your search",
+      "id": "20261229-03"
+    },
+    {
+      "title": "Jwt token authentication web api c#",
+      "area": "Programming",
+      "why": "14 views came from people searching \"jwt token authentication web api c#\" on YouTube and finding your channel.",
+      "best_as": "long",
+      "search_term": "jwt token authentication web api c#",
+      "heat": 5,
+      "source": "your search",
+      "id": "20261229-04"
+    },
+    {
+      "title": "Azure tutorial for beginners",
+      "area": "Cloud",
+      "why": "YouTube suggests \"azure tutorial for beginners\" as search number 1 when people type \"azure tutorial\".",
+      "best_as": "short",
+      "search_term": "azure tutorial for beginners",
+      "heat": 4,
+      "source": "youtube search",
+      "id": "20261229-05"
+    },
+    {
+      "title": "C# tanpura",
+      "area": "Programming",
+      "why": "YouTube suggests \"c# tanpura\" as search number 1 when people type \"c#\".",
+      "best_as": "short",
+      "search_term": "c# tanpura",
+      "heat": 4,
+      "source": "youtube search",
+      "id": "20261229-06"
+    },
+    {
+      "title": "AI Gave Bald Ronaldo New Hair 😳⚽",
+      "area": "AI and LLMs",
+      "best_as": "short",
+      "why": "A video on this got about 1,436,207 views a day this week.",
+      "search_term": "new AI model",
+      "heat": 3,
+      "source": "trending",
+      "id": "20261229-07"
+    },
+    {
+      "title": "¡Les dieron ARMAS a ChatGPT, Claude y Gemini! #shorts #simulación #ia",
+      "area": "AI and LLMs",
+      "best_as": "long",
+      "why": "A video on this got about 397,135 views a day this week.",
+      "search_term": "ChatGPT Claude Gemini",
+      "heat": 3,
+      "source": "trending",
+      "id": "20261229-08"
+    },
+    {
+      "title": "Google Antigravity Just Became a Whole New App Again (13 New Features ",
+      "area": "AI agents and tools",
+      "best_as": "long",
+      "why": "A video on this got about 327,861 views a day this week.",
+      "search_term": "AI agents tutorial",
+      "heat": 3,
+      "source": "trending",
+      "id": "20261229-09"
+    },
+    {
+      "title": "6 Must Know Databases #systemdesign",
+      "area": "Programming",
+      "best_as": "long",
+      "why": "A video on this got about 249,836 views a day this week.",
+      "search_term": "system design interview",
+      "heat": 3,
+      "source": "trending",
+      "id": "20261229-10"
+    },
+    {
+      "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
+      "area": "AI and LLMs",
+      "best_as": "long",
+      "why": "A video on this got about 217,226 views a day this week.",
+      "search_term": "new AI model",
+      "heat": 3,
+      "source": "trending",
+      "id": "20261229-11"
+    },
+    {
+      "title": "AI की शादी! वैज्ञानिकों को क्यों चौंकाया? | OpenAI EIM 1 Model | Is Ch",
+      "area": "AI and LLMs",
+      "best_as": "long",
+      "why": "A video on this got about 163,322 views a day this week.",
+      "search_term": "new AI model",
+      "heat": 3,
+      "source": "trending",
+      "id": "20261229-12"
+    },
+    {
+      "title": "AI Agents Just Got a New Programming Language (Blood is INSANE)",
+      "area": "AI agents and tools",
+      "best_as": "long",
+      "why": "A video on this got about 163,200 views a day this week.",
+      "search_term": "AI agents tutorial",
+      "heat": 3,
+      "source": "trending",
+      "id": "20261229-13"
+    },
+    {
+      "title": "Stop Paying ₹2,000/Month for AI",
+      "area": "AI and LLMs",
+      "best_as": "short",
+      "why": "A video on this got about 149,605 views a day this week.",
+      "search_term": "new AI model",
+      "heat": 3,
+      "source": "trending",
       "id": "20261229-14"
+    },
+    {
+      "title": "Criminals Using New ChatGPT to Unlock Your Door &amp; Phone…",
+      "area": "AI and LLMs",
+      "best_as": "long",
+      "why": "A video on this got about 108,232 views a day this week.",
+      "search_term": "new AI model",
+      "heat": 3,
+      "source": "trending",
+      "id": "20261229-15"
     }
   ],
   "made": [
@@ -152,72 +212,72 @@
   ],
   "top_youtube": [
     {
-      "title": "Anthropic&#39;s best model now comes with a very long naughty list...",
-      "channel": "Fireship",
-      "views_per_day": 419310,
+      "title": "AI Gave Bald Ronaldo New Hair 😳⚽",
+      "channel": "Askiw AI Use",
+      "views_per_day": 1436207,
       "area": "AI and LLMs",
-      "id": "aPqG5OIbiJo"
+      "id": "wiUXlKyVato"
+    },
+    {
+      "title": "¡Les dieron ARMAS a ChatGPT, Claude y Gemini! #shorts #simulación #ia",
+      "channel": "Facundo Barreda",
+      "views_per_day": 397135,
+      "area": "AI and LLMs",
+      "id": "S7ZLW13oCog"
     },
     {
       "title": "Google Antigravity Just Became a Whole New App Again (13 New Features You Need to See)",
       "channel": "Vaibhav Sisinty",
-      "views_per_day": 356568,
+      "views_per_day": 327861,
       "area": "AI agents and tools",
       "id": "t8ScbZtHnZ4"
     },
     {
-      "title": "I Asked Claude What the Future Would Be Like, and It Created This Film | 2026: The Last Normal Year",
-      "channel": "Hemant",
-      "views_per_day": 290830,
-      "area": "AI and LLMs",
-      "id": "MYQGssn2azk"
-    },
-    {
       "title": "6 Must Know Databases #systemdesign",
       "channel": "DevMonk | System Design & AI",
-      "views_per_day": 268278,
+      "views_per_day": 249836,
       "area": "Programming",
       "id": "SzsewhmADt8"
     },
     {
-      "title": "Decode: इंसानों की जगह ले रहे Robots? | Sudhir Chaudhary | Future of AI | Daughter Model | Humanoid",
-      "channel": "DD News",
-      "views_per_day": 240651,
-      "area": "AI and LLMs",
-      "id": "aWxVJTvh2-A"
-    },
-    {
       "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
       "channel": "CodeWithHarry",
-      "views_per_day": 230997,
-      "area": "AI agents and tools",
+      "views_per_day": 217226,
+      "area": "AI and LLMs",
       "id": "qi95XCEGgrA"
+    },
+    {
+      "title": "AI की शादी! वैज्ञानिकों को क्यों चौंकाया? | OpenAI EIM 1 Model | Is ChatGPT Dangerous?",
+      "channel": "MobiShiksha-Karan Sir ",
+      "views_per_day": 163322,
+      "area": "AI and LLMs",
+      "id": "aQ5hCjQ_txQ"
     },
     {
       "title": "AI Agents Just Got a New Programming Language (Blood is INSANE)",
       "channel": "Igor Kudryk",
-      "views_per_day": 175439,
+      "views_per_day": 163200,
       "area": "AI agents and tools",
       "id": "7K14OLdGvu8"
     },
     {
       "title": "Stop Paying ₹2,000/Month for AI",
       "channel": "aivvorr",
-      "views_per_day": 150562,
+      "views_per_day": 149605,
       "area": "AI and LLMs",
       "id": "OmetlaKqQvk"
     },
     {
-      "title": "‘Vulnerabilities everywhere’: Microsoft CEO’s new AI cyber attack warning",
-      "channel": "CNN",
-      "views_per_day": 106228,
+      "title": "Criminals Using New ChatGPT to Unlock Your Door &amp; Phone…",
+      "channel": "Neal K. Shah",
+      "views_per_day": 108232,
       "area": "AI and LLMs",
-      "id": "hOkV83Vod1M"
+      "id": "OXX-AnEF5M0"
     },
     {
       "title": "AI-க்கு கல்யாணம்... அதுக்குள்ள குழந்தையும்?! 😱 #shorts",
       "channel": "Tamil Tech - MrTT",
-      "views_per_day": 99317,
+      "views_per_day": 93498,
       "area": "AI and LLMs",
       "id": "iyoAw8m8LgM"
     }
@@ -305,7 +365,7 @@
       "rank": 1
     },
     {
-      "term": "linq c# telugu",
+      "term": "linq c# tamil",
       "seed": "linq c#",
       "area": "Programming",
       "rank": 1
@@ -323,7 +383,7 @@
       "rank": 1
     },
     {
-      "term": "sql interview questions for freshers",
+      "term": "sql interview questions for data engineer",
       "seed": "sql interview questions",
       "area": "Programming",
       "rank": 1
@@ -371,7 +431,7 @@
       "rank": 2
     },
     {
-      "term": "github actions tutorial",
+      "term": "github actions ci/cd",
       "seed": "github actions",
       "area": "DevOps",
       "rank": 2
@@ -389,7 +449,7 @@
       "rank": 2
     },
     {
-      "term": "linq c# tamil",
+      "term": "linq c# telugu",
       "seed": "linq c#",
       "area": "Programming",
       "rank": 2
