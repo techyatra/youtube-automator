@@ -1,0 +1,35 @@
+name: Long video preview (temporary)
+on:
+  push:
+    branches: ['claude/long-video-themes']
+    paths: ['.github/workflows/long-preview.yml']
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono fonts-noto-color-emoji
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+          docker pull -q mcr.microsoft.com/dotnet/sdk:10.0
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          PYTHONUNBUFFERED: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/long_make.py --topic "ASP.NET Core middleware pipeline and request lifecycle" --minutes 6 --theme cream --free-voice
+          cd output/long
+          gh release create "preview-themes-${GITHUB_RUN_ID}" --repo "$GITHUB_REPOSITORY" --draft --title "Preview themes" --notes-file report.md video.mp4 captions.srt youtube.txt script.json thumbnail.png
