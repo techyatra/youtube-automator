@@ -89,6 +89,12 @@
       "issue": null,
       "video": null,
       "at": "2026-12-29T20:32:24Z"
+    },
+    {
+      "text": "Begin the first 3 seconds by showing the terminal command executing immediately, skipping any story intro.",
+      "issue": null,
+      "video": null,
+      "at": "2026-12-29T20:32:28Z"
     }
   ]
 }
