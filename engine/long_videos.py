@@ -54,6 +54,13 @@ def words(text: str) -> set[str]:
 
 def fetch(youtube: Any) -> list[dict]:
     """[{id, title, views, published_at, seconds}] for your public videos longer than 3 minutes."""
+    return [{k: v[k] for k in ("id", "title", "views", "published_at", "seconds")}
+            for v in fetch_all(youtube) if v["seconds"] >= LONG_SECONDS and v["privacy"] == "public"]
+
+
+def fetch_all(youtube: Any) -> list[dict]:
+    """Every upload, Shorts and long, public or not: [{id, title, views, published_at, seconds,
+    privacy}], most viewed first. The board's All videos tab lists these."""
     ch = youtube.channels().list(part="contentDetails", mine=True).execute()
     items = ch.get("items") or []
     if not items:
@@ -73,14 +80,13 @@ def fetch(youtube: Any) -> list[dict]:
         res = youtube.videos().list(part="snippet,contentDetails,statistics,status", id=",".join(ids[i:i + 50])).execute()
         for v in res.get("items", []):
             secs = _seconds((v.get("contentDetails") or {}).get("duration", ""))
-            if secs < LONG_SECONDS or (v.get("status") or {}).get("privacyStatus") != "public":
-                continue
             out.append({
                 "id": v["id"],
                 "title": (v.get("snippet") or {}).get("title", ""),
                 "views": int((v.get("statistics") or {}).get("viewCount", 0) or 0),
                 "published_at": (v.get("snippet") or {}).get("publishedAt", ""),
                 "seconds": secs,
+                "privacy": (v.get("status") or {}).get("privacyStatus", ""),
             })
     out.sort(key=lambda v: v["views"], reverse=True)
     return out
@@ -100,10 +106,14 @@ def load(cache: Path, youtube: Any = None, *, refresh: bool = False) -> list[dic
         pass
     if (refresh or not fresh) and youtube is not None:
         try:
-            videos = fetch(youtube)
+            uploads = fetch_all(youtube)
+            videos = [{k: v[k] for k in ("id", "title", "views", "published_at", "seconds")}
+                      for v in uploads if v["seconds"] >= LONG_SECONDS and v["privacy"] == "public"]
             cache.parent.mkdir(parents=True, exist_ok=True)
+            # "uploads": every video on the channel, for the board's All videos tab (same calls, no extra cost).
             cache.write_text(json.dumps({"updated_at": _now().isoformat(timespec="seconds").replace("+00:00", "Z"),
-                                         "videos": videos}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                                         "videos": videos, "uploads": uploads}, indent=2, ensure_ascii=False) + "\n",
+                             encoding="utf-8")
             return videos
         except Exception as exc:  # noqa: BLE001 - an old list is better than none
             print(f"[long videos] refresh skipped: {str(exc)[:120]}")

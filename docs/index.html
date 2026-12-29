@@ -66,6 +66,18 @@
   .btn.danger { background: #fdecec; color: var(--red); border: 1px solid #f3c2c2; }
   .btn:disabled { opacity: .5; cursor: default; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .avTools { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; align-items: center; } .avTools input { flex: 1 1 240px; width: auto; } .avTools select { flex: 0 0 auto; width: auto; }
+  .avChips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .avChips button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .avChips button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .avRow { display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+  .avRow .d { color: var(--muted); font-size: 13px; } .avRow .t { font-weight: 600; overflow-wrap: anywhere; }
+  .avRow .m { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; align-items: center; }
+  .avRow .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .avk { border-radius: 6px; padding: 1px 7px; font-size: 12px; font-weight: 600; background: var(--panel2); }
+  .avk.Short { background: #fde7ef; color: #a3134a; } .avk.Long { background: #e5efff; color: #1d4ed8; }
+  .avk.Queued { background: #fff3d6; color: #8a5a00; } .avk.Held { background: #fde4e4; color: #b42318; }
+  @media (max-width: 700px) { .avRow { grid-template-columns: 1fr; gap: 6px; } .avRow .acts { justify-content: flex-start; } }
   .item { display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
   .item:first-child { border-top: 0; }
   .date { background: var(--panel2); border-radius: 10px; text-align: center; padding: 8px 4px; }
@@ -427,6 +439,7 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
   <button data-tab="queue">Queue<span class="count" id="qCount">0</span></button>
   <button data-tab="activity">In progress<span class="count" id="aCount">0</span></button>
   <button data-tab="uploaded">Uploaded</button>
+  <button data-tab="allvideos">All videos</button>
   <button data-tab="aistatus">AI status</button>
   <button data-tab="learnings">Learnings</button>
   <button data-tab="feedback">Feedback</button>
@@ -701,6 +714,18 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
       <button class="btn small ghost" id="upRefresh">Refresh numbers</button></div>
       <div id="hookTest" hidden></div>
       <div id="upList"><div class="empty">Nothing loaded yet.</div></div>
+    </div>
+  </section>
+
+  <section id="allvideos">
+    <div class="card">
+      <h2>All videos</h2>
+      <p class="hint">Every Short and long video in one list: on YouTube, waiting in the queue or held. Search by title, and download any of them.</p>
+      <div class="avTools"><input id="avQ" type="text" placeholder="Search titles, e.g. LINQ" aria-label="Search titles">
+        <select id="avSort" aria-label="Sort"><option value="d">Newest first</option><option value="v">Most viewed</option></select></div>
+      <div class="avChips" id="avChips"></div>
+      <div id="avList"><div class="empty">Nothing loaded yet.</div></div>
+      <p class="hint">Download gets the file straight away for videos in the queue and finished long videos, and a zip from GitHub for Shorts the app uploaded in the last 14 days. Older and hand-made videos open YouTube Studio, where the menu at the top right has Download. Videos you upload yourself show up within a week.</p>
     </div>
   </section>
 
@@ -2472,12 +2497,93 @@ function ask(title, text, html, infoOnly = false, okLabel = "OK") {
 }
 
 // ---------------------------------------------------------------- settings & tabs
+// ---------------------------------------------------------------- all videos
+// One list of every video: Shorts the app made (state.json), the queue and finished long videos
+// (draft releases), and everything on the channel (data/long_videos.json "uploads", refreshed weekly).
+let AV = [], AV_F = 0;
+const AV_KEEP_DAYS = 14; // retention-days of the short-<run> artifact in daily-short.yml and make-videos.yml
+const AV_FILTERS = [["All", () => true], ["Shorts", (v) => v.kind === "Short"], ["Long videos", (v) => v.kind === "Long"],
+  ["In queue", (v) => v.state === "Queued"], ["Held or private", (v) => v.state === "Held" || v.state === "Private"]];
+async function loadAllVideos() {
+  const [queue, releases, longFile] = await Promise.all([
+    loadQueue().catch(() => []), gh(`/repos/{repo}/releases?per_page=100`).catch(() => []),
+    readFile("data/long_videos.json").catch(() => null)]);
+  const list = [], seen = new Set();
+  const add = (v) => { if (v.id && seen.has(v.id)) return; if (v.id) seen.add(v.id); list.push(v); };
+  for (const q of queue) {
+    const a = (q.release.assets || []).find((x) => x.name === "video.mp4");
+    add({ title: q.title || q.topic || "Queued Short", kind: "Short", state: "Queued", day: istDay(q.updated_at || q.created_at || q.release.created_at),
+      asset: a && a.id, page: q.release.html_url });
+  }
+  for (const r of releases.filter((x) => String(x.tag_name).startsWith("long-video-"))) {
+    const a = (r.assets || []).find((x) => x.name === "video.mp4");
+    add({ title: (/^Title: (.*)$/m.exec(r.body || "") || [])[1] || r.name || r.tag_name, kind: "Long", state: "Draft",
+      day: istDay(r.created_at), asset: a && a.id, page: r.html_url });
+  }
+  for (const v of UPLOADED) {
+    if (!v.video_id || v.dry_run) continue;
+    const run = /^short-(\d+)$/.exec(v.artifact || ""), made = Date.parse(v.created_at || "");
+    const fresh = run && made && Date.now() - made < (AV_KEEP_DAYS - 0.5) * 864e5;
+    add({ id: v.video_id, title: v.title, kind: "Short", day: istDay(v.published_at || v.created_at), views: (v.stats || {}).views,
+      state: isHeldUpload(v) ? "Held" : v.privacy_status === "public" ? "Public" : "Private", by: "app",
+      runPage: fresh ? `https://github.com/${store.repo}/actions/runs/${run[1]}` : "" });
+  }
+  const saved = longFile ? JSON.parse(longFile.text) : {};
+  for (const v of saved.uploads || saved.videos || []) {
+    add({ id: v.id, title: v.title, kind: (v.seconds || 0) >= 181 ? "Long" : "Short", day: istDay(v.published_at), views: v.views,
+      seconds: v.seconds, state: !v.privacy || v.privacy === "public" ? "Public" : "Private" });
+  }
+  AV = list.sort((a, b) => String(b.day).localeCompare(String(a.day)));
+  return AV;
+}
+function renderAllVideos() {
+  const q = ($("#avQ").value || "").toLowerCase(), by = $("#avSort").value;
+  $("#avChips").innerHTML = AV_FILTERS.map(([n, fn], i) => `<button data-i="${i}" class="${i === AV_F ? "on" : ""}">${esc(n)} ${AV.filter(fn).length}</button>`).join("");
+  $$("#avChips button").forEach((b) => (b.onclick = () => { AV_F = +b.dataset.i; renderAllVideos(); }));
+  let rows = AV.filter(AV_FILTERS[AV_F][1]).filter((v) => String(v.title || "").toLowerCase().includes(q));
+  if (by === "v") rows = rows.slice().sort((a, b) => (b.views || 0) - (a.views || 0));
+  const shown = rows.slice(0, 60);
+  $("#avList").innerHTML = shown.length ? shown.map((v, i) => {
+    const day = v.day ? fmtDay(v.day) : null;
+    const len = v.seconds >= 181 ? `${Math.round(v.seconds / 60)} min` : "";
+    const how = v.asset ? "the video file" : v.runPage ? "a zip from GitHub" : "via YouTube Studio";
+    return `<div class="avRow"><div class="d">${day ? `${esc(day.big)} ${esc(day.small)}` : ""}</div><div>
+      <div class="t">${esc(v.title)}</div><div class="m"><span class="avk ${esc(v.kind)}">${esc(v.kind)}</span>${v.state !== "Public" ? `<span class="avk ${esc(v.state)}">${esc(v.state)}</span>` : ""}${v.views != null ? `<span>${Number(v.views).toLocaleString("en-IN")} views</span>` : ""}${len ? `<span>${esc(len)}</span>` : ""}${v.by === "app" ? "<span>Made by the app</span>" : ""}</div></div>
+      <div class="acts">${v.id ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://youtu.be/${esc(v.id)}">YouTube</a>` : ""}${(v.asset || v.runPage || v.id) ? `<button class="btn small" data-av="${i}" title="Download ${esc(how)}">Download</button>` : ""}</div></div>`;
+  }).join("") + (rows.length > shown.length ? `<div class="empty">${rows.length - shown.length} more: search to narrow the list.</div>` : "")
+    : `<div class="empty">No video matches.</div>`;
+  $$("#avList [data-av]").forEach((b) => (b.onclick = () => downloadVideo(shown[+b.dataset.av], b)));
+}
+async function downloadVideo(v, btn) {
+  if (v.asset) {
+    if (DEMO) return toast("In the real board this downloads the video file.");
+    btn.disabled = true; btn.textContent = "Downloading…";
+    try {
+      const res = await fetch(`${API}/repos/${store.repo}/releases/assets/${v.asset}`, {
+        headers: { Authorization: `Bearer ${store.token}`, Accept: "application/octet-stream" } });
+      if (!res.ok) throw new Error(res.status);
+      const url = URL.createObjectURL(await res.blob()), link = document.createElement("a");
+      link.href = url; link.download = (String(v.title || "video").replace(/[^\w\- ]+/g, "").trim().slice(0, 60) || "video") + ".mp4";
+      document.body.append(link); link.click(); link.parentNode.removeChild(link); setTimeout(() => URL.revokeObjectURL(url), 60e3);
+    } catch (_) { window.open(v.page, "_blank"); toast("Opened the video's page on GitHub: download video.mp4 there."); }
+    finally { btn.disabled = false; btn.textContent = "Download"; }
+  } else if (v.runPage) {
+    window.open(v.runPage, "_blank");
+    toast("Opened the run on GitHub: under Artifacts, download the zip. The video inside is final.mp4.");
+  } else if (v.id) {
+    window.open(`https://studio.youtube.com/video/${encodeURIComponent(v.id)}/edit`, "_blank");
+    toast("Opened the video in YouTube Studio: use the menu (⋮) at the top right, then Download.");
+  }
+}
+$("#avQ").oninput = renderAllVideos; $("#avSort").onchange = renderAllVideos;
+
 function show(tab) {
   $$("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
   const cur = $(`nav button[data-tab="${tab}"]`); if (cur) $("#curTab").textContent = cur.firstChild.textContent.trim();
   document.body.classList.remove("nav-open");
   $$("section").forEach((s) => s.classList.toggle("on", s.id === tab));
   if (tab === "aistatus" && AI) loadAiStatus().catch((e) => ($("#aiUpdated").textContent = e.message));
+  if (tab === "allvideos") loadAllVideos().then(renderAllVideos).catch((e) => ($("#avList").innerHTML = `<div class="empty">${esc(e.message)}</div>`));
   if (tab === "designs" && !DESIGNS) loadDesigns().catch((e) => ($("#dGrid").innerHTML = `<div class="empty">${esc(e.message)}</div>`));
 }
 $$("nav button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
@@ -2560,6 +2666,11 @@ function demoApi(path, opts) {
     baseline: { stayed_pct: 50, from: "last 5 Shorts before the test" },
     results: { big: { stayed_pct: 61.4, shorts: 3 }, card: { stayed_pct: 52.0, shorts: 3 } },
     checked_at: new Date(Date.now() - 5 * 36e5).toISOString(), verdict: null })) });
+  if (/long_videos\.json/.test(path)) return Promise.resolve({ sha: "l", content: b64encode(JSON.stringify({ updated_at: day(-2) + "T00:00:00Z", uploads: [
+    { id: "L1", title: "JWT Authentication in ASP.NET Core 7 Web API Tutorial", views: 27915, published_at: "2023-08-22T02:30:19Z", seconds: 3352, privacy: "public" },
+    { id: "L2", title: "Dependency Injection in ASP.NET Core .NET 7 - Complete Guide", views: 14210, published_at: "2023-05-10T02:30:00Z", seconds: 2710, privacy: "public" },
+    { id: "S1", title: "LINQ GroupBy in 60 seconds", views: 3458, published_at: "2025-03-02T12:00:00Z", seconds: 52, privacy: "public" },
+    { id: "abc", title: "Stack vs Heap in C#", views: 210, published_at: day(-4) + "T12:30:00Z", seconds: 55, privacy: "public" }] })) });
   if (/state\.json/.test(path)) return Promise.resolve({ sha: "s", content: b64encode(JSON.stringify({ videos: [
     { title: "Stack vs Heap in C#", format: "story", opening: "card", video_id: "abc", privacy_status: "public", created_at: day(-4) + "T00:30:00Z", stats: { views: 1840, likes: 96 }, issue: 9, review: { day3: { verdict: "higher", views: 1840, avg_pct: 71.2, subs: 6, why: "It answered a common interview question and 62% of views came from search, so people kept finding it after the first day.", try_next: "Pick another interview question people search for, like abstract class vs interface." } } },
     { title: "How Claude and LLMs Work Under the Hood", format: "story", opening: "big", language: "english", video_id: "Uxv7hAWi7hg", privacy_status: "public", created_at: new Date(Date.now() - 7 * 36e5).toISOString(), published_at: new Date(Date.now() - 7 * 36e5).toISOString() },
