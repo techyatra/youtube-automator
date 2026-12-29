@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+<rect width="1000" height="1000" fill="#F8FAFC"/>
+<!-- Interlocking monogram with an intentional shared vertical -->
+<path d="M250 210 H750 V315 H555 V570 H445 V315 H250 Z" fill="#142B4A"/>
+<path d="M445 390 H545 L630 485 L715 390 H815 L685 535 V570 H575 V535 Z" fill="#1769D2"/>
+<path d="M630 485 L685 535 V570 H575 V535 Z" fill="#F28C28"/>
+<text x="500" y="720" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="82" font-weight="700" letter-spacing="7" fill="#142B4A">TECH YATRA</text>
+<path d="M360 770 H640" stroke="#D8E1EC" stroke-width="3"/>
+<text x="500" y="825" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="600" letter-spacing="5" fill="#1769D2">SOFTWARE · CLOUD · AI</text>
+</svg>

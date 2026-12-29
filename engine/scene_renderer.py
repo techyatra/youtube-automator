@@ -14,6 +14,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from engine import brand_logo
+
 TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "templates" / "scene.html"
 TAIL_PAD_SECONDS = 0.35
 
@@ -41,11 +43,14 @@ def _render_scene_frames(
 def _assemble_scene_video(
     *, frames_dir: Path, audio_path: Path, fps: int, out_mp4: Path
 ) -> None:
+    logo_in, logo_video = brand_logo.ffmpeg_parts(logo_input=2, kind="short")
     _run([
         "ffmpeg", "-y",
         "-framerate", str(fps),
         "-i", str(frames_dir / "frame_%05d.png"),
         "-i", str(audio_path),
+        *logo_in,
+        *logo_video, *(["-map", "1:a"] if logo_video else []),
         "-c:v", "libx264", "-pix_fmt", "yuv420p",
         "-af", "apad", "-ar", "44100", "-ac", "2",
         "-c:a", "aac", "-b:a", "192k",

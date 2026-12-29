@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from engine import cheatsheet_renderer as frames_engine
-from engine import long_sfx, music, narration, voice_generator
+from engine import brand_logo, long_sfx, music, narration, voice_generator
 
 TEMPLATE = frames_engine.TEMPLATES_DIR / "long.html"
 THUMBNAIL = TEMPLATE.with_name("long_thumb.html")
@@ -270,9 +270,10 @@ def render(script: dict, *, voice: dict, out_dir: Path, assets: Path, fps: int =
                for i, j in sorted(spoken)],
         music=music.pick_music(seconds, out_dir, seed=1), seconds=seconds, out_audio=out_dir / "mix.m4a")
     video = out_dir / "video.mp4"
+    logo_in, logo_video = brand_logo.ffmpeg_parts(logo_input=2, kind="long")
     result = subprocess.run(
         ["ffmpeg", "-y", "-framerate", str(fps), "-i", str(frames_dir / f"frame_%05d.{frames_engine.FRAME_EXT}"),
-         "-i", str(audio), "-t", f"{seconds:.2f}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22",
+         "-i", str(audio), *logo_in, *logo_video, *(["-map", "1:a"] if logo_video else []), "-t", f"{seconds:.2f}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22",
          "-af", "alimiter=limit=0.9:level=false", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(video)],
         capture_output=True, text=True)
     if result.returncode != 0:
