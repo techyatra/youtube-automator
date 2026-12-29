@@ -1497,7 +1497,7 @@ let CH = null, PERIOD = "28";
 function subsInfo(ch) {
   const c = ch && ch.channel; if (!c || c.subscribers == null) return { n: null, big: "–", note: "" };
   const ex = ch.subscribers_exact;
-  if (ex && ex.count != null) return { n: ex.count, big: num(ex.count), note: ex.step > 1 ? "exact, from YouTube Analytics" : "" };
+  if (ex && ex.count != null) return { n: ex.count, big: num(ex.count), note: ex.step > 1 ? "exact count from Analytics, about 3 days behind" : "" };
   const step = ex ? ex.step : (c.subscribers >= 1000 ? 10 ** (String(c.subscribers).length - 3) : 1);
   if (step === 1) return { n: c.subscribers, big: num(c.subscribers), note: "" };
   return { n: c.subscribers, big: num(c.subscribers) + "+", note: `YouTube shows only ${num(c.subscribers)}; the real count is up to ${num(c.subscribers + step - 1)}` };
