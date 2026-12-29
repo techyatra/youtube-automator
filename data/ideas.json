@@ -12,16 +12,6 @@
       "id": "20261229-01"
     },
     {
-      "title": "Solid Principles in C# 15 Explained Simply",
-      "area": "Programming",
-      "why": "SOLID principles are high-intent interview topics consistently searched by this channel's audience.",
-      "best_as": "long",
-      "search_term": "solid principles interview questions in c#",
-      "source": "youtube search",
-      "heat": 5,
-      "id": "20261229-02"
-    },
-    {
       "title": "SQL Partition By vs Group By: Interview Guide",
       "area": "Programming",
       "why": "SQL interview questions are trending, and this specific operator query appears in the channel's recent search logs.",
@@ -167,6 +157,11 @@
       "id": "20261227-15",
       "title": "Linq c#",
       "at": "2026-12-28T19:31:54Z"
+    },
+    {
+      "id": "20261229-02",
+      "title": "Solid Principles in C# 15 Explained Simply",
+      "at": "2026-12-29T11:12:55Z"
     }
   ],
   "top_youtube": [
