@@ -14,7 +14,7 @@
     python main.py comment --issue 12  # act on a /feedback, /redo, /date or /remove comment (COMMENT_BODY)
 
 create: topic (steered by past views) -> Hinglish script -> the owner's voice clone ->
-render -> thumbnail -> safety + accuracy check -> upload -> review issue.
+safety + accuracy check (and fix) of the script -> render -> thumbnail -> upload -> review issue.
 
 Every video is 50 to 60 seconds and spoken by the ElevenLabs clone. When that
 can't be done, nothing is made or queued and data/voice_status.json says why.
@@ -55,6 +55,13 @@ STATE_PATH = DATA_DIR / "state.json"
 LONG_VIDEOS_PATH = DATA_DIR / "long_videos.json"  # your long videos, for the link in each Short
 VOICE_STATUS_PATH = DATA_DIR / "voice_status.json"  # why the last video could not be made (the board shows it)
 # The failures that mean "no video", as opposed to a bug.
+
+
+class ScriptFlagged(cheatsheet_writer.BadScript):
+    """The safety and accuracy check still flagged the script after it was rewritten once."""
+    reason = "check"
+
+
 NO_VIDEO = (narration.VoiceUnavailable, narration.WrongLength, cheatsheet_writer.BadScript)
 
 REVIEW_LABEL = "short-review"
@@ -734,10 +741,12 @@ def cmd_create(
         print(f"[5/8] Thumbnail: {thumbnail}")
 
     saved = (spec.get("_upload") or {}) if queued else {}
+    if not queued and fmt in cheatsheet_writer.FORMATS and spec.get("_safety"):
+        saved = {**saved, "safety": spec["_safety"]}  # checked on the script, before the render
     try:
         if saved.get("safety"):
             safety = saved["safety"]
-            print("[6/8] Using the safety check saved when the video was made")
+            print("[6/8] Using the safety check made on the script, before the render")
         else:
             safety = content_safety_check.check_script_safety(
                 title=script["title"], description=script["description"], scenes=script["scenes"]
@@ -889,12 +898,15 @@ def cheatsheet_voice(settings: dict, enabled: bool = True) -> dict | None:
     return narration.clone(settings) if enabled else None
 
 
-def right_length(write, draw, attempts: int = 2) -> tuple[dict, Path]:
-    """write(note) -> spec, draw(spec) -> video. A script that would not make a 50 to 60 second
+def right_length(write, draw, attempts: int = 2, check: bool = True) -> tuple[dict, Path]:
+    """write(note) -> spec, draw(spec) -> video. Each script is checked for safety and accuracy
+    (and fixed) before any voice or frame is made. A script that would not make a 50 to 60 second
     video is written once more (draw stops before any frame is drawn)."""
     note = None
     for attempt in range(1, attempts + 1):
         spec = write(note)
+        if check:
+            spec = checked_script(spec, write, note)
         try:
             return spec, draw(spec)
         except narration.WrongLength as exc:
@@ -903,6 +915,38 @@ def right_length(write, draw, attempts: int = 2) -> tuple[dict, Path]:
             change = "longer: use more words, near 148" if exc.seconds < narration.MIN_SECONDS else "shorter: use fewer words, near 132"
             note = f"The last script made a {exc.seconds:.0f} second video. Make the spoken lines {change}."
             print(f"[length] {exc}; writing the script again")
+    raise AssertionError("unreachable")
+
+
+SCRIPT_FIXES = 1  # rewrites of a flagged script before the make stops
+
+
+def checked_script(spec: dict, write, note: str | None) -> dict:
+    """The safety and accuracy check, run on the script before the voice and the render, so a
+    mistake is fixed while it costs only a rewrite. A flagged script is written again with the
+    concerns as the note and checked again. The verdict is saved in spec["_safety"], so the
+    upload doesn't ask again. When the check can't run (AI busy), it is left for the upload."""
+    for fix in range(SCRIPT_FIXES + 1):
+        try:
+            verdict = content_safety_check.check_script_safety(
+                title=spec.get("title", ""), description=spec.get("description", ""),
+                scenes=cheatsheet_writer.as_scenes(spec))
+        except Exception as exc:  # noqa: BLE001 - AI busy, out of quota or key refused
+            print(f"[check] script check left for upload: {str(exc)[:100]}")
+            spec.pop("_safety", None)
+            return spec
+        verdict = {**verdict, "checked_at": iso(now_utc()), "fixes": fix}
+        spec["_safety"] = verdict
+        if verdict.get("safe"):
+            print(f"[check] script passed{' after ' + str(fix) + ' fix' if fix else ''}")
+            return spec
+        concerns = [str(c) for c in verdict.get("concerns") or []] or [str(verdict.get("reasoning", ""))]
+        if fix == SCRIPT_FIXES:
+            raise ScriptFlagged("the safety check still flagged the script after a rewrite: " + " ".join(concerns)[:240])
+        print(f"[check] script flagged, writing it again: {concerns}")
+        fix_note = ("The safety and accuracy check flagged the last script. Fix exactly these and keep "
+                    "the rest: " + " ".join(f"({i}) {c}" for i, c in enumerate(concerns, 1)))
+        spec = write(f"{note}\n- {fix_note}" if note else fix_note)
     raise AssertionError("unreachable")
 
 
@@ -1008,7 +1052,7 @@ def cmd_make(
                 poster_png=out_dir / "poster.png", voice=cs_voice, report=report,
             )
 
-        spec, video = right_length(write, draw, attempts=1 if spec_path else 2)
+        spec, video = right_length(write, draw, attempts=1 if spec_path else 2, check=not spec_path)
         out_dir, title = out["dir"], out["title"]
         if not spec_path:
             recent.append(t["topic"])
@@ -1060,11 +1104,14 @@ def precheck(spec: dict, out_dir: Path, channel: str) -> dict:
     script = {"title": spec.get("title", ""), "description": spec.get("description", ""),
               "tags": spec.get("tags", []), "scenes": cheatsheet_writer.as_scenes(spec)}
     done: dict = {"checked_at": iso(now_utc())}
-    try:
-        done["safety"] = content_safety_check.check_script_safety(
-            title=script["title"], description=script["description"], scenes=script["scenes"])
-    except Exception as exc:  # noqa: BLE001
-        print(f"[precheck] safety check left for upload: {str(exc)[:100]}")
+    if spec.get("_safety"):
+        done["safety"] = spec.pop("_safety")  # checked on the script, before the render
+    else:
+        try:
+            done["safety"] = content_safety_check.check_script_safety(
+                title=script["title"], description=script["description"], scenes=script["scenes"])
+        except Exception as exc:  # noqa: BLE001
+            print(f"[precheck] safety check left for upload: {str(exc)[:100]}")
     try:
         done["captions"] = social.write_captions(script=script, channel_name=channel)
     except Exception as exc:  # noqa: BLE001
@@ -1240,6 +1287,14 @@ def run_command(state: dict, settings: dict, word: str, rest: str, *, queued: di
                                       f"[draft release]({queued.get('release_url')}). Its date stays "
                                       f"{queued.get('date') or 'the next free day'}.")
         elif record:
+            if record.get("redone_as"):
+                # A second press (or a press before the board refreshed) would make a duplicate.
+                msg = (f"This upload was already remade (queue id {record['redone_as']}). Remake that one "
+                       f"from the Queue if it needs more changes.")
+                print(f"[redo] {msg}")
+                if issue:
+                    github_api.comment(issue, msg)
+                return word
             if record.get("privacy_status") == "public":
                 github_api.comment(issue, "This video is already public, so I won't replace it. Your note is saved as feedback instead.")
                 feedback.add(note, issue=issue, title=record.get("title"))
