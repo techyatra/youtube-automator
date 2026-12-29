@@ -62,3 +62,37 @@ class SfxTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TypewriterTest(unittest.TestCase):
+    CAP = [{"caption": "Request aata hai", "say": "Browser sends a request", "cue": "request"},
+           {"caption": "Redis check", "say": "Then the API checks Redis", "cue": "Redis"}]
+
+    def test_one_click_per_letter(self):
+        times = sfx.type_times("Ab cd", 2.0)
+        self.assertEqual(len(times), 4)  # no click for the space
+        self.assertAlmostEqual(times[0], 2.0 + sfx.TYPE_DELAY)
+        self.assertTrue(all(b > a for a, b in zip(times, times[1:])))
+
+    def test_long_headline_finishes_in_time(self):
+        times = sfx.type_times("x" * 60, 0.0)
+        self.assertLessEqual(times[-1], sfx.TYPE_DELAY + sfx.TYPE_MAX)
+
+    def test_build_adds_one_track_and_can_be_turned_off(self):
+        spec = {"hook": "Why?", "steps": self.CAP}
+        plan = timing.plan(spec)
+        clips = sfx.build(spec, plan, plan["end"], Path(tempfile.mkdtemp()))
+        self.assertEqual(sum(1 for c in clips if c["path"].name == "typewriter.wav"), 1)
+        off = sfx.build({**spec, "typewriter": False}, plan, plan["end"], Path(tempfile.mkdtemp()))
+        self.assertFalse(any(c["path"].name == "typewriter.wav" for c in off))
+
+    def test_no_typing_burst_while_the_headline_types(self):
+        spec = {"hook": "Why?", "steps": self.CAP}
+        plan = timing.plan(spec)
+        keys = sfx.typewriter_times(spec, plan)
+        for n, t in sfx.events(spec, plan, plan["end"]):
+            if n == "typing":
+                self.assertFalse(keys[0] - 0.2 <= t <= keys[-1] + 0.3 and any(abs(t - k) < 0.3 for k in keys))
+
+    def test_key_click_is_short(self):
+        self.assertLess(len(sfx.key_click(1)), 0.02 * sfx.RATE)

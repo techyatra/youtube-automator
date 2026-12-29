@@ -1,7 +1,7 @@
 // Shared motion for every template: a quick transition at each step change, with a band
 // of light across the frame, and captions that light up the word being spoken.
 // Everything is a pure function of t, like the rest of the templates.
-// The matching sounds (whoosh on the cut, pop on the reveal) are in engine/sfx.py.
+// The matching sounds (soft key clicks on typed text and reveals) are in engine/sfx.py.
 const Fx = (() => {
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const out3 = (u) => 1 - Math.pow(1 - clamp(u), 3);
@@ -79,11 +79,33 @@ const Fx = (() => {
       el.style.transform = u >= 1 ? "" : `translateY(${(1 - u) * 26}px) scale(${0.6 + 0.4 * b})`;
     });
   }
-  // The picture under the hook starts a little close and settles back: a punch-in that the
-  // eye follows. Returns the scale for time t (1 once the hook is over).
-  const punch = (t, hookEnd) => (hookEnd > 0 && t < hookEnd ? 1.1 - 0.1 * out3(t / hookEnd) : 1);
+  // The picture under the hook starts close and settles back: a punch-in that the eye
+  // follows. Returns the scale for time t (1 once the hook is over). It was 1.10 over the
+  // whole hook, which nobody noticed under the hook card; now it is bigger and quicker.
+  const punch = (t, hookEnd) => (hookEnd > 0 && t < hookEnd ? 1 + PUNCH * (1 - out3(t / Math.min(hookEnd, 1.2))) : 1);
   // A slow push-in across each step, so the picture is never quite still.
-  const drift = (t, start, end) => (start == null || end == null ? 1 : 1 + 0.02 * clamp((t - start) / Math.max(0.5, end - start)));
+  const drift = (t, start, end) => (start == null || end == null ? 1 : 1 + DRIFT * clamp((t - start) / Math.max(0.5, end - start)));
+  const PUNCH = 0.18, DRIFT = 0.04, PUSH = 0.06;  // was 0.10, 0.02 and 0.035 to 0.045
 
-  return { DUR, enter, apply, sweep, karaoke, hookHtml, hookPop, punch, drift };
+  // ---- typewriter: a step's headline types out letter by letter ----
+  // engine/sfx.py puts one soft key click on every letter, from the same numbers, so keep
+  // TYPE_DELAY, TYPE_CPS and TYPE_MAX in step with TYPE_* there.
+  const TYPE_DELAY = 0.08, TYPE_CPS = 20, TYPE_MAX = 1.5;
+  const typeRate = (n) => Math.max(TYPE_CPS, n / TYPE_MAX);
+  // How many letters of `text` are typed at time t, for a step that starts at `start`.
+  function typedCount(text, t, start) {
+    const n = String(text ?? "").length;
+    if (start == null) return n;
+    return Math.max(0, Math.min(n, Math.floor((t - start - TYPE_DELAY) * typeRate(n)) + 1));
+  }
+  // The headline as html: the typed letters, a caret while typing, and the rest kept in
+  // place but invisible, so a centred line does not shift as it grows.
+  function typeHtml(text, t, start) {
+    const s = String(text ?? ""), k = typedCount(s, t, start);
+    if (k >= s.length) return esc(s);
+    const caret = `<span style="display:inline-block;width:0;overflow:visible"><span style="display:inline-block;width:.08em;height:1em;margin-left:.04em;vertical-align:-.12em;background:currentColor;opacity:.75"></span></span>`;
+    return `${esc(s.slice(0, k))}${caret}<span style="opacity:0">${esc(s.slice(k))}</span>`;
+  }
+
+  return { DUR, enter, apply, sweep, karaoke, hookHtml, hookPop, punch, drift, PUSH, typedCount, typeHtml };
 })();
