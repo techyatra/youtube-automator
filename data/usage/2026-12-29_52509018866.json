@@ -1,0 +1,82 @@
+{
+  "day": "2026-12-29",
+  "run": "52509018866",
+  "workflow": "Make videos (no upload)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 1,
+      "failed": 3,
+      "prompt_tokens": 2061,
+      "output_tokens": 5931,
+      "tokens": 7992,
+      "last": {
+        "at": "2026-12-29T11:21:46Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "last_error": {
+        "at": "2026-12-29T11:21:46Z",
+        "error": "quota used up"
+      },
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-29T11:21:46Z"
+    },
+    "gemini-3.6-flash": {
+      "ok": 0,
+      "failed": 4,
+      "last": {
+        "at": "2026-12-29T11:21:55Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "last_error": {
+        "at": "2026-12-29T11:21:55Z",
+        "error": "quota used up"
+      },
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-29T11:21:55Z"
+    },
+    "gemini-3.5-flash-lite": {
+      "ok": 5,
+      "failed": 3,
+      "prompt_tokens": 6338,
+      "output_tokens": 4226,
+      "tokens": 10564,
+      "last": {
+        "at": "2026-12-29T11:26:32Z",
+        "ok": false,
+        "error": "busy"
+      },
+      "last_error": {
+        "at": "2026-12-29T11:26:32Z",
+        "error": "busy"
+      }
+    },
+    "gemini-3.1-flash-lite": {
+      "ok": 3,
+      "failed": 0,
+      "prompt_tokens": 3554,
+      "output_tokens": 1537,
+      "tokens": 5091,
+      "last": {
+        "at": "2026-12-29T11:26:33Z",
+        "ok": true
+      }
+    }
+  },
+  "elevenlabs": {
+    "characters": 893,
+    "calls": 18,
+    "videos": 1,
+    "balance": {
+      "used": 17935,
+      "limit": 131000,
+      "reset_unix": 1800817984,
+      "at": "2026-12-29T11:22:15Z"
+    },
+    "last_error": {
+      "at": "2026-12-29T11:22:07Z",
+      "error": "balance_unreadable"
+    }
+  }
+}
