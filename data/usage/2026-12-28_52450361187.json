@@ -1,0 +1,23 @@
+{
+  "day": "2026-12-28",
+  "run": "52450361187",
+  "workflow": "Channel stats for the board (read-only)",
+  "models": {},
+  "youtube": {
+    "units": 16,
+    "uploads": 0,
+    "searches": 0,
+    "last_at": "2026-12-29T04:40:25Z"
+  },
+  "elevenlabs": {
+    "characters": 0,
+    "calls": 0,
+    "videos": 0,
+    "balance": {
+      "used": 15570,
+      "limit": 131000,
+      "reset_unix": 1800817984,
+      "at": "2026-12-29T04:40:27Z"
+    }
+  }
+}

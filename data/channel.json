@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T23:22:41Z",
+  "updated_at": "2026-12-29T04:40:17Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
@@ -17,8 +17,8 @@
       "thumbnail": "https://i.ytimg.com/vi/vb0pRGQceNg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 237,
-      "likes": 6,
+      "views": 258,
+      "likes": 8,
       "comments": 0,
       "avg_pct": null
     },
@@ -29,7 +29,7 @@
       "thumbnail": "https://i.ytimg.com/vi/7EeIvu5tus0/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 91,
+      "views": 92,
       "likes": 6,
       "comments": 0,
       "avg_pct": null
@@ -41,16 +41,16 @@
       "thumbnail": "https://i.ytimg.com/vi/GJ37CWhWAMk/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 91,
+      "views": 92,
       "likes": 7,
       "comments": 1,
-      "avg_pct": null
+      "avg_pct": 38.7
     },
     {
       "id": "srvtZ1_U354",
       "title": "Build Autonomous AI Agents with Google Gemini",
       "published_at": "2026-12-26T06:36:53Z",
-      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CKDdy9kG&rs=AOn4CLA5mWCSywOpX---sF2ZobWhrT-nrw",
+      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CKDzzNkG&rs=AOn4CLAZp1rLLvsi6luK2psKYTcvp8AZbA",
       "privacy": "private",
       "duration": "PT1M1S",
       "views": 0,
@@ -65,10 +65,10 @@
       "thumbnail": "https://i.ytimg.com/vi/wJM7BbxhBU4/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT30S",
-      "views": 168,
+      "views": 169,
       "likes": 9,
       "comments": 1,
-      "avg_pct": 64.9
+      "avg_pct": 66.1
     },
     {
       "id": "VabJQAIhKHE",
@@ -80,7 +80,7 @@
       "views": 133,
       "likes": 8,
       "comments": 1,
-      "avg_pct": 117.4
+      "avg_pct": 105.3
     },
     {
       "id": "Uxv7hAWi7hg",
@@ -92,7 +92,7 @@
       "views": 76,
       "likes": 12,
       "comments": 0,
-      "avg_pct": 139.7
+      "avg_pct": 127.3
     },
     {
       "id": "ZLq5VMcPnys",
@@ -149,73 +149,73 @@
       "thumbnail": "https://i.ytimg.com/vi/GY6IKqCpjEI/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT14M30S",
-      "views": 145,
+      "views": 146,
       "likes": 10,
       "comments": 4,
       "avg_pct": 9.5
     }
   ],
   "last_28_days": {
-    "start": "2026-11-28",
-    "end": "2026-12-25",
-    "views": 3280,
-    "watch_hours": 72.3,
+    "start": "2026-11-29",
+    "end": "2026-12-26",
+    "views": 3392,
+    "watch_hours": 70.8,
     "subscribers": 14
   },
   "analytics_note": null,
   "periods": {
     "7": {
-      "start": "2026-12-19",
-      "end": "2026-12-25",
-      "views": 950,
-      "watch_hours": 18.6,
-      "subs_gained": 10,
-      "subs_lost": 1,
-      "avg_view_seconds": 147,
-      "avg_pct": 16.6,
-      "likes": 47,
+      "start": "2026-12-20",
+      "end": "2026-12-26",
+      "views": 1137,
+      "watch_hours": 19.6,
+      "subs_gained": 11,
+      "subs_lost": 2,
+      "avg_view_seconds": 132,
+      "avg_pct": 16.0,
+      "likes": 55,
       "shares": 0,
-      "comments": 0
+      "comments": 3
     },
     "28": {
-      "start": "2026-11-28",
-      "end": "2026-12-25",
-      "views": 3280,
-      "watch_hours": 72.3,
-      "subs_gained": 25,
-      "subs_lost": 11,
-      "avg_view_seconds": 168,
-      "avg_pct": 15.8,
-      "likes": 59,
+      "start": "2026-11-29",
+      "end": "2026-12-26",
+      "views": 3392,
+      "watch_hours": 70.8,
+      "subs_gained": 26,
+      "subs_lost": 12,
+      "avg_view_seconds": 160,
+      "avg_pct": 15.7,
+      "likes": 66,
       "shares": 9,
-      "comments": 1
+      "comments": 3
     },
     "90": {
-      "start": "2026-09-27",
-      "end": "2026-12-25",
-      "views": 12521,
-      "watch_hours": 309.5,
-      "subs_gained": 62,
-      "subs_lost": 25,
-      "avg_view_seconds": 184,
+      "start": "2026-09-28",
+      "end": "2026-12-26",
+      "views": 12629,
+      "watch_hours": 309.9,
+      "subs_gained": 63,
+      "subs_lost": 26,
+      "avg_view_seconds": 183,
       "avg_pct": 16.6,
-      "likes": 105,
-      "shares": 71,
-      "comments": 3
+      "likes": 112,
+      "shares": 70,
+      "comments": 6
     }
   },
   "by_type_28": [
     {
       "type": "Shorts",
-      "views": 475,
+      "views": 625,
       "subs": 8,
-      "avg_pct": 69.0
+      "avg_pct": 62.4
     },
     {
       "type": "Long videos",
-      "views": 2804,
+      "views": 2767,
       "subs": 7,
-      "avg_pct": 15.6
+      "avg_pct": 15.3
     }
   ],
   "traffic_28": [
@@ -225,7 +225,7 @@
     },
     {
       "source": "Subscriptions",
-      "share": 10
+      "share": 9
     },
     {
       "source": "Your channel page",
@@ -240,14 +240,14 @@
       "share": 5
     },
     {
-      "source": "Direct or unknown",
+      "source": "Shorts feed",
       "share": 3
     }
   ],
   "search_28": [
     {
       "term": "linq",
-      "views": 19
+      "views": 20
     },
     {
       "term": "events in c#",
@@ -278,36 +278,31 @@
       "views": 5
     },
     {
-      "term": "asp.net core web api",
+      "term": "asynchronous programming c#",
       "views": 4
     },
     {
-      "term": "asynchronous programming c#",
+      "term": "ci cd pipeline",
       "views": 4
     }
   ],
   "countries_28": [
     {
       "country": "IN",
-      "views": 1772
+      "views": 1872
     }
   ],
   "audience_90": [
     {
       "group": "25-34 male",
-      "share": 97.1
+      "share": 93.6
     },
     {
       "group": "25-34 female",
-      "share": 2.9
+      "share": 6.4
     }
   ],
   "subs_daily_90": [
-    {
-      "day": "2026-09-27",
-      "net": 0,
-      "views": 165
-    },
     {
       "day": "2026-09-28",
       "net": 1,
@@ -752,6 +747,11 @@
       "day": "2026-12-25",
       "net": 2,
       "views": 202
+    },
+    {
+      "day": "2026-12-26",
+      "net": 0,
+      "views": 273
     }
   ]
 }
