@@ -1,0 +1,29 @@
+name: Listen check (temporary, read only)
+# Transcribes queued Shorts with Whisper so wrongly spoken words can be found. Posts nothing.
+on:
+  push:
+    branches: ['claude/listen-check']
+    paths: ['.github/workflows/listen-check.yml', 'scripts/listen_check.py']
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: '3.11'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q faster-whisper
+      - name: Download videos
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir -p clips
+          for rid in 502287845 502288954 502607180 502595389 502282272 502284098 502284653 502284982 502284085 501381062; do
+            aid=$(gh api repos/${{ github.repository }}/releases/$rid --jq '.assets[]|select(.name=="video.mp4").id')
+            gh api -H "Accept: application/octet-stream" repos/${{ github.repository }}/releases/assets/$aid > clips/$rid.mp4
+            ffmpeg -loglevel error -y -i clips/$rid.mp4 -ac 1 -ar 16000 clips/$rid.wav
+          done
+      - run: python scripts/listen_check.py clips out
+      - uses: actions/upload-artifact@v6
+        with: {name: listen, path: out}
