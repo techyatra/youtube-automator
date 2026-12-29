@@ -328,3 +328,6 @@ for _layout, _looks in {"whiteboard": ("light", "indigo"), "archmap": ("dark", "
                         "breakfix": ("dark", "light"), "countdown": ("indigo", "orange")}.items():
     for _look in _looks:
         ALL[f"{_layout}_{_look}"] = _with_look(_sample(f"design_{_layout}"), _look)
+
+# TEMPORARY (opening test check): the same sample with the new opening.
+ALL["quiz_indigo_big"] = {**ALL["quiz_indigo"], "opening": "big"}

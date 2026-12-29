@@ -1,0 +1,10 @@
+{
+  "name": "Opening test",
+  "start": "2026-12-29",
+  "end": "2027-01-12",
+  "about": "Every other new Short opens with the big question alone on a clean screen (New opening); the rest keep today's opening (Old opening). Compared on Studio's 'stayed to watch' share.",
+  "baseline": {"stayed_pct": 50, "from": "last 5 Shorts before the test, read in Studio on Dec 29"},
+  "results": {"big": null, "card": null},
+  "checked_at": null,
+  "verdict": null
+}

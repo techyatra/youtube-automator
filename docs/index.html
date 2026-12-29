@@ -75,6 +75,11 @@
   .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-right: 5px; background: var(--panel2); color: var(--muted); }
   .tag.voice-ok { color: var(--green); background: #e8f7f0; } .tag.voice-missing { color: var(--red); background: #fdecec; } .tag.voice-off, .tag.voice-unknown { color: #946300; background: #fff6dc; }
   .tag.story { color: var(--purple); background: #f1ebfd; } .tag.long { color: #946300; background: #fff6dc; } .tag.medium { color: var(--blue); background: #e8effd; }
+  .tag.op-big { color: var(--blue); background: #e8effd; } .tag.op-card { color: var(--muted); background: var(--panel2); }
+  #hookTest { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 4px 0 14px; }
+  #hookTest h3 { margin: 0 0 4px; font-size: 15px; } #hookTest .ht-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  #hookTest .ht-cell { flex: 1 1 160px; background: var(--panel2); border-radius: 10px; padding: 8px 10px; }
+  #hookTest .ht-cell b { display: block; font-size: 20px; } #hookTest .ht-verdict { margin-top: 8px; font-weight: 700; }
   .run { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
   .run:first-child { border-top: 0; }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
@@ -655,6 +660,7 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
       <div class="chHead"><div class="grow"><h2>Uploaded to YouTube</h2>
       <p class="hint">Newest first, with views and likes from YouTube. A private one can still be published now, kept private, or remade.</p></div>
       <button class="btn small ghost" id="upRefresh">Refresh numbers</button></div>
+      <div id="hookTest" hidden></div>
       <div id="upList"><div class="empty">Nothing loaded yet.</div></div>
     </div>
   </section>
@@ -1349,7 +1355,9 @@ async function loadSteps(id) {
 
 // ---------------------------------------------------------------- uploaded
 let UPLOADED = [];
+let HOOK_TEST = null;
 async function loadUploaded() {
+  HOOK_TEST = await readFile("data/hook_test.json").then((x) => (x ? JSON.parse(x.text) : null)).catch(() => null);
   const f = await readFile("data/state.json");
   UPLOADED = f ? (JSON.parse(f.text).videos || []).slice().reverse() : [];
   return UPLOADED;
@@ -1369,8 +1377,33 @@ function nextChecks(v) {
   const next = !done.day1 ? ["first-day check", t + 864e5] : !done.day3 ? ["three-day check with watch time", t + 3 * 864e5] : null;
   return next ? `<div class="meta">Next: the ${next[0]} after ${esc(istTime(next[1]))} (runs with the 6:45 PM refresh).</div>` : "";
 }
+// The half-and-half test of the Shorts opening (engine/hook_test.py, data/hook_test.json).
+const OPENING_NAME = { big: "New opening", card: "Old opening" };
+function renderHookTest(videos) {
+  const box = $("#hookTest"), t = HOOK_TEST;
+  if (!t) { box.hidden = true; return; }
+  const up = videos.filter((v) => v.opening && v.video_id && !v.dry_run);
+  const n = (k) => up.filter((v) => v.opening === k).length;
+  const res = t.results || {};
+  const cell = (k) => {
+    const r = res[k];
+    return `<div class="ht-cell"><span class="tag op-${k}">${OPENING_NAME[k]}</span>
+      <b>${r && r.stayed_pct != null ? esc(r.stayed_pct) + "% stayed" : "Not checked yet"}</b>
+      <span class="meta">${n(k)} Short${n(k) === 1 ? "" : "s"} uploaded${r && r.shorts ? ` · ${esc(r.shorts)} checked in Studio` : ""}</span></div>`;
+  };
+  const dm = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const range = `${dm(t.start)} to ${dm(t.end)}`;
+  const verdict = t.verdict || (todayIST() <= t.end ? `Running until ${dm(t.end)}. Results come from Studio once each side has about 5 Shorts.` : "Finished. Waiting for the Studio check.");
+  box.innerHTML = `<h3>${esc(t.name || "Opening test")} <span class="meta">(${esc(range)})</span></h3>
+    <div class="hint">${esc(t.about || "")}</div>
+    <div class="ht-row">${cell("big")}${cell("card")}
+      ${t.baseline ? `<div class="ht-cell"><span class="tag">Before the test</span><b>${esc(t.baseline.stayed_pct)}% stayed</b><span class="meta">${esc(t.baseline.from || "")}</span></div>` : ""}</div>
+    <div class="ht-verdict">${esc(verdict)}</div>${t.checked_at ? `<div class="meta">Checked in Studio ${esc(ago(t.checked_at))}</div>` : ""}`;
+  box.hidden = false;
+}
 function renderUploaded(videos) {
   $("#sUploaded").textContent = videos.filter((v) => v.video_id && !v.dry_run).length;
+  renderHookTest(videos);
   renderHeld();
   if (!videos.length) { $("#upList").innerHTML = `<div class="empty">Nothing uploaded yet. Uploads start once YouTube is connected and the daily run is on.</div>`; return; }
   $("#upList").innerHTML = videos.slice(0, 30).map((v, i) => {
@@ -1378,7 +1411,7 @@ function renderUploaded(videos) {
     const open = v.video_id && !v.dry_run && !v.rejected && v.privacy_status !== "public";
     const day = istDay(v.published_at || v.created_at); const nums = liveNumbers(v);
     return `<div class="item"><div class="date"><b>${esc(fmtDay(day).big)}</b><span>${esc(fmtDay(day).small)}</span></div><div>
-      <h3>${esc(v.title)}</h3><div class="meta"><span class="tag ${esc(v.format)}">${esc(v.format || "")}</span>${esc(status)}${v.language ? " · " + esc(v.language === "hinglish" ? "Hinglish" : "English") : ""}</div>
+      <h3>${esc(v.title)}</h3><div class="meta"><span class="tag ${esc(v.format)}">${esc(v.format || "")}</span>${v.opening ? `<span class="tag op-${esc(v.opening)}">${esc(OPENING_NAME[v.opening] || v.opening)}</span>` : ""}${esc(status)}${v.language ? " · " + esc(v.language === "hinglish" ? "Hinglish" : "English") : ""}</div>
       ${isHeldUpload(v) ? `<div class="warn"><b>Held by the safety check:</b> ${esc(heldWhy(v))}</div>` : ""}
       ${nums ? `<div class="nums">${nums}</div>` : ""}
       ${reviewHtml(v.review)}${nextChecks(v)}
@@ -2397,9 +2430,15 @@ function demoApi(path, opts) {
     { name: "Make videos (no upload)", path: ".github/workflows/make-videos.yml", status: "completed", conclusion: "success", run_started_at: new Date(Date.now() - 3 * 36e5).toISOString(), html_url: "#" },
   ] });
   if (/overrides\.json/.test(path)) return Promise.resolve({ sha: "o", content: b64encode(JSON.stringify({ publish_hours_ist: [18, 19, 20, 21] })) });
+  if (/hook_test\.json/.test(path)) return Promise.resolve({ sha: "h", content: b64encode(JSON.stringify({
+    name: "Opening test", start: day(-6), end: day(4),
+    about: "Every other new Short opens with the big question alone on a clean screen (New opening); the rest keep today's opening (Old opening). Compared on Studio's 'stayed to watch' share.",
+    baseline: { stayed_pct: 50, from: "last 5 Shorts before the test" },
+    results: { big: { stayed_pct: 61.4, shorts: 3 }, card: { stayed_pct: 52.0, shorts: 3 } },
+    checked_at: new Date(Date.now() - 5 * 36e5).toISOString(), verdict: null })) });
   if (/state\.json/.test(path)) return Promise.resolve({ sha: "s", content: b64encode(JSON.stringify({ videos: [
-    { title: "Stack vs Heap in C#", format: "story", video_id: "abc", privacy_status: "public", created_at: day(-4) + "T00:30:00Z", stats: { views: 1840, likes: 96 }, issue: 9, review: { day3: { verdict: "higher", views: 1840, avg_pct: 71.2, subs: 6, why: "It answered a common interview question and 62% of views came from search, so people kept finding it after the first day.", try_next: "Pick another interview question people search for, like abstract class vs interface." } } },
-    { title: "How Claude and LLMs Work Under the Hood", format: "story", language: "english", video_id: "Uxv7hAWi7hg", privacy_status: "public", created_at: new Date(Date.now() - 7 * 36e5).toISOString(), published_at: new Date(Date.now() - 7 * 36e5).toISOString() },
+    { title: "Stack vs Heap in C#", format: "story", opening: "card", video_id: "abc", privacy_status: "public", created_at: day(-4) + "T00:30:00Z", stats: { views: 1840, likes: 96 }, issue: 9, review: { day3: { verdict: "higher", views: 1840, avg_pct: 71.2, subs: 6, why: "It answered a common interview question and 62% of views came from search, so people kept finding it after the first day.", try_next: "Pick another interview question people search for, like abstract class vs interface." } } },
+    { title: "How Claude and LLMs Work Under the Hood", format: "story", opening: "big", language: "english", video_id: "Uxv7hAWi7hg", privacy_status: "public", created_at: new Date(Date.now() - 7 * 36e5).toISOString(), published_at: new Date(Date.now() - 7 * 36e5).toISOString() },
     { title: "SQL execution order", format: "spotlight", video_id: "def", privacy_status: "private", publish_at: day(0) + "T12:30:00Z", created_at: day(0) + "T00:30:00Z", issue: 11 },
     { title: "Build AI agents with Gemini", topic: "Autonomous AI agents", format: "story", video_id: "ghi", privacy_status: "private", publish_mode: "held", publish_at: null, created_at: day(0) + "T01:00:00Z", safety: { safe: false, concerns: ["The code uses chat and tool_res without defining them.", "It overstates how autonomous the agent is."] } },
   ] })) });
