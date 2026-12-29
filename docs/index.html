@@ -1792,7 +1792,7 @@ function renderIdeas() {
       <h3>${esc(i.title)}</h3>
       <p class="why">${esc(i.why || "")}</p>
       ${i.search_term ? `<div class="meta">People search: ${esc(i.search_term)}</div>` : ""}
-      ${suggestHtml(suggestDesign(i.title, AREA_SUBJECT[i.area]))}
+      ${ideaKind(i) === "long" ? "" : suggestHtml(suggestDesign(i.title, AREA_SUBJECT[i.area]))}
       <div class="row"><button class="btn small" data-id="${esc(i.id)}">${ideaKind(i) === "long" ? "Make long video" : "Make Short"}</button><button class="btn small ghost" data-drop="${esc(i.id)}">Not interested</button></div>
     </div>`).join("");
   $$("#ideaList button[data-id]").forEach((b) => (b.onclick = () => makeIdea(IDEAS.ideas.find((i) => i.id === b.dataset.id))));
