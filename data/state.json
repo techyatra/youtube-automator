@@ -42,7 +42,7 @@
         "likes": 12,
         "comments": 0
       },
-      "stats_at": "2026-12-28T23:22:40Z",
+      "stats_at": "2026-12-29T14:46:30Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -133,11 +133,11 @@
       "crossposted_at": "2026-12-23T04:10:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 133,
+        "views": 135,
         "likes": 8,
         "comments": 1
       },
-      "stats_at": "2026-12-28T23:22:40Z",
+      "stats_at": "2026-12-29T14:46:30Z",
       "review": {
         "day1": {
           "at": "2026-12-24T08:33:57Z",
@@ -215,11 +215,11 @@
       "created_at": "2026-12-25T07:05:26Z",
       "issue": null,
       "stats": {
-        "views": 168,
+        "views": 174,
         "likes": 9,
         "comments": 1
       },
-      "stats_at": "2026-12-28T23:22:40Z",
+      "stats_at": "2026-12-29T14:46:30Z",
       "published_at": "2026-12-25T14:30:00Z",
       "crosspost": {
         "linkedin": {
@@ -343,11 +343,11 @@
       "created_at": "2026-12-26T13:21:45Z",
       "issue": null,
       "stats": {
-        "views": 91,
+        "views": 96,
         "likes": 7,
         "comments": 1
       },
-      "stats_at": "2026-12-28T23:22:40Z",
+      "stats_at": "2026-12-29T14:46:30Z",
       "published_at": "2026-12-26T13:25:00Z",
       "crosspost": {
         "linkedin": {
@@ -375,6 +375,39 @@
           "verdict": "higher",
           "why": "With only 70 views, the data is too limited to draw a definitive conclusion, though it performed slightly above the baseline. The high-interest topic of running uncensored AI locally likely provided an initial boost in engagement. The reach remains modest as the channel continues to find its audience for this specific content niche.",
           "try_next": "Add a text overlay in the first 3 seconds that explicitly states the specific benefit or 'killer use case' for running an uncensored model to increase viewer retention."
+        },
+        "day3": {
+          "at": "2026-12-29T14:46:32Z",
+          "views": 67,
+          "avg_pct": 38.7,
+          "avg_seconds": 19,
+          "subs": 0,
+          "likes": 4,
+          "shares": 0,
+          "sources": [
+            {
+              "source": "YouTube search",
+              "share": 49
+            },
+            {
+              "source": "Shorts feed",
+              "share": 34
+            },
+            {
+              "source": "Your channel page",
+              "share": 6
+            },
+            {
+              "source": "Subscriptions",
+              "share": 4
+            }
+          ],
+          "baseline_views": 28,
+          "channel_shorts_avg_pct": 62.4,
+          "verdict": "higher",
+          "note": "YouTube Analytics runs 2-3 days behind, so these may still grow.",
+          "why": "Views beat the channel baseline largely because YouTube search drove 49% of traffic, proving high interest in the keyword-heavy title about running uncensored AI models. However, retention was weak at 38.7% compared to the channel's 62.4% average, as viewers dropped off after about 19 seconds into the story format. Note that with only 67 total views, the sample size remains quite small.",
+          "try_next": "Hook viewers in the first 3 seconds by showing the terminal command executing immediately rather than using a story setup."
         }
       }
     },
@@ -439,11 +472,11 @@
       "crossposted_at": "2026-12-27T16:14:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 91,
+        "views": 99,
         "likes": 6,
         "comments": 0
       },
-      "stats_at": "2026-12-28T23:22:40Z",
+      "stats_at": "2026-12-29T14:46:30Z",
       "review": {
         "day1": {
           "at": "2026-12-28T23:22:43Z",
@@ -523,11 +556,73 @@
       "crossposted_at": "2026-12-28T15:03:16Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 237,
-        "likes": 6,
+        "views": 372,
+        "likes": 10,
         "comments": 0
       },
-      "stats_at": "2026-12-28T23:22:41Z"
+      "stats_at": "2026-12-29T14:46:30Z"
+    },
+    {
+      "run_id": "20261229_145054",
+      "topic": "Azure Tutorial for Beginners: Core Services in 60s",
+      "pool": "queue",
+      "subject": "cloud",
+      "format": "cloudcity",
+      "look": "indigo",
+      "opening": "card",
+      "title": "Azure for .NET developers? Architecture samajhna hai toh dekho",
+      "video_id": "4J7f9KpXUiA",
+      "publish_mode": "window",
+      "privacy_status": "public",
+      "publish_at": null,
+      "safety": {
+        "safe": true,
+        "concerns": [],
+        "reasoning": "The script and metadata are technically accurate for Azure .NET architecture, free of policy violations, and fulfill the promise of the title."
+      },
+      "captions": {
+        "linkedin": "Confused about how Azure architecture works for .NET applications?\nLearn the simple breakdown of App Service, Key Vault, SQL Database, Blob Storage, and Azure Functions in under a minute.\nWatch the 50-second Short: \n\n#dotnet #azure #techyatra #cloudcomputing",
+        "instagram": ".NET developers ke liye Azure cloud architecture samajhna abhi bhi muskil lagta hai kya?\nIs video mein App Service se lekar Blob Storage aur Azure Functions tak ka simple flow dekho.\nFull channel: Tech Yatra on YouTube\n\n#dotnet #azure #csharp #cloudarchitecture #appservice #sqlbase #blobstorage #azurefunctions #techyatra #developers #codingindia #shorts",
+        "facebook": ".NET developers ke liye Azure cloud architecture ka simple flow samajhna chahte ho?\nKya aapne production app mein kabhi Key Vault aur Blob Storage use kiya hai? Comments mein batao!"
+      },
+      "artifact": "short-52544568269",
+      "queue_id": "42dd98f2",
+      "dry_run": false,
+      "created_at": "2026-12-29T14:51:00Z",
+      "long_video": {
+        "id": "yPzzX3kIjw8",
+        "title": "Dependency Injection in ASP.NET Core .NET 7 - Complete Guide",
+        "why": "related"
+      },
+      "playlist": {
+        "status": "added",
+        "playlist_id": "PLIiTZaZEdsj0",
+        "playlist": "Interview Questions (Shorts)",
+        "created": false,
+        "why": "same name as the 'Interview Questions (Shorts)' rule",
+        "item_id": "UExJaVRaYVpFZHNqMC4yODlGNEE0NkRGMEEzMEQy"
+      },
+      "first_comment": {
+        "status": "needs_permission",
+        "reason": "the YouTube key lacks the youtube.force-ssl permission"
+      },
+      "published_at": "2026-12-29T14:51:00Z",
+      "crosspost": {
+        "linkedin": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        },
+        "facebook": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        },
+        "instagram": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        }
+      },
+      "crossposted_at": "2026-12-29T14:51:01Z",
+      "crosspost_attempts": 1
     }
   ]
 }

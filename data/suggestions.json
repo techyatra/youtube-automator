@@ -343,6 +343,17 @@
       "kind": "note",
       "title": "Boost DevOps weight for high engagement",
       "text": "Focus on AI and DevOps topics since they dominated the view share, specifically leveraging popular subjects like MCP servers which achieved a 105.3% average view percentage on 'Top 10 MCP Servers Every Developer Should Use'."
+    },
+    {
+      "id": "1a554ce4a2",
+      "at": "2026-12-29T14:50:54Z",
+      "source": "After \"Ollama Uncensored AI: Run Models Locally in 1 Command 🚀\" (day3)",
+      "link": null,
+      "status": "open",
+      "advice": "Hook viewers in the first 3 seconds by showing the terminal command executing immediately rather than using a story setup.",
+      "kind": "note",
+      "title": "Start videos with a direct terminal command hook",
+      "text": "Begin the first 3 seconds by showing the terminal command executing immediately, skipping any story intro."
     }
   ]
 }
