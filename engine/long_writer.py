@@ -101,8 +101,9 @@ def problems_in(scene: Any, kind: str) -> list[str]:
         if b.get("point"):
             _text(p, b["point"], 32, "point")
         stamp = b.get("stamp")
-        if stamp:
-            _text(p, stamp.get("text") if isinstance(stamp, dict) else None, 30, "stamp.text")
+        text = stamp.get("text") if isinstance(stamp, dict) else None
+        if isinstance(text, str) and text.strip():  # a label without words is dropped later, not a reason to reject
+            _text(p, text, 30, "stamp.text")
     if kind == "hook":
         for b in beats:
             words = b.get("words")
@@ -159,8 +160,10 @@ def tidy(scene: dict) -> dict:
         scene["output"] = [str(x)[:40] for x in output[:6]] if isinstance(output, list) else []
     for beat in scene["beats"]:
         stamp = beat.get("stamp")
-        if isinstance(stamp, dict) and re.match(r"\s*\d{1,2}:\d{2}", str(stamp.get("text", ""))):
-            del beat["stamp"]  # a time code is not a label
+        text = stamp.get("text") if isinstance(stamp, dict) else None
+        # A label with no words would be drawn as "undefined", and a time code is not a label.
+        if "stamp" in beat and (not isinstance(text, str) or not text.strip() or re.match(r"\s*\d{1,2}:\d{2}", text)):
+            del beat["stamp"]
         for key in ("on", "verdicts"):
             if key in beat and not isinstance(beat[key], list):
                 del beat[key]
