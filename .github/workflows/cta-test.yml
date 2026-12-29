@@ -1,0 +1,22 @@
+name: CTA spelling test (temporary, spends about 360 ElevenLabs credits)
+on:
+  push:
+    branches: ['claude/pronunciation-preview']
+    paths: ['.github/workflows/cta-test.yml']
+jobs:
+  cta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: '3.11'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q requests faster-whisper
+      - run: python scripts/cta_test.py cta
+      - run: |
+          mkdir -p clips
+          for f in cta/*.mp3; do ffmpeg -loglevel error -y -i $f -ac 1 -ar 16000 clips/$(basename $f .mp3).wav; done
+          python scripts/listen_check.py clips cta-out
