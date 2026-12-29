@@ -72,16 +72,6 @@
       "id": "20261229-09"
     },
     {
-      "title": "What is Blood Language for AI Agents?",
-      "area": "AI agents and tools",
-      "why": "A viral video with over 175k daily views and top trending repos highlight Blood as a new AI agent language.",
-      "best_as": "long",
-      "search_term": "ai tools for developers 2026",
-      "source": "trending",
-      "heat": 5,
-      "id": "20261229-10"
-    },
-    {
       "title": "GitHub Actions vs Docker: CI/CD Pipeline in 60s",
       "area": "DevOps",
       "why": "Developers search for both Docker and GitHub Actions tutorials to understand full CI/CD deployment flow.",
@@ -158,6 +148,11 @@
       "id": "20261229-08",
       "title": "MCP Server in VS Code: Setup and Agent Workflows",
       "at": "2026-12-29T11:18:08Z"
+    },
+    {
+      "id": "20261229-10",
+      "title": "What is Blood Language for AI Agents?",
+      "at": "2026-12-29T11:21:39Z"
     }
   ],
   "top_youtube": [
