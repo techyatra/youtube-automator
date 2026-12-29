@@ -26,7 +26,7 @@ Language for captions and voice: {{lang_name}}
 
 {fields}
 - steps: {step_count}. Each step: caption (<= 30 characters, {{lang_name}}), say (what the
-  narrator says, 2 short sentences, 17 to 19 words, {{lang_name}}, plain spoken words, no
+  narrator says, 2 short, complete sentences, 17 to 19 words (end each sentence properly; never drop words to hit the count), {{lang_name}}, plain spoken words, no
   symbols), cue (ONE word copied from that step's say, preferably an English tech term:
   the picture for the step appears when the narrator says it){step_fields}
 - title_top: 1-3 words in English, the subject (e.g. {{title_top_ex}}); title_bottom: 1-3 words.
@@ -62,12 +62,27 @@ def _prompt(*, intro: str, fields: str, step_count: str, step_fields: str, examp
 
 
 def _text(value: Any, limit: int) -> str:
-    """One line, at most `limit` characters, cut at a word when possible."""
+    """One line, at most `limit` characters, cut only between words, so a label never
+    shows half a word ("Azure Functio"). If the first words alone are too short, the last
+    words are tried ("Azure Functions" in 13 -> "Functions"); one word that is too long
+    ends in "…" so it reads as shortened, not misspelt."""
     s = " ".join(str(value or "").split())
     if len(s) <= limit:
         return s
-    cut = s[:limit + 1].rsplit(" ", 1)[0]
-    return (cut if limit * 0.6 <= len(cut) <= limit else s[:limit]).rstrip(" ,.;:")
+    words = s.split()
+    head = tail = ""
+    for i in range(len(words), 0, -1):
+        if len(" ".join(words[:i]).rstrip(" ,.;:-")) <= limit:
+            head = " ".join(words[:i]).rstrip(" ,.;:-")
+            break
+    for i in range(len(words)):
+        if len(" ".join(words[i:]).lstrip(" ,.;:-")) <= limit:
+            tail = " ".join(words[i:]).lstrip(" ,.;:-")
+            break
+    if head and len(head) >= limit * 0.6:
+        return head
+    best = max(head, tail, key=len)
+    return best if best else s[:max(1, limit - 1)].rstrip(" ,.;:-") + "…"
 
 
 def _dicts(value: Any) -> list[dict]:

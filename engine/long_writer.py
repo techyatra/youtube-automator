@@ -74,6 +74,13 @@ LINE_CHARS = 90  # what the AI's spoken lines actually average
 MOST_BEATS = 14
 
 
+
+def _cut(value, limit: int) -> str:
+    """Shortened only between words, never mid-word (the "Azure Functio" bug)."""
+    from engine.layouts import _text
+
+    return _text(value, limit)
+
 def beats_for(minutes: int, chapters: int) -> int:
     """How many spoken lines each chapter needs for the video to come out as long as asked."""
     wanted = (minutes * 60 * CHARS_PER_SECOND - FRAME_CHARS) / max(1, chapters)
@@ -331,17 +338,17 @@ checklist_say: two spoken lines that read the steps and ask the viewer to take a
             break
     else:
         raise ValueError("the AI could not write the ending")
-    cards = [{"icon": c.get("icon") if c.get("icon") in ICONS else "box", "text": str(c.get("text", ""))[:36]}
+    cards = [{"icon": c.get("icon") if c.get("icon") in ICONS else "box", "text": _cut(c.get("text", ""), 36)}
              for c in data["cards"][:3]]
     recap = {"type": "recap", "title": "3 baatein yaad rakho", "chapter": "Yaad rakho", "cards": cards,
-             "beats": [{"say": str(x)[:220]} for x in data["says"][:3]]}
-    steps = [str(x)[:42] for x in data["steps"][:4]]
+             "beats": [{"say": _cut(x, 220)} for x in data["says"][:3]]}
+    steps = [_cut(x, 42) for x in data["steps"][:4]]
     needs = data.get("needs") if isinstance(data.get("needs"), list) else []
-    lines = [str(x)[:220] for x in data["checklist_say"][:2]]
-    checklist = {"type": "checklist", "title": "Screenshot le lo", "items": steps, "needs": [str(x)[:26] for x in needs[:3]],
+    lines = [_cut(x, 220) for x in data["checklist_say"][:2]]
+    checklist = {"type": "checklist", "title": "Screenshot le lo", "items": steps, "needs": [_cut(x, 26) for x in needs[:3]],
                  "beats": [{"say": lines[0], "show": 2},
                            {"say": lines[1], "show": len(steps), "stamp": {"text": "📸 Screenshot!"}}]}
-    following = str(plan["next_video"])[:34]
+    following = _cut(plan["next_video"], 34)
     end = {"type": "end", "title": "Ab aapki baari", "next": following,
            "beats": [{"say": f"अगली video: {following}। Subscribe कर लो, ताकि miss ना हो।"}]}
     return [recap, checklist, end]

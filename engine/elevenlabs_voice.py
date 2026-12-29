@@ -65,6 +65,9 @@ SAY_AS = {
     "IoC": "I o C",
     "kubectl": "cube control",
     "nginx": "engine X",
+    # Heard wrong in the Dec 29 review: "null" as "nool", "Core" as "ko".
+    "null": "नल",
+    "Core": "कोर",
 }
 
 _ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
@@ -120,7 +123,9 @@ def spoken_text(text: str, extra: dict[str, str] | None = None) -> str:
     table = {**SAY_AS, **(extra or {})}
     # Listed terms first, so "ASP.NET" keeps its own spelling; again for a term inside a split name (WebAPI).
     text = _terms(_code_words(_terms(text, table)), table)
-    return re.sub(r"\s{2,}", " ", _numbers(text)).strip()
+    from engine import voice_text  # short names it doesn't know: MCP -> "M C P"
+
+    return re.sub(r"\s{2,}", " ", _numbers(voice_text.terms(text))).strip()
 
 
 # ---------------------------------------------------------------- timings

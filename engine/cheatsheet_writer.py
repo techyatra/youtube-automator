@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from engine import accuracy, gemini_client, packaging, screen_text
+from engine import accuracy, gemini_client, packaging, screen_text, voice_text
 from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -236,7 +236,7 @@ Teach in this order across the steps:
 Rules:
 - 7 to 9 steps. Each step: caption (<= 34 characters, {lang_name}, the idea of this
   step), code (one real, correct line, <= 32 characters, or "" if none fits),
-  say (what the narrator says, 2 short sentences, 17 to 19 words, {lang_name},
+  say (what the narrator says, 2 short, complete sentences, 17 to 19 words (end each sentence properly, e.g. with hai; never drop words to hit the count), {lang_name},
   plain words, no symbols), actions (1 to 5).
 - hook: first spoken line, <= 10 words, a question that makes a student keep
   watching (e.g. {hook_ex}).
@@ -284,7 +284,7 @@ def budget_problem(spec: dict) -> str | None:
         problems.append(f"the hook and spoken lines are {words} words, they need {MIN_WORDS} to {MAX_WORDS}: "
                         "make every say shorter")
     if problems and items is not None:  # smaller models follow a per-line target better than a total
-        problems.append("write exactly 8 items, and make each say two sentences of 9 or 10 words each")
+        problems.append("write exactly 8 items, and make each say two complete sentences of about 9 or 10 words each")
     return "; ".join(problems) or None
 
 
@@ -293,7 +293,7 @@ def draft_lines(spec: dict) -> str:
     lines far better than it writes to a total."""
     lines = [x.get("say") for x in [*(spec.get("steps") or []), *(spec.get("rows") or [])]]
     listed = "\n".join(f"- ({len(str(s).split())} words) {s}" for s in lines if s)
-    return f"\nThe spoken lines of that answer were:\n{listed}\nKeep their facts and make each one 19 words." if listed else ""
+    return f"\nThe spoken lines of that answer were:\n{listed}\nKeep their facts and make each one about 19 words. Finish every sentence: never cut words off to hit the count." if listed else ""
 
 
 LENGTHEN_PROMPT = """These are the spoken lines of a short coding video about "{topic}", in {lang_name}:
@@ -329,8 +329,13 @@ def lengthen(spec: dict, common: dict, api_key: str | None) -> dict:
         added = str(more.get("say") or "").strip()
         if not added or total + len(added.split()) > MAX_WORDS:
             continue
+        if any(voice_text.same_sentence(added, old) for old in voice_text.sentences(line["say"])):
+            continue  # the model sent the line back instead of a new sentence
         if line.get("voice"):  # the narrator reads this copy, so it has to grow too
-            line["voice"] = f"{line['voice']} {str(more.get('voice') or added).strip()}"
+            more_voice = str(more.get("voice") or "").strip()
+            if not more_voice:
+                continue  # a Roman sentence after a Devanagari one is read in another accent
+            line["voice"] = f"{line['voice']} {more_voice}"
         line["say"] = f"{line['say']} {added}"
     return spec
 
@@ -449,7 +454,7 @@ Language for captions and voice: {lang_name}
   watches again hears the question right after its answer and the Short loops smoothly.
 - outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
   (shown on the end banner; the video's spoken ending is added for you).
-- Each step's "say": what the narrator says, 2 short sentences, 17 to 19 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short, complete sentences, 17 to 19 words (end each sentence properly, e.g. with hai; never drop words to hit the count), {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -492,7 +497,7 @@ Language for captions and voice: {lang_name}
   watches again hears the question right after its answer and the Short loops smoothly.
 - outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
   (shown on the end banner; the video's spoken ending is added for you).
-- Each step's "say": what the narrator says, 2 short sentences, 17 to 19 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short, complete sentences, 17 to 19 words (end each sentence properly, e.g. with hai; never drop words to hit the count), {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -545,7 +550,7 @@ Language for captions and voice: {lang_name}
   watches again hears the question right after its answer and the Short loops smoothly.
 - outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
   (shown on the end banner; the video's spoken ending is added for you).
-- Each step's "say": what the narrator says, 2 short sentences, 17 to 19 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short, complete sentences, 17 to 19 words (end each sentence properly, e.g. with hai; never drop words to hit the count), {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -594,7 +599,7 @@ Language for captions and voice: {lang_name}
   watches again hears the question right after its answer and the Short loops smoothly.
 - outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
   (shown on the end banner; the video's spoken ending is added for you).
-- Each step's "say": what the narrator says, 2 short sentences, 17 to 19 words, {lang_name},
+- Each step's "say": what the narrator says, 2 short, complete sentences, 17 to 19 words (end each sentence properly, e.g. with hai; never drop words to hit the count), {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
 
 {voice_rule}{owner_notes}
@@ -791,7 +796,8 @@ words in English letters (e.g. "Copilot आपका code कैसे predict �
 named "voice" (for steps and rows), "hook_voice", "narration_voice" and "outro_voice". The
 Hindi voice reads Devanagari naturally; Roman Hindi makes it sound foreign. In these voice
 fields write numbers as words (two, ten) and spell tech terms the way they are said: "dot net",
-"C sharp", "link" for LINQ, "A P I". Keep each voice line to one short paragraph. Speak like a
+"C sharp", "link" for LINQ, "A P I". Keep each voice line to one short paragraph, and write
+each sentence once (never the Roman and the Devanagari copy together). Speak like a
 confident Indian developer teaching a friend: short sentences, no filler.
 """
 
@@ -874,9 +880,10 @@ def write_cheatsheet(
             rules = QUESTION_RULE.format(
                 lang_name=LANGUAGES[language]["lang_name"],
                 search_hint=f' (here: "{search_term}")' if search_term else "")
-            spec = _write_once(format, {**common, "owner_notes": common["owner_notes"] + rules + accuracy.ACCURACY_RULES + retry}, api_key)
+            spec = voice_text.tidy_spec(_write_once(
+                format, {**common, "owner_notes": common["owner_notes"] + rules + accuracy.ACCURACY_RULES + retry}, api_key))
             if budget_problem(spec):
-                spec = lengthen(spec, common, api_key)
+                spec = voice_text.tidy_spec(lengthen(spec, common, api_key))
             problem = budget_problem(spec)
             draft = draft_lines(spec) if problem else ""
         except ValueError as exc:  # unusable answer: too few boxes, no answer to the quiz...
