@@ -70,7 +70,7 @@ DIAGRAMS = ("flow", "cycle", "layers", "sequence", "table")
 # Measured on rendered videos: about 14 spoken characters fill one second, pauses included.
 CHARS_PER_SECOND = 14
 FRAME_CHARS = 700  # the opening and the ending, whatever the length
-LINE_CHARS = 72  # an ordinary spoken line
+LINE_CHARS = 90  # what the AI's spoken lines actually average
 MOST_BEATS = 14
 
 
