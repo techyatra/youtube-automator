@@ -150,6 +150,8 @@
 .idea .why{color:#4a5568;font-size:14px;margin:0}
 .idea .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
 .heat{letter-spacing:1px;color:#e8590c;font-size:13px}
+.ikind{font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px}.ikind.short{background:#fde7ef;color:#a3134a}.ikind.long{background:#e5efff;color:#1d4ed8}
+.ideaFor .run{align-items:center}
 .area{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:#eef2ff;color:#3b4cca}
 .chips.filt span{cursor:pointer}.chips.filt span.on{background:#3b4cca;color:#fff}
 .pick{display:grid;gap:10px;margin-top:6px}.pick label{display:flex;gap:10px;align-items:flex-start;border:1px solid #e1e6ef;border-radius:10px;padding:10px;cursor:pointer}
@@ -524,6 +526,7 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
         <div class="grow"><h2>Video ideas</h2><div class="meta" id="ideaMeta">Trending in technology this week, picked for your channel.</div></div>
         <button class="btn small ghost" id="ideaRefresh">Refresh ideas</button>
       </div>
+      <div class="chips filt" id="ideaKinds" style="margin-bottom:8px"></div>
       <div class="chips filt" id="ideaAreas"></div>
     </div>
     <div class="card" id="ideaSearch" hidden>
@@ -617,6 +620,11 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
         <label class="check"><input id="queue" type="checkbox" checked> Add to the upload queue (posted one a day)</label>
         <div class="actions"><button class="btn" id="makeBtn">Make videos</button></div>
       </div>
+      <div class="card ideaFor">
+        <h2>Ideas for Shorts</h2>
+        <p class="hint">From the Ideas tab: ideas that work best as a Short. Use this fills in the topic above.</p>
+        <div id="ideasShort"><div class="empty">No Short ideas right now.</div></div>
+      </div>
       </div>
       <div>
         <div class="card">
@@ -652,6 +660,11 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
         <p class="hint" id="lCost"></p>
         <label class="check"><input id="lUpload" type="checkbox"> Also upload to YouTube as private</label>
         <div class="actions"><button class="btn" id="longBtn">Make long video</button></div>
+      </div>
+      <div class="card ideaFor">
+        <h2>Ideas for long videos</h2>
+        <p class="hint">From the Ideas tab: ideas that work best as a long video. Use this fills in the topic above.</p>
+        <div id="ideasLong"><div class="empty">No long video ideas right now.</div></div>
       </div>
       <div class="card">
         <h2>Your long videos</h2>
@@ -1749,14 +1762,17 @@ $("#noteBtn").onclick = async () => {
 
 // ---------------------------------------------------------------- ideas
 const AREA_SUBJECT = { "AI and LLMs": "ai", "AI agents and tools": "ai", "Cloud": "cloud", "DevOps": "devops", "Programming": "programming" };
-let IDEAS = null, IDEA_AREA = "";
+let IDEAS = null, IDEA_AREA = "", IDEA_KIND = "";
+const ideaKind = (i) => (i.best_as === "long" ? "long" : "short");
+const KIND_NAME = { short: "Short", long: "Long video" };
 async function loadIdeas() {
   const f = await readFile("data/ideas.json"); IDEAS = f ? JSON.parse(f.text) : null; renderIdeas();
   await Promise.all([loadLayoutRules().catch(() => {}), DESIGNS ? null : loadDesigns().catch(() => {})]);
   renderIdeas();
 }
 function renderIdeas() {
-  if (!IDEAS || !(IDEAS.ideas || []).length) { $("#ideaAreas").innerHTML = ""; return; }
+  renderIdeaPages();
+  if (!IDEAS || !(IDEAS.ideas || []).length) { $("#ideaAreas").innerHTML = ""; $("#ideaKinds").innerHTML = ""; return; }
   $("#ideaMeta").textContent = `From your search terms, top YouTube searches and this week's trends. Updated ${ago(IDEAS.updated_at)}.`;
   const own = IDEAS.search_terms || [], pop = IDEAS.popular_searches || [];
   $("#ideaSearch").hidden = !(own.length || pop.length || (IDEAS.how_picked || []).length);
@@ -1766,15 +1782,18 @@ function renderIdeas() {
   const areas = [...new Set(IDEAS.ideas.map((i) => i.area).filter(Boolean))];
   $("#ideaAreas").innerHTML = ["", ...areas].map((a) => `<span data-a="${esc(a)}" class="${a === IDEA_AREA ? "on" : ""}">${esc(a || "All")}</span>`).join("");
   $$("#ideaAreas span").forEach((x) => (x.onclick = () => { IDEA_AREA = x.dataset.a; renderIdeas(); }));
-  const list = IDEAS.ideas.filter((i) => !IDEA_AREA || i.area === IDEA_AREA);
+  const kinds = [["", "All"], ["short", "Shorts"], ["long", "Long videos"]];
+  $("#ideaKinds").innerHTML = kinds.map(([k, n]) => `<span data-k="${k}" class="${k === IDEA_KIND ? "on" : ""}">${n} ${IDEAS.ideas.filter((i) => !k || ideaKind(i) === k).length}</span>`).join("");
+  $$("#ideaKinds span").forEach((x) => (x.onclick = () => { IDEA_KIND = x.dataset.k; renderIdeas(); }));
+  const list = IDEAS.ideas.filter((i) => (!IDEA_AREA || i.area === IDEA_AREA) && (!IDEA_KIND || ideaKind(i) === IDEA_KIND));
   const dots = (h) => "\u25CF".repeat(h) + "\u25CB".repeat(5 - h);
-  $("#ideaList").innerHTML = list.map((i) => `<div class="idea">
-      <div class="row" style="margin:0"><span class="area">${esc(i.area || "Tech")}</span>${i.source && i.source !== "trending" ? `<span class="area" style="background:#e0f2fe;color:#075985">${i.source === "your search" ? "Your search" : "YouTube search"}</span>` : ""}<span class="heat" title="How hot this topic is">${dots(i.heat || 3)}</span></div>
+  $("#ideaList").innerHTML = (list.length ? "" : `<div class="empty">No ideas of this kind right now.</div>`) + list.map((i) => `<div class="idea">
+      <div class="row" style="margin:0"><span class="ikind ${ideaKind(i)}">${KIND_NAME[ideaKind(i)]}</span><span class="area">${esc(i.area || "Tech")}</span>${i.source && i.source !== "trending" ? `<span class="area" style="background:#e0f2fe;color:#075985">${i.source === "your search" ? "Your search" : "YouTube search"}</span>` : ""}<span class="heat" title="How hot this topic is">${dots(i.heat || 3)}</span></div>
       <h3>${esc(i.title)}</h3>
       <p class="why">${esc(i.why || "")}</p>
       ${i.search_term ? `<div class="meta">People search: ${esc(i.search_term)}</div>` : ""}
-      ${suggestHtml(suggestDesign(i.title, AREA_SUBJECT[i.area]))}
-      <div class="row"><button class="btn small" data-id="${esc(i.id)}">Make this</button><button class="btn small ghost" data-drop="${esc(i.id)}">Not interested</button><span class="meta">Best as a ${i.best_as === "long" ? "long video" : "Short"}</span></div>
+      ${ideaKind(i) === "long" ? "" : suggestHtml(suggestDesign(i.title, AREA_SUBJECT[i.area]))}
+      <div class="row"><button class="btn small" data-id="${esc(i.id)}">${ideaKind(i) === "long" ? "Make long video" : "Make Short"}</button><button class="btn small ghost" data-drop="${esc(i.id)}">Not interested</button></div>
     </div>`).join("");
   $$("#ideaList button[data-id]").forEach((b) => (b.onclick = () => makeIdea(IDEAS.ideas.find((i) => i.id === b.dataset.id))));
   $$("#ideaList button[data-drop]").forEach((b) => (b.onclick = () => dropIdea(IDEAS.ideas.find((i) => i.id === b.dataset.drop))));
@@ -1791,11 +1810,35 @@ async function dropIdea(i) {
     toast("Hidden. New idea lists won't suggest it again.");
   } catch (e) { toast(e.message, true); }
 }
+// A long idea opens Create Long Videos with its topic filled in; the length is picked there.
+function longIdea(i) {
+  show("createlong");
+  $("#lTopic").value = i.title;
+  $("#lTopic").focus();
+  toast("Topic filled in. Pick the length, then press Make long video.");
+}
+// The ideas meant for each create page, with Use this to fill in its topic.
+function renderIdeaPages() {
+  const all = (IDEAS && IDEAS.ideas) || [];
+  for (const [kind, box, field] of [["short", "#ideasShort", "#topic"], ["long", "#ideasLong", "#lTopic"]]) {
+    const mine = all.filter((i) => ideaKind(i) === kind);
+    $(box).innerHTML = mine.length ? mine.map((i) => `<div class="run"><div class="grow"><div class="t">${esc(i.title)}</div>${i.search_term ? `<div class="meta">People search: ${esc(i.search_term)}</div>` : ""}</div>
+      <button class="btn small ghost" data-use="${esc(i.id)}" type="button">Use this</button></div>`).join("")
+      : `<div class="empty">No ${kind === "long" ? "long video" : "Short"} ideas right now.</div>`;
+    $$(`${box} [data-use]`).forEach((b) => (b.onclick = () => {
+      const i = all.find((x) => x.id === b.dataset.use); if (!i) return;
+      $(field).value = i.title; $(field).focus();
+      if (field === "#topic") $(field).dispatchEvent(new Event("input", { bubbles: true }));
+      toast("Topic filled in.");
+    }));
+  }
+}
 async function makeIdea(i) {
   if (!i) return;
+  if (ideaKind(i) === "long") return longIdea(i);
   const html = `<div class="pick">
       <label><input type="radio" name="fmt" value="short" checked><span><b>Short</b><small>50 to 60 seconds, upright, in your voice. Goes into the Queue.</small></span></label>
-      <label class="off"><input type="radio" name="fmt" value="long" disabled><span><b>Long video</b><small>8 to 12 minutes in chapters. Coming soon.</small></span></label>
+      <label><input type="radio" name="fmt" value="long"><span><b>Long video</b><small>16:9 tutorial in chapters. Opens Create Long Videos with this topic.</small></span></label>
     </div>
     <div class="pick" style="margin-top:10px">
       <label><input type="radio" name="lang" value="hinglish" checked><span><b>Hinglish</b><small>Hindi voice with English tech words, like your channel.</small></span></label>
@@ -1823,7 +1866,7 @@ async function makeIdea(i) {
   const fmt = picked ? picked.value : "short";
   const langPick = $("input[name=lang]:checked");
   const lang = langPick ? langPick.value : "hinglish";
-  if (fmt !== "short") { toast("Long videos aren't ready yet.", true); return; }
+  if (fmt !== "short") return longIdea(i);
   const inputs = { topic: i.title, subject: AREA_SUBJECT[i.area] || "", format: chosenLayout, look: chosenLook, language: lang, count: "1", queue: "true", first_date: "" };
   try {
     await gh(`/repos/{repo}/actions/workflows/make-videos.yml/dispatches`, { method: "POST", body: { ref: "main", inputs } });
