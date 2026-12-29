@@ -58,17 +58,6 @@ class TermsTest(unittest.TestCase):
                          "solid, rag, jason, link, A S P dot net, C sharp")
 
 
-class EnglishInDevanagariTest(unittest.TestCase):
-    def test_mostly_english_line_is_read_from_the_roman_copy(self):
-        spec = {"steps": [{"say": "Copilot agent request bhejta hai aur MCP instructions parse karta hai.",
-                           "voice": "को-पायलट एजेंट रिक्वेस्ट भेजता है और एम सी पी इंस्ट्रक्शन्स पार्स करता है।"},
-                          {"say": "Developers sochte hain AI exact text match karta hai.",
-                           "voice": "Developers सोचते हैं A I exact text match करता है।"}]}
-        voice_text.tidy_spec(spec)
-        self.assertEqual(spec["steps"][0]["voice"], "")  # Roman copy is read
-        self.assertIn("सोचते", spec["steps"][1]["voice"])  # mixed line stays as written
-
-
 class WriterTest(unittest.TestCase):
     def test_lengthen_skips_a_sentence_sent_back_and_a_roman_one_for_a_devanagari_line(self):
         say = " ".join(["shabd"] * 14) + "."

@@ -159,40 +159,9 @@ def tidy_spec(spec: dict) -> dict:
     for key in SPOKEN_KEYS:
         if spec.get(key):
             spec[key] = tidy_line(str(spec[key]))
-    pairs = [(spec, "hook", "hook_voice"), (spec, "narration", "narration_voice")]
     for item in [*(spec.get("steps") or []), *(spec.get("rows") or [])]:
         for key in ("say", "voice"):
             if item.get(key):
                 item[key] = tidy_line(str(item[key]))
-        pairs.append((item, "say", "voice"))
-    for obj, shown, voiced in pairs:
-        if english_in_devanagari(str(obj.get(shown) or ""), str(obj.get(voiced) or "")):
-            obj[voiced] = ""  # the clone reads the Roman copy (shown on screen) instead
     return spec
 
-
-# ------------------------------------------------------------------ English written in Devanagari
-
-# Common Hindi words in Roman letters; any other word in a Roman line is taken as English.
-_HINDI = set("""hai hain tha thi the ka ki ke ko se mein me main par pe aur ya yeh ye yah woh wo vo karta karti karte
-karo karein karke kar ho hota hoti hote hoga hogi jata jati jate jaata jaati jayega toh to bhi hi ek do kya kaise
-kyun kyon kyunki nahi nahin na abhi ab phir agar jab tab jo sab bahut liye lie sath saath wala wali wale raha rahi
-rahe deta deti dete diya leta leti lete lekar banata banati banate banta banti bante hamesha pehle baad aap aapka
-aapki aapke tum tumhara tumhari tumhare hum humara iska iski iske uska uski uske isse usse yahan yaha wahan jaise
-waise sakta sakti sakte chahiye zaroori zaruri tarah matlab samjho samajh samjhte dekho dekhte naya nayi naye bada
-badi chhota sahi galat turant doston dost bina beech andar bahar upar niche kuch koi kitna jyada zyada kam aise
-waisa yahi wahi apna apni apne milta milti milte mil jaye kaam baat kehte bolte bolo pata aata aati aate lagta
-lagti lagte jaldi seedha""".split())
-
-
-def _english_share(roman: str) -> float:
-    words = re.findall(r"[A-Za-z][A-Za-z0-9']*", roman)
-    return sum(w.lower() not in _HINDI for w in words) / len(words) if words else 0.0
-
-
-def english_in_devanagari(say: str, voice: str) -> bool:
-    """True when the voice copy spells a mostly-English line in Devanagari ("कॉन्टेक्स्ट फेच"),
-    which the clone reads with Hindi sounds ("phej" for fetch). The Roman copy reads better."""
-    if not say or not voice or _script_share(say) > 0.1:
-        return False
-    return _script_share(voice) > 0.95 and _english_share(say) >= 0.5
