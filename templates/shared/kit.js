@@ -173,6 +173,7 @@ const Kit = (() => {
       document.querySelectorAll("#title div").forEach((e) => { e.style.width = "1000px"; e.style.overflow = "hidden"; fit(e, 40, false); });
       // A very long unbroken word shrinks the hook (then breaks) instead of leaving its card.
       fit($("#hook .card"), 48);
+      Fx.bigHookInit(spec.hook && spec.opening === "big" ? words : null, L);
       state = build(spec, $("#stage"), plan) || {};
       window.renderFrame(0);
     };
@@ -188,6 +189,7 @@ const Kit = (() => {
       $("#hook").style.opacity = hookA;
       $("#hook .card").style.transform = `scale(${0.94 + 0.06 * back(prog(t, 0, 0.5))})`;
       Fx.hookPop($("#hook .card"), t);
+      Fx.bigHook(t, plan.hook_end);
       drawBanner(t, spec.outro !== "" ? Math.max(plan.hook_end, plan.outro_start - 1) : null, spec.brand, spec.outro);
       const cap = $("#stepcap"), step = spec.steps[si];
       const text = step ? step.caption || "" : "";

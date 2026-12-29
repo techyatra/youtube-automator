@@ -7,6 +7,8 @@ const Fx = (() => {
   const out3 = (u) => 1 - Math.pow(1 - clamp(u), 3);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const DUR = 0.34;  // seconds a transition takes
+  let big = null;  // the full-screen opening hook, when the video has one (bigHookInit)
+  const takeoverEnd = (hookEnd) => clamp(hookEnd - 0.9, 1.1, 1.6);
 
   // How an element comes into step i, which starts at `start`: pushed in from the right,
   // from the left, or zoomed in, in turn, with a little motion blur. Settled after DUR.
@@ -82,7 +84,12 @@ const Fx = (() => {
   // The picture under the hook starts close and settles back: a punch-in that the eye
   // follows. Returns the scale for time t (1 once the hook is over). It was 1.10 over the
   // whole hook, which nobody noticed under the hook card; now it is bigger and quicker.
-  const punch = (t, hookEnd) => (hookEnd > 0 && t < hookEnd ? 1 + PUNCH * (1 - out3(t / Math.min(hookEnd, 1.2))) : 1);
+  // With the full-screen opening (bigHookInit), the punch-in starts when the picture is revealed.
+  const punch = (t, hookEnd) => {
+    const s0 = big ? takeoverEnd(hookEnd) : 0;
+    if (!(hookEnd > s0) || t >= hookEnd) return 1;
+    return 1 + PUNCH * (1 - out3(Math.max(0, t - s0) / Math.min(hookEnd - s0, 1.2)));
+  };
   // A slow push-in across each step, so the picture is never quite still.
   const drift = (t, start, end) => (start == null || end == null ? 1 : 1 + DRIFT * clamp((t - start) / Math.max(0.5, end - start)));
   const PUNCH = 0.18, DRIFT = 0.04, PUSH = 0.06;  // was 0.10, 0.02 and 0.035 to 0.045
@@ -107,5 +114,53 @@ const Fx = (() => {
     return `${esc(s.slice(0, k))}${caret}<span style="opacity:0">${esc(s.slice(k))}</span>`;
   }
 
-  return { DUR, enter, apply, sweep, karaoke, hookHtml, hookPop, punch, drift, PUSH, typedCount, typeHtml };
+
+  // ---- the opening takeover: the first second is the hook alone, big, on a clean screen ----
+  // Studio showed most feed viewers swiping away in the first second while a busy finished
+  // picture sat under a small hook card. Now the question fills the screen first; at T1 the
+  // picture is revealed (with the punch-in) and the question settles into the normal hook card.
+  function bigHookInit(words, L) {
+    if (!words || !words.filter(Boolean).length) { big = null; return; }
+    L = { ink: "#ffffff", accent: "#ffc83d", bg: "#10141f", ...(L || {}) };
+    document.querySelectorAll("#bighook,#bighookbg,#bighookcss").forEach((e) => e.remove());
+    const css = document.createElement("style");
+    css.id = "bighookcss";
+    css.textContent = `#bighookbg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 19; pointer-events: none; }
+      #bighook { position: absolute; left: 60px; top: 192px; width: 960px; height: 1382px; z-index: 21; pointer-events: none;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      #bighook .q { font-size: 116px; font-weight: 900; line-height: 1.06; letter-spacing: -1px; }
+      #bighook em { font-style: normal; color: ${L.accent}; }
+      #bighook .bar { height: 16px; border-radius: 8px; margin-top: 44px; background: ${L.accent}; width: 0; }`;
+    document.head.appendChild(css);
+    const bg = document.createElement("div");
+    bg.id = "bighookbg";
+    bg.style.background = backdropCss(L);
+    const box = document.createElement("div");
+    box.id = "bighook";
+    box.style.color = L.ink;
+    box.innerHTML = `<div class="q">${hookHtml(words)}</div><div class="bar"></div>`;
+    document.body.appendChild(bg);
+    document.body.appendChild(box);
+    // Long questions shrink so they never pass four lines.
+    const q = box.querySelector(".q");
+    for (let px = 116; q.offsetHeight > 4 * 1.06 * px && px > 80; px -= 4) q.style.fontSize = `${px - 4}px`;
+    big = { bg, box, q, bar: box.querySelector(".bar") };
+  }
+  // Call after the template has set #hook's opacity for frame t.
+  function bigHook(t, hookEnd) {
+    if (!big) return;
+    const t1 = takeoverEnd(hookEnd), u = clamp((t - t1) / 0.35), e = out3(u);
+    big.bg.style.opacity = 1 - e;
+    // The big words leave fast, so they never sit on top of the picture.
+    big.box.style.opacity = 1 - clamp(u * 2.5);
+    big.box.style.transform = `translateY(${-430 * e}px) scale(${1 - 0.4 * e})`;
+    // The whole question is there on the very first frame (the feed starts playing from it).
+    hookPop(big.q, t + 5);
+    big.bar.style.width = `${Math.round(360 * out3((t - 0.35) / 0.4))}px`;
+    const small = document.querySelector("#hook");
+    if (small) small.style.opacity = (parseFloat(small.style.opacity) || 0) * e;
+  }
+
+
+  return { DUR, enter, apply, sweep, karaoke, hookHtml, hookPop, punch, drift, PUSH, typedCount, typeHtml, bigHookInit, bigHook, takeoverEnd };
 })();
