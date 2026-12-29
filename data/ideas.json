@@ -2,16 +2,6 @@
   "updated_at": "2026-12-29T11:14:34Z",
   "ideas": [
     {
-      "title": "Async Await vs Task in C#: Common Bug in Web API",
-      "area": "Programming",
-      "why": "Indian developers frequently search async programming and confuse Task return types during technical interviews.",
-      "best_as": "short",
-      "search_term": "async await c#",
-      "source": "your search",
-      "heat": 4,
-      "id": "20261229-01"
-    },
-    {
       "title": "SQL PARTITION BY vs GROUP BY: Interview Question",
       "area": "Programming",
       "why": "SQL window functions are heavily asked in developer interviews and actively searched by our core audience.",
@@ -167,6 +157,12 @@
       "id": "20261229-11",
       "title": "Local-First Agents with Skyfall and Gemma",
       "at": "2026-12-29T11:14:48Z"
+    },
+    {
+      "id": "20261229-01",
+      "title": "Async Await vs Task in C#: Common Bug in Web API",
+      "at": "2026-12-29T11:16:31Z",
+      "skipped": true
     }
   ],
   "top_youtube": [
