@@ -42,7 +42,7 @@
         "likes": 12,
         "comments": 0
       },
-      "stats_at": "2026-12-29T15:23:41Z",
+      "stats_at": "2026-12-29T20:46:48Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -137,7 +137,7 @@
         "likes": 8,
         "comments": 1
       },
-      "stats_at": "2026-12-29T15:23:41Z",
+      "stats_at": "2026-12-29T20:46:48Z",
       "review": {
         "day1": {
           "at": "2026-12-24T08:33:57Z",
@@ -215,11 +215,11 @@
       "created_at": "2026-12-25T07:05:26Z",
       "issue": null,
       "stats": {
-        "views": 176,
-        "likes": 9,
+        "views": 179,
+        "likes": 10,
         "comments": 1
       },
-      "stats_at": "2026-12-29T15:23:41Z",
+      "stats_at": "2026-12-29T20:46:48Z",
       "published_at": "2026-12-25T14:30:00Z",
       "crosspost": {
         "linkedin": {
@@ -343,11 +343,11 @@
       "created_at": "2026-12-26T13:21:45Z",
       "issue": null,
       "stats": {
-        "views": 97,
+        "views": 98,
         "likes": 7,
         "comments": 1
       },
-      "stats_at": "2026-12-29T15:23:41Z",
+      "stats_at": "2026-12-29T20:46:48Z",
       "published_at": "2026-12-26T13:25:00Z",
       "crosspost": {
         "linkedin": {
@@ -472,11 +472,11 @@
       "crossposted_at": "2026-12-27T16:14:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 97,
+        "views": 101,
         "likes": 6,
         "comments": 0
       },
-      "stats_at": "2026-12-29T15:23:41Z",
+      "stats_at": "2026-12-29T20:46:48Z",
       "review": {
         "day1": {
           "at": "2026-12-28T23:22:43Z",
@@ -556,11 +556,11 @@
       "crossposted_at": "2026-12-28T15:03:16Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 377,
+        "views": 406,
         "likes": 10,
         "comments": 0
       },
-      "stats_at": "2026-12-29T15:23:41Z",
+      "stats_at": "2026-12-29T20:46:48Z",
       "review": {
         "day1": {
           "at": "2026-12-29T15:04:46Z",
