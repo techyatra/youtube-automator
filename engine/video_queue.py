@@ -27,7 +27,7 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from engine import github_api, voice_check
+from engine import brand_logo, github_api, voice_check
 from engine.narration import MAX_SECONDS, MIN_SECONDS
 
 TAG_PREFIX = "queue-"
@@ -186,6 +186,7 @@ def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_da
         "look": (spec.get("look") or {}).get("name"),
         "redo_count": 0,
         "voice": voice_meta(voice),
+        "logo": brand_logo.enabled(),  # whether the logo is in the frames (engine/brand_logo.py)
     }
     if hold:
         meta["hold"] = hold
@@ -227,6 +228,7 @@ def save(meta: dict) -> None:
 
 
 def replace_files(meta: dict, video_dir: Path) -> None:
+    meta["logo"] = brand_logo.enabled()  # remade now, so with today's logo setting; saved by the caller
     release = meta.get("_release") or {"id": meta["release_id"], "assets": list(meta.get("_assets", {}).values())}
     if "upload_url" not in release:
         release = next(r for r in github_api.list_releases() if r["id"] == meta["release_id"])
