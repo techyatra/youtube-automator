@@ -102,16 +102,6 @@
       "id": "20261229-10"
     },
     {
-      "title": "Azure Tutorial for Beginners: Core Services in 60s",
-      "area": "Cloud",
-      "why": "Cloud fundamentals on Azure are the primary cloud search query among Indian .NET developers.",
-      "best_as": "short",
-      "search_term": "azure tutorial for beginners",
-      "source": "youtube search",
-      "heat": 4,
-      "id": "20261229-11"
-    },
-    {
       "title": "GitHub Actions vs Docker: CI/CD Pipeline in 60s",
       "area": "DevOps",
       "why": "Developers search for both Docker and GitHub Actions tutorials to understand full CI/CD deployment flow.",
@@ -172,6 +162,11 @@
       "id": "20261229-02",
       "title": "Solid Principles in C# 15 Explained Simply",
       "at": "2026-12-29T11:12:55Z"
+    },
+    {
+      "id": "20261229-11",
+      "title": "Local-First Agents with Skyfall and Gemma",
+      "at": "2026-12-29T11:14:48Z"
     }
   ],
   "top_youtube": [
