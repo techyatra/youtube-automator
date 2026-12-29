@@ -304,11 +304,12 @@
       "at": "2026-12-28T23:25:09Z",
       "source": "After \"Docker vs Kubernetes for .NET Microservices guide 🚀\" (day1)",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Test a punchier, question-based hook in the first 3 seconds like 'Stop using Kubernetes for .NET microservices unless you have this problem' to generate comment debate.",
       "kind": "note",
       "title": "Use controversial question-based hooks in the first 3 seconds",
-      "text": "Start Shorts with a strong question or bold statement in the first 3 seconds to trigger viewer comments and debate."
+      "text": "Start Shorts with a strong question or bold statement in the first 3 seconds to trigger viewer comments and debate.",
+      "decided_at": "2026-12-29T06:09:09Z"
     }
   ]
 }
