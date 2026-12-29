@@ -130,7 +130,7 @@ def problems_in(scene: Any, kind: str) -> list[str]:
                 continue
             _text(p, s.get("title"), 22, f"{side}.title")
             _text(p, s.get("verdict"), 26, f"{side}.verdict")
-            _lines(p, s.get("lines"), 8, 36, f"{side}.lines", 1)
+            _lines(p, s.get("lines"), 9, 46, f"{side}.lines", 1)
     return p
 
 

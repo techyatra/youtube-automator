@@ -176,18 +176,21 @@ def captions(timeline: dict, spoken: dict[tuple[int, int], dict]) -> str:
     return "".join(f"{n}\n{_stamp(a)} --> {_stamp(b)}\n{text}\n\n" for n, (a, b, text) in enumerate(cues, 1))
 
 
-def _free_speech(text: str, voice: dict, mp3: Path, tries: int = 4) -> dict:
-    """The free voice service drops connections now and then, so ask again before giving up."""
-    for attempt in range(1, tries + 1):
+def _free_speech(text: str, voice: dict, mp3: Path) -> dict:
+    """The free voice service sometimes drops the same request again and again on GitHub's
+    machines, so each new try waits longer and asks at a slightly different speed."""
+    speed = int(voice.get("rate", "+0%").rstrip("%"))
+    waits = (3, 10, 25, 45, 60)
+    for attempt in range(len(waits) + 1):
         try:
             return voice_generator.generate_scene_audio(
-                text=text, voice=voice["name"], out_mp3=mp3, rate=voice.get("rate", "+0%"))
+                text=text, voice=voice["name"], out_mp3=mp3, rate=f"{speed - attempt:+d}%")
         except Exception as exc:  # noqa: BLE001 - any failure here is worth one more try
-            if attempt == tries:
+            if attempt == len(waits):
                 print(f"[voice] could not speak this line: {text!r}")
                 raise
-            print(f"[voice] {exc}; trying again ({attempt}/{tries - 1})")
-            time.sleep(5 * attempt)
+            print(f"[voice] dropped ({type(exc).__name__}); trying again in {waits[attempt]}s")
+            time.sleep(waits[attempt])
 
 
 def thumbnail(script: dict, out: Path) -> Path:
