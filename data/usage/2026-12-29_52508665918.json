@@ -1,0 +1,66 @@
+{
+  "day": "2026-12-29",
+  "run": "52508665918",
+  "workflow": "Make videos (no upload)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 1,
+      "failed": 3,
+      "last": {
+        "at": "2026-12-29T11:24:17Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "last_error": {
+        "at": "2026-12-29T11:24:17Z",
+        "error": "quota used up"
+      },
+      "prompt_tokens": 1775,
+      "output_tokens": 5555,
+      "tokens": 7330,
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-29T11:24:17Z"
+    },
+    "gemini-3.6-flash": {
+      "ok": 0,
+      "failed": 2,
+      "last": {
+        "at": "2026-12-29T11:25:46Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "last_error": {
+        "at": "2026-12-29T11:25:46Z",
+        "error": "quota used up"
+      },
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-29T11:25:46Z"
+    },
+    "gemini-3.5-flash-lite": {
+      "ok": 2,
+      "failed": 0,
+      "prompt_tokens": 1411,
+      "output_tokens": 268,
+      "tokens": 1679,
+      "last": {
+        "at": "2026-12-29T11:25:48Z",
+        "ok": true
+      }
+    }
+  },
+  "elevenlabs": {
+    "characters": 430,
+    "calls": 10,
+    "videos": 1,
+    "balance": {
+      "used": 15980,
+      "limit": 131000,
+      "reset_unix": 1800817984,
+      "at": "2026-12-29T11:18:22Z"
+    },
+    "last_error": {
+      "at": "2026-12-29T11:18:13Z",
+      "error": "balance_unreadable"
+    }
+  }
+}
