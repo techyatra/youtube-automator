@@ -53,6 +53,7 @@
   },
   "video_length_seconds_target": 55,
   "fps": 30,
+  "brand_logo": true,
   "resolution": {
     "width": 1080,
     "height": 1920

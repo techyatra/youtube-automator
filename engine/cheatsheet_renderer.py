@@ -20,7 +20,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from engine import looks, music, narration, sfx, timing
+from engine import brand_logo, looks, music, narration, sfx, timing
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_PATH = TEMPLATES_DIR / "cheatsheet.html"
@@ -225,11 +225,14 @@ def render_cheatsheet(
     else:
         audio_in = ["-stream_loop", "-1", "-i", str(track)]
         audio_filter = ["-af", f"afade=t=in:d=0.4,afade=t=out:st={max(0.0, seconds - 0.8):.2f}:d=0.8,volume=0.9"]
+    logo_in, logo_video = brand_logo.ffmpeg_parts(logo_input=2, kind="short")
     result = subprocess.run(
         [
             "ffmpeg", "-y",
             "-framerate", str(fps), "-i", str(frames_dir / f"frame_%05d.{FRAME_EXT}"),
             *audio_in,
+            *logo_in,
+            *logo_video, *(["-map", "1:a"] if logo_video else []),
             "-t", f"{seconds:.2f}",
             *audio_filter,
             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
