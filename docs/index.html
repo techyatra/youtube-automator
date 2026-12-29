@@ -66,9 +66,9 @@
   .btn.danger { background: #fdecec; color: var(--red); border: 1px solid #f3c2c2; }
   .btn:disabled { opacity: .5; cursor: default; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .avTools { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; } .avTools input { flex: 1 1 240px; }
+  .avTools { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; align-items: center; } .avTools input { flex: 1 1 240px; width: auto; } .avTools select { flex: 0 0 auto; width: auto; }
   .avChips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-  .avChips button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; min-height: 36px; }
+  .avChips button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; min-height: 44px; }
   .avChips button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
   .avRow { display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
   .avRow .d { color: var(--muted); font-size: 13px; } .avRow .t { font-weight: 600; overflow-wrap: anywhere; }
@@ -721,7 +721,7 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
     <div class="card">
       <h2>All videos</h2>
       <p class="hint">Every Short and long video in one list: on YouTube, waiting in the queue or held. Search by title, and download any of them.</p>
-      <div class="avTools"><input id="avQ" type="search" placeholder="Search titles, e.g. LINQ" aria-label="Search titles">
+      <div class="avTools"><input id="avQ" type="text" placeholder="Search titles, e.g. LINQ" aria-label="Search titles">
         <select id="avSort" aria-label="Sort"><option value="d">Newest first</option><option value="v">Most viewed</option></select></div>
       <div class="avChips" id="avChips"></div>
       <div id="avList"><div class="empty">Nothing loaded yet.</div></div>
