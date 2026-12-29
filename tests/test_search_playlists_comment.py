@@ -136,6 +136,14 @@ class LongVideoTest(unittest.TestCase):
             ]},
         })
         self.assertEqual([v["id"] for v in long_videos.fetch(yt)], ["a"])
+        # The board's All videos tab gets every upload, Shorts and private ones too.
+        every = {v["id"]: v for v in long_videos.fetch_all(yt)}
+        self.assertEqual(set(every), {"a", "b", "c"})
+        self.assertEqual((every["b"]["seconds"], every["c"]["privacy"]), (58, "private"))
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "long_videos.json"
+            self.assertEqual([v["id"] for v in long_videos.load(cache, yt, refresh=True)], ["a"])
+            self.assertEqual(len(json.loads(cache.read_text())["uploads"]), 3)
 
 
 class PlaylistTest(unittest.TestCase):
