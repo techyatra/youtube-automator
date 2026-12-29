@@ -76,6 +76,15 @@ jobs:
           if [ "$INPUT_CLONE" = "false" ]; then args+=(--free-voice); fi
           if [ "$INPUT_UPLOAD" = "true" ]; then args+=(--upload); fi
           python scripts/long_make.py "${args[@]}"
+      - name: Save AI request and voice counts (for the board)
+        if: always() && github.ref_name == 'main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/usage 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "chore: AI usage for run ${GITHUB_RUN_ID} [skip ci]"
+          bash scripts/push_data.sh || echo "Usage numbers were not saved this time"
       # Kept even when a later step fails, so the script can be looked at.
       - if: always()
         uses: actions/upload-artifact@v7
