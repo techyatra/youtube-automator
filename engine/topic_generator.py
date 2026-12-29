@@ -76,7 +76,7 @@ FORMAT_RULES = {
     ),
     "explainer": (
         "a 45-60 second narrated explainer. Pick ONE specific, narrow topic that is "
-        "concrete and useful today (a trick, an interview question, a common mistake, "
+        "concrete and useful today (how something works, a trick, a common mistake, "
         "a before/after, an AI prompt that saves time), not vague ('intro to X')."
     ),
     "grid": (
@@ -127,6 +127,7 @@ def pick_topic(
     subj = (niche_config.get("subjects") or {}).get(subject or "", {})
     pools = (
         subj.get(format)
+        or subj.get("pools")
         or niche_config.get("format_topic_pools", {}).get(format)
         or niche_config["topic_pools"]
     )
@@ -150,7 +151,7 @@ def pick_topic(
     topic = gemini_client.generate_json(
         prompt, required_fields=("topic", "angle", "pool"), api_key=api_key
     )
-    topic["subject"] = subject or "programming"
+    topic["subject"] = subject or "explained"
     topic.setdefault("search_term", "")
     return topic
 

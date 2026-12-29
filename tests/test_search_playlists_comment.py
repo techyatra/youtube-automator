@@ -99,13 +99,24 @@ class DoubtfulIdeasTest(unittest.TestCase):
         self.assertIsNotNone(trend_ideas.doubtful(idea, "claude code tips | mcp server", self.TODAY))
 
     def test_backed_idea_is_kept(self):
-        idea = {"title": "LINQ GroupBy?", "evidence": "linq group by | linq"}
-        self.assertIsNone(trend_ideas.doubtful(idea, "linq group by linq", self.TODAY))
+        idea = {"title": "Docker vs VM?", "area": "DevOps and core concepts", "evidence": "docker vs vm | docker"}
+        self.assertIsNone(trend_ideas.doubtful(idea, "docker vs vm docker", self.TODAY))
 
-    def test_missing_own_terms_are_added(self):
+    def test_dotnet_ideas_are_paused(self):
+        idea = {"title": "LINQ GroupBy?", "area": "Tech explained", "evidence": "linq group by | linq"}
+        self.assertIn("paused", trend_ideas.doubtful(idea, "linq group by linq", self.TODAY))
+
+    def test_evergreen_only_for_tech_explained(self):
+        ok = {"title": "How UPI moves money", "area": "Tech explained", "source": "evergreen", "evidence": "evergreen"}
+        self.assertIsNone(trend_ideas.doubtful(ok, "", self.TODAY))
+        self.assertIsNotNone(trend_ideas.doubtful({**ok, "area": "LLMs and agents"}, "", self.TODAY))
+        self.assertIsNotNone(trend_ideas.doubtful({**ok, "area": "Programming"}, "", self.TODAY))
+
+    def test_missing_own_terms_are_added_only_when_asked(self):
         ideas = [{"title": "Docker vs VM", "search_term": "docker vs vm"}]
         extra = search_topics.search_ideas([{"term": "events in c#", "views": 9}], [], [])
-        self.assertEqual(trend_ideas.add_missing_search(ideas, extra)[-1]["search_term"], "events in c#")
+        self.assertEqual(len(trend_ideas.add_missing_search(list(ideas), extra)), 1)
+        self.assertEqual(trend_ideas.add_missing_search(list(ideas), extra, most=1)[-1]["search_term"], "events in c#")
 
 
 class LongVideoTest(unittest.TestCase):
@@ -157,7 +168,18 @@ class PlaylistTest(unittest.TestCase):
     def test_new_playlist_only_when_none_fits(self):
         p, new, _ = playlists.choose("What is an MCP server?", self.EXISTING)
         self.assertIsNone(p)
-        self.assertEqual(new, "AI Tools for Developers (Shorts)")
+        self.assertEqual(new, "LLMs and AI Agents (Shorts)")
+
+    def test_rule_beats_loose_word_overlap(self):
+        # A Docker Short once landed in a ".NET 8" playlist on the word "net".
+        have = self.EXISTING + [{"id": "P3", "title": "Level Up Your Coding with .NET 8: Tips", "description": ""},
+                                {"id": "P4", "title": "Interview Questions (Shorts)", "description": ""}]
+        p, _, _ = playlists.choose("Docker vs Kubernetes for .NET Microservices", have)
+        self.assertEqual(p["id"], "P2")
+        p, new, _ = playlists.choose("Claude Code MCP Setup: Connect external tools interview", have)
+        self.assertEqual((p, new), (None, "LLMs and AI Agents (Shorts)"))
+        p, new, _ = playlists.choose("How UPI moves money in 2 seconds", have)
+        self.assertEqual((p, new), (None, "Tech Explained in Hindi (Shorts)"))
 
     def test_add_video_creates_and_adds(self):
         yt = FakeYouTube({"playlists.list": {"items": []}, "playlists.insert": {"id": "NEW"},

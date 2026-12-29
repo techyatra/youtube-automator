@@ -170,8 +170,8 @@ def choose_format(state: dict, settings: dict, forced: str | None) -> str:
 
 
 def choose_subject(state: dict, settings: dict, niche: dict, forced: str | None) -> str | None:
-    """Rotates programming, AI, DevOps and cloud by weight. The main subject (highest weight,
-    programming: what viewers search the channel for) may run twice in a row; the others never do."""
+    """Rotates the subjects (topic areas) by weight. The main subject (highest weight, today
+    "explained") may run twice in a row; the others never do."""
     names = topic_generator.subject_names(niche)
     if forced:
         if names and forced not in names:
@@ -190,6 +190,23 @@ def choose_subject(state: dict, settings: dict, niche: dict, forced: str | None)
         weights.pop(last)
     pick = list(weights)
     return random.choices(pick, weights=[weights[n] for n in pick])[0]
+
+
+def subject_settings(settings: dict, niche: dict, subject: str | None) -> dict:
+    """settings with "formats" narrowed to the formats that suit the subject (niches.json
+    subjects.<name>.formats), so a "Tech explained" Short never lands in a code editor."""
+    allowed = ((niche.get("subjects") or {}).get(subject or "") or {}).get("formats")
+    if not allowed:
+        return settings
+    fmts = {k: v for k, v in (settings.get("formats") or {}).items() if k in allowed and float(v) > 0}
+    return {**settings, "formats": fmts or {allowed[0]: 1}}
+
+
+def topic_search_terms(niche: dict, subject: str | None) -> list[str]:
+    """The channel's own search terms (C#/.NET) steer only subjects that ask for them."""
+    if ((niche.get("subjects") or {}).get(subject or "") or {}).get("formats"):
+        return []
+    return search_topics.for_prompt(ROOT)
 
 
 def review_issue_body(record: dict, script: dict, captions: dict, settings: dict) -> str:
@@ -626,12 +643,12 @@ def cmd_create(
         topic = {"topic": queued.get("topic", queued["title"]), "angle": "", "pool": "queue", "subject": subject}
         print(f"[queue] Using queued video {queued['id']} ({queued.get('date') or 'no date'}): {queued['title']}")
     elif manual_topic:
-        fmt = choose_format(state, settings, forced_format)
         subject = choose_subject(state, settings, niche, forced_subject)
+        fmt = choose_format(state, subject_settings(settings, niche, subject), forced_format)
         topic = {"topic": manual_topic, "angle": manual_topic, "pool": "manual", "subject": subject}
     else:
-        fmt = choose_format(state, settings, forced_format)
         subject = choose_subject(state, settings, niche, forced_subject)
+        fmt = choose_format(state, subject_settings(settings, niche, subject), forced_format)
         topic = topic_generator.pick_topic(
             niche_config=niche,
             format=fmt,
@@ -640,7 +657,7 @@ def cmd_create(
             performance=performance(state, int(settings.get("analytics_lookback_videos", 30))),
             channel_name=channel,
             owner_notes=notes,
-            search_terms=search_topics.for_prompt(ROOT),
+            search_terms=topic_search_terms(niche, subject),
             interview_question=bool(settings.get("shorts_as_interview_questions", True)),
         )
     print(f"[1/8] Format: {fmt}. Subject: {subject}. Topic: {topic['topic']} ({topic['pool']})")
@@ -1012,15 +1029,16 @@ def cmd_make(
                 given.setdefault("seconds_per_row", 3)
             this_subject = given.get("subject")
         else:
-            this_fmt = fmt or (format_for_topic(topic) if topic else None) or choose_format(fake_state, {**settings, "formats": {
-                k: v for k, v in settings.get("formats", {}).items() if k in cheatsheet_writer.FORMATS} or {"story": 1}}, None)
             this_subject = choose_subject(fake_state, settings, niche, subject)
+            narrowed = subject_settings(settings, niche, this_subject)
+            this_fmt = fmt or (format_for_topic(topic) if topic else None) or choose_format(fake_state, {**narrowed, "formats": {
+                k: v for k, v in narrowed.get("formats", {}).items() if k in cheatsheet_writer.FORMATS} or {"story": 1}}, None)
             if topic:
                 t = {"topic": topic, "angle": topic}
             else:
                 t = topic_generator.pick_topic(
                     niche_config=niche, format=this_fmt, subject=this_subject, recent_topics=recent,
-                    channel_name=channel, owner_notes=notes, search_terms=search_topics.for_prompt(ROOT),
+                    channel_name=channel, owner_notes=notes, search_terms=topic_search_terms(niche, this_subject),
                     interview_question=bool(settings.get("shorts_as_interview_questions", True)),
                 )
             print(f"[make {i + 1}/{count}] {this_fmt} / {this_subject}: {t['topic']}")
