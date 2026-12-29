@@ -161,7 +161,7 @@ class VoiceOnlyTest(unittest.TestCase):
                 raise narration.WrongLength(44)
             return Path("video.mp4")
 
-        made, video = main.right_length(lambda note: notes.append(note) or {}, draw)
+        made, video = main.right_length(lambda note: notes.append(note) or {}, draw, check=False)
         self.assertEqual(video, Path("video.mp4"))
         self.assertIn("longer", notes[1])
 
