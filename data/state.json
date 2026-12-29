@@ -42,7 +42,7 @@
         "likes": 12,
         "comments": 0
       },
-      "stats_at": "2026-12-29T14:46:30Z",
+      "stats_at": "2026-12-29T15:04:43Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -137,7 +137,7 @@
         "likes": 8,
         "comments": 1
       },
-      "stats_at": "2026-12-29T14:46:30Z",
+      "stats_at": "2026-12-29T15:04:43Z",
       "review": {
         "day1": {
           "at": "2026-12-24T08:33:57Z",
@@ -215,11 +215,11 @@
       "created_at": "2026-12-25T07:05:26Z",
       "issue": null,
       "stats": {
-        "views": 174,
+        "views": 176,
         "likes": 9,
         "comments": 1
       },
-      "stats_at": "2026-12-29T14:46:30Z",
+      "stats_at": "2026-12-29T15:04:43Z",
       "published_at": "2026-12-25T14:30:00Z",
       "crosspost": {
         "linkedin": {
@@ -343,11 +343,11 @@
       "created_at": "2026-12-26T13:21:45Z",
       "issue": null,
       "stats": {
-        "views": 96,
+        "views": 97,
         "likes": 7,
         "comments": 1
       },
-      "stats_at": "2026-12-29T14:46:30Z",
+      "stats_at": "2026-12-29T15:04:43Z",
       "published_at": "2026-12-26T13:25:00Z",
       "crosspost": {
         "linkedin": {
@@ -472,11 +472,11 @@
       "crossposted_at": "2026-12-27T16:14:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 99,
+        "views": 96,
         "likes": 6,
         "comments": 0
       },
-      "stats_at": "2026-12-29T14:46:30Z",
+      "stats_at": "2026-12-29T15:04:43Z",
       "review": {
         "day1": {
           "at": "2026-12-28T23:22:43Z",
@@ -556,11 +556,23 @@
       "crossposted_at": "2026-12-28T15:03:16Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 372,
+        "views": 344,
         "likes": 10,
         "comments": 0
       },
-      "stats_at": "2026-12-29T14:46:30Z"
+      "stats_at": "2026-12-29T15:04:43Z",
+      "review": {
+        "day1": {
+          "at": "2026-12-29T15:04:46Z",
+          "views": 344,
+          "likes": 10,
+          "comments": 0,
+          "baseline_views": 70,
+          "verdict": "higher",
+          "why": "With 344 views against a baseline of 70, this Short performed significantly higher than your channel's median. The strong early traction comes from tapping into the highly relevant and trending topic of Claude Code MCP setup for developers. Additionally, the evening prime-time publication slot of 8:33 PM IST helped capture immediate attention from the Indian tech audience.",
+          "try_next": "Continue covering advanced AI developer tools like Claude Code, but end the next Short with a clear question to drive comments since this one had zero."
+        }
+      }
     },
     {
       "run_id": "20261229_145054",
@@ -623,6 +635,50 @@
       },
       "crossposted_at": "2026-12-29T14:51:01Z",
       "crosspost_attempts": 1
+    },
+    {
+      "run_id": "20261229_150449",
+      "topic": "AI code assistant tumhara code kaise samajhta hai",
+      "pool": "queue",
+      "subject": "ai",
+      "format": "editor",
+      "look": "dark",
+      "opening": null,
+      "title": "How AI Code Assistant Works context retrieval in RAG 🤖",
+      "video_id": "zBZuTpO_K_Y",
+      "publish_mode": "held",
+      "privacy_status": "private",
+      "publish_at": null,
+      "safety": {
+        "safe": false,
+        "concerns": [
+          "Technical inaccuracy: Stating that vector databases fetch code 'bilkul exact context match hone par hi' is incorrect; vector search relies on semantic similarity (approximate nearest neighbor), not exact matching.",
+          "Technical inaccuracy: Claiming that sending a full single file to an LLM always exceeds token limits is outdated and incorrect for modern LLMs with large context windows (e.g., 128k+ tokens)."
+        ],
+        "reasoning": "The video contains technical inaccuracies about vector database retrieval mechanisms and modern LLM context limits that could embarrass a developer channel."
+      },
+      "captions": {
+        "linkedin": "Sending an entire code file to an LLM at once is a big mistake that exceeds token limits.\n\nLearn how AI code assistants like Copilot use tokenization, vector embeddings, and RAG to fetch relevant context for smart code completion 🤖\n\nWatch the 50-second Short:\n\n#TechYatra #RAG #AICodeAssistant #MachineLearning",
+        "instagram": "Copilot aapka code text ki tarah nahi padhta—poora file LLM ko ek sath bhejna token limit exceed kar deta hai!\n\nJaaniye RAG architecture, vector embeddings, aur prompt context building kaise kaam karta hai.\n\nFull channel: Tech Yatra on YouTube\n\n#TechYatra #RAG #VectorEmbeddings #AICodeAssistant #ChatGPT #MachineLearning #CodingInHindi #Hindi #Shorts",
+        "facebook": "Poora code file LLM ko ek sath bhejna sabse badi galati hai kyunki isse token limit exceed ho jati hai!\nCopilot code ko small chunks, tokenization, aur vector embeddings ke zariye samajhta hai.\n\nKya aap coding karte waqt AI code assistant use karte hain? Comments mein batayein!"
+      },
+      "artifact": "short-52547899588",
+      "queue_id": "ddb8cb24",
+      "dry_run": false,
+      "created_at": "2026-12-29T15:04:55Z",
+      "long_video": {
+        "id": "rMGrz4TjXi4",
+        "title": ".NET Framework Basics: CLR, BCL & Architecture Explained",
+        "why": "related"
+      },
+      "playlist": {
+        "status": "pending",
+        "text": "queue How AI Code Assistant Works How GitHub Copilot works AI code assistant architecture RAG in AI code assistant vector embeddings code search AI code completion explained RAG interview question"
+      },
+      "first_comment": {
+        "status": "pending"
+      },
+      "issue": null
     }
   ]
 }
