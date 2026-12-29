@@ -349,11 +349,12 @@
       "at": "2026-12-29T14:50:54Z",
       "source": "After \"Ollama Uncensored AI: Run Models Locally in 1 Command 🚀\" (day3)",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Hook viewers in the first 3 seconds by showing the terminal command executing immediately rather than using a story setup.",
       "kind": "note",
       "title": "Start videos with a direct terminal command hook",
-      "text": "Begin the first 3 seconds by showing the terminal command executing immediately, skipping any story intro."
+      "text": "Begin the first 3 seconds by showing the terminal command executing immediately, skipping any story intro.",
+      "decided_at": "2026-12-29T20:32:30Z"
     },
     {
       "id": "820f16120f",
