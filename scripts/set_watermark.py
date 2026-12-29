@@ -19,25 +19,39 @@ IMAGE = ROOT / "assets" / "brand" / "youtube-branding-watermark.png"
 
 
 def main() -> int:
-    from googleapiclient.http import MediaFileUpload
+    # Plain HTTP calls: googleapiclient's httplib2 fails to read the empty answer these two
+    # endpoints give ("range() arg 3 must not be zero"), even when the call worked.
+    import json
+    import uuid
 
-    yt = youtube_uploader.youtube_client()
-    channels = yt.channels().list(part="id,snippet", mine=True).execute().get("items", [])
+    from google.auth.transport.requests import AuthorizedSession
+
+    http = AuthorizedSession(youtube_uploader.credentials_from_env())
+    r = http.get("https://www.googleapis.com/youtube/v3/channels", params={"part": "id,snippet", "mine": "true"})
+    r.raise_for_status()
+    channels = r.json().get("items", [])
     if not channels:
         print("No channel found for these credentials")
         return 1
     channel = channels[0]
     print(f"Channel: {channel['snippet']['title']} ({channel['id']})")
     if "--remove" in sys.argv:
-        yt.watermarks().unset(channelId=channel["id"]).execute()
-        print("Watermark removed")
-        return 0
+        r = http.post("https://www.googleapis.com/youtube/v3/watermarks/unset", params={"channelId": channel["id"]})
+        print(f"Unset answered HTTP {r.status_code} {r.text[:300]}")
+        return 0 if r.ok else 1
     body = {
         "timing": {"type": "offsetFromStart", "offsetMs": 0},
         "position": {"type": "corner", "cornerPosition": "bottomRight"},
     }
-    yt.watermarks().set(channelId=channel["id"], body=body,
-                        media_body=MediaFileUpload(str(IMAGE), mimetype="image/png")).execute()
+    boundary = uuid.uuid4().hex
+    payload = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{json.dumps(body)}\r\n"
+               f"--{boundary}\r\nContent-Type: image/png\r\n\r\n").encode() + IMAGE.read_bytes() + f"\r\n--{boundary}--".encode()
+    r = http.post("https://www.googleapis.com/upload/youtube/v3/watermarks/set",
+                  params={"channelId": channel["id"], "uploadType": "multipart"}, data=payload,
+                  headers={"Content-Type": f"multipart/related; boundary={boundary}", "Accept-Encoding": "identity"})
+    print(f"Set answered HTTP {r.status_code} {r.text[:300]}")
+    if not r.ok:
+        return 1
     print("Watermark set: Tech Yatra logo, bottom right, whole video")
     return 0
 
