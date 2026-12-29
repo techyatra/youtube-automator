@@ -310,6 +310,39 @@
       "title": "Use controversial question-based hooks in the first 3 seconds",
       "text": "Start Shorts with a strong question or bold statement in the first 3 seconds to trigger viewer comments and debate.",
       "decided_at": "2026-12-29T06:09:09Z"
+    },
+    {
+      "id": "f966341354",
+      "at": "2026-12-29T12:18:51Z",
+      "source": "Weekly report 2026-12-20 to 2026-12-26",
+      "link": null,
+      "status": "open",
+      "advice": "Create more AI content similar to 'How Claude and LLMs Work Under the Hood', which drove high engagement and 5 out of the total 9 new subscribers.",
+      "kind": "note",
+      "title": "Increase AI content weight",
+      "text": "Create more AI content similar to 'How Claude and LLMs Work Under the Hood', which drove high engagement and 5 out of the total 9 new subscribers."
+    },
+    {
+      "id": "7db0d3887d",
+      "at": "2026-12-29T12:18:51Z",
+      "source": "Weekly report 2026-12-20 to 2026-12-26",
+      "link": null,
+      "status": "open",
+      "advice": "Investigate the hook and pacing for 'Ollama Uncensored AI: Run Models Locally in 1 Command 🚀', which had a low 38.7% average view percentage indicating viewers swiped away early.",
+      "kind": "note",
+      "title": "Improve hook and pacing for local AI topics",
+      "text": "Make the opening hook punchier and speed up the pacing to keep viewers engaged past the 38% mark."
+    },
+    {
+      "id": "7fce7d5fcb",
+      "at": "2026-12-29T12:18:51Z",
+      "source": "Weekly report 2026-12-20 to 2026-12-26",
+      "link": null,
+      "status": "open",
+      "advice": "Focus on AI and DevOps topics since they dominated the view share, specifically leveraging popular subjects like MCP servers which achieved a 105.3% average view percentage on 'Top 10 MCP Servers Every Developer Should Use'.",
+      "kind": "note",
+      "title": "Boost DevOps weight for high engagement",
+      "text": "Focus on AI and DevOps topics since they dominated the view share, specifically leveraging popular subjects like MCP servers which achieved a 105.3% average view percentage on 'Top 10 MCP Servers Every Developer Should Use'."
     }
   ]
 }

@@ -1,0 +1,52 @@
+{
+  "day": "2026-12-29",
+  "run": "52518694274",
+  "workflow": "Weekly channel report (read-only)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 0,
+      "failed": 1,
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-29T12:17:19Z",
+      "last": {
+        "at": "2026-12-29T12:17:19Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "last_error": {
+        "at": "2026-12-29T12:17:19Z",
+        "error": "quota used up"
+      }
+    },
+    "gemini-3.6-flash": {
+      "ok": 0,
+      "failed": 2,
+      "last": {
+        "at": "2026-12-29T12:18:49Z",
+        "ok": false,
+        "error": "busy"
+      },
+      "last_error": {
+        "at": "2026-12-29T12:18:49Z",
+        "error": "busy"
+      }
+    },
+    "gemini-3.5-flash-lite": {
+      "ok": 2,
+      "failed": 0,
+      "prompt_tokens": 1810,
+      "output_tokens": 465,
+      "tokens": 2275,
+      "last": {
+        "at": "2026-12-29T12:18:51Z",
+        "ok": true
+      }
+    }
+  },
+  "youtube": {
+    "units": 3,
+    "uploads": 0,
+    "searches": 0,
+    "last_at": "2026-12-29T12:18:51Z"
+  }
+}

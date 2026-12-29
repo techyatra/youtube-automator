@@ -1,12 +1,12 @@
 {
-  "start": "2026-12-18",
-  "end": "2026-12-24",
-  "file": "2026-12-24.md",
-  "summary": "Tech Yatra had a strong week with total views rising to 829 and net subscriber growth turning positive from -1 to 11. The top performing Short was 'How Claude and LLMs Work Under the Hood', which drove 5 subscribers and achieved a 148.4% average percentage viewed.",
+  "start": "2026-12-20",
+  "end": "2026-12-26",
+  "file": "2026-12-26.md",
+  "summary": "Tech Yatra had a strong week with 1,137 views and 9 net subscribers, showing solid growth compared to the previous week. The top-performing Short was 'How Claude and LLMs Work Under the Hood' with an exceptional 127.3% average view percentage and 5 subscribers.",
   "changes": [
-    "Produce more deep-dive AI content, as 'How Claude and LLMs Work Under the Hood' delivered 5 of your net subscribers and an average watch time of 74 seconds.",
-    "Optimize video titles and keywords for search queries, since YouTube search accounts for 62% of your total traffic share.",
-    "Prioritize the story format over grid formats, given that the grid format video 'Top 10 MCP Servers Every Developer Should Use' retained viewers for only 20 average seconds compared to 74 seconds for the story format LLM video."
+    "Create more AI content similar to 'How Claude and LLMs Work Under the Hood', which drove high engagement and 5 out of the total 9 new subscribers.",
+    "Investigate the hook and pacing for 'Ollama Uncensored AI: Run Models Locally in 1 Command 🚀', which had a low 38.7% average view percentage indicating viewers swiped away early.",
+    "Focus on AI and DevOps topics since they dominated the view share, specifically leveraging popular subjects like MCP servers which achieved a 105.3% average view percentage on 'Top 10 MCP Servers Every Developer Should Use'."
   ],
   "traffic": [
     {
@@ -15,15 +15,15 @@
     },
     {
       "source": "Subscriptions",
-      "share": 10
-    },
-    {
-      "source": "Suggested videos",
-      "share": 8
+      "share": 9
     },
     {
       "source": "Your channel page",
       "share": 8
+    },
+    {
+      "source": "Suggested videos",
+      "share": 7
     },
     {
       "source": "Playlists",
