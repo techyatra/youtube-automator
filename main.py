@@ -44,7 +44,7 @@ from engine import channel_insights, channel_report, channel_snapshot, video_que
 from engine.cheatsheet_renderer import probe_seconds, render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_check, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
-from engine import first_comment, long_videos, playlists, search_topics  # noqa: E402
+from engine import first_comment, hook_test, long_videos, playlists, search_topics  # noqa: E402
 from engine.scene_renderer import render_video  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
@@ -675,6 +675,7 @@ def cmd_create(
                 owner_notes=notes, redo_note=note, search_term=topic.get("search_term"),
             )
             made["look"] = look
+            made["opening"] = hook_test.opening(settings, len(state["videos"]))
             return made
 
         def draw(made: dict) -> Path:
@@ -794,6 +795,7 @@ def cmd_create(
         "subject": subject,
         "format": fmt,
         "look": ((spec if fmt in cheatsheet_writer.FORMATS or queued else {}) or {}).get("look", {}).get("name"),
+        "opening": ((spec if fmt in cheatsheet_writer.FORMATS or queued else {}) or {}).get("opening"),
         "title": script["title"],
         "video_id": video_id,
         "publish_mode": mode if safety["safe"] else "held",
@@ -984,7 +986,8 @@ def cmd_make(
                 subject=this_subject, channel_name=channel, language=language,
                 owner_notes=notes, redo_note=note, search_term=t.get("search_term"),
             )
-            made_spec.update(topic=t["topic"], look=this_look)
+            made_spec.update(topic=t["topic"], look=this_look,
+                             opening=hook_test.opening(settings, len(state["videos"]) + i))
             return made_spec
 
         report: dict = {}
@@ -1124,7 +1127,7 @@ def remake(settings: dict, *, topic: str, fmt: str, subject: str | None,
             language=language or settings.get("language"), owner_notes=owner_notes(settings),
             redo_note=f"{note}\n- {length_note}" if length_note else note,
         )
-        made.update(topic=topic, look=look)
+        made.update(topic=topic, look=look, opening=hook_test.opening(settings, seed))
         return made
 
     def draw(made: dict) -> Path:

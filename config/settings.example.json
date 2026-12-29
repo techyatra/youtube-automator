@@ -84,5 +84,10 @@
   "first_comment": {
     "enabled": true,
     "fallback_to_top": true
+  },
+  "hook_test": {
+    "start": "2026-12-29",
+    "end": "2027-01-12",
+    "after": "card"
   }
 }
