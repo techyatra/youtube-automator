@@ -387,7 +387,7 @@ const DRAW = {
     let html = `<div class="big grad" style="top:170px;font-size:110px;${rise(k)}">${esc(s.title || "Seekhte raho")}</div>
       <div class="abs" style="left:250px;top:470px;width:620px;text-align:center;transform:scale(${clicked ? 1 : beat})"><div class="stamp ${clicked ? "blue" : "red"}" style="position:static;display:inline-block;font-size:70px;padding:30px 60px">${clicked ? "✓ Subscribed" : "▶ Subscribe"}</div></div>
       <div class="abs" style="left:330px;top:640px;width:460px;text-align:center;font-size:44px;font-weight:800;color:#47597d;${rise(k, 0.5)}">👍 Like · 💬 Comment · ↗ Share</div>
-      <div class="abs glass" style="left:1030px;top:400px;width:640px;height:400px;padding:36px;text-align:center;${pop(k, 0.3)}"><div style="font-size:34px;font-weight:900;color:#0078d4">AGLA VIDEO</div><div style="margin:20px 0">${icon("rocket", 150)}</div><div style="font-size:44px;font-weight:900;line-height:1.2">${esc(s.next || "Jald aa raha hai")}</div></div>`;
+      <div class="abs glass" style="left:1030px;top:${400 + Math.sin(t * 2.4) * 14}px;width:640px;height:400px;padding:36px;text-align:center;${pop(k, 0.3)}"><div style="font-size:34px;font-weight:900;color:#0078d4">AGLA VIDEO</div><div style="margin:20px 0;transform:translateY(${Math.sin(t * 4) * 12}px) rotate(${Math.sin(t * 3) * 8}deg)">${icon("rocket", 150)}</div><div style="font-size:44px;font-weight:900;line-height:1.2">${esc(s.next || "Jald aa raha hai")}</div></div>`;
     const x = lerp(1100, 660, ease((k - 0.4) / Math.max(0.5, b.length * 0.45 - 0.4))), y = lerp(950, 560, ease((k - 0.4) / Math.max(0.5, b.length * 0.45 - 0.4)));
     html += `<svg class="abs" style="left:${x}px;top:${y}px;transform:scale(${clicked && k < b.length * 0.45 + 0.2 ? 0.8 : 1})" width="70" height="90" viewBox="0 0 70 90"><path d="M5 5v66l18-15 11 28 14-6-11-26h24z" fill="#fff" stroke="#0f1b33" stroke-width="6"/></svg>`;
     FOCUS = null;
@@ -450,7 +450,7 @@ window.renderFrame = function (t) {
   spot.style.display = close ? "block" : "none";
   if (close) {
     spot.style.opacity = clamp(into / 0.25);
-    spot.style.background = `radial-gradient(ellipse 800px 470px at ${focus.x}px ${focus.y}px, rgba(15,27,51,0) 55%, rgba(15,27,51,.26) 100%)`;
+    spot.style.background = `radial-gradient(ellipse 800px 470px at ${focus.x}px ${focus.y}px, rgba(15,27,51,0) 55%, rgba(15,27,51,.18) 100%)`;
   }
 
   const chapter = Math.max(0, SPEC.chapters.findLastIndex((c) => t >= c.start));
