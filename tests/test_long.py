@@ -2,6 +2,7 @@ import unittest
 from unittest import mock
 
 from engine import long_video, long_writer
+from engine.elevenlabs_voice import spoken_text
 
 HOOK = {"type": "hook", "beats": [{"say": "पहली line", "words": [{"text": "STUCK?"}]}, {"say": "दूसरी line", "words": [{"text": "FIX"}]}]}
 CODE = {"type": "code", "lines": ["var x = 1;"] * 5 + ["Console.WriteLine(x);"], "output": ["1"],
@@ -82,6 +83,17 @@ class LongWriter(unittest.TestCase):
         replies = iter([scene(2), scene(4), scene(3)])
         with mock.patch.object(long_writer, "_ask", lambda prompt, fields: next(replies)):
             self.assertEqual(len(long_writer._scene("p", "cycle", least=1000)["beats"]), 4)
+
+    def test_code_names_are_spoken_as_words(self):
+        for shown, said in {
+            "app.Use() aur next() call karo": "app dot Use aur next call karo",
+            "GroupBy se IEnumerable milta hai": "Group By se I Enumerable milta hai",
+            "ReadAllTextAsync non-blocking I/O hai": "Read All Text Async non-blocking I O hai",
+            "List<Order> me user_id": "List of Order me user id",
+            "ASP.NET aur .NET me WebAPI": "A S P dot net aur dot net me Web A P I",
+            "IDs aur URLs, e.g. NuGet": "IDs aur URLs, e.g. new get",
+        }.items():
+            self.assertEqual(spoken_text(shown), said)
 
     def test_too_long_line_is_rejected(self):
         bad = dict(CODE, lines=["x" * 90, "y"])

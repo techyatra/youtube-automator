@@ -179,6 +179,9 @@ def captions(timeline: dict, spoken: dict[tuple[int, int], dict]) -> str:
 def _free_speech(text: str, voice: dict, mp3: Path) -> dict:
     """The free voice service sometimes drops the same request again and again on GitHub's
     machines, so each new try waits longer and asks at a slightly different speed."""
+    from engine.elevenlabs_voice import spoken_text
+
+    text = spoken_text(text)  # the same spellings the cloned voice gets
     speed = int(voice.get("rate", "+0%").rstrip("%"))
     waits = (3, 10, 25, 45, 60)
     for attempt in range(len(waits) + 1):
