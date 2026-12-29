@@ -1,145 +1,145 @@
 {
-  "updated_at": "2026-12-27T23:43:22Z",
+  "updated_at": "2026-12-29T02:55:09Z",
   "ideas": [
     {
-      "title": "SOLID Principles Interview Questions in C# Explained",
+      "title": "Async Await in C# 15: Stop Doing This Wrong!",
       "area": "Programming",
-      "why": "High search volume from channel viewers preparing for C# developer job interviews.",
-      "best_as": "short",
-      "search_term": "solid principles interview questions in c#",
-      "source": "your search",
-      "heat": 4,
-      "id": "20261227-01"
-    },
-    {
-      "title": "Async Await in C#: Common Pitfalls & Mistakes",
-      "area": "Programming",
-      "why": "Frequently searched topic by developers looking to master asynchronous programming patterns.",
+      "why": "Async/await remains a top search query on this channel with 23 views, and developers struggle with performance anti-patterns.",
       "best_as": "short",
       "search_term": "async await c#",
-      "source": "your search",
-      "heat": 4,
-      "id": "20261227-02"
+      "source": "youtube search",
+      "heat": 5,
+      "id": "20261229-01"
     },
     {
-      "title": "JWT Token Authentication in ASP.NET Core Web API",
+      "title": "Solid Principles in C# 15 Explained Simply",
       "area": "Programming",
-      "why": "Core security requirement for modern web APIs that developers search for constantly.",
+      "why": "SOLID principles are high-intent interview topics consistently searched by this channel's audience.",
       "best_as": "long",
-      "search_term": "jwt token authentication web api c#",
-      "source": "your search",
-      "heat": 3,
-      "id": "20261227-03"
+      "search_term": "solid principles interview questions in c#",
+      "source": "youtube search",
+      "heat": 5,
+      "id": "20261229-02"
     },
     {
-      "title": "SQL PARTITION BY vs GROUP BY in 60 Seconds",
+      "title": "SQL Partition By vs Group By: Interview Guide",
       "area": "Programming",
-      "why": "Essential SQL query optimization question frequently asked in backend developer interviews.",
+      "why": "SQL interview questions are trending, and this specific operator query appears in the channel's recent search logs.",
       "best_as": "short",
       "search_term": "partition by in sql",
-      "source": "your search",
-      "heat": 3,
-      "id": "20261227-04"
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20261229-03"
     },
     {
-      "title": "Connecting MCP Server with AI Agents Explained",
+      "title": "Repo Pattern in .NET 11: Necessary or Overkill?",
+      "area": "Programming",
+      "why": "Repository pattern is a frequently searched topic by existing viewers looking for architectural advice.",
+      "best_as": "short",
+      "search_term": "repository pattern",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20261229-04"
+    },
+    {
+      "title": "Claude Code vs GitHub Copilot: 2026 Edition",
       "area": "AI agents and tools",
-      "why": "Top search suggestion for integrating custom MCP servers with AI agent workflows.",
+      "why": "Multiple videos on Claude Code comparisons are pulling in over 50k views per day this week.",
+      "best_as": "short",
+      "search_term": "claude code tutorial",
+      "source": "trending",
+      "heat": 5,
+      "id": "20261229-05"
+    },
+    {
+      "title": "Run 120B Models Locally? Tiiny Pocket Explained",
+      "area": "AI and LLMs",
+      "why": "Local model execution is a hot topic with high engagement, as evidenced by the Tiiny Pocket trend.",
+      "best_as": "long",
+      "search_term": "how llm works",
+      "source": "trending",
+      "heat": 4,
+      "id": "20261229-06"
+    },
+    {
+      "title": "Blood: The New Programming Language for Agents?",
+      "area": "AI agents and tools",
+      "why": "AI agent languages are generating significant buzz, with 'Blood' appearing in multiple high-growth GitHub projects.",
       "best_as": "long",
       "search_term": "mcp server and ai agents",
-      "source": "youtube search",
-      "heat": 4,
-      "id": "20261227-05"
-    },
-    {
-      "title": "Docker Containerization Essentials for Beginners",
-      "area": "DevOps",
-      "why": "Evergreen entry-level DevOps search query with consistent high traffic from developers.",
-      "best_as": "long",
-      "search_term": "docker tutorial for beginners",
-      "source": "youtube search",
-      "heat": 4,
-      "id": "20261227-06"
-    },
-    {
-      "title": "6 Must-Know Databases for System Design",
-      "area": "Programming",
-      "why": "High view rate on recent system design content comparing key database architectures.",
-      "best_as": "short",
-      "search_term": "system design databases",
       "source": "trending",
       "heat": 5,
-      "id": "20261227-07"
+      "id": "20261229-07"
     },
     {
-      "title": "AI Engineer Roadmap 2027: What to Learn First",
-      "area": "AI and LLMs",
-      "why": "Trending roadmap video pulled over 350k daily views showing high career interest.",
-      "best_as": "long",
-      "search_term": "ai engineer roadmap 2027",
-      "source": "trending",
-      "heat": 5,
-      "id": "20261227-08"
-    },
-    {
-      "title": "Freefall: Open Source Alternative to OpenAI Skydive",
+      "title": "MCP Servers in VS Code: Step-by-Step",
       "area": "AI agents and tools",
-      "why": "Massive GitHub trend with over 45k stars for open-source desktop voice agents.",
+      "why": "Developers are actively searching for MCP integration, making this a high-relevance technical tutorial.",
       "best_as": "short",
-      "search_term": "open source ai voice agents",
-      "source": "trending",
+      "search_term": "mcp server in vscode",
+      "source": "youtube search",
       "heat": 5,
-      "id": "20261227-09"
+      "id": "20261229-08"
     },
     {
-      "title": "DevOps + AI Roadmap 2027: What to Learn First",
-      "area": "DevOps",
-      "why": "Trending topic target for engineers updating their skills with modern AI tools.",
-      "best_as": "short",
-      "search_term": "devops roadmap 2027",
-      "source": "trending",
-      "heat": 3,
-      "id": "20261227-10"
-    },
-    {
-      "title": "Unlock Cloud GPU on Your Phone with Colab MCP",
-      "area": "Cloud",
-      "why": "Innovative setup connecting mobile interface to cloud GPU via MCP generated quick interest.",
-      "best_as": "short",
-      "search_term": "cloud gpu mobile mcp",
-      "source": "trending",
-      "heat": 3,
-      "id": "20261227-11"
-    },
-    {
-      "title": "Running Frontier Open AI Models on Your Laptop",
+      "title": "Does JEPA Mean the End of LLMs?",
       "area": "AI and LLMs",
-      "why": "Highly upvoted Hacker News story regarding laptop capability for open frontier models.",
+      "why": "High-level AI architecture discussions attract high interest from the 25-34 developer demographic.",
+      "best_as": "long",
+      "search_term": "how llm works internally",
+      "source": "trending",
+      "heat": 3,
+      "id": "20261229-09"
+    },
+    {
+      "title": "Build UI Interactions: Open-UI Project Review",
+      "area": "Programming",
+      "why": "Rapidly growing GitHub repos regarding UI design patterns capture the interest of front-end and full-stack developers.",
       "best_as": "short",
-      "search_term": "local open ai models laptop",
+      "search_term": "ai tools for developers 2026",
+      "source": "trending",
+      "heat": 3,
+      "id": "20261229-10"
+    },
+    {
+      "title": "Local-First Agents with Skyfall and Gemma",
+      "area": "AI agents and tools",
+      "why": "Local-first AI agents are gaining immense traction in the GitHub community this week.",
+      "best_as": "long",
+      "search_term": "ai tools for developers free",
       "source": "trending",
       "heat": 4,
-      "id": "20261227-12"
+      "id": "20261229-11"
     },
     {
-      "title": "Linq",
-      "area": "Programming",
-      "why": "95 views came from people searching \"linq\" on YouTube and finding your channel.",
-      "best_as": "long",
-      "search_term": "linq",
-      "heat": 5,
-      "source": "your search",
-      "id": "20261227-13"
+      "title": "Is .NET Aspire Still Worth Learning in 2026?",
+      "area": "Cloud",
+      "why": ".NET Aspire is a core interest for this channel's existing .NET-focused audience.",
+      "best_as": "short",
+      "search_term": ".net aspire",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20261229-12"
     },
     {
       "title": "Events in c#",
       "area": "Programming",
-      "why": "64 views came from people searching \"events in c#\" on YouTube and finding your channel.",
+      "why": "66 views came from people searching \"events in c#\" on YouTube and finding your channel.",
       "best_as": "long",
       "search_term": "events in c#",
       "heat": 5,
       "source": "your search",
-      "id": "20261227-14"
+      "id": "20261229-13"
+    },
+    {
+      "title": "Linq in asp.net c#",
+      "area": "Programming",
+      "why": "30 views came from people searching \"linq in asp.net c#\" on YouTube and finding your channel.",
+      "best_as": "long",
+      "search_term": "linq in asp.net c#",
+      "heat": 5,
+      "source": "your search",
+      "id": "20261229-14"
     }
   ],
   "made": [
@@ -171,85 +171,85 @@
   ],
   "top_youtube": [
     {
-      "title": "AI Gave Bald Ronaldo New Hair 😳⚽",
-      "channel": "Askiw AI Use",
-      "views_per_day": 3277394,
-      "area": "AI and LLMs",
-      "id": "wiUXlKyVato"
-    },
-    {
-      "title": "The reason OpenAI just shut down its latest model | BBC News",
-      "channel": "BBC News",
-      "views_per_day": 758034,
-      "area": "AI and LLMs",
-      "id": "p6Dua-2c4XY"
-    },
-    {
       "title": "Anthropic&#39;s best model now comes with a very long naughty list...",
       "channel": "Fireship",
-      "views_per_day": 527593,
+      "views_per_day": 440911,
       "area": "AI and LLMs",
       "id": "aPqG5OIbiJo"
     },
     {
-      "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
-      "channel": "CodeWithHarry",
-      "views_per_day": 356214,
+      "title": "Google Antigravity Just Became a Whole New App Again (13 New Features You Need to See)",
+      "channel": "Vaibhav Sisinty",
+      "views_per_day": 390605,
       "area": "AI agents and tools",
-      "id": "qi95XCEGgrA"
-    },
-    {
-      "title": "6 Must Know Databases #systemdesign",
-      "channel": "DevMonk | System Design & AI",
-      "views_per_day": 345348,
-      "area": "Programming",
-      "id": "SzsewhmADt8"
+      "id": "t8ScbZtHnZ4"
     },
     {
       "title": "I Asked Claude What the Future Would Be Like, and It Created This Film | 2026: The Last Normal Year",
       "channel": "Hemant",
-      "views_per_day": 315340,
+      "views_per_day": 302238,
       "area": "AI and LLMs",
       "id": "MYQGssn2azk"
     },
     {
-      "title": "Introducing OpenAI Voyager",
-      "channel": "OpenAI",
-      "views_per_day": 276374,
-      "area": "AI and LLMs",
-      "id": "k6k-l4MAPCg"
+      "title": "6 Must Know Databases #systemdesign",
+      "channel": "DevMonk | System Design & AI",
+      "views_per_day": 299104,
+      "area": "Programming",
+      "id": "SzsewhmADt8"
     },
     {
-      "title": "Rogue model holds virtual wedding, creates daughter: OpenAI cuts it off",
-      "channel": "CNN",
-      "views_per_day": 149100,
+      "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
+      "channel": "CodeWithHarry",
+      "views_per_day": 249538,
+      "area": "AI agents and tools",
+      "id": "qi95XCEGgrA"
+    },
+    {
+      "title": "AI Agents Just Got a New Programming Language (Blood is INSANE)",
+      "channel": "Igor Kudryk",
+      "views_per_day": 189254,
+      "area": "AI agents and tools",
+      "id": "7K14OLdGvu8"
+    },
+    {
+      "title": "Anthropic Just Launched Claude 3D Builds (Everything You Need to Know)",
+      "channel": "Bart Slodyczka",
+      "views_per_day": 155139,
       "area": "AI and LLMs",
-      "id": "dz1MC7_v7L0"
+      "id": "IVl_aaBqCnU"
+    },
+    {
+      "title": "Opus 4.5 vs Opus 5.6: 12 Months of AI in One Prompt",
+      "channel": "AI with Pallav",
+      "views_per_day": 114443,
+      "area": "AI and LLMs",
+      "id": "k-hxDxvVZfg"
     },
     {
       "title": "瓶のじゃがりこは何本？4つのAIに当てさせて、全部数えてみた",
       "channel": "AIゆるっと夫婦会議",
-      "views_per_day": 122466,
+      "views_per_day": 110887,
       "area": "AI and LLMs",
       "id": "BVTWLCS885o"
     },
     {
-      "title": "Chris Koerner uses AI agents to build profitable websites #chriskoerner",
-      "channel": "Amelia Lune ",
-      "views_per_day": 115463,
-      "area": "AI agents and tools",
-      "id": "HcFnQDtFDq4"
+      "title": "AI-க்கு கல்யாணம்... அதுக்குள்ள குழந்தையும்?! 😱 #shorts",
+      "channel": "Tamil Tech - MrTT",
+      "views_per_day": 105460,
+      "area": "AI and LLMs",
+      "id": "iyoAw8m8LgM"
     }
   ],
   "sources_missing": [],
   "search_terms": [
     {
       "term": "linq",
-      "views": 95
+      "views": 96
     },
     {
       "term": "events in c#",
-      "views": 64
+      "views": 66
     },
     {
       "term": "linq c#",
@@ -284,10 +284,6 @@
       "views": 15
     },
     {
-      "term": ".net aspire",
-      "views": 14
-    },
-    {
       "term": "jwt token authentication web api c#",
       "views": 14
     },
@@ -298,6 +294,10 @@
     {
       "term": "solid principles c#",
       "views": 14
+    },
+    {
+      "term": ".net aspire",
+      "views": 13
     },
     {
       "term": "abstraction in c#",
@@ -330,7 +330,7 @@
       "rank": 1
     },
     {
-      "term": "mcp server in vscode",
+      "term": "mcp server and ai agents",
       "seed": "mcp server",
       "area": "AI agents and tools",
       "rank": 1
@@ -360,7 +360,7 @@
       "rank": 2
     },
     {
-      "term": "c# interview questions and answers",
+      "term": "c# interview questions and answers in hindi",
       "seed": "c# interview questions",
       "area": "Programming",
       "rank": 2
@@ -396,7 +396,7 @@
       "rank": 2
     },
     {
-      "term": "github copilot vs code",
+      "term": "github copilot tutorial",
       "seed": "github copilot",
       "area": "AI agents and tools",
       "rank": 2
@@ -420,7 +420,7 @@
       "rank": 2
     },
     {
-      "term": "mcp server playwright",
+      "term": "mcp server in vscode",
       "seed": "mcp server",
       "area": "AI agents and tools",
       "rank": 2
