@@ -1,0 +1,332 @@
+"""Writes the script of a long video: an outline first, then one chapter at a time.
+
+Every scene is checked for shape and size (so nothing runs off the screen), C# is compiled
+and run, and a second AI pass looks for technical mistakes. What it still doubts is returned
+with the script, and such a video is never uploaded.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any
+
+from engine import feedback, gemini_client, long_check
+
+ICONS = ("cloud", "folder", "server", "globe", "laptop", "user", "zip", "key", "rocket", "box", "trash")
+TRIES = 3
+
+FACTS = """Be technically exact; a developer channel loses trust on one loose claim. Traps to avoid:
+async/await does not create a thread or move work to the background (it frees the thread while waiting for I/O;
+Task.Run is what moves CPU work); a claim true only under a condition must state the condition; no "guaranteed",
+"always", "instantly" or "zero" unless literally true."""
+
+VOICE_RULES = """Audience: Hindi-speaking students, freshers and junior developers in India.
+Every "say" is one short spoken sentence (40 to 100 characters) in natural Hinglish, so the screen changes often:
+Hindi words in Devanagari, technical words in English (Roman). No greetings, no "welcome",
+no "subscribe" except in the recap. Talk to one person. Explain WHY, not only what.
+All on-screen text is Roman Hinglish or English, never Devanagari.
+A "stamp" is a 1 to 3 word verdict slapped on the screen, never a time or a number on its own.
+Every beat of a chapter also has "point": 2 to 4 words (at most 28 characters) that sum up a detail of that line.
+""" + FACTS
+
+SHAPES = {
+    "code": """A C# program in an editor.
+{"type":"code","file":"Program.cs","lines":["..."],"output":["..."],"beats":[{"say":"...","on":[1,2],"show_output":false,"stamp":{"text":"..."}}]}
+lines: a COMPLETE .NET 10 console program with top-level statements. No NuGet packages; the ASP.NET Core libraries are available, so add the using lines you need (using Microsoft.Extensions.DependencyInjection;), 7 to 12 lines, each at most 60 characters. Types go below the statements.
+Make it a small realistic case from a real app (orders, users, payments), never a bare Start/End demo. Fake slow work with Task.Delay.
+Never start a web server or a host, even for ASP.NET topics: show the idea with plain classes. Only your Console.WriteLine calls print.
+output: exactly what it prints, at most 6 lines of at most 30 characters. Exactly one beat has "show_output": true.
+"on" is the line numbers lit while that line is said. 6 to 8 beats, each explaining one more line and why. "stamp" is optional, at most 24 characters.""",
+    "term": """Terminal commands, typed one by one, with a card saying what each does.
+{"type":"term","beats":[{"say":"...","run":[{"cmd":"...","out":["..."]}],"card":{"icon":"rocket","title":"...","text":"..."},"stamp":{"text":"...","tone":"red"}}]}
+Only real, current commands (Windows PowerShell). At most 4 commands in the whole scene, cmd at most 120 characters.
+out: at most 2 short lines (at most 56 characters) of typical output. 5 to 7 beats. card title at most 18 characters, text at most 50.""",
+    "flow": """A diagram of 2 to 4 boxes, revealed one by one, with data moving between them.
+{"type":"flow","nodes":[{"name":"...","sub":"...","icon":"server"}],"beats":[{"say":"...","show":1,"lit":0,"flow":false,"title":"...","stamp":{"text":"..."}}]}
+name at most 14 characters, sub at most 20. "show" is how many boxes are visible (never decreases). "lit" is the box being
+talked about (0 based). "flow": true makes dots travel. title at most 28 characters. 6 to 8 beats.""",
+    "compare": """Two code snippets side by side, wrong way and right way.
+{"type":"compare","left":{"title":"...","lines":["..."],"verdict":"...","tone":"bad"},"right":{"title":"...","lines":["..."],"verdict":"...","tone":"good"},"beats":[{"say":"...","side":0,"verdicts":[0]}]}
+At most 8 lines a side, each at most 34 characters. title at most 20, verdict at most 24 characters. 5 to 7 beats.""",
+}
+
+
+def _ask(prompt: str, fields: tuple[str, ...]) -> dict:
+    return gemini_client.generate_json(prompt, required_fields=fields)
+
+
+def _text(problems: list[str], value: Any, limit: int, name: str, needed: bool = True) -> None:
+    if not value and not needed:
+        return
+    if not isinstance(value, str) or not value.strip() or len(value) > limit:
+        problems.append(f"{name} must be text of 1 to {limit} characters, got {value!r}"[:200])
+
+
+def _lines(problems: list[str], value: Any, count: int, width: int, name: str, least: int = 0) -> None:
+    if not isinstance(value, list) or not least <= len(value) <= count:
+        problems.append(f"{name} must be a list of {least} to {count} lines")
+        return
+    for line in value:
+        if not isinstance(line, str) or len(line) > width:
+            problems.append(f"{name}: each line at most {width} characters: {line!r}"[:200])
+
+
+def problems_in(scene: Any, kind: str) -> list[str]:
+    """What is wrong with the shape or size of a scene; empty when it can be drawn."""
+    p: list[str] = []
+    if not isinstance(scene, dict) or scene.get("type") != kind:
+        return [f'the scene must be an object with "type": "{kind}"']
+    beats = scene.get("beats")
+    if not isinstance(beats, list) or not 2 <= len(beats) <= 10 or not all(isinstance(b, dict) for b in beats):
+        return ["beats must be a list of 2 to 10 objects"]
+    for b in beats:
+        _text(p, b.get("say"), 220, "say")
+        if b.get("point"):
+            _text(p, b["point"], 32, "point")
+        stamp = b.get("stamp")
+        if stamp:
+            _text(p, stamp.get("text") if isinstance(stamp, dict) else None, 30, "stamp.text")
+    if kind == "hook":
+        for b in beats:
+            words = b.get("words")
+            if not isinstance(words, list) or not 1 <= len(words) <= 2:
+                p.append("every hook beat needs 1 or 2 words")
+                continue
+            for w in words:
+                _text(p, w.get("text") if isinstance(w, dict) else None, 18, "words.text")
+    elif kind == "code":
+        _lines(p, scene.get("lines"), 14, 72, "lines", 6)
+    elif kind == "term":
+        if not all(isinstance(b.get("run") or [], list) for b in beats):
+            return p + ["run must be a list"]
+        runs = [r for b in beats for r in (b.get("run") or [])]
+        if not 1 <= len(runs) <= 5:
+            p.append("a term scene needs 1 to 4 commands")
+        for r in runs:
+            _text(p, r.get("cmd") if isinstance(r, dict) else None, 130, "cmd")
+            _lines(p, r.get("out", []) if isinstance(r, dict) else None, 2, 60, "out")
+        for b in beats:
+            card = b.get("card")
+            if card:
+                _text(p, card.get("title"), 20, "card.title")
+                _text(p, card.get("text"), 60, "card.text")
+    elif kind == "flow":
+        nodes = scene.get("nodes")
+        if not isinstance(nodes, list) or not 2 <= len(nodes) <= 4:
+            return p + ["nodes must be 2 to 4 objects"]
+        for n in nodes:
+            _text(p, n.get("name"), 15, "node.name")
+            _text(p, n.get("sub"), 22, "node.sub", needed=False)
+        for b in beats:
+            if not isinstance(b.get("show"), int) or not 1 <= b["show"] <= len(nodes):
+                p.append(f'every flow beat needs "show" from 1 to {len(nodes)}')
+            _text(p, b.get("title"), 30, "title", needed=False)
+    elif kind == "compare":
+        for side in ("left", "right"):
+            s = scene.get(side)
+            if not isinstance(s, dict):
+                p.append(f"{side} is missing")
+                continue
+            _text(p, s.get("title"), 22, f"{side}.title")
+            _text(p, s.get("verdict"), 26, f"{side}.verdict")
+            _lines(p, s.get("lines"), 9, 46, f"{side}.lines", 1)
+    return p
+
+
+def tidy(scene: dict) -> dict:
+    """Drops or repairs the optional fields the page could not draw."""
+    if scene["type"] == "code":
+        output = scene.get("output")
+        scene["output"] = [str(x)[:40] for x in output[:6]] if isinstance(output, list) else []
+    for beat in scene["beats"]:
+        stamp = beat.get("stamp")
+        if isinstance(stamp, dict) and re.match(r"\s*\d{1,2}:\d{2}", str(stamp.get("text", ""))):
+            del beat["stamp"]  # a time code is not a label
+        for key in ("on", "verdicts"):
+            if key in beat and not isinstance(beat[key], list):
+                del beat[key]
+        card = beat.get("card")
+        if isinstance(card, dict) and card.get("icon") not in ICONS:
+            card["icon"] = "box"
+        elif card is not None and not isinstance(card, dict):
+            del beat["card"]
+    return scene
+
+
+def _scene(prompt: str, kind: str) -> dict:
+    """Asks for one scene until it has the right shape."""
+    note = ""
+    for _ in range(TRIES):
+        scene = _ask(prompt + note, ("type", "beats"))
+        problems = problems_in(scene, kind)
+        if not problems:
+            return tidy(scene)
+        note = "\n\nYour last reply was rejected. Fix these and reply again:\n- " + "\n- ".join(problems[:8])
+    raise ValueError(f"the AI could not write a usable {kind} scene: {'; '.join(problems[:4])}")
+
+
+def outline(topic: str, minutes: int) -> dict:
+    count = max(3, min(9, minutes))
+    notes = "\n".join(f"- {n}" for n in feedback.recent(15))
+    prompt = f"""Plan a YouTube tutorial of about {minutes} minutes for the channel Tech Yatra. Topic: {topic}
+{VOICE_RULES}
+The owner's notes on earlier videos:
+{notes or "- none"}
+
+Reply with ONLY this JSON:
+{{"title": "searchable YouTube title, at most 90 characters",
+  "thumbnail_text": "at most 4 punchy words",
+  "description": "3 short lines for YouTube",
+  "tags": ["..."],
+  "chapters": [{{"title": "at most 24 characters", "type": "code or term or flow or compare", "goal": "what this chapter teaches"}}],
+  "next_video": "at most 32 characters"}}
+Exactly {count} chapters in teaching order: start with the problem and a picture of the idea (flow), then do it for real
+(code for C#, term for commands), include one common mistake (compare). Do not include an intro or a recap chapter."""
+    for _ in range(TRIES):
+        plan = _ask(prompt, ("title", "thumbnail_text", "description", "tags", "chapters", "next_video"))
+        chapters = [c for c in plan["chapters"] if isinstance(c, dict) and c.get("type") in SHAPES and c.get("title")]
+        if len(chapters) >= 3:
+            plan["chapters"] = chapters[:9]
+            return plan
+    raise ValueError("the AI could not plan the chapters")
+
+
+def chapter_prompt(topic: str, plan: dict, index: int, fix: str = "") -> str:
+    chapter = plan["chapters"][index]
+    toc = "\n".join(f"{n + 1}. {c['title']} ({c['type']}): {c.get('goal', '')}" for n, c in enumerate(plan["chapters"]))
+    return f"""You are writing one chapter of a Hinglish YouTube tutorial. Video: {plan['title']}. Topic: {topic}
+All chapters:
+{toc}
+Write ONLY chapter {index + 1}. Do not repeat what other chapters teach.
+{VOICE_RULES}
+Icons you may use: {", ".join(ICONS)}.
+
+Reply with ONLY one JSON object of this shape:
+{SHAPES[chapter['type']]}
+{fix}"""
+
+
+def hook_prompt(topic: str, plan: dict) -> str:
+    return f"""Write the first 15 seconds of this Hinglish YouTube tutorial: {plan['title']}. Topic: {topic}
+{VOICE_RULES}
+Line 1: a sharp question or surprising claim about the viewer's own problem (never a greeting).
+Line 2: why it matters to them. Line 3: what they will be able to do at the end. Line 4: tease one mistake shown later.
+Reply with ONLY this JSON:
+{{"type":"hook","beats":[{{"say":"...","icon":"rocket","words":[{{"text":"BIG WORDS","tone":"red"}},{{"text":"second line","tone":"grad"}}],"shake":true}}]}}
+4 beats. Each beat also has "icon": the picture for it, one of {", ".join(ICONS)}.
+"words" are 1 or 2 huge on-screen texts of at most 18 characters each, Roman letters. tone is "red", "grad" or ""."""
+
+
+def ending(plan: dict) -> list[dict]:
+    """Recap cards, a checklist to screenshot, and the subscribe screen."""
+    prompt = f"""Write the ending of this Hinglish tutorial: {plan['title']}. Chapters: {[c['title'] for c in plan['chapters']]}
+{VOICE_RULES}
+Reply with ONLY this JSON: {{"cards":[{{"icon":"rocket","text":"at most 34 characters"}}], "says":["...","...","..."],
+"steps":["at most 40 characters"], "needs":["at most 24 characters"], "checklist_say":["...","..."]}}
+Exactly 3 cards (icons: {", ".join(ICONS)}) and 3 spoken lines, one per card. Every card is a lesson from the video.
+steps: 3 or 4 things to do, in order. needs: up to 3 things to install or have first (can be empty).
+checklist_say: two spoken lines that read the steps and ask the viewer to take a screenshot."""
+    for _ in range(TRIES):
+        data = _ask(prompt, ("cards", "says", "steps", "checklist_say"))
+        if all(isinstance(data[key], list) and len(data[key]) >= least
+               for key, least in (("cards", 3), ("says", 3), ("steps", 3), ("checklist_say", 2))):
+            break
+    else:
+        raise ValueError("the AI could not write the ending")
+    cards = [{"icon": c.get("icon") if c.get("icon") in ICONS else "box", "text": str(c.get("text", ""))[:36]}
+             for c in data["cards"][:3]]
+    recap = {"type": "recap", "title": "3 baatein yaad rakho", "chapter": "Yaad rakho", "cards": cards,
+             "beats": [{"say": str(x)[:220]} for x in data["says"][:3]]}
+    steps = [str(x)[:42] for x in data["steps"][:4]]
+    needs = data.get("needs") if isinstance(data.get("needs"), list) else []
+    lines = [str(x)[:220] for x in data["checklist_say"][:2]]
+    checklist = {"type": "checklist", "title": "Screenshot le lo", "items": steps, "needs": [str(x)[:26] for x in needs[:3]],
+                 "beats": [{"say": lines[0], "show": 2},
+                           {"say": lines[1], "show": len(steps), "stamp": {"text": "📸 Screenshot!"}}]}
+    following = str(plan["next_video"])[:34]
+    end = {"type": "end", "title": "Ab aapki baari", "next": following,
+           "beats": [{"say": f"अगली video: {following}। Subscribe कर लो, ताकि miss ना हो।"}]}
+    return [recap, checklist, end]
+
+
+def check_code(scene: dict) -> str:
+    """Runs a code scene's program; the screen then shows the real output. Returns "" or what failed."""
+    ok, out = long_check.run_csharp(scene["lines"])
+    if ok is None:
+        return ""
+    if not ok:
+        return "the program does not compile or run: " + " | ".join(out)[:600]
+    scene["output"] = [line[:40] for line in out[:6]]
+    return ""
+
+
+def review(plan: dict, scenes: list[dict]) -> list[dict]:
+    """Technical mistakes the reviewer sees: [{"chapter": n (1 based, 0 = hook or recap), "problem": "..."}]."""
+    body = json.dumps([{"chapter": s.get("number", 0), **{k: v for k, v in s.items() if k != "number"}} for s in scenes],
+                      ensure_ascii=False)
+    result = _ask(f"""You are a strict technical reviewer of a developer tutorial (C#, .NET, Azure, DevOps, AI). Title: {plan['title']}
+Script as JSON:
+{body}
+{FACTS}
+Check every spoken sentence and every box label of a diagram against that, one by one.
+List only real problems that would mislead a viewer: wrong or deprecated commands, flags or APIs, a claim that is false
+or true only under an unstated condition, narration that contradicts the code or its output, a secret shown on screen.
+Style is not a problem. Reply with ONLY: {{"problems": [{{"chapter": 1, "problem": "..."}}]}} (empty list if none).""",
+                  ("problems",))
+    return [x for x in result["problems"] if isinstance(x, dict) and x.get("problem")]
+
+
+def write(topic: str, minutes: int = 6) -> tuple[dict, list[str]]:
+    """(script for long_video.render, concerns that stop an upload)."""
+    plan = outline(topic, minutes)
+    print(f"[write] {plan['title']}: {len(plan['chapters'])} chapters")
+    hook = _scene(hook_prompt(topic, plan), "hook")
+    hook["chapter"] = "Asli problem"
+    scenes = [hook]
+
+    def chapter(index: int, fix: str = "") -> dict:
+        kind = plan["chapters"][index]["type"]
+        try:
+            scene = _scene(chapter_prompt(topic, plan, index, fix), kind)
+            if kind == "code":
+                error = check_code(scene)
+                if error:
+                    print(f"[write] chapter {index + 1}: {error[:200]}")
+                    scene = _scene(chapter_prompt(topic, plan, index, f"\nYour last program failed: {error}\nFix it."), kind)
+                    error = check_code(scene)
+                    if error:
+                        raise ValueError(error)
+        except ValueError as exc:
+            if kind == "flow":
+                raise
+            # A diagram is better than wrong code on screen, or no video at all.
+            print(f"[write] chapter {index + 1}: {str(exc)[:200]}; drawing it as a diagram instead")
+            plan["chapters"][index]["type"] = "flow"
+            scene = _scene(chapter_prompt(topic, plan, index), "flow")
+        scene.update(chapter=str(plan["chapters"][index]["title"])[:26], number=index + 1)
+        return scene
+
+    for i in range(len(plan["chapters"])):
+        print(f"[write] chapter {i + 1}: {plan['chapters'][i]['title']}")
+        scenes.append(chapter(i))
+    scenes += ending(plan)
+
+    concerns: list[str] = []
+    found = review(plan, scenes)
+    flagged: dict[int, list[str]] = {}
+    for item in found:
+        number = item.get("chapter")
+        if isinstance(number, int) and 1 <= number <= len(plan["chapters"]):
+            flagged.setdefault(number, []).append(str(item["problem"]))
+    for number, problems in flagged.items():
+        print(f"[write] rewriting chapter {number}: {problems}")
+        scenes[number] = chapter(number - 1, "\nA reviewer found these mistakes. Fix them:\n- " + "\n- ".join(problems))
+    if found:
+        concerns += [f"chapter {x.get('chapter')}: {x['problem']}" for x in review(plan, scenes)]
+
+    for scene in scenes:
+        scene.pop("number", None)
+    script = {k: plan[k] for k in ("title", "thumbnail_text", "description", "tags")}
+    script.update(poster_at=3.0, intro=True, scenes=scenes)
+    return script, concerns

@@ -1,0 +1,88 @@
+name: Make a long video (16:9)
+
+# Writes, checks and renders one tutorial. The result goes to a draft release (only people
+# with write access see drafts). With "upload" ticked it also goes to YouTube as PRIVATE;
+# nothing is ever made public from here.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Topic (empty = a phrase people searched on your channel)'
+        required: false
+        default: ''
+      minutes:
+        description: 'Rough length in minutes'
+        type: choice
+        options: ['3', '6', '9']
+        default: '6'
+      series:
+        description: 'Series label shown on screen, e.g. Part 1 of 3 (optional)'
+        required: false
+        default: ''
+      clone_voice:
+        description: 'Use your ElevenLabs voice (untick to test with the free voice)'
+        type: boolean
+        default: true
+      upload:
+        description: 'Upload to YouTube as private'
+        type: boolean
+        default: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono fonts-noto-color-emoji
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+          docker pull -q mcr.microsoft.com/dotnet/sdk:10.0
+      - name: Make the video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          PYTHONUNBUFFERED: '1'
+          INPUT_TOPIC: ${{ inputs.topic }}
+          INPUT_MINUTES: ${{ inputs.minutes }}
+          INPUT_SERIES: ${{ inputs.series }}
+          INPUT_CLONE: ${{ inputs.clone_voice }}
+          INPUT_UPLOAD: ${{ inputs.upload }}
+        run: |
+          args=(--topic "$INPUT_TOPIC" --minutes "$INPUT_MINUTES" --series "$INPUT_SERIES")
+          if [ "$INPUT_CLONE" = "false" ]; then args+=(--free-voice); fi
+          if [ "$INPUT_UPLOAD" = "true" ]; then args+=(--upload); fi
+          python scripts/long_make.py "${args[@]}"
+      # Kept even when a later step fails, so the script can be looked at.
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: script
+          path: output/long/script.json
+          if-no-files-found: ignore
+      - name: Save it in a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd output/long
+          gh release create "long-video-${GITHUB_RUN_ID}" --repo "$GITHUB_REPOSITORY" --draft \
+            --title "Long video ${GITHUB_RUN_ID}" --notes-file report.md \
+            video.mp4 captions.srt youtube.txt script.json thumbnail.png
+          cat report.md >> "$GITHUB_STEP_SUMMARY"

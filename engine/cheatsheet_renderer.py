@@ -99,7 +99,7 @@ def _capture(job: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(**job["launch"])
-        page = browser.new_page(viewport={"width": 1080, "height": 1920})
+        page = browser.new_page(viewport=job.get("viewport") or {"width": 1080, "height": 1920})
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(job["url"])
         if job["story"]:

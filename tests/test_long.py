@@ -1,0 +1,72 @@
+import unittest
+from unittest import mock
+
+from engine import long_video, long_writer
+
+HOOK = {"type": "hook", "beats": [{"say": "पहली line", "words": [{"text": "STUCK?"}]}, {"say": "दूसरी line", "words": [{"text": "FIX"}]}]}
+CODE = {"type": "code", "lines": ["var x = 1;"] * 5 + ["Console.WriteLine(x);"], "output": ["1"],
+        "beats": [{"say": "एक", "on": 1}, {"say": "दो", "show_output": True}]}
+PLAN = {"title": "T", "thumbnail_text": "T", "description": "d", "tags": [], "next_video": "n",
+        "chapters": [{"title": f"C{i}", "type": "code"} for i in range(3)]}
+
+
+def fake_ask(prompt, fields):
+    if "thumbnail_text" in fields:
+        import copy
+        return copy.deepcopy(PLAN)
+    if "cards" in fields:
+        return {"cards": [{"icon": "nope", "text": "a"}] * 3, "says": ["a", "b", "c"], "steps": ["a", "b", "c"], "needs": [],
+                "checklist_say": ["a", "b"]}
+    if "problems" in fields:
+        return {"problems": []}
+    import copy
+    return copy.deepcopy(HOOK if "first 15 seconds" in prompt else CODE)
+
+
+class LongWriter(unittest.TestCase):
+    def test_writes_hook_chapters_and_recap(self):
+        with mock.patch.object(long_writer, "_ask", fake_ask), \
+                mock.patch.object(long_writer.long_check, "run_csharp", lambda lines: (True, ["1"])):
+            script, concerns = long_writer.write("x", 3)
+        self.assertEqual([s["type"] for s in script["scenes"]], ["hook", "code", "code", "code", "recap", "checklist", "end"])
+        self.assertEqual(concerns, [])
+        self.assertNotIn("on", script["scenes"][1]["beats"][0])
+        self.assertEqual(script["scenes"][-3]["cards"][0]["icon"], "box")
+
+    def test_code_that_fails_becomes_a_diagram(self):
+        flow = {"type": "flow", "nodes": [{"name": "a"}, {"name": "b"}],
+                "beats": [{"say": "x", "show": 1}, {"say": "y", "show": 2}]}
+
+        def ask(prompt, fields):
+            if "A diagram of" in prompt and "A C# program" not in prompt:
+                import copy
+                return copy.deepcopy(flow)
+            return fake_ask(prompt, fields)
+
+        with mock.patch.object(long_writer, "_ask", ask), \
+                mock.patch.object(long_writer.long_check, "run_csharp", lambda lines: (False, ["error CS1002"])):
+            script, concerns = long_writer.write("x", 3)
+        self.assertEqual([s["type"] for s in script["scenes"]], ["hook", "flow", "flow", "flow", "recap", "checklist", "end"])
+        self.assertEqual(concerns, [])
+
+    def test_too_long_line_is_rejected(self):
+        bad = dict(CODE, lines=["x" * 90, "y"])
+        self.assertTrue(long_writer.problems_in(bad, "code"))
+
+    def test_captions_keep_the_written_words(self):
+        said = long_video._shown_words("next C# video", [{"text": t, "start": i} for i, t in enumerate(("next", "C", "#", "video"))])
+        self.assertEqual([w["text"] for w in said], ["next", "C#", "video"])
+
+    def test_intro_keeps_the_first_chapter_at_zero(self):
+        script = {"intro": True, "scenes": [dict(HOOK, chapter="Start")]}
+        timeline = long_video.build_timeline(long_video.with_intro(script), {})
+        self.assertEqual([s["type"] for s in timeline["scenes"]], ["intro", "hook"])
+        self.assertEqual(timeline["chapters"][0], {"title": "Start", "start": 0.0, "end": timeline["seconds"]})
+
+    def test_short_chapters_are_merged(self):
+        chapters = [{"title": str(i), "start": s} for i, s in enumerate((0, 6, 20, 40, 60))]
+        self.assertEqual([c["start"] for c in long_video.merge_short(chapters, 80)], [0, 20, 40, 60])
+
+
+if __name__ == "__main__":
+    unittest.main()
