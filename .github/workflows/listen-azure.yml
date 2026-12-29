@@ -26,5 +26,9 @@ jobs:
           find art -name '*.json' -size -200k -exec cp {} out/ \;
           find art -name '*.srt' -exec cp {} out/ \;
       - run: python scripts/listen_check.py clips out
+      - name: Show script and unsure words
+        run: |
+          python -c "import json,glob;s=json.load(open(glob.glob('art/*/script.json')[0]));print('SPEC',json.dumps({k:v for k,v in s.items() if not k.startswith('_timing')},ensure_ascii=False))"
+          python -c "import json;w=json.load(open('out/azure.json'));print('UNSURE',[ (x['w'],x['s'],x['p']) for x in w if x['p']<0.6])"
       - uses: actions/upload-artifact@v6
         with: {name: listen-azure, path: out}
