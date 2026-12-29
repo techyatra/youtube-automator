@@ -1,0 +1,50 @@
+{
+ "name": "mcp",
+ "credits_before": 108182,
+ "credits_after": 107766,
+ "changes": [
+  {
+   "before": "M C P Server in V S Code setup aur agent workflow kaise kaam karta hai? एम सी पी सर्वर इन वी एस कोड सेटअप और एजेंट वर्कफ़्लो कैसे काम करता है?",
+   "after": "M C P Server in V S Code? Agent workflows setup guide."
+  },
+  {
+   "before": "वी एस कोड कॉन्फ़िग में नया एम सी पी सर्वर डिटेल्स ऐड करो। टर्मिनल में टूल्स को वेरीफाई करो।",
+   "after": "V S Code config mein naya M C P server details add karo. Terminal mein tools ko verify karo."
+  },
+  {
+   "before": "लोकलहोस्ट पर एम सी पी सर्वर स्टार्ट करो ताकि एजेंट कनेक्ट हो। यह सिक्योर टनल का यूज़ करता है।",
+   "after": "Localhost par M C P server start karo taaki agent connect ho. Yeh secure tunnel ka use karta hai."
+  },
+  {
+   "before": "को-पायलट एजेंट रिक्वेस्ट भेजता है और एम सी पी इंस्ट्रक्शन्स पार्स करता है। यह कॉन्टेक्स्ट फेच करने में मदद है।",
+   "after": "Copilot agent request bhejta hai aur M C P instructions parse karta hai. Yeh context fetch karne mein madad hai."
+  },
+  {
+   "before": "एम सी पी सर्वर अब कमांड एग्जीक्यूट करके आउटपुट जनरेट करता है। सिस्टम कमांड्स का रिस्पॉन्स तुरंत मिल जाता है।",
+   "after": "M C P server ab command execute karke output generate karta hai. System commands ka response turant mil jata hai."
+  },
+  {
+   "before": "ए आई रिजल्ट रिटर्न करके कोड मॉडिफाई करता है फाइल्स अपडेट। रिफैक्टरिंग में इससे बहुत आसानी हो जाती है।",
+   "after": "A I result return karke code modify karta hai files update. Refactoring mein isse bahut aasani ho jati hai."
+  },
+  {
+   "before": "अब डेवलपर कोड चेक करके चेंजेस मर्ज कर देता है। यह वर्कफ़्लो स्पीड को डबल बढ़ाता है।",
+   "after": "Ab developer code check karke changes merge kar deta hai. Yeh workflow speed ko double badhata hai."
+  },
+  {
+   "before": "अगर एरर आए तो लॉग्स चेक करके पैरामीटर्स डीबग करो। एम सी पी लॉग्स लोकल फोल्डर में ही रहते।",
+   "after": "Agar error aaye toh logs check karke parameters debug karo. M C P logs local folder mein hi rehte."
+  },
+  {
+   "before": "एजेंट अब स्टेबल स्टेट में है और नए टास्क रेडी। कंटीन्यूअस इंटीग्रेशन में यह सेटअप बहुत हेल्पफुल है।",
+   "after": "Agent ab stable state mein hai aur naye tasks ready. Continuous integration mein yeh setup bohot helpful hai."
+  }
+ ],
+ "voice_used": {
+  "engine": "elevenlabs",
+  "name": "your voice clone",
+  "model": "eleven_multilingual_v2",
+  "characters": 945
+ },
+ "seconds": null
+}

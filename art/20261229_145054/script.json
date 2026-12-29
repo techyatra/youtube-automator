@@ -1,0 +1,226 @@
+{
+  "title": "Azure for .NET developers? Architecture samajhna hai toh dekho",
+  "description": "Azure for.NET developers ke liye cloud architecture ka simple breakdown seekhein is video mein. Azure basics,.NET deployment, cloud storage, database management, and secrets management.\n\n#dotnet #azure #interviewquestions #Shorts #TechYatra",
+  "tags": [
+    "Azure for .NET developers",
+    "Azure tutorial for beginners",
+    "ASP.NET Core Azure deployment",
+    "Azure App Service guide",
+    "Azure cloud architecture for developers",
+    "Azure interview questions",
+    "Cloud computing for freshers"
+  ],
+  "title_top": "AZURE FOR",
+  "title_bottom": ".NET DEVELOPERS",
+  "cta": "Save this guide for your next interview",
+  "hook": "Azure for .NET developers ka architecture kya hota hai?",
+  "hook_voice": "Azure for .NET developers का architecture क्या होता है?",
+  "outro": "App Service aur Functions mein kya antar hota hai?",
+  "outro_voice": "App Service और Functions में क्या अंतर होता है?",
+  "services": [
+    {
+      "id": "app",
+      "label": "App Service",
+      "kind": "web",
+      "note": "Host your ASP.NET Core web apps instantly"
+    },
+    {
+      "id": "kv",
+      "label": "Key Vault",
+      "kind": "identity",
+      "note": "Secure storage for your connection strings"
+    },
+    {
+      "id": "sql",
+      "label": "SQL Database",
+      "kind": "db",
+      "note": "Managed relational database for structured data"
+    },
+    {
+      "id": "blob",
+      "label": "Blob Storage",
+      "kind": "storage",
+      "note": "Scalable object storage for binary data"
+    },
+    {
+      "id": "func",
+      "label": "Azure Functio",
+      "kind": "function",
+      "note": "Event-driven serverless code execution"
+    }
+  ],
+  "links": [
+    [
+      "app",
+      "kv"
+    ],
+    [
+      "app",
+      "sql"
+    ],
+    [
+      "app",
+      "blob"
+    ],
+    [
+      "blob",
+      "func"
+    ]
+  ],
+  "steps": [
+    {
+      "caption": "App Service Request",
+      "say": "User request pehle App Service par aati hai jahan aapka ASP.NET Core application live run hota hai.",
+      "voice": "",
+      "cue": "App",
+      "path": [
+        "app"
+      ],
+      "note": ""
+    },
+    {
+      "caption": "Fetching Secrets",
+      "say": "App Service secure access ke liye Key Vault connect karta hai aur secrets ko kabhi hardcode nahi karna.",
+      "voice": "",
+      "cue": "Vault",
+      "path": [
+        "app",
+        "kv"
+      ],
+      "note": ""
+    },
+    {
+      "caption": "Database Connection",
+      "say": "Data store karne ke liye SQL Database best hai jahan connection string hamesha Key Vault se fetch hoti.",
+      "voice": "",
+      "cue": "SQL",
+      "path": [
+        "app",
+        "sql"
+      ],
+      "note": ""
+    },
+    {
+      "caption": "Blob Storage Upload",
+      "say": "Heavy files jaise photos aur videos Blob Storage mein jati hain taaki database ka load kam rahe dost.",
+      "voice": "",
+      "cue": "Blob",
+      "path": [
+        "app",
+        "blob"
+      ],
+      "note": ""
+    },
+    {
+      "caption": "Triggering Functions",
+      "say": "Blob Storage mein nayi file aate hi Azure Functions trigger hote hain jo background image processing karte hain.",
+      "voice": "",
+      "cue": "Functions",
+      "path": [
+        "blob",
+        "func"
+      ],
+      "note": ""
+    },
+    {
+      "caption": "Processing Data",
+      "say": "Functions serverless compute use karke data ko process karte hain aur result wapis database mein save karte hain.",
+      "voice": "",
+      "cue": "compute",
+      "path": [
+        "func",
+        "sql"
+      ],
+      "note": ""
+    },
+    {
+      "caption": "Monitoring System",
+      "say": "Har step ki monitoring ke liye Azure Monitor zaruri hai taaki errors ko fast track kar sakein hum.",
+      "voice": "",
+      "cue": "Monitor",
+      "path": [
+        "app",
+        "func"
+      ],
+      "note": ""
+    },
+    {
+      "caption": "Cloud Architecture",
+      "say": "Yeh basic flow har production ready .NET application ka hota hai jo cloud mein scale karna chahta hai.",
+      "voice": "",
+      "cue": "scale",
+      "path": [
+        "app"
+      ],
+      "note": ""
+    }
+  ],
+  "layout": "cloudcity",
+  "seconds_per_step": 4,
+  "format": "story",
+  "language": "hinglish",
+  "subject": "cloud",
+  "brand": "Tech Yatra",
+  "topic": "Azure Tutorial for Beginners: Core Services in 60s",
+  "look": {
+    "name": "indigo",
+    "label": "Indigo",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 75% 48% at 50% 46%, #3730a3 0%, #231f66 55%, #100e2e 100%)",
+    "surface": "#1e1b4b",
+    "ink": "#ffffff",
+    "muted": "#c7cafc",
+    "accent": "#67e8f9",
+    "accent2": "#d0c3ff",
+    "success": "#6ee7b7",
+    "danger": "#ffb0bb",
+    "code": {
+      "bg": "#14122f",
+      "bar": "#1d1a45",
+      "line": "#3b3782",
+      "ink": "#eceeff",
+      "num": "#9497d6",
+      "kw": "#ff9db0",
+      "ty": "#7ee7f5",
+      "st": "#b9f2c8",
+      "cm": "#a3a6d9",
+      "nu": "#ffc58a"
+    },
+    "panel": "#1e1b4b",
+    "panel_ink": "#ffffff",
+    "card": "#1e1b4b",
+    "disc": "#2d2880",
+    "ground": "#1a1745",
+    "rim": "#a5b4fc",
+    "backdrop": "glow",
+    "beam": false
+  },
+  "opening": "card",
+  "voice_used": {
+    "engine": "elevenlabs",
+    "name": "your voice clone",
+    "model": "eleven_multilingual_v2",
+    "characters": 962
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "your voice clone",
+    "provider": "elevenlabs",
+    "speech_seconds": 40.3,
+    "seconds": 52.3,
+    "checked_at": "2026-12-29T11:27:37Z"
+  },
+  "_upload": {
+    "checked_at": "2026-12-29T11:27:37Z",
+    "safety": {
+      "safe": true,
+      "concerns": [],
+      "reasoning": "The script and metadata are technically accurate for Azure .NET architecture, free of policy violations, and fulfill the promise of the title."
+    },
+    "captions": {
+      "linkedin": "Confused about how Azure architecture works for .NET applications?\nLearn the simple breakdown of App Service, Key Vault, SQL Database, Blob Storage, and Azure Functions in under a minute.\nWatch the 50-second Short: \n\n#dotnet #azure #techyatra #cloudcomputing",
+      "instagram": ".NET developers ke liye Azure cloud architecture samajhna abhi bhi muskil lagta hai kya?\nIs video mein App Service se lekar Blob Storage aur Azure Functions tak ka simple flow dekho.\nFull channel: Tech Yatra on YouTube\n\n#dotnet #azure #csharp #cloudarchitecture #appservice #sqlbase #blobstorage #azurefunctions #techyatra #developers #codingindia #shorts",
+      "facebook": ".NET developers ke liye Azure cloud architecture ka simple flow samajhna chahte ho?\nKya aapne production app mein kabhi Key Vault aur Blob Storage use kiya hai? Comments mein batao!"
+    }
+  }
+}
