@@ -316,11 +316,12 @@
       "at": "2026-12-29T12:18:51Z",
       "source": "Weekly report 2026-12-20 to 2026-12-26",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Create more AI content similar to 'How Claude and LLMs Work Under the Hood', which drove high engagement and 5 out of the total 9 new subscribers.",
       "kind": "note",
       "title": "Increase AI content weight",
-      "text": "Create more AI content similar to 'How Claude and LLMs Work Under the Hood', which drove high engagement and 5 out of the total 9 new subscribers."
+      "text": "Create more AI content similar to 'How Claude and LLMs Work Under the Hood', which drove high engagement and 5 out of the total 9 new subscribers.",
+      "decided_at": "2026-12-29T20:32:47Z"
     },
     {
       "id": "7db0d3887d",
