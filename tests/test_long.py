@@ -70,6 +70,19 @@ class LongWriter(unittest.TestCase):
         scene = long_writer.tidy({"type": "flow", "beats": [{"say": "a", "stamp": s} for s in bad] + [{"say": "b", "stamp": {"text": "OK"}}]})
         self.assertEqual([b.get("stamp") for b in scene["beats"]], [None] * len(bad) + [{"text": "OK"}])
 
+    def test_chapters_grow_with_the_length_asked_for(self):
+        self.assertLess(long_writer.beats_for(3, 3), long_writer.beats_for(6, 6) + 1)
+        for minutes in (3, 6, 9):
+            total = long_writer.beats_for(minutes, minutes) * minutes * long_writer.LINE_CHARS + long_writer.FRAME_CHARS
+            self.assertAlmostEqual(total / long_writer.CHARS_PER_SECOND / 60, minutes, delta=minutes * 0.15)
+
+    def test_a_short_scene_is_asked_again_and_the_longest_is_kept(self):
+        def scene(n):
+            return {"type": "cycle", "items": ["a", "b", "c"], "beats": [{"say": "x" * 50, "show": 1}] * n}
+        replies = iter([scene(2), scene(4), scene(3)])
+        with mock.patch.object(long_writer, "_ask", lambda prompt, fields: next(replies)):
+            self.assertEqual(len(long_writer._scene("p", "cycle", least=1000)["beats"]), 4)
+
     def test_too_long_line_is_rejected(self):
         bad = dict(CODE, lines=["x" * 90, "y"])
         self.assertTrue(long_writer.problems_in(bad, "code"))

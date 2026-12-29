@@ -557,7 +557,7 @@ window.renderFrame = function (t) {
   $("brand").innerHTML = `TECH YATRA${SPEC.series ? `<small>${esc(SPEC.series)}</small>` : ""}`;
   // A short label that arrives half way through the line.
   const late = k - beat.length * 0.45;
-  $("point").innerHTML = beat.point && late > 0 ? `<span style="${pop(late)}">${esc(beat.point)}</span>` : "";
+  $("point").innerHTML = beat.point && late > 0 && !["hook", "intro", "end"].includes(scene.type) ? `<span style="${pop(late)}">${esc(beat.point)}</span>` : "";
   $("chip").innerHTML = `<em>${chapter + 1}/${SPEC.chapters.length}</em>${esc(SPEC.chapters[chapter].title)}`;
   $("bar").style.width = `${(1920 * t) / SPEC.seconds}px`;
 

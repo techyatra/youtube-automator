@@ -37,35 +37,51 @@ lines: a COMPLETE .NET 10 console program with top-level statements. No NuGet pa
 Make it a small realistic case from a real app (orders, users, payments), never a bare Start/End demo. Fake slow work with Task.Delay.
 Never start a web server or a host, even for ASP.NET topics: show the idea with plain classes. Only your Console.WriteLine calls print.
 output: exactly what it prints, at most 6 lines of at most 30 characters. Exactly one beat has "show_output": true.
-"on" is the line numbers lit while that line is said. 6 to 8 beats, each explaining one more line and why. "stamp" is optional, at most 24 characters.""",
+"on" is the line numbers lit while that line is said. Each beat explains one more line or why it matters. "stamp" is optional, at most 24 characters.""",
     "term": """Terminal commands, typed one by one, with a card saying what each does.
 {"type":"term","beats":[{"say":"...","run":[{"cmd":"...","out":["..."]}],"card":{"icon":"rocket","title":"...","text":"..."},"stamp":{"text":"...","tone":"red"}}]}
-Only real, current commands (Windows PowerShell). At most 4 commands in the whole scene, cmd at most 120 characters.
-out: at most 2 short lines (at most 56 characters) of typical output. 5 to 7 beats. card title at most 18 characters, text at most 50.""",
+Only real, current commands (Windows PowerShell) that do something this chapter teaches. Never pad with unrelated ones
+(git status, dir, --version, dotnet test or pack when nothing is tested or packed); one command explained well is enough. At most 4 commands in the whole scene, cmd at most 120 characters.
+out: at most 2 short lines (at most 56 characters) of typical output. card title at most 18 characters, text at most 50.""",
     "flow": """A diagram of 2 to 4 boxes, revealed one by one, with data moving between them.
 {"type":"flow","nodes":[{"name":"...","sub":"...","icon":"server"}],"beats":[{"say":"...","show":1,"lit":0,"flow":false,"title":"...","stamp":{"text":"..."}}]}
 name at most 14 characters, sub at most 20. "show" is how many boxes are visible (never decreases). "lit" is the box being
-talked about (0 based). "flow": true makes dots travel. title at most 28 characters. 6 to 8 beats.""",
+talked about (0 based). "flow": true makes dots travel. title at most 28 characters.""",
     "compare": """Two code snippets side by side, wrong way and right way.
 {"type":"compare","left":{"title":"...","lines":["..."],"verdict":"...","tone":"bad"},"right":{"title":"...","lines":["..."],"verdict":"...","tone":"good"},"beats":[{"say":"...","side":0,"verdicts":[0]}]}
-At most 8 lines a side, each at most 34 characters. title at most 20, verdict at most 24 characters. 5 to 7 beats.""",
+Only real code or commands on both sides, never sentences. At most 8 lines a side, each at most 34 characters. title at most 20, verdict at most 24 characters.""",
     "cycle": """Steps that repeat in a loop (request lifecycle, CI/CD, garbage collection).
 {"type":"cycle","title":"...","items":["..."],"beats":[{"say":"...","show":1,"lit":0}]}
 3 to 6 items, each at most 16 characters. title at most 20 characters. "show" is how many are visible (never decreases),
-"lit" the one being talked about (0 based). 5 to 7 beats.""",
+"lit" the one being talked about (0 based).""",
     "layers": """Layers stacked top to bottom that a request passes through (architecture, middleware, OSI, app tiers).
 {"type":"layers","title":"...","items":[{"name":"...","sub":"..."}],"beats":[{"say":"...","show":1,"lit":0,"flow":false}]}
-3 to 5 items, name at most 20 characters, sub at most 28. title at most 30. "flow": true sends a dot down the layers. 5 to 7 beats.""",
+3 to 5 items, name at most 20 characters, sub at most 28. title at most 30. "flow": true sends a dot down the layers.""",
     "sequence": """Who calls whom, in order (HTTP request, login, async call, database query).
 {"type":"sequence","actors":["..."],"messages":[{"from":0,"to":1,"text":"..."}],"beats":[{"say":"...","show":1,"lit":0}]}
 2 or 3 actors, each at most 16 characters. 3 to 5 messages, text at most 28 characters, from and to are different actor numbers
-(0 based). "show" is how many messages are visible, "lit" the message being talked about. 5 to 7 beats.""",
+(0 based). "show" is how many messages are visible, "lit" the message being talked about.""",
     "table": """A comparison table (two or three options against a few points).
 {"type":"table","title":"...","columns":["..."],"rows":[["..."]],"beats":[{"say":"...","show":1,"lit":0}]}
 2 or 3 columns, the first usually names the point; each header at most 18 characters. 3 to 5 rows, one cell per column,
-each at most 22 characters. title at most 30. "show" is how many rows are visible, "lit" the row being talked about. 5 to 7 beats.""",
+each at most 22 characters. title at most 30. "show" is how many rows are visible, "lit" the row being talked about.""",
 }
 DIAGRAMS = ("flow", "cycle", "layers", "sequence", "table")
+# Measured on rendered videos: about 14 spoken characters fill one second, pauses included.
+CHARS_PER_SECOND = 14
+FRAME_CHARS = 700  # the opening and the ending, whatever the length
+LINE_CHARS = 90  # what the AI's spoken lines actually average
+MOST_BEATS = 14
+
+
+def beats_for(minutes: int, chapters: int) -> int:
+    """How many spoken lines each chapter needs for the video to come out as long as asked."""
+    wanted = (minutes * 60 * CHARS_PER_SECOND - FRAME_CHARS) / max(1, chapters)
+    return max(6, min(MOST_BEATS - 2, round(wanted / LINE_CHARS)))
+
+
+def spoken_chars(scene: dict) -> int:
+    return sum(len(str(b.get("say", ""))) for b in scene["beats"])
 
 
 def _ask(prompt: str, fields: tuple[str, ...]) -> dict:
@@ -94,8 +110,8 @@ def problems_in(scene: Any, kind: str) -> list[str]:
     if not isinstance(scene, dict) or scene.get("type") != kind:
         return [f'the scene must be an object with "type": "{kind}"']
     beats = scene.get("beats")
-    if not isinstance(beats, list) or not 2 <= len(beats) <= 10 or not all(isinstance(b, dict) for b in beats):
-        return ["beats must be a list of 2 to 10 objects"]
+    if not isinstance(beats, list) or not 2 <= len(beats) <= MOST_BEATS or not all(isinstance(b, dict) for b in beats):
+        return [f"beats must be a list of 2 to {MOST_BEATS} objects"]
     for b in beats:
         _text(p, b.get("say"), 220, "say")
         if b.get("point"):
@@ -224,15 +240,22 @@ def _diagram_problems(p: list[str], scene: dict, kind: str, beats: list[dict]) -
             p.append('"lit" must be one of the items already shown')
 
 
-def _scene(prompt: str, kind: str) -> dict:
-    """Asks for one scene until it has the right shape."""
-    note = ""
+def _scene(prompt: str, kind: str, least: int = 0) -> dict:
+    """Asks for one scene until it has the right shape and at least `least` spoken characters.
+    A scene that stays short is still used: a shorter video is better than none."""
+    note, longest = "", None
     for _ in range(TRIES):
         scene = _ask(prompt + note, ("type", "beats"))
         problems = problems_in(scene, kind)
         if not problems:
-            return tidy(scene)
+            if longest is None or spoken_chars(scene) > spoken_chars(longest):
+                longest = scene
+            if spoken_chars(scene) >= least:
+                break
+            problems = [f"too short: {spoken_chars(scene)} spoken characters, write at least {least} by adding beats"]
         note = "\n\nYour last reply was rejected. Fix these and reply again:\n- " + "\n- ".join(problems[:8])
+    if longest is not None:
+        return tidy(longest)
     raise ValueError(f"the AI could not write a usable {kind} scene: {'; '.join(problems[:4])}")
 
 
@@ -252,7 +275,7 @@ Reply with ONLY this JSON:
   "chapters": [{{"title": "at most 24 characters", "type": "code, term, compare, flow, cycle, layers, sequence or table", "goal": "what this chapter teaches"}}],
   "next_video": "at most 32 characters"}}
 Exactly {count} chapters in teaching order: start with the problem and a picture of the idea (a diagram), then do it for real
-(code for C#, term for commands), include one common mistake (compare). Do not include an intro or a recap chapter.
+(code for C#; term only if the topic really has commands the viewer must run), include one common mistake (compare). Do not include an intro or a recap chapter.
 Diagram types: flow (parts and data), cycle (a loop), layers (stacked tiers), sequence (who calls whom), table (comparison).
 Pick the one that fits the idea, and never use the same diagram type twice."""
     for _ in range(TRIES):
@@ -264,7 +287,7 @@ Pick the one that fits the idea, and never use the same diagram type twice."""
     raise ValueError("the AI could not plan the chapters")
 
 
-def chapter_prompt(topic: str, plan: dict, index: int, fix: str = "") -> str:
+def chapter_prompt(topic: str, plan: dict, index: int, fix: str = "", beats: int = 7) -> str:
     chapter = plan["chapters"][index]
     toc = "\n".join(f"{n + 1}. {c['title']} ({c['type']}): {c.get('goal', '')}" for n, c in enumerate(plan["chapters"]))
     return f"""You are writing one chapter of a Hinglish YouTube tutorial. Video: {plan['title']}. Topic: {topic}
@@ -276,6 +299,8 @@ Icons you may use: {", ".join(ICONS)}.
 
 Reply with ONLY one JSON object of this shape:
 {SHAPES[chapter['type']]}
+Length: {beats} to {beats + 1} beats, each "say" 60 to 100 characters. Fill them with why it matters, a real example and what
+goes wrong without it; never repeat a line or add filler.
 {fix}"""
 
 
@@ -343,7 +368,8 @@ Script as JSON:
 {FACTS}
 Check every spoken sentence and every box label of a diagram against that, one by one.
 List only real problems that would mislead a viewer: wrong or deprecated commands, flags or APIs, a claim that is false
-or true only under an unstated condition, narration that contradicts the code or its output, a secret shown on screen.
+or true only under an unstated condition, narration that contradicts the code or its output, a secret shown on screen,
+a command on screen that has nothing to do with what is being taught.
 Style is not a problem. Reply with ONLY: {{"problems": [{{"chapter": 1, "problem": "..."}}]}} (empty list if none).""",
                   ("problems",))
     return [x for x in result["problems"] if isinstance(x, dict) and x.get("problem")]
@@ -356,16 +382,19 @@ def write(topic: str, minutes: int = 6) -> tuple[dict, list[str]]:
     hook = _scene(hook_prompt(topic, plan), "hook")
     hook["chapter"] = "Asli problem"
     scenes = [hook]
+    beats = beats_for(minutes, len(plan["chapters"]))
+    least = beats * LINE_CHARS * 4 // 5
 
     def chapter(index: int, fix: str = "") -> dict:
         kind = plan["chapters"][index]["type"]
         try:
-            scene = _scene(chapter_prompt(topic, plan, index, fix), kind)
+            scene = _scene(chapter_prompt(topic, plan, index, fix, beats), kind, least)
             if kind == "code":
                 error = check_code(scene)
                 if error:
                     print(f"[write] chapter {index + 1}: {error[:200]}")
-                    scene = _scene(chapter_prompt(topic, plan, index, f"\nYour last program failed: {error}\nFix it."), kind)
+                    again = f"\nYour last program failed: {error}\nFix it."
+                    scene = _scene(chapter_prompt(topic, plan, index, again, beats), kind, least)
                     error = check_code(scene)
                     if error:
                         raise ValueError(error)
@@ -375,7 +404,7 @@ def write(topic: str, minutes: int = 6) -> tuple[dict, list[str]]:
             # A diagram is better than wrong code on screen, or no video at all.
             print(f"[write] chapter {index + 1}: {str(exc)[:200]}; drawing it as a diagram instead")
             plan["chapters"][index]["type"] = "flow"
-            scene = _scene(chapter_prompt(topic, plan, index), "flow")
+            scene = _scene(chapter_prompt(topic, plan, index, beats=beats), "flow", least)
         scene.update(chapter=str(plan["chapters"][index]["title"])[:26], number=index + 1)
         return scene
 
@@ -401,4 +430,6 @@ def write(topic: str, minutes: int = 6) -> tuple[dict, list[str]]:
         scene.pop("number", None)
     script = {k: plan[k] for k in ("title", "thumbnail_text", "description", "tags")}
     script.update(poster_at=3.0, intro=True, scenes=scenes)
+    print(f"[write] {sum(map(spoken_chars, scenes))} spoken characters; "
+          f"about {minutes * 60 * CHARS_PER_SECOND} fill {minutes} minutes")
     return script, concerns
