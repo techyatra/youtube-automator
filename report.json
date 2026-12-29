@@ -1,0 +1,15 @@
+{
+  "sample": "real_linq_where_first",
+  "ELEVENLABS_API_KEY set": true,
+  "ELEVENLABS_VOICE_ID set": true,
+  "model": "eleven_multilingual_v2",
+  "credits_before": 116756,
+  "plan": "creator",
+  "voice_used": {
+    "engine": "elevenlabs",
+    "name": "your voice clone",
+    "model": "eleven_multilingual_v2",
+    "characters": 994
+  },
+  "credits_after": 116318
+}
