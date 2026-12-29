@@ -209,7 +209,7 @@ def thumbnail(script: dict, out: Path) -> Path:
         page = browser.new_page(viewport={"width": 1280, "height": 720})
         page.goto(THUMBNAIL.as_uri())
         page.wait_for_function("window.draw !== undefined")
-        page.evaluate("draw", {"text": script["thumbnail_text"], "cards": cards})
+        page.evaluate("draw", {"text": script["thumbnail_text"], "cards": cards, "theme": script.get("theme")})
         page.screenshot(path=str(out))
         browser.close()
     return out

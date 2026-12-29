@@ -49,7 +49,23 @@ talked about (0 based). "flow": true makes dots travel. title at most 28 charact
     "compare": """Two code snippets side by side, wrong way and right way.
 {"type":"compare","left":{"title":"...","lines":["..."],"verdict":"...","tone":"bad"},"right":{"title":"...","lines":["..."],"verdict":"...","tone":"good"},"beats":[{"say":"...","side":0,"verdicts":[0]}]}
 At most 8 lines a side, each at most 34 characters. title at most 20, verdict at most 24 characters. 5 to 7 beats.""",
+    "cycle": """Steps that repeat in a loop (request lifecycle, CI/CD, garbage collection).
+{"type":"cycle","title":"...","items":["..."],"beats":[{"say":"...","show":1,"lit":0}]}
+3 to 6 items, each at most 16 characters. title at most 20 characters. "show" is how many are visible (never decreases),
+"lit" the one being talked about (0 based). 5 to 7 beats.""",
+    "layers": """Layers stacked top to bottom that a request passes through (architecture, middleware, OSI, app tiers).
+{"type":"layers","title":"...","items":[{"name":"...","sub":"..."}],"beats":[{"say":"...","show":1,"lit":0,"flow":false}]}
+3 to 5 items, name at most 20 characters, sub at most 28. title at most 30. "flow": true sends a dot down the layers. 5 to 7 beats.""",
+    "sequence": """Who calls whom, in order (HTTP request, login, async call, database query).
+{"type":"sequence","actors":["..."],"messages":[{"from":0,"to":1,"text":"..."}],"beats":[{"say":"...","show":1,"lit":0}]}
+2 or 3 actors, each at most 16 characters. 3 to 5 messages, text at most 28 characters, from and to are different actor numbers
+(0 based). "show" is how many messages are visible, "lit" the message being talked about. 5 to 7 beats.""",
+    "table": """A comparison table (two or three options against a few points).
+{"type":"table","title":"...","columns":["..."],"rows":[["..."]],"beats":[{"say":"...","show":1,"lit":0}]}
+2 or 3 columns, the first usually names the point; each header at most 18 characters. 3 to 5 rows, one cell per column,
+each at most 22 characters. title at most 30. "show" is how many rows are visible, "lit" the row being talked about. 5 to 7 beats.""",
 }
+DIAGRAMS = ("flow", "cycle", "layers", "sequence", "table")
 
 
 def _ask(prompt: str, fields: tuple[str, ...]) -> dict:
@@ -85,8 +101,9 @@ def problems_in(scene: Any, kind: str) -> list[str]:
         if b.get("point"):
             _text(p, b["point"], 32, "point")
         stamp = b.get("stamp")
-        if stamp:
-            _text(p, stamp.get("text") if isinstance(stamp, dict) else None, 30, "stamp.text")
+        text = stamp.get("text") if isinstance(stamp, dict) else None
+        if isinstance(text, str) and text.strip():  # a label without words is dropped later, not a reason to reject
+            _text(p, text, 30, "stamp.text")
     if kind == "hook":
         for b in beats:
             words = b.get("words")
@@ -122,6 +139,8 @@ def problems_in(scene: Any, kind: str) -> list[str]:
             if not isinstance(b.get("show"), int) or not 1 <= b["show"] <= len(nodes):
                 p.append(f'every flow beat needs "show" from 1 to {len(nodes)}')
             _text(p, b.get("title"), 30, "title", needed=False)
+    elif kind in ("cycle", "layers", "sequence", "table"):
+        _diagram_problems(p, scene, kind, beats)
     elif kind == "compare":
         for side in ("left", "right"):
             s = scene.get(side)
@@ -141,8 +160,10 @@ def tidy(scene: dict) -> dict:
         scene["output"] = [str(x)[:40] for x in output[:6]] if isinstance(output, list) else []
     for beat in scene["beats"]:
         stamp = beat.get("stamp")
-        if isinstance(stamp, dict) and re.match(r"\s*\d{1,2}:\d{2}", str(stamp.get("text", ""))):
-            del beat["stamp"]  # a time code is not a label
+        text = stamp.get("text") if isinstance(stamp, dict) else None
+        # A label with no words would be drawn as "undefined", and a time code is not a label.
+        if "stamp" in beat and (not isinstance(text, str) or not text.strip() or re.match(r"\s*\d{1,2}:\d{2}", text)):
+            del beat["stamp"]
         for key in ("on", "verdicts"):
             if key in beat and not isinstance(beat[key], list):
                 del beat[key]
@@ -152,6 +173,55 @@ def tidy(scene: dict) -> dict:
         elif card is not None and not isinstance(card, dict):
             del beat["card"]
     return scene
+
+
+def _list(problems: list[str], value: Any, least: int, most: int, name: str) -> list:
+    if isinstance(value, list) and least <= len(value) <= most:
+        return value
+    problems.append(f"{name} must be a list of {least} to {most}")
+    return []
+
+
+def _diagram_problems(p: list[str], scene: dict, kind: str, beats: list[dict]) -> None:
+    _text(p, scene.get("title"), 32, "title", needed=False)
+    if kind == "cycle":
+        things = _list(p, scene.get("items"), 3, 6, "items")
+        for item in things:
+            _text(p, item, 18, "item")
+    elif kind == "layers":
+        things = _list(p, scene.get("items"), 3, 5, "items")
+        for item in things:
+            _text(p, item.get("name") if isinstance(item, dict) else None, 22, "item.name")
+            if isinstance(item, dict):
+                _text(p, item.get("sub"), 30, "item.sub", needed=False)
+    elif kind == "sequence":
+        actors = _list(p, scene.get("actors"), 2, 3, "actors")
+        for actor in actors:
+            _text(p, actor, 18, "actor")
+        things = _list(p, scene.get("messages"), 3, 5, "messages")
+        for m in things:
+            ends = [m.get("from"), m.get("to")] if isinstance(m, dict) else []
+            if len(ends) != 2 or not all(isinstance(x, int) and 0 <= x < len(actors) for x in ends) or ends[0] == ends[1]:
+                p.append("every message needs from and to: two different actor numbers")
+                continue
+            _text(p, m.get("text"), 30, "message.text")
+    else:
+        columns = _list(p, scene.get("columns"), 2, 3, "columns")
+        for c in columns:
+            _text(p, c, 20, "column")
+        things = _list(p, scene.get("rows"), 3, 5, "rows")
+        for row in things:
+            if not isinstance(row, list) or len(row) != len(columns):
+                p.append("every row needs one cell per column")
+                continue
+            for c in row:
+                _text(p, c, 24, "cell")
+    for b in beats:
+        show, lit = b.get("show"), b.get("lit", 0)
+        if not things or not isinstance(show, int) or not 1 <= show <= len(things):
+            p.append(f'every beat needs "show" from 1 to {len(things)}')
+        elif not isinstance(lit, int) or not 0 <= lit < show:
+            p.append('"lit" must be one of the items already shown')
 
 
 def _scene(prompt: str, kind: str) -> dict:
@@ -179,10 +249,12 @@ Reply with ONLY this JSON:
   "thumbnail_text": "at most 4 punchy words",
   "description": "3 short lines for YouTube",
   "tags": ["..."],
-  "chapters": [{{"title": "at most 24 characters", "type": "code or term or flow or compare", "goal": "what this chapter teaches"}}],
+  "chapters": [{{"title": "at most 24 characters", "type": "code, term, compare, flow, cycle, layers, sequence or table", "goal": "what this chapter teaches"}}],
   "next_video": "at most 32 characters"}}
-Exactly {count} chapters in teaching order: start with the problem and a picture of the idea (flow), then do it for real
-(code for C#, term for commands), include one common mistake (compare). Do not include an intro or a recap chapter."""
+Exactly {count} chapters in teaching order: start with the problem and a picture of the idea (a diagram), then do it for real
+(code for C#, term for commands), include one common mistake (compare). Do not include an intro or a recap chapter.
+Diagram types: flow (parts and data), cycle (a loop), layers (stacked tiers), sequence (who calls whom), table (comparison).
+Pick the one that fits the idea, and never use the same diagram type twice."""
     for _ in range(TRIES):
         plan = _ask(prompt, ("title", "thumbnail_text", "description", "tags", "chapters", "next_video"))
         chapters = [c for c in plan["chapters"] if isinstance(c, dict) and c.get("type") in SHAPES and c.get("title")]

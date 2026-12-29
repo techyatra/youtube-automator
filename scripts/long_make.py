@@ -20,6 +20,14 @@ sys.path.insert(0, str(ROOT))
 from engine import long_video, long_writer, narration  # noqa: E402
 
 
+THEMES = ("sky", "cream", "mint")
+
+
+def pick_theme(wanted: str) -> str:
+    """The colours take turns from one run to the next."""
+    return wanted if wanted in THEMES else THEMES[int(os.environ.get("GITHUB_RUN_NUMBER") or 0) % len(THEMES)]
+
+
 def pick_topic() -> str:
     """Without a topic: a phrase people searched to find the channel."""
     data = json.loads((ROOT / "data" / "channel.json").read_text(encoding="utf-8"))
@@ -35,6 +43,7 @@ def main() -> None:
     parser.add_argument("--topic", default="")
     parser.add_argument("--minutes", type=int, default=6, choices=[3, 6, 9])
     parser.add_argument("--series", default="", help='for example "Part 1 of 3"')
+    parser.add_argument("--theme", default="auto", choices=("auto",) + THEMES)
     parser.add_argument("--free-voice", action="store_true", help="test with the free voice, no credits")
     parser.add_argument("--upload", action="store_true", help="upload to YouTube as private")
     args = parser.parse_args()
@@ -50,6 +59,7 @@ def main() -> None:
 
     script, concerns = long_writer.write(topic, args.minutes)
     script["series"] = args.series.strip()[:30]
+    script["theme"] = pick_theme(args.theme)
     (out / "script.json").write_text(json.dumps(script, ensure_ascii=False, indent=1), encoding="utf-8")
     video = long_video.render(script, voice=voice, out_dir=out, assets=out)
     thumbnail = long_video.thumbnail(script, out / "thumbnail.png")

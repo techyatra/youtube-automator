@@ -49,6 +49,27 @@ class LongWriter(unittest.TestCase):
         self.assertEqual([s["type"] for s in script["scenes"]], ["hook", "flow", "flow", "flow", "recap", "checklist", "end"])
         self.assertEqual(concerns, [])
 
+    def test_new_diagrams_are_checked(self):
+        beats = [{"say": "a", "show": 1, "lit": 0}, {"say": "b", "show": 3, "lit": 2}]
+        good = {
+            "cycle": {"items": ["a", "b", "c"]},
+            "layers": {"items": [{"name": "a"}] * 3},
+            "sequence": {"actors": ["a", "b"], "messages": [{"from": 0, "to": 1, "text": "x"}] * 3},
+            "table": {"columns": ["a", "b"], "rows": [["1", "2"]] * 3},
+        }
+        for kind, parts in good.items():
+            self.assertEqual(long_writer.problems_in({"type": kind, "beats": beats, **parts}, kind), [], kind)
+            self.assertTrue(long_writer.problems_in({"type": kind, "beats": beats}, kind), kind)
+        bad = {"type": "sequence", "actors": ["a", "b"], "messages": [{"from": 0, "to": 5, "text": "x"}] * 3, "beats": beats}
+        self.assertTrue(long_writer.problems_in(bad, "sequence"))
+
+    def test_label_without_words_is_dropped(self):
+        bad = [{}, {"tone": "red"}, {"text": None}, {"text": " "}, "Done", {"text": "0:45"}]
+        empty = {"type": "cycle", "items": ["a", "b", "c"], "beats": [{"say": "a", "show": 1, "stamp": {"tone": "red"}}] * 2}
+        self.assertEqual(long_writer.problems_in(empty, "cycle"), [])
+        scene = long_writer.tidy({"type": "flow", "beats": [{"say": "a", "stamp": s} for s in bad] + [{"say": "b", "stamp": {"text": "OK"}}]})
+        self.assertEqual([b.get("stamp") for b in scene["beats"]], [None] * len(bad) + [{"text": "OK"}])
+
     def test_too_long_line_is_rejected(self):
         bad = dict(CODE, lines=["x" * 90, "y"])
         self.assertTrue(long_writer.problems_in(bad, "code"))
