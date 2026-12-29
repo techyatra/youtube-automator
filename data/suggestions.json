@@ -360,11 +360,12 @@
       "at": "2026-12-29T15:04:48Z",
       "source": "After \"Claude Code MCP Setup: Connect external tools 🚀\" (day1)",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Continue covering advanced AI developer tools like Claude Code, but end the next Short with a clear question to drive comments since this one had zero.",
       "kind": "note",
       "title": "End AI tool Shorts with a clear question",
-      "text": "End the Short on advanced AI developer tools like Claude Code with a clear question to drive comments."
+      "text": "End the Short on advanced AI developer tools like Claude Code with a clear question to drive comments.",
+      "decided_at": "2026-12-29T20:32:26Z"
     }
   ]
 }
