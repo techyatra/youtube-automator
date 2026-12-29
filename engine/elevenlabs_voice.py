@@ -61,6 +61,10 @@ SAY_AS = {
     "AWS": "A W S",
     "JWT": "J W T",
     "npm": "N P M",
+    "NuGet": "new get",
+    "IoC": "I o C",
+    "kubectl": "cube control",
+    "nginx": "engine X",
 }
 
 _ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
@@ -93,13 +97,29 @@ def _numbers(text: str) -> str:
     return re.sub(r"(?<![\w.])(\d+)(?:\.(\d+))?(?![\w])", one, text)
 
 
-def spoken_text(text: str, extra: dict[str, str] | None = None) -> str:
-    """Tech terms spelled out and numbers as words, so the clone says them right."""
-    table = {**SAY_AS, **(extra or {})}
+def _code_words(text: str) -> str:
+    """Code names as a person reads them aloud: "app.Use()" -> "app dot Use", "GroupBy" -> "Group By"."""
+    text = text.replace("()", "")
+    text = re.sub(r"(?<=\w)<(\w+)>", r" of \1", text)  # List<Order>
+    text = re.sub(r"(?<=[A-Za-z]{2})\.(?=[A-Za-z]{2})", " dot ", text)  # Task.Run, but not "e.g."
+    text = re.sub(r"(?<=[A-Za-z])[/_](?=[A-Za-z])", " ", text)  # I/O, async/await, user_id
+    # GroupBy -> Group By, IEnumerable -> I Enumerable; plurals such as IDs and URLs stay whole.
+    return re.sub(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z]{2})", " ", text)
+
+
+def _terms(text: str, table: dict[str, str]) -> str:
     for term in sorted(table, key=len, reverse=True):
         # Whole terms only: "API" but not "RAPID"; ".NET" may follow a letter-free edge.
         pattern = (r"(?<![\w])" if term[0].isalnum() else "") + re.escape(term) + (r"(?![\w])" if term[-1].isalnum() or term[-1] == "#" else "")
         text = re.sub(pattern, table[term], text)
+    return text
+
+
+def spoken_text(text: str, extra: dict[str, str] | None = None) -> str:
+    """Tech terms spelled out, code names split and numbers as words, so a voice says them right."""
+    table = {**SAY_AS, **(extra or {})}
+    # Listed terms first, so "ASP.NET" keeps its own spelling; again for a term inside a split name (WebAPI).
+    text = _terms(_code_words(_terms(text, table)), table)
     return re.sub(r"\s{2,}", " ", _numbers(text)).strip()
 
 
