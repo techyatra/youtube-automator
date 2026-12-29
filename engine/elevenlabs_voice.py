@@ -61,6 +61,9 @@ SAY_AS = {
     "AWS": "A W S",
     "JWT": "J W T",
     "npm": "N P M",
+    # Heard wrong in the Dec 29 review: "null" as "nool", "Core" as "ko".
+    "null": "नल",
+    "Core": "कोर",
 }
 
 _ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
@@ -100,7 +103,9 @@ def spoken_text(text: str, extra: dict[str, str] | None = None) -> str:
         # Whole terms only: "API" but not "RAPID"; ".NET" may follow a letter-free edge.
         pattern = (r"(?<![\w])" if term[0].isalnum() else "") + re.escape(term) + (r"(?![\w])" if term[-1].isalnum() or term[-1] == "#" else "")
         text = re.sub(pattern, table[term], text)
-    return re.sub(r"\s{2,}", " ", _numbers(text)).strip()
+    from engine import voice_text  # names it doesn't know: MCP -> "M C P", FirstOrDefault -> "First Or Default"
+
+    return re.sub(r"\s{2,}", " ", _numbers(voice_text.terms(text))).strip()
 
 
 # ---------------------------------------------------------------- timings

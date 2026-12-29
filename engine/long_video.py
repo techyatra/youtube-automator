@@ -219,6 +219,12 @@ def render(script: dict, *, voice: dict, out_dir: Path, assets: Path, fps: int =
     """voice: a free voice {"name", "rate"} or narration.clone(settings)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     script = with_intro(script)
+    from engine import voice_text
+
+    for scene in script["scenes"]:  # each sentence once, none cut short (Dec 29 review)
+        for b in scene["beats"]:
+            if b.get("say"):
+                b["say"] = voice_text.tidy_line(str(b["say"]))
     session = narration.open_session(voice) if voice.get("engine") == "elevenlabs" else None
     lines = [(i, j, b) for i, s in enumerate(script["scenes"]) for j, b in enumerate(s["beats"]) if b.get("say")]
     if session:
