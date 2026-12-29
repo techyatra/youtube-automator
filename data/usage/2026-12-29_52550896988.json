@@ -1,0 +1,134 @@
+{
+  "day": "2026-12-29",
+  "run": "52550896988",
+  "workflow": "Video commands (/approve, /reject, /feedback, /redo, /date, /remove)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 0,
+      "failed": 3,
+      "last": {
+        "at": "2026-12-29T15:22:21Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "last_error": {
+        "at": "2026-12-29T15:22:21Z",
+        "error": "quota used up"
+      },
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-29T15:22:21Z"
+    },
+    "gemini-3.6-flash": {
+      "ok": 1,
+      "failed": 2,
+      "last": {
+        "at": "2026-12-29T15:26:45Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "last_error": {
+        "at": "2026-12-29T15:26:45Z",
+        "error": "quota used up"
+      },
+      "prompt_tokens": 2206,
+      "output_tokens": 5996,
+      "tokens": 8202,
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-29T15:26:45Z"
+    },
+    "gemini-3.5-flash-lite": {
+      "ok": 2,
+      "failed": 1,
+      "last": {
+        "at": "2026-12-29T15:26:55Z",
+        "ok": true
+      },
+      "last_error": {
+        "at": "2026-12-29T15:22:00Z",
+        "error": "busy"
+      },
+      "prompt_tokens": 1354,
+      "output_tokens": 266,
+      "tokens": 1620
+    },
+    "gemini-3.1-flash-lite": {
+      "ok": 0,
+      "failed": 1,
+      "last": {
+        "at": "2026-12-29T15:22:12Z",
+        "ok": false,
+        "error": "busy"
+      },
+      "last_error": {
+        "at": "2026-12-29T15:22:12Z",
+        "error": "busy"
+      }
+    },
+    "gemini-2.5-flash-lite": {
+      "ok": 0,
+      "failed": 1,
+      "last": {
+        "at": "2026-12-29T15:22:12Z",
+        "ok": false,
+        "error": "failed"
+      },
+      "last_error": {
+        "at": "2026-12-29T15:22:12Z",
+        "error": "failed"
+      }
+    },
+    "groq:openai/gpt-oss-120b": {
+      "ok": 0,
+      "failed": 1,
+      "rate": {
+        "limit": 100,
+        "remaining": 99,
+        "reset": "14m24s",
+        "at": "2026-12-29T15:22:17Z"
+      },
+      "last": {
+        "at": "2026-12-29T15:22:17Z",
+        "ok": false,
+        "error": "failed"
+      },
+      "last_error": {
+        "at": "2026-12-29T15:22:17Z",
+        "error": "failed"
+      }
+    },
+    "groq:qwen/qwen3.8-27b": {
+      "ok": 1,
+      "failed": 0,
+      "prompt_tokens": 1917,
+      "output_tokens": 1068,
+      "tokens": 2985,
+      "rate": {
+        "limit": 100,
+        "remaining": 99,
+        "reset": "14m24s",
+        "at": "2026-12-29T15:22:21Z"
+      },
+      "last": {
+        "at": "2026-12-29T15:22:21Z",
+        "ok": true
+      }
+    }
+  },
+  "elevenlabs": {
+    "characters": 392,
+    "calls": 10,
+    "videos": 1,
+    "balance": {
+      "used": 20251,
+      "limit": 131000,
+      "reset_unix": 1800817984,
+      "at": "2026-12-29T15:24:02Z"
+    }
+  },
+  "youtube": {
+    "units": 51,
+    "uploads": 0,
+    "searches": 0,
+    "last_at": "2026-12-29T15:27:02Z"
+  }
+}
