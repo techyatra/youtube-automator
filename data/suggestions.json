@@ -338,11 +338,12 @@
       "at": "2026-12-29T12:18:51Z",
       "source": "Weekly report 2026-12-20 to 2026-12-26",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Focus on AI and DevOps topics since they dominated the view share, specifically leveraging popular subjects like MCP servers which achieved a 105.3% average view percentage on 'Top 10 MCP Servers Every Developer Should Use'.",
       "kind": "note",
       "title": "Boost DevOps weight for high engagement",
-      "text": "Focus on AI and DevOps topics since they dominated the view share, specifically leveraging popular subjects like MCP servers which achieved a 105.3% average view percentage on 'Top 10 MCP Servers Every Developer Should Use'."
+      "text": "Focus on AI and DevOps topics since they dominated the view share, specifically leveraging popular subjects like MCP servers which achieved a 105.3% average view percentage on 'Top 10 MCP Servers Every Developer Should Use'.",
+      "decided_at": "2026-12-29T20:32:36Z"
     },
     {
       "id": "1a554ce4a2",
