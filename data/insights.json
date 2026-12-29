@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T04:40:20+00:00",
+  "generated_at": "2026-12-29T20:14:57+00:00",
   "end": "2026-12-26",
   "notes": [],
   "by_month": [
@@ -685,7 +685,7 @@
   "traffic_90": [
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 8120,
+      "views": 8121,
       "estimatedMinutesWatched": 7857
     },
     {
@@ -700,7 +700,7 @@
     },
     {
       "insightTrafficSourceType": "PLAYLIST",
-      "views": 810,
+      "views": 809,
       "estimatedMinutesWatched": 3364
     },
     {
@@ -761,7 +761,7 @@
     },
     {
       "insightTrafficSourceDetail": "events in c#",
-      "views": 66
+      "views": 65
     },
     {
       "insightTrafficSourceDetail": "linq c#",
@@ -808,16 +808,16 @@
       "views": 14
     },
     {
-      "insightTrafficSourceDetail": ".net aspire",
-      "views": 13
-    },
-    {
       "insightTrafficSourceDetail": "abstraction in c#",
       "views": 13
     },
     {
       "insightTrafficSourceDetail": "api versioning asp.net core web api",
       "views": 13
+    },
+    {
+      "insightTrafficSourceDetail": ".net aspire",
+      "views": 12
     },
     {
       "insightTrafficSourceDetail": "c# linq",
@@ -832,10 +832,6 @@
       "views": 11
     },
     {
-      "insightTrafficSourceDetail": "liskov substitution principle",
-      "views": 10
-    },
-    {
       "insightTrafficSourceDetail": "task in c#",
       "views": 10
     },
@@ -845,6 +841,10 @@
     },
     {
       "insightTrafficSourceDetail": "how claude llm works",
+      "views": 9
+    },
+    {
+      "insightTrafficSourceDetail": "liskov substitution principle",
       "views": 9
     },
     {
@@ -876,10 +876,10 @@
     }
   ],
   "channel_stats": {
-    "viewCount": "289340",
-    "subscriberCount": "3820",
+    "viewCount": "289856",
+    "subscriberCount": "3830",
     "hiddenSubscriberCount": false,
-    "videoCount": "238"
+    "videoCount": "239"
   },
   "uploads_per_month": {
     "2022-12": {
@@ -959,11 +959,11 @@
       "long": 0
     },
     "2026-12": {
-      "short": 6,
+      "short": 7,
       "long": 0
     }
   },
-  "public_videos": 236,
+  "public_videos": 237,
   "top_by_subscribers_365": [
     {
       "video": "ZmvJm1nxT7Q",
@@ -1570,11 +1570,20 @@
   ],
   "latest_20": [
     {
+      "title": "SOLID principles in C#? Interview mein confuse mat ho",
+      "published": "2026-12-29",
+      "seconds": 52,
+      "privacy": "public",
+      "views": 45,
+      "lang": "hi",
+      "id": "BECkYLnypTw"
+    },
+    {
       "title": "Claude Code MCP Setup: Connect external tools 🚀",
       "published": "2026-12-28",
       "seconds": 51,
       "privacy": "public",
-      "views": 258,
+      "views": 406,
       "lang": "hi",
       "id": "vb0pRGQceNg"
     },
@@ -1583,7 +1592,7 @@
       "published": "2026-12-27",
       "seconds": 51,
       "privacy": "public",
-      "views": 92,
+      "views": 101,
       "lang": "hi",
       "id": "7EeIvu5tus0"
     },
@@ -1592,7 +1601,7 @@
       "published": "2026-12-26",
       "seconds": 51,
       "privacy": "public",
-      "views": 92,
+      "views": 98,
       "lang": "hi",
       "id": "GJ37CWhWAMk"
     },
@@ -1601,7 +1610,7 @@
       "published": "2026-12-25",
       "seconds": 30,
       "privacy": "public",
-      "views": 169,
+      "views": 179,
       "lang": "hi",
       "id": "wJM7BbxhBU4"
     },
@@ -1646,7 +1655,7 @@
       "published": "2025-07-17",
       "seconds": 9,
       "privacy": "public",
-      "views": 200,
+      "views": 201,
       "lang": "en-US",
       "id": "GsLPoIFbZTk"
     },
@@ -1682,7 +1691,7 @@
       "published": "2024-10-14",
       "seconds": 49,
       "privacy": "public",
-      "views": 3461,
+      "views": 3462,
       "lang": "en-US",
       "id": "tQvYLDjyNNs"
     },
@@ -1691,7 +1700,7 @@
       "published": "2024-10-09",
       "seconds": 60,
       "privacy": "public",
-      "views": 1185,
+      "views": 1187,
       "lang": "en-US",
       "id": "V0vHLcMIisk"
     },
@@ -1700,7 +1709,7 @@
       "published": "2024-09-30",
       "seconds": 2413,
       "privacy": "public",
-      "views": 1784,
+      "views": 1785,
       "lang": "en-US",
       "id": "dp08MIPYBEg"
     },
@@ -1709,7 +1718,7 @@
       "published": "2024-09-17",
       "seconds": 2543,
       "privacy": "public",
-      "views": 637,
+      "views": 639,
       "lang": "en-US",
       "id": "6Bw1gKNAAW8"
     },
@@ -1718,7 +1727,7 @@
       "published": "2024-09-15",
       "seconds": 61,
       "privacy": "public",
-      "views": 172,
+      "views": 173,
       "lang": "en-US",
       "id": "idfzpiXP4UQ"
     },
@@ -1736,18 +1745,9 @@
       "published": "2024-09-09",
       "seconds": 44,
       "privacy": "public",
-      "views": 980,
+      "views": 982,
       "lang": "en-US",
       "id": "dKZusFcbbOI"
-    },
-    {
-      "title": ".NET 8 Web API Identity Authentication Complete Guide",
-      "published": "2024-09-05",
-      "seconds": 1143,
-      "privacy": "public",
-      "views": 407,
-      "lang": "en-US",
-      "id": "1aqmywdx00s"
     }
   ]
 }
