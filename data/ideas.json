@@ -62,16 +62,6 @@
       "id": "20261229-07"
     },
     {
-      "title": "MCP Server in VS Code: Setup and Agent Workflows",
-      "area": "AI agents and tools",
-      "why": "MCP protocol integration inside code editors is surging on YouTube search suggestions and trending developer videos.",
-      "best_as": "long",
-      "search_term": "mcp server in vscode",
-      "source": "youtube search",
-      "heat": 5,
-      "id": "20261229-08"
-    },
-    {
       "title": "What is JEPA? Architecture Explained in 60 Seconds",
       "area": "AI and LLMs",
       "why": "Non-generative architectures like JEPA are trending as developers debate alternatives to standard LLMs.",
@@ -163,6 +153,11 @@
       "title": "Async Await vs Task in C#: Common Bug in Web API",
       "at": "2026-12-29T11:16:31Z",
       "skipped": true
+    },
+    {
+      "id": "20261229-08",
+      "title": "MCP Server in VS Code: Setup and Agent Workflows",
+      "at": "2026-12-29T11:18:08Z"
     }
   ],
   "top_youtube": [
