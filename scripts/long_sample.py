@@ -25,10 +25,12 @@ def main() -> None:
     args = parser.parse_args()
 
     settings = json.loads((ROOT / "config" / "settings.example.json").read_text(encoding="utf-8"))
-    voice = narration.clone(settings) if args.clone else {"name": "hi-IN-MadhurNeural", "rate": "+18%"}
+    voice = narration.clone(settings) if args.clone else {"name": "hi-IN-MadhurNeural", "rate": "+30%"}
     script = json.loads(Path(args.script).read_text(encoding="utf-8"))
     out = long_video.render(script, voice=voice, out_dir=ROOT / "output" / "long_sample",
                             assets=Path(args.script).resolve().parent)
+    chapters = (out.parent / "chapters.txt").read_text(encoding="utf-8")
+    (out.parent / "youtube.txt").write_text(f"{script['title']}\n\n{chapters}", encoding="utf-8")
     print(out)
 
 

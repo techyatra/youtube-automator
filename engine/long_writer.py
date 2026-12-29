@@ -22,11 +22,12 @@ Task.Run is what moves CPU work); a claim true only under a condition must state
 "always", "instantly" or "zero" unless literally true."""
 
 VOICE_RULES = """Audience: Hindi-speaking students, freshers and junior developers in India.
-Every "say" is one or two short spoken sentences (60 to 170 characters) in natural Hinglish:
+Every "say" is one short spoken sentence (40 to 100 characters) in natural Hinglish, so the screen changes often:
 Hindi words in Devanagari, technical words in English (Roman). No greetings, no "welcome",
 no "subscribe" except in the recap. Talk to one person. Explain WHY, not only what.
 All on-screen text is Roman Hinglish or English, never Devanagari.
 A "stamp" is a 1 to 3 word verdict slapped on the screen, never a time or a number on its own.
+Every beat of a chapter also has "point": 2 to 4 words (at most 28 characters) that sum up a detail of that line.
 """ + FACTS
 
 SHAPES = {
@@ -36,18 +37,18 @@ lines: a COMPLETE .NET 10 console program with top-level statements. No NuGet pa
 Make it a small realistic case from a real app (orders, users, payments), never a bare Start/End demo. Fake slow work with Task.Delay.
 Never start a web server or a host, even for ASP.NET topics: show the idea with plain classes. Only your Console.WriteLine calls print.
 output: exactly what it prints, at most 6 lines of at most 30 characters. Exactly one beat has "show_output": true.
-"on" is the line numbers lit while that line is said. 5 or 6 beats, each explaining one more line and why. "stamp" is optional, at most 24 characters.""",
+"on" is the line numbers lit while that line is said. 6 to 8 beats, each explaining one more line and why. "stamp" is optional, at most 24 characters.""",
     "term": """Terminal commands, typed one by one, with a card saying what each does.
 {"type":"term","beats":[{"say":"...","run":[{"cmd":"...","out":["..."]}],"card":{"icon":"rocket","title":"...","text":"..."},"stamp":{"text":"...","tone":"red"}}]}
 Only real, current commands (Windows PowerShell). At most 4 commands in the whole scene, cmd at most 120 characters.
-out: at most 2 short lines (at most 56 characters) of typical output. 3 to 5 beats. card title at most 18 characters, text at most 50.""",
+out: at most 2 short lines (at most 56 characters) of typical output. 5 to 7 beats. card title at most 18 characters, text at most 50.""",
     "flow": """A diagram of 2 to 4 boxes, revealed one by one, with data moving between them.
 {"type":"flow","nodes":[{"name":"...","sub":"...","icon":"server"}],"beats":[{"say":"...","show":1,"lit":0,"flow":false,"title":"...","stamp":{"text":"..."}}]}
 name at most 14 characters, sub at most 20. "show" is how many boxes are visible (never decreases). "lit" is the box being
-talked about (0 based). "flow": true makes dots travel. title at most 28 characters. 4 to 6 beats.""",
+talked about (0 based). "flow": true makes dots travel. title at most 28 characters. 6 to 8 beats.""",
     "compare": """Two code snippets side by side, wrong way and right way.
 {"type":"compare","left":{"title":"...","lines":["..."],"verdict":"...","tone":"bad"},"right":{"title":"...","lines":["..."],"verdict":"...","tone":"good"},"beats":[{"say":"...","side":0,"verdicts":[0]}]}
-At most 8 lines a side, each at most 34 characters. title at most 20, verdict at most 24 characters. 3 to 5 beats.""",
+At most 8 lines a side, each at most 34 characters. title at most 20, verdict at most 24 characters. 5 to 7 beats.""",
 }
 
 
@@ -77,10 +78,12 @@ def problems_in(scene: Any, kind: str) -> list[str]:
     if not isinstance(scene, dict) or scene.get("type") != kind:
         return [f'the scene must be an object with "type": "{kind}"']
     beats = scene.get("beats")
-    if not isinstance(beats, list) or not 2 <= len(beats) <= 8 or not all(isinstance(b, dict) for b in beats):
-        return ["beats must be a list of 2 to 8 objects"]
+    if not isinstance(beats, list) or not 2 <= len(beats) <= 10 or not all(isinstance(b, dict) for b in beats):
+        return ["beats must be a list of 2 to 10 objects"]
     for b in beats:
         _text(p, b.get("say"), 220, "say")
+        if b.get("point"):
+            _text(p, b["point"], 32, "point")
         stamp = b.get("stamp")
         if stamp:
             _text(p, stamp.get("text") if isinstance(stamp, dict) else None, 30, "stamp.text")
@@ -215,23 +218,36 @@ Reply with ONLY this JSON:
 "words" are 1 or 2 huge on-screen texts of at most 18 characters each, Roman letters. tone is "red", "grad" or ""."""
 
 
-def recap(plan: dict) -> dict:
-    data = {}
+def ending(plan: dict) -> list[dict]:
+    """Recap cards, a checklist to screenshot, and the subscribe screen."""
     prompt = f"""Write the ending of this Hinglish tutorial: {plan['title']}. Chapters: {[c['title'] for c in plan['chapters']]}
 {VOICE_RULES}
-Reply with ONLY this JSON: {{"cards":[{{"icon":"rocket","text":"at most 34 characters"}}], "says":["...","...","..."]}}
-Exactly 3 cards (icons: {", ".join(ICONS)}) and 3 spoken lines, one per card. Every card is a lesson from the video, never the next video. The third line also invites to watch next: {plan['next_video']}."""
+Reply with ONLY this JSON: {{"cards":[{{"icon":"rocket","text":"at most 34 characters"}}], "says":["...","...","..."],
+"steps":["at most 40 characters"], "needs":["at most 24 characters"], "checklist_say":["...","..."]}}
+Exactly 3 cards (icons: {", ".join(ICONS)}) and 3 spoken lines, one per card. Every card is a lesson from the video.
+steps: 3 or 4 things to do, in order. needs: up to 3 things to install or have first (can be empty).
+checklist_say: two spoken lines that read the steps and ask the viewer to take a screenshot."""
     for _ in range(TRIES):
-        data = _ask(prompt, ("cards", "says"))
-        if len(data["cards"]) >= 3 and len(data["says"]) >= 3:
+        data = _ask(prompt, ("cards", "says", "steps", "checklist_say"))
+        if all(isinstance(data[key], list) and len(data[key]) >= least
+               for key, least in (("cards", 3), ("says", 3), ("steps", 3), ("checklist_say", 2))):
             break
     else:
-        raise ValueError("the AI could not write the recap")
-    beats = [{"say": str(x)[:220]} for x in data["says"][:3]]
-    beats[-1]["next"] = str(plan["next_video"])[:34]
+        raise ValueError("the AI could not write the ending")
     cards = [{"icon": c.get("icon") if c.get("icon") in ICONS else "box", "text": str(c.get("text", ""))[:36]}
              for c in data["cards"][:3]]
-    return {"type": "recap", "title": "3 baatein yaad rakho", "chapter": "Yaad rakho", "cards": cards, "beats": beats}
+    recap = {"type": "recap", "title": "3 baatein yaad rakho", "chapter": "Yaad rakho", "cards": cards,
+             "beats": [{"say": str(x)[:220]} for x in data["says"][:3]]}
+    steps = [str(x)[:42] for x in data["steps"][:4]]
+    needs = data.get("needs") if isinstance(data.get("needs"), list) else []
+    lines = [str(x)[:220] for x in data["checklist_say"][:2]]
+    checklist = {"type": "checklist", "title": "Screenshot le lo", "items": steps, "needs": [str(x)[:26] for x in needs[:3]],
+                 "beats": [{"say": lines[0], "show": 2},
+                           {"say": lines[1], "show": len(steps), "stamp": {"text": "📸 Screenshot!"}}]}
+    following = str(plan["next_video"])[:34]
+    end = {"type": "end", "title": "Ab aapki baari", "next": following,
+           "beats": [{"say": f"अगली video: {following}। Subscribe कर लो, ताकि miss ना हो।"}]}
+    return [recap, checklist, end]
 
 
 def check_code(scene: dict) -> str:
@@ -294,7 +310,7 @@ def write(topic: str, minutes: int = 6) -> tuple[dict, list[str]]:
     for i in range(len(plan["chapters"])):
         print(f"[write] chapter {i + 1}: {plan['chapters'][i]['title']}")
         scenes.append(chapter(i))
-    scenes.append(recap(plan))
+    scenes += ending(plan)
 
     concerns: list[str] = []
     found = review(plan, scenes)
@@ -312,5 +328,5 @@ def write(topic: str, minutes: int = 6) -> tuple[dict, list[str]]:
     for scene in scenes:
         scene.pop("number", None)
     script = {k: plan[k] for k in ("title", "thumbnail_text", "description", "tags")}
-    script.update(poster_at=2.0, scenes=scenes)
+    script.update(poster_at=3.0, intro=True, scenes=scenes)
     return script, concerns

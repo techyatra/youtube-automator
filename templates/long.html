@@ -11,55 +11,66 @@
 <style>
   .mono { font-variant-ligatures: none; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { width: 1920px; height: 1080px; overflow: hidden; background: #020617; }
-body { font-family: "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", Arial, sans-serif; color: #f4f8ff; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #f4f7fc; }
+body { font-family: "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", Arial, sans-serif; color: #0f1b33; --ic: #0a74c9; }
 .mono { font-family: "Cascadia Code", "Noto Sans Mono", "DejaVu Sans Mono", Consolas, monospace; }
 #bg, #stage, #cap, #wipe, #top { position: absolute; }
+#spot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none; }
 #bg { left: 0; top: 0; }
 #stage { left: 0; top: 0; width: 1920px; height: 1080px; }
 .abs { position: absolute; }
 
 #top { left: 56px; right: 56px; top: 34px; display: flex; align-items: center; justify-content: space-between; z-index: 5; }
-#chip { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 800; padding: 12px 28px 12px 14px; border-radius: 60px; background: rgba(8,20,50,.85); border: 2px solid rgba(96,190,255,.45); }
-#chip em { font-style: normal; background: #0078d4; border-radius: 40px; padding: 4px 18px; font-size: 26px; }
-#brand { font-size: 30px; font-weight: 900; letter-spacing: 1px; color: #9fd4ff; }
-#bar { position: absolute; left: 0; top: 0; height: 9px; background: linear-gradient(90deg,#0078d4,#50e6ff); z-index: 6; box-shadow: 0 0 22px #50e6ff; }
+#chip { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 800; padding: 12px 28px 12px 14px; border-radius: 60px; background: #fff; border: 2px solid #bcd6f2; box-shadow: 0 8px 24px rgba(30,70,140,.12); }
+#chip em { font-style: normal; background: #0078d4; color: #fff; border-radius: 40px; padding: 4px 18px; font-size: 26px; }
+#brand { text-align: right; font-size: 30px; font-weight: 900; letter-spacing: 1px; color: #0a5fb4; }
+#brand small { display: block; font-size: 22px; letter-spacing: 0; color: #5b6b8c; }
+#point { position: absolute; left: 0; width: 1920px; top: 36px; text-align: center; z-index: 7; }
+#point span { display: inline-block; font-size: 36px; font-weight: 900; padding: 10px 34px; border-radius: 50px; background: #0f1b33; color: #fff; box-shadow: 0 12px 30px rgba(15,27,51,.3); }
+#bar { position: absolute; left: 0; top: 0; height: 10px; background: linear-gradient(90deg,#0078d4,#22c1f1); z-index: 6; }
 
-#cap { left: 0; width: 1920px; bottom: 34px; text-align: center; z-index: 8; }
-#cap span { display: inline-block; font-size: 52px; font-weight: 900; margin: 0 9px; -webkit-text-stroke: 11px rgba(2,6,23,.95); paint-order: stroke fill; }
-#cap span.on { color: #ffd23f; transform: translateY(-4px) scale(1.08); }
+#cap { left: 0; width: 1920px; bottom: 30px; text-align: center; z-index: 8; }
+#cap span { display: inline-block; font-size: 50px; font-weight: 900; margin: 0 4px; padding: 0 8px; border-radius: 12px; color: #0f1b33; -webkit-text-stroke: 9px rgba(255,255,255,.95); paint-order: stroke fill; }
+#cap span.on { -webkit-text-stroke: 0; background: #ffd23f; transform: translateY(-4px) scale(1.08); }
 
-.glass { border-radius: 26px; background: linear-gradient(160deg, rgba(22,44,92,.96), rgba(9,18,42,.96)); border: 2px solid rgba(120,200,255,.35); box-shadow: 0 40px 90px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12); }
+.glass { border-radius: 26px; background: #fff; border: 2px solid #cbdcf2; box-shadow: 0 30px 70px rgba(30,70,140,.18); }
 .win { overflow: hidden; }
-.winbar { height: 66px; display: flex; align-items: center; gap: 12px; padding: 0 24px; background: rgba(255,255,255,.07); font-size: 26px; font-weight: 700; color: #b9cdf0; }
+.winbar { height: 66px; display: flex; align-items: center; gap: 12px; padding: 0 24px; background: #e9f1fb; font-size: 26px; font-weight: 700; color: #3c5177; }
 .winbar i { width: 18px; height: 18px; border-radius: 50%; flex: none; }
-.url { flex: 1; margin-left: 18px; background: rgba(0,0,0,.4); border-radius: 30px; padding: 7px 24px; white-space: nowrap; overflow: hidden; color: #e6f2ff; }
+/* code and terminal windows stay dark, so the code stands out on the light page */
+.dark { background: #0d1730; border-color: #1d2c52; color: #f4f8ff; --ic: #7fdcff; }
+.dark .winbar { background: #1a2747; color: #b9cdf0; }
+.url { flex: 1; margin-left: 18px; background: #fff; border: 2px solid #cbdcf2; border-radius: 30px; padding: 7px 24px; white-space: nowrap; overflow: hidden; color: #14264a; }
 
-.big { position: absolute; left: 0; width: 1920px; text-align: center; font-weight: 900; line-height: 1.04; white-space: nowrap; text-shadow: 0 16px 50px rgba(0,0,0,.6); }
-.grad { background: linear-gradient(90deg,#50e6ff,#3a96ff 50%,#b28cff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
-.stamp { position: absolute; font-weight: 900; font-size: 54px; padding: 16px 40px; border-radius: 20px; white-space: nowrap; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
-.red { background: #ff4d5e; color: #fff; } .green { background: #3ee58a; color: #03240f; } .yellow { background: #ffd23f; color: #241a00; } .blue { background: #0078d4; color: #fff; }
+.big { position: absolute; left: 0; width: 1920px; text-align: center; font-weight: 900; line-height: 1.04; white-space: nowrap; }
+.grad { background: linear-gradient(90deg,#0067c5,#2a57d6 50%,#6a35c9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stamp { position: absolute; font-weight: 900; font-size: 54px; padding: 16px 40px; border-radius: 20px; white-space: nowrap; box-shadow: 0 18px 44px rgba(30,50,90,.28); }
+.red { background: #d9243a; color: #fff; } .green { background: #0f8a4a; color: #fff; } .yellow { background: #ffd23f; color: #241a00; } .blue { background: #0078d4; color: #fff; }
 
 .line { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.line.now { background: rgba(80,230,255,.13); border-radius: 10px; box-shadow: -10px 0 0 #50e6ff; }
 .ps { color: #50e6ff; font-weight: 800; }
 .flag { color: #c6a6ff; } .str { color: #8ff0b0; }
 .res { color: #8ea6cc; } .res.ok { color: #3ee58a; font-weight: 700; }
 .caret { display: inline-block; width: 15px; height: 1em; vertical-align: -.14em; background: #50e6ff; }
 .side { position: absolute; left: 1370px; width: 494px; padding: 40px 36px; text-align: center; }
 .side h3 { font-size: 44px; font-weight: 900; margin: 22px 0 14px; line-height: 1.15; }
-.side p { font-size: 31px; color: #b9cdf0; font-weight: 600; line-height: 1.35; }
+.side p { font-size: 31px; color: #47597d; font-weight: 600; line-height: 1.35; }
 
 .zone { position: absolute; border-radius: 34px; border: 3px dashed; }
-.zone label { position: absolute; top: -28px; left: 36px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 900; padding: 6px 24px; border-radius: 40px; background: #071433; border: 2px solid; white-space: nowrap; }
+.zone label { position: absolute; top: -28px; left: 36px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 900; padding: 6px 24px; border-radius: 40px; background: #fff; border: 2px solid; white-space: nowrap; }
 .node { position: absolute; width: 300px; text-align: center; }
-.node .tile { width: 190px; height: 190px; margin: 0 auto 16px; border-radius: 40px; display: flex; align-items: center; justify-content: center; background: linear-gradient(150deg,#1d4ba8,#0a1d4c); border: 2px solid rgba(130,210,255,.6); box-shadow: 0 26px 60px rgba(0,0,0,.55), 0 0 50px rgba(0,140,255,.3); }
-.node b { display: block; font-size: 34px; font-weight: 900; } .node small { font-size: 26px; color: #a9c2ea; font-weight: 700; }
+.node .tile { width: 190px; height: 190px; margin: 0 auto 16px; border-radius: 40px; display: flex; align-items: center; justify-content: center; background: linear-gradient(150deg,#1d63c8,#0b2f74); --ic: #9be6ff; box-shadow: 0 24px 48px rgba(20,60,140,.3); }
+.node b { display: block; font-size: 34px; font-weight: 900; } .node small { font-size: 26px; color: #47597d; font-weight: 700; }
 
-.nav div { padding: 17px 30px; font-size: 27px; font-weight: 600; color: #a9c2ea; }
-.nav div.on { background: rgba(0,120,212,.35); color: #fff; border-left: 6px solid #50e6ff; }
-.kv { display: flex; font-size: 30px; padding: 17px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
-.kv span { width: 290px; color: #8ea6cc; } .kv b { font-weight: 700; white-space: nowrap; }
-#wipe { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 20; display: none; overflow: hidden; }
+.nav div { padding: 17px 30px; font-size: 27px; font-weight: 600; color: #47597d; }
+.nav div.on { background: #dcebfb; color: #0f1b33; border-left: 6px solid #0078d4; }
+.kv { display: flex; font-size: 30px; padding: 17px 0; border-bottom: 1px solid #dbe6f5; }
+.kv span { width: 290px; color: #5b6b8c; } .kv b { font-weight: 700; white-space: nowrap; }
+.item { position: absolute; display: flex; align-items: center; gap: 28px; font-size: 46px; font-weight: 800; padding: 0 36px; }
+.item i { flex: none; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 38px; font-weight: 900; color: #fff; background: #0f8a4a; }
+.item.warn i { background: #d9243a; }
+#wipe { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 20; display: none; overflow: hidden; color: #fff; }
 #wipe div { position: absolute; top: -100px; height: 1280px; width: 2500px; transform: skewX(-14deg); }
 #wipeText { position: absolute; left: 0; width: 1920px; top: 480px; text-align: center; font-size: 100px; font-weight: 900; white-space: nowrap; z-index: 2; }
 </style>
@@ -67,8 +78,10 @@ body { font-family: "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Nirmala UI
 <body>
 <canvas id="bg" width="1920" height="1080"></canvas>
 <div id="stage"></div>
+<div id="spot"></div>
 <div id="bar"></div>
-<div id="top"><div id="chip"></div><div id="brand">TECH YATRA</div></div>
+<div id="top"><div id="chip"></div><div id="brand"></div></div>
+<div id="point"></div>
 <div id="cap"></div>
 <div id="wipe"><div id="wipeA"></div><div id="wipeB"></div><span id="wipeText"></span></div>
 <script>
@@ -85,29 +98,13 @@ const rnd = (n) => { const x = Math.sin(n * 91.73 + 4.1) * 43758.5453; return x 
 function background(t) {
   const g = $("bg").getContext("2d");
   const sky = g.createLinearGradient(0, 0, 0, 1080);
-  sky.addColorStop(0, "#030a1f"); sky.addColorStop(0.62, "#071b46"); sky.addColorStop(1, "#030818");
+  sky.addColorStop(0, "#f8fafe"); sky.addColorStop(1, "#e9f0fb");
   g.fillStyle = sky; g.fillRect(0, 0, 1920, 1080);
-  for (const [x, y, r, c, s] of [[380, 260, 620, "0,120,212", 0.23], [1560, 380, 700, "110,70,230", 0.17], [960, 900, 800, "0,190,230", 0.11]]) {
-    const cx = x + Math.sin(t * s + x) * 160, cy = y + Math.cos(t * s * 1.3 + y) * 90;
+  for (const [x, y, r, c, s] of [[280, 180, 620, "0,120,212", 0.23], [1660, 880, 700, "106,53,201", 0.17]]) {
+    const cx = x + Math.sin(t * s + x) * 120, cy = y + Math.cos(t * s * 1.3 + y) * 80;
     const glow = g.createRadialGradient(cx, cy, 0, cx, cy, r);
-    glow.addColorStop(0, `rgba(${c},.34)`); glow.addColorStop(1, `rgba(${c},0)`);
+    glow.addColorStop(0, `rgba(${c},.10)`); glow.addColorStop(1, `rgba(${c},0)`);
     g.fillStyle = glow; g.fillRect(0, 0, 1920, 1080);
-  }
-  // A floor grid running towards the viewer.
-  const horizon = 700;
-  g.lineWidth = 2;
-  for (let i = -16; i <= 16; i++) {
-    g.strokeStyle = "rgba(80,190,255,.16)"; g.beginPath(); g.moveTo(960 + i * 28, horizon); g.lineTo(960 + i * 270, 1080); g.stroke();
-  }
-  for (let i = 0; i < 14; i++) {
-    const d = ((i + t * 0.7) % 14) / 14, y = horizon + d * d * 380;
-    g.strokeStyle = `rgba(80,190,255,${0.04 + d * 0.26})`; g.beginPath(); g.moveTo(0, y); g.lineTo(1920, y); g.stroke();
-  }
-  for (let i = 0; i < 110; i++) {
-    const x = (rnd(i) * 1920 + t * (6 + rnd(i + 7) * 14)) % 1920;
-    const y = (rnd(i + 3) * 1080 - t * (5 + rnd(i + 9) * 22) + 10800) % 1080;
-    g.fillStyle = `rgba(160,220,255,${0.15 + 0.5 * rnd(i + 5) * (0.6 + 0.4 * Math.sin(t * 2 + i))})`;
-    g.beginPath(); g.arc(x, y, 1 + rnd(i + 11) * 2.6, 0, 7); g.fill();
   }
 }
 
@@ -116,12 +113,12 @@ const ICONS = {
   cloud: '<path d="M25 70h50a17 17 0 0 0 2-34 24 24 0 0 0-46-5 20 20 0 0 0-6 39z" fill="url(#g)"/>',
   folder: '<path d="M10 26h30l9 11h41v43H10z" fill="#ffd23f"/><path d="M10 45h80v35H10z" fill="#ffe27a"/>',
   server: '<g fill="url(#g)"><rect x="17" y="14" width="66" height="21" rx="5"/><rect x="17" y="40" width="66" height="21" rx="5"/><rect x="17" y="66" width="66" height="21" rx="5"/></g><g fill="#3ee58a"><circle cx="28" cy="24.5" r="3.6"/><circle cx="28" cy="50.5" r="3.6"/><circle cx="28" cy="76.5" r="3.6"/></g>',
-  globe: '<g fill="none" stroke="#7fdcff" stroke-width="5"><circle cx="50" cy="50" r="36"/><ellipse cx="50" cy="50" rx="16" ry="36"/><path d="M14 50h72M20 30h60M20 70h60"/></g>',
-  laptop: '<rect x="18" y="22" width="64" height="44" rx="5" fill="none" stroke="#7fdcff" stroke-width="6"/><path d="M6 72h88l-7 9H13z" fill="#7fdcff"/>',
-  user: '<circle cx="50" cy="34" r="18" fill="#7fdcff"/><path d="M16 86c2-24 16-32 34-32s32 8 34 32z" fill="#7fdcff"/>',
-  zip: '<path d="M24 10h37l17 18v62H24z" fill="#e9f4ff"/><path d="M45 14h9v8h-9zm9 9h9v8h-9zm-9 9h9v8h-9zm9 9h9v8h-9zm-9 9h16v20H45z" fill="#0078d4"/>',
+  globe: '<g fill="none" style="stroke:var(--ic)" stroke-width="5"><circle cx="50" cy="50" r="36"/><ellipse cx="50" cy="50" rx="16" ry="36"/><path d="M14 50h72M20 30h60M20 70h60"/></g>',
+  laptop: '<rect x="18" y="22" width="64" height="44" rx="5" fill="none" style="stroke:var(--ic)" stroke-width="6"/><path d="M6 72h88l-7 9H13z" style="fill:var(--ic)"/>',
+  user: '<circle cx="50" cy="34" r="18" style="fill:var(--ic)"/><path d="M16 86c2-24 16-32 34-32s32 8 34 32z" style="fill:var(--ic)"/>',
+  zip: '<path d="M24 10h37l17 18v62H24z" fill="#e9f4ff" stroke="#0a74c9" stroke-width="3"/><path d="M45 14h9v8h-9zm9 9h9v8h-9zm-9 9h9v8h-9zm9 9h9v8h-9zm-9 9h16v20H45z" fill="#0078d4"/>',
   key: '<circle cx="34" cy="50" r="20" fill="none" stroke="#ffd23f" stroke-width="10"/><path d="M52 45h40v10h-6v13h-11V55H52z" fill="#ffd23f"/>',
-  rocket: '<path d="M50 6c18 14 22 36 14 56H36C28 42 32 20 50 6z" fill="#e9f4ff"/><circle cx="50" cy="34" r="9" fill="#0078d4"/><path d="M36 46L20 72l18-6zm28 0l16 26-18-6z" fill="#ff6b6b"/><path d="M41 68h18l-9 27z" fill="#ffd23f"/>',
+  rocket: '<path d="M50 6c18 14 22 36 14 56H36C28 42 32 20 50 6z" fill="#e9f4ff" stroke="#0a74c9" stroke-width="3"/><circle cx="50" cy="34" r="9" fill="#0078d4"/><path d="M36 46L20 72l18-6zm28 0l16 26-18-6z" fill="#ff6b6b"/><path d="M41 68h18l-9 27z" fill="#ffd23f"/>',
   box: '<path d="M50 10l36 19v42L50 90 14 71V29z" fill="url(#g)"/><path d="M14 29l36 19 36-19M50 48v42" fill="none" stroke="#dff3ff" stroke-width="4"/>',
   trash: '<path d="M22 28h56l-6 62H28zM16 17h68v8H16zM39 8h22v7H39z" fill="#ff6b78"/>',
 };
@@ -160,8 +157,10 @@ function editorWin(title, lines, x, y, w, h, on, written, style = "") {
     const shown = i < written ? "" : "visibility:hidden;";
     return `<div style="display:flex;white-space:pre;height:${size * 1.6}px;align-items:center;border-left:10px solid ${lit ? "#50e6ff" : "transparent"};background:${lit ? "rgba(80,230,255,.18)" : "none"};opacity:${lit === false ? 0.45 : 1}"><span style="width:76px;text-align:right;margin-right:28px;color:#6c7fa8;flex:none">${i + 1}</span><span style="${shown}">${csharp(l)}</span></div>`;
   }).join("");
-  return `<div class="abs glass win" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${style}"><div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="mono" style="margin-left:16px">${esc(title)}</span></div><div class="mono" style="padding-top:22px;font-size:${size}px">${rows}</div></div>`;
+  return `<div class="abs glass win dark" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${style}"><div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="mono" style="margin-left:16px">${esc(title)}</span></div><div class="mono" style="padding-top:22px;font-size:${size}px">${rows}</div></div>`;
 }
+
+let FOCUS = null; // what the close-up shot looks at; a scene sets it as it draws
 
 const DRAW = {
   code(s, b, k) {
@@ -175,8 +174,11 @@ const DRAW = {
       const after = i === from ? k : 99;
       const size = Math.min(36, 470 / (Math.max(14, ...s.output.map((l) => l.length)) * 0.6));
       const rows = shown ? s.output.map((o, n) => (after > 0.2 + n * 0.25 ? `<div style="line-height:1.7;white-space:pre">${esc(o)}</div>` : "")).join("") : "";
-      html += `<div class="abs glass win" style="left:1320px;top:136px;width:544px;height:770px;${shown ? "border-color:#3ee58a" : ""}"><div class="winbar">Output</div><div class="mono" style="padding:28px 34px;font-size:${size}px;color:#3ee58a">${rows || '<span style="color:#6c7fa8">…</span>'}</div></div>`;
+      html += `<div class="abs glass win dark" style="left:1320px;top:136px;width:544px;height:770px;${shown ? "border-color:#3ee58a" : ""}"><div class="winbar">Output</div><div class="mono" style="padding:28px 34px;font-size:${size}px;color:#3ee58a">${rows || '<span style="color:#6c7fa8">…</span>'}</div></div>`;
     }
+    const lit = b.on && b.on.length ? b.on.reduce((a, n) => a + n, 0) / b.on.length : 2;
+    const line = Math.min(52, (width - 140) / (Math.max(30, ...s.lines.map((l) => l.length)) * 0.6), 650 / (s.lines.length * 1.6)) * 1.6;
+    FOCUS = b.show_output ? { x: 1600, y: 330 } : { x: 420, y: 224 + (lit - 0.5) * line };
     return html + stamp(b.stamp, width - 300, 840, k);
   },
 
@@ -188,17 +190,18 @@ const DRAW = {
     for (let j = 0; j < n - 1; j++) {
       if (shownAt(j + 1) < 0) continue;
       const a = centre(j) + 120, z = centre(j + 1) - 120;
-      lines += `<path d="M${a} 505 H${z}" stroke="#7fb8ff" stroke-width="7" stroke-dasharray="18 14" stroke-dashoffset="${-t * 70}"/><path d="M${z - 22} 485 L${z + 4} 505 L${z - 22} 525" fill="none" stroke="#7fb8ff" stroke-width="7"/>`;
-      if (b.flow) for (let d = 0; d < 3; d++) lines += `<circle cx="${lerp(a, z, (t * 0.8 + d / 3) % 1)}" cy="505" r="15" fill="#50e6ff"/>`;
+      lines += `<path d="M${a} 505 H${z}" stroke="#2f7fd8" stroke-width="7" stroke-dasharray="18 14" stroke-dashoffset="${-t * 70}"/><path d="M${z - 22} 485 L${z + 4} 505 L${z - 22} 525" fill="none" stroke="#2f7fd8" stroke-width="7"/>`;
+      if (b.flow) for (let d = 0; d < 3; d++) lines += `<circle cx="${lerp(a, z, (t * 0.8 + d / 3) % 1)}" cy="505" r="15" fill="#0a6cd6"/>`;
     }
-    html += `<svg class="abs" style="left:0;top:0;filter:drop-shadow(0 0 10px #50e6ff)" width="1920" height="1080">${lines}</svg>`;
+    html += `<svg class="abs" style="left:0;top:0" width="1920" height="1080">${lines}</svg>`;
     s.nodes.forEach((node, j) => {
       const a = shownAt(j);
       if (a < 0) return;
       const lit = b.lit === j;
-      html += `<div class="node" style="left:${centre(j) - 150}px;top:${400 + Math.sin(t * 2 + j * 2) * 8}px;${pop(a)};transform-origin:center 95px;scale:1.25"><div class="tile" style="${lit ? "width:220px;height:220px;margin-top:-15px;box-shadow:0 0 90px #50e6ff;border-color:#50e6ff" : ""}">${icon(ICONS[node.icon] ? node.icon : "box", 120)}</div><b>${esc(node.name)}</b><small>${esc(node.sub || "")}</small></div>`;
+      html += `<div class="node" style="left:${centre(j) - 150}px;top:${400 + Math.sin(t * 2 + j * 2) * 8}px;${pop(a)};transform-origin:center 95px;scale:1.25"><div class="tile" style="${lit ? "width:220px;height:220px;margin-top:-15px;box-shadow:0 0 0 12px #ffd23f" : ""}">${icon(ICONS[node.icon] ? node.icon : "box", 120)}</div><b>${esc(node.name)}</b><small>${esc(node.sub || "")}</small></div>`;
     });
     if (b.title) html += `<div class="big" style="top:175px;font-size:82px;${rise(k)}">${esc(b.title)}</div>`;
+    FOCUS = { x: centre(b.lit || 0), y: 500 };
     return html + stamp(b.stamp, 960, 830, k);
   },
 
@@ -210,6 +213,7 @@ const DRAW = {
       html += `<div style="opacity:${focus ? 1 : 0.4};perspective:2000px">${editorWin(side.title, side.lines, x, 136, 884, 610, null, 99, `transform:rotateY(${(1 - v) * (j ? -35 : 35)}deg);opacity:${v}`)}</div>`;
       if ((b.verdicts || []).includes(j)) html += stamp({ text: side.verdict, tone: side.tone === "bad" ? "red" : "green" }, x + 442, 830, k, 0);
     });
+    FOCUS = { x: b.side === 1 ? 1422 : 498, y: 380 };
     return html;
   },
 
@@ -217,15 +221,15 @@ const DRAW = {
   hook(s, b, k, t) {
     let html = "";
     if (b.words && ICONS[b.icon]) {
-      const rings = [0, 1, 2].map((n) => { const p = (t * 0.6 + n / 3) % 1; return `<div style="position:absolute;left:${960 - 90 - p * 260}px;top:${230 - 90 - p * 260}px;width:${180 + p * 520}px;height:${180 + p * 520}px;border-radius:50%;border:5px solid rgba(80,230,255,${0.55 * (1 - p)})"></div>`; }).join("");
-      html += rings + `<div style="position:absolute;left:840px;top:${110 + Math.sin(t * 2) * 10}px;filter:drop-shadow(0 0 40px #50e6ff)"><div style="${pop(k)}">${icon(b.icon, 240)}</div></div>`;
+      const rings = [0, 1, 2].map((n) => { const p = (t * 0.6 + n / 3) % 1; return `<div style="position:absolute;left:${960 - 90 - p * 260}px;top:${230 - 90 - p * 260}px;width:${180 + p * 520}px;height:${180 + p * 520}px;border-radius:50%;border:5px solid rgba(0,120,212,${0.5 * (1 - p)})"></div>`; }).join("");
+      html += rings + `<div style="position:absolute;left:840px;top:${110 + Math.sin(t * 2) * 10}px;filter:drop-shadow(0 16px 30px rgba(0,90,180,.35))"><div style="${pop(k)}">${icon(b.icon, 240)}</div></div>`;
     }
     if (b.words) {
       b.words.forEach((w, i) => {
-        const v = clamp((k - i * (b.step || 0.45)) / 0.28);
+        const v = clamp((k - i * Math.max(b.step || 0.45, b.length * 0.38)) / 0.28);
         if (!v) return;
         const y = (ICONS[b.icon] ? 660 : 500) - b.words.length * 110 + i * 220;
-        const colour = w.tone === "red" ? "color:#ff4d5e" : "";
+        const colour = w.tone === "red" ? "color:#d9243a" : "";
         html += `<div class="big ${w.tone === "grad" ? "grad" : ""}" style="top:${y}px;font-size:${w.size || 150}px;opacity:${v};transform:scale(${2.4 - 1.4 * ease(v)});${colour}">${esc(w.text)}</div>`;
       });
     }
@@ -241,7 +245,7 @@ const DRAW = {
   /* A terminal that types the commands, with a card saying what the command does. */
   term(s, b, k) {
     const width = 1270;
-    let shown = "", at = 0.15;
+    let shown = "", at = 0.15, typed = 0;
     for (const beat of s.beats.slice(0, s.beats.indexOf(b) + 1)) {
       const now = beat === b;
       for (const r of beat.run || []) {
@@ -250,20 +254,22 @@ const DRAW = {
         const after = now ? k - at - r.cmd.length / SPEC.type_speed : 99;
         if (!now || k >= at) {
           const paint = esc(r.cmd.slice(0, n)).replace(/(--[a-z-]+)|('[^']*'|"[^"]*")/g, (m, f) => `<span class="${f ? "flag" : "str"}">${m}</span>`);
-          shown += `<div class="line"><span class="ps">PS C:\\demo&gt;</span> ${paint}${done ? "" : '<span class="caret"></span>'}</div>`;
-          (r.out || []).forEach((o, i) => { if (after > 0.25 + i * 0.3) shown += `<div class="line res ${o.includes("✓") ? "ok" : ""}">${esc(o)}</div>`; });
+          typed++;
+          shown += `<div class="line${now ? " now" : ""}"><span class="ps">PS C:\\demo&gt;</span> ${paint}${done ? "" : '<span class="caret"></span>'}</div>`;
+          (r.out || []).forEach((o, i) => { if (after > 0.3 + i * 0.7) shown += `<div class="line res ${o.includes("✓") ? "ok" : ""}">${esc(o)}</div>`; });
         }
         if (now) at += r.cmd.length / SPEC.type_speed + 0.4 + (r.out || []).length * 0.3;
       }
     }
     const enter = ease((b.start - s.start + k) / 0.7);
-    let html = `<div style="perspective:2200px"><div class="abs glass win" style="left:56px;top:136px;width:${width}px;height:770px;transform:rotateY(${(1 - enter) * 22}deg) translateY(${(1 - enter) * 60}px)">
-      <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span style="margin-left:16px">Windows PowerShell</span><span style="margin-left:auto;font-size:22px;opacity:.7">example output</span></div>
+    let html = `<div style="perspective:2200px"><div class="abs glass win dark" style="left:56px;top:136px;width:${width}px;height:770px;transform:rotateY(${(1 - enter) * 22}deg) translateY(${(1 - enter) * 60}px)">
+      <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span style="margin-left:16px">Windows PowerShell</span><span style="margin-left:auto;font-size:16px;opacity:.45">example output</span></div>
       <div class="mono" style="height:704px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:24px 34px 34px;font-size:38px;-webkit-mask-image:linear-gradient(transparent,#000 90px)"><div style="margin-bottom:auto">${shown}</div></div></div></div>`;
     if (b.card) {
       const c = b.card;
       html += `<div class="side glass" style="top:250px;${pop(k, 0.2)}">${icon(c.icon, 200)}<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`;
     }
+    FOCUS = { x: 380, y: Math.min(820, 250 + typed * 95) };
     return html + stamp(b.stamp, 1180, 850, k);
   },
 
@@ -278,11 +284,11 @@ const DRAW = {
     };
     const node = (part, x, y, pic, name, sub, delay = 0) => {
       const a = since(part);
-      return a < 0 ? "" : `<div class="node" style="left:${x}px;top:${y + Math.sin(t * 2 + x) * 6}px;${pop(a, delay)}"><div class="tile" style="${lit(part) ? "box-shadow:0 0 90px #50e6ff;border-color:#50e6ff" : ""}">${icon(pic, 120)}</div><b>${esc(name)}</b><small>${esc(sub)}</small></div>`;
+      return a < 0 ? "" : `<div class="node" style="left:${x}px;top:${y + Math.sin(t * 2 + x) * 6}px;${pop(a, delay)}"><div class="tile" style="${lit(part) ? "box-shadow:0 0 0 12px #ffd23f" : ""}">${icon(pic, 120)}</div><b>${esc(name)}</b><small>${esc(sub)}</small></div>`;
     };
-    let html = zone("cloud", 640, 160, 1224, 750, "#3a96ff", "Microsoft Azure", "cloud")
-      + zone("group", 700, 245, 1104, 625, "#ffd23f", "Resource group: rg-demo", "folder")
-      + zone("plan", 800, 345, 904, 485, "#b28cff", "App Service plan: F1 (free)", "server")
+    let html = zone("cloud", 640, 160, 1224, 750, "#0a6cd6", "Microsoft Azure", "cloud")
+      + zone("group", 700, 245, 1104, 625, "#b98500", "Resource group: rg-demo", "folder")
+      + zone("plan", 800, 345, 904, 485, "#6a35c9", "App Service plan: F1 (free)", "server")
       + node("app", 1010, 435, "globe", "Web App", "aapki website")
       + node("zip", 1360, 435, "zip", "app.zip", "aapka code", 0.1)
       + node("users", 80, 435, "user", "Users", "browser / phone");
@@ -291,11 +297,12 @@ const DRAW = {
       let dots = "";
       for (let n = 0; n < 7; n++) {
         const p = (t * 0.55 + n / 7) % 1;
-        dots += `<circle cx="${lerp(330, 1060, p)}" cy="${530 - Math.sin(p * Math.PI) * 120}" r="13" fill="#50e6ff"/><circle cx="${lerp(1060, 330, p)}" cy="${560 + Math.sin(p * Math.PI) * 120}" r="11" fill="#3ee58a"/>`;
+        dots += `<circle cx="${lerp(330, 1060, p)}" cy="${530 - Math.sin(p * Math.PI) * 120}" r="13" fill="#0a6cd6"/><circle cx="${lerp(1060, 330, p)}" cy="${560 + Math.sin(p * Math.PI) * 120}" r="11" fill="#0f8a4a"/>`;
       }
-      html += `<svg class="abs" style="left:0;top:0;opacity:${clamp(a)};filter:drop-shadow(0 0 12px #50e6ff)" width="1920" height="1080"><path d="M330 530 Q695 290 1060 530" fill="none" stroke="#50e6ff" stroke-width="4" stroke-dasharray="14 14" stroke-dashoffset="${-t * 60}"/><path d="M1060 560 Q695 800 330 560" fill="none" stroke="#3ee58a" stroke-width="4" stroke-dasharray="14 14" stroke-dashoffset="${-t * 60}"/>${dots}</svg>`;
+      html += `<svg class="abs" style="left:0;top:0;opacity:${clamp(a)};filter:none" width="1920" height="1080"><path d="M330 530 Q695 290 1060 530" fill="none" stroke="#0a6cd6" stroke-width="4" stroke-dasharray="14 14" stroke-dashoffset="${-t * 60}"/><path d="M1060 560 Q695 800 330 560" fill="none" stroke="#0f8a4a" stroke-width="4" stroke-dasharray="14 14" stroke-dashoffset="${-t * 60}"/>${dots}</svg>`;
     }
     if (b.title) html += `<div class="abs" style="left:70px;top:180px;width:540px;font-size:66px;font-weight:900;line-height:1.1;${rise(k)}">${esc(b.title)}</div>`;
+    FOCUS = { x: { group: 900, plan: 1100, app: 1160 }[b.lit] || 960, y: 560 };
     return html + stamp(b.stamp, 1250, 880, k);
   },
 
@@ -304,15 +311,16 @@ const DRAW = {
     const running = b.status === "Running";
     const nav = ["Overview", "Activity log", "Deployment Center", "Configuration", "Log stream"].map((n, i) => `<div class="${i === 0 ? "on" : ""}">${n}</div>`).join("");
     const rows = [["Resource group", "rg-demo"], ["Location", "East US"], ["Runtime", ".NET 10"], ["Pricing plan", "F1 (Free)"], ["Default domain", s.url]]
-      .map(([a, v], i) => `<div class="kv" style="${b === s.beats[0] ? rise(k, 0.35 + i * 0.18) : ""}"><span>${a}</span><b style="${i === 4 ? "color:#50e6ff;text-decoration:underline" : ""}">${esc(v)}</b></div>`).join("");
+      .map(([a, v], i) => `<div class="kv" style="${b === s.beats[0] ? rise(k, 0.35 + i * 0.18) : ""}"><span>${a}</span><b style="${i === 4 ? "color:#0067c5;text-decoration:underline" : ""}">${esc(v)}</b></div>`).join("");
     const enter = ease((b.start - s.start + k) / 0.7);
     let html = `<div style="perspective:2200px"><div class="abs glass win" style="left:100px;top:136px;width:1720px;height:770px;transform:rotateX(${(1 - enter) * 24}deg) translateY(${(1 - enter) * 120}px)">
       <div class="winbar" style="background:#0078d4;color:#fff">${icon("cloud", 42)}<span>Azure portal</span><span style="margin-left:auto;font-size:22px;opacity:.85">illustration</span></div>
-      <div class="nav abs" style="left:0;top:66px;width:380px;height:704px;background:rgba(0,0,0,.25);padding-top:20px">${nav}</div>
+      <div class="nav abs" style="left:0;top:66px;width:380px;height:704px;background:#f1f6fd;padding-top:20px">${nav}</div>
       <div class="abs" style="left:440px;top:96px;width:1220px">
-        <div style="display:flex;align-items:center;gap:26px">${icon("globe", 92)}<div><div style="font-size:48px;font-weight:900">&lt;app-name&gt;</div><div style="font-size:28px;color:#8ea6cc">App Service</div></div>
+        <div style="display:flex;align-items:center;gap:26px">${icon("globe", 92)}<div><div style="font-size:48px;font-weight:900">&lt;app-name&gt;</div><div style="font-size:28px;color:#5b6b8c">App Service</div></div>
           <div class="stamp ${running ? "green" : "yellow"}" style="position:static;margin-left:auto;font-size:40px">${running ? "● Running" : "◌ Deploying…"}</div></div>
-        <div style="height:12px;border-radius:8px;background:rgba(255,255,255,.1);margin:30px 0 14px;overflow:hidden"><div style="height:100%;width:${running ? 100 : 15 + 70 * ease(k / b.length)}%;background:linear-gradient(90deg,#0078d4,${running ? "#3ee58a" : "#50e6ff"})"></div></div>${rows}</div></div></div>`;
+        <div style="height:12px;border-radius:8px;background:#e3ecf9;margin:30px 0 14px;overflow:hidden"><div style="height:100%;width:${running ? 100 : 15 + 70 * ease(k / b.length)}%;background:linear-gradient(90deg,#0078d4,${running ? "#3ee58a" : "#50e6ff"})"></div></div>${rows}</div></div></div>`;
+    FOCUS = { x: 800, y: b.status === "Running" ? 330 : 600 };
     return html + stamp(b.stamp, 1460, 810, k);
   },
 
@@ -325,8 +333,65 @@ const DRAW = {
       const fall = ease((gone - i * 0.18) / 0.6);
       html += `<div class="node" style="left:${420 + i * 390}px;top:${340 + Math.sin(t * 2 + i) * 8 + fall * 190}px;opacity:${1 - fall};transform:rotate(${fall * (i - 1) * 40}deg) scale(${1 - fall * 0.6})"><div class="tile">${icon(pic, 120)}</div><b>${name}</b></div>`;
     });
-    if (b.wipe) html += `<div class="abs" style="left:860px;top:600px;${pop(k, 0.6)}">${icon("trash", 200)}</div><div class="abs mono glass" style="left:460px;top:830px;width:1000px;text-align:center;font-size:40px;padding:14px;${rise(k, 0.2)}">az group delete --name rg-demo</div>`;
+    if (b.wipe) html += `<div class="abs" style="left:860px;top:600px;${pop(k, 0.6)}">${icon("trash", 200)}</div><div class="abs mono glass dark" style="left:460px;top:830px;width:1000px;text-align:center;font-size:40px;padding:14px;${rise(k, 0.2)}">az group delete --name rg-demo</div>`;
+    FOCUS = { x: 960, y: b.wipe && k > 2 ? 820 : 450 };
     return html + stamp(b.stamp, 960, 750, k);
+  },
+
+  intro(s, b, k) {
+    const out = ease((k - b.length + 0.3) / 0.3);
+    return `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">
+      <div class="abs" style="left:840px;top:250px;${pop(k)}">${icon("rocket", 240)}</div>
+      <div class="big grad" style="top:540px;font-size:150px;${rise(k, 0.15)}">TECH YATRA</div>
+      <div class="big" style="top:740px;font-size:46px;color:#47597d;${rise(k, 0.4)}">${esc(SPEC.series || "Developers ke liye, Hinglish mein")}</div></div>`;
+  },
+
+  /* The address is typed, the page loads. A drawing, and labelled as one. */
+  browser(s, b, k) {
+    const first = b === s.beats[0], i = s.beats.indexOf(b);
+    const typed = first ? Math.floor(Math.max(0, k - 0.2) * 22) : 999;
+    const doneAt = 0.2 + s.url.length / 22 + 0.5;
+    const loading = first && k < doneAt, progress = first ? clamp((k - doneAt + 0.5) / 0.5) : 1;
+    const enter = ease((b.start - s.start + k) / 0.6);
+    let html = `<div class="abs glass win" style="left:260px;top:130px;width:1400px;height:800px;transform:translateY(${(1 - enter) * 200}px)">
+      <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><div class="url" style="font-size:32px">🔒 ${esc("https://".concat(s.url).slice(0, 8 + typed))}${first && typed < s.url.length ? '<span class="caret"></span>' : ""}</div><span style="margin-left:14px;font-size:16px;opacity:.6">illustration</span></div>
+      <div style="height:6px;background:#0078d4;width:${loading ? 100 * progress : 0}%"></div>
+      ${loading ? '<div style="margin-top:320px;text-align:center;font-size:40px;color:#5b6b8c">Loading…</div>' : `<img src="${s.image}" style="width:1396px;display:block;${first ? `opacity:${clamp((k - doneAt) / 0.35)}` : ""}">`}</div>`;
+    FOCUS = { x: i ? 960 : 700, y: i ? 560 : 300 };
+    return html + stamp(b.stamp, 960, 880, k);
+  },
+
+  /* A screen worth a screenshot: items tick in one by one. */
+  checklist(s, b, k) {
+    const i = s.beats.indexOf(b), warn = s.tone === "warn";
+    const shownAt = (j) => { const first = s.beats.findIndex((x) => (x.show || 0) > j); return first < 0 || first > i ? -1 : first === i ? k : 99; };
+    const needs = s.needs || [], wide = needs.length ? 1100 : 1500, left = needs.length ? 90 : 210;
+    const step = Math.min(150, 620 / s.items.length);
+    let html = `<div class="big" style="top:140px;font-size:84px">${esc(s.title)}</div>`;
+    let before = 0;
+    s.items.forEach((text, j) => {
+      const first = s.beats.findIndex((x) => (x.show || 0) > j), a0 = shownAt(j);
+      const same = s.items.slice(0, j).filter((_, m) => s.beats.findIndex((x) => (x.show || 0) > m) === first).length;
+      const a = a0 < 0 ? -1 : a0 - (a0 === 99 ? 0 : same * 0.9);
+      if (a <= 0) return;
+      html += `<div class="item glass ${warn ? "warn" : ""}" style="left:${left}px;top:${300 + j * step}px;width:${wide}px;height:${step - 22}px;transform:translateX(${(1 - ease(a / 0.4)) * -700}px)"><i>${warn ? "!" : "✓"}</i>${esc(text)}</div>`;
+    });
+    if (needs.length) html += `<div class="abs glass" style="left:1240px;top:300px;width:590px;padding:30px 40px;${rise(b.start - s.start + k, 1)}"><div style="font-size:38px;font-weight:900;color:#0078d4;margin-bottom:14px">Pehle ye chahiye</div>${needs.map((n) => `<div style="font-size:36px;font-weight:700;line-height:1.35;padding:14px 0;border-bottom:1px solid #dbe6f5">• ${esc(n)}</div>`).join("")}</div>`;
+    FOCUS = { x: 500, y: 300 + Math.max(0, Math.min(s.items.length, b.show || 1) - 1) * step };
+    return html + stamp(b.stamp, 1535, 850, k);
+  },
+
+  /* Subscribe, and where to go next. */
+  end(s, b, k, t) {
+    const clicked = k > b.length * 0.45, beat = 1 + 0.04 * Math.sin(t * 5);
+    let html = `<div class="big grad" style="top:170px;font-size:110px;${rise(k)}">${esc(s.title || "Seekhte raho")}</div>
+      <div class="abs" style="left:250px;top:470px;width:620px;text-align:center;transform:scale(${clicked ? 1 : beat})"><div class="stamp ${clicked ? "blue" : "red"}" style="position:static;display:inline-block;font-size:70px;padding:30px 60px">${clicked ? "✓ Subscribed" : "▶ Subscribe"}</div></div>
+      <div class="abs" style="left:330px;top:640px;width:460px;text-align:center;font-size:44px;font-weight:800;color:#47597d;${rise(k, 0.5)}">👍 Like · 💬 Comment · ↗ Share</div>
+      <div class="abs glass" style="left:1030px;top:400px;width:640px;height:400px;padding:36px;text-align:center;${pop(k, 0.3)}"><div style="font-size:34px;font-weight:900;color:#0078d4">AGLA VIDEO</div><div style="margin:20px 0">${icon("rocket", 150)}</div><div style="font-size:44px;font-weight:900;line-height:1.2">${esc(s.next || "Jald aa raha hai")}</div></div>`;
+    const x = lerp(1100, 660, ease((k - 0.4) / Math.max(0.5, b.length * 0.45 - 0.4))), y = lerp(950, 560, ease((k - 0.4) / Math.max(0.5, b.length * 0.45 - 0.4)));
+    html += `<svg class="abs" style="left:${x}px;top:${y}px;transform:scale(${clicked && k < b.length * 0.45 + 0.2 ? 0.8 : 1})" width="70" height="90" viewBox="0 0 70 90"><path d="M5 5v66l18-15 11 28 14-6-11-26h24z" fill="#fff" stroke="#0f1b33" stroke-width="6"/></svg>`;
+    FOCUS = null;
+    return html;
   },
 
   recap(s, b, k) {
@@ -334,9 +399,10 @@ const DRAW = {
     let html = `<div class="big grad" style="top:150px;font-size:104px">${esc(s.title || "3 steps. Bas.")}</div><div style="perspective:1800px">`;
     s.cards.forEach((c, n) => {
       const a = n < i ? 99 : n === i ? k : -1, v = a < 0 ? 0 : ease(a / 0.7);
-      html += `<div class="abs glass" style="left:${150 + n * 560}px;top:330px;width:500px;height:460px;text-align:center;padding:44px 30px;opacity:${v};transform:rotateY(${(1 - v) * 100}deg)">${icon(c.icon, 180)}<div style="font-size:34px;font-weight:900;color:#50e6ff;margin-top:18px">STEP ${n + 1}</div><div style="font-size:44px;font-weight:900;margin-top:10px;line-height:1.2">${esc(c.text)}</div></div>`;
+      html += `<div class="abs glass" style="left:${150 + n * 560}px;top:330px;width:500px;height:460px;text-align:center;padding:44px 30px;opacity:${v};transform:rotateY(${(1 - v) * 100}deg)">${icon(c.icon, 180)}<div style="font-size:34px;font-weight:900;color:#0078d4;margin-top:18px">STEP ${n + 1}</div><div style="font-size:44px;font-weight:900;margin-top:10px;line-height:1.2">${esc(c.text)}</div></div>`;
     });
     html += "</div>";
+    FOCUS = { x: 400 + i * 560, y: 560 };
     if (b.next) html += `<div class="stamp blue" style="left:960px;top:870px;font-size:44px;transform:translate(-50%,-50%) scale(${0.5 + 0.5 * back(k / 0.5)})">▶ Next: ${esc(b.next)}</div>`;
     return html;
   },
@@ -354,17 +420,45 @@ window.renderFrame = function (t) {
   const k = Math.max(0, t - beat.start);
   background(t);
   const stage = $("stage");
+  FOCUS = null;
   stage.innerHTML = DRAW[scene.type](scene, beat, k, t);
 
-  // Camera: a slow push in on every line, a harder one where the script asks, and a jolt on impacts.
-  const z = beat.zoom, punch = z ? ease(k / 0.7) : 0;
-  const drift = 1 + 0.022 * clamp(k / beat.length);
+  // Camera: a line longer than about 3 seconds is cut into shots, wide then close, like an
+  // editor would. Inside a shot it keeps pushing in, so no frame is ever still.
+  const quiet = ["intro", "end", "hook"].includes(scene.type);
+  const shots = quiet ? 1 : Math.max(1, Math.round(beat.length / 3));
+  const shot = Math.min(shots - 1, Math.floor(k / (beat.length / shots)));
+  const into = k - shot * (beat.length / shots);
+  // Zooms stay small so no title or card is cut off; the spotlight carries the change.
+  let scale = 1 + 0.025 * clamp(into / 3.2), origin = { x: 960, y: 540 };
+  const close = shot % 2 === 1;
+  const focus = FOCUS || { x: shot % 4 === 1 ? 640 : 1280, y: 480 };
+  if (close) {
+    origin = { x: Math.max(640, Math.min(1280, focus.x)), y: Math.max(380, Math.min(700, focus.y)) };
+    scale += 0.055;
+  } else if (shot) {
+    scale += 0.03;
+  }
+  if (scene.type === "hook") {
+    const half = k > beat.length * 0.5;
+    scale = 1 + 0.05 * clamp(k / beat.length) + (half ? 0.08 : 0);
+  }
   const shake = beat.shake && k < 0.5 ? (0.5 - k) * 34 * Math.sin(k * 90) : 0;
-  stage.style.transformOrigin = z ? `${z.x}px ${z.y}px` : "960px 540px";
-  stage.style.transform = `translate(${shake}px,${-shake * 0.6}px) scale(${drift * (1 + punch * ((z && z.s) || 0))})`;
+  stage.style.transformOrigin = `${origin.x}px ${origin.y}px`;
+  stage.style.transform = `translate(${shake}px,${-shake * 0.6}px) scale(${scale})`;
+  const spot = $("spot");
+  spot.style.display = close ? "block" : "none";
+  if (close) {
+    spot.style.opacity = clamp(into / 0.25);
+    spot.style.background = `radial-gradient(ellipse 800px 470px at ${focus.x}px ${focus.y}px, rgba(15,27,51,0) 55%, rgba(15,27,51,.26) 100%)`;
+  }
 
   const chapter = Math.max(0, SPEC.chapters.findLastIndex((c) => t >= c.start));
-  $("top").style.display = scene.type === "hook" ? "none" : "flex";
+  $("top").style.display = ["hook", "intro", "end"].includes(scene.type) ? "none" : "flex";
+  $("brand").innerHTML = `TECH YATRA${SPEC.series ? `<small>${esc(SPEC.series)}</small>` : ""}`;
+  // A short label that arrives half way through the line.
+  const late = k - beat.length * 0.45;
+  $("point").innerHTML = beat.point && late > 0 ? `<span style="${pop(late)}">${esc(beat.point)}</span>` : "";
   $("chip").innerHTML = `<em>${chapter + 1}/${SPEC.chapters.length}</em>${esc(SPEC.chapters[chapter].title)}`;
   $("bar").style.width = `${(1920 * t) / SPEC.seconds}px`;
 

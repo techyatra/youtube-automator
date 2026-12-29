@@ -15,6 +15,10 @@ on:
         type: choice
         options: ['3', '6', '9']
         default: '6'
+      series:
+        description: 'Series label shown on screen, e.g. Part 1 of 3 (optional)'
+        required: false
+        default: ''
       clone_voice:
         description: 'Use your ElevenLabs voice (untick to test with the free voice)'
         type: boolean
@@ -58,10 +62,11 @@ jobs:
           PYTHONUNBUFFERED: '1'
           INPUT_TOPIC: ${{ inputs.topic }}
           INPUT_MINUTES: ${{ inputs.minutes }}
+          INPUT_SERIES: ${{ inputs.series }}
           INPUT_CLONE: ${{ inputs.clone_voice }}
           INPUT_UPLOAD: ${{ inputs.upload }}
         run: |
-          args=(--topic "$INPUT_TOPIC" --minutes "$INPUT_MINUTES")
+          args=(--topic "$INPUT_TOPIC" --minutes "$INPUT_MINUTES" --series "$INPUT_SERIES")
           if [ "$INPUT_CLONE" = "false" ]; then args+=(--free-voice); fi
           if [ "$INPUT_UPLOAD" = "true" ]; then args+=(--upload); fi
           python scripts/long_make.py "${args[@]}"

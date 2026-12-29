@@ -34,6 +34,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--topic", default="")
     parser.add_argument("--minutes", type=int, default=6, choices=[3, 6, 9])
+    parser.add_argument("--series", default="", help='for example "Part 1 of 3"')
     parser.add_argument("--free-voice", action="store_true", help="test with the free voice, no credits")
     parser.add_argument("--upload", action="store_true", help="upload to YouTube as private")
     args = parser.parse_args()
@@ -43,11 +44,12 @@ def main() -> None:
     settings = json.loads((ROOT / "config" / "settings.example.json").read_text(encoding="utf-8"))
     topic = args.topic.strip() or pick_topic()
     # The voice is checked before the AI writes anything, so missing keys fail at once.
-    voice = {"name": "hi-IN-MadhurNeural", "rate": "+18%"} if args.free_voice else narration.clone(settings)
+    voice = {"name": "hi-IN-MadhurNeural", "rate": "+30%"} if args.free_voice else narration.clone(settings)
     if not args.free_voice:
         narration.open_session(voice)
 
     script, concerns = long_writer.write(topic, args.minutes)
+    script["series"] = args.series.strip()[:30]
     (out / "script.json").write_text(json.dumps(script, ensure_ascii=False, indent=1), encoding="utf-8")
     video = long_video.render(script, voice=voice, out_dir=out, assets=out)
     thumbnail = long_video.thumbnail(script, out / "thumbnail.png")

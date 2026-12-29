@@ -42,6 +42,19 @@ def _shown_words(shown: str, words: list[dict]) -> list[dict]:
             for j, word in enumerate(screen)]
 
 
+def with_intro(script: dict) -> dict:
+    """A short logo screen in front. The first chapter still starts at 0:00, as YouTube needs."""
+    if not script.get("intro") or script["scenes"][0]["type"] == "intro":
+        return script
+    out = copy.deepcopy(script)
+    first = out["scenes"][0]
+    intro = {"type": "intro", "beats": [{"hold": 1.4}]}
+    if first.get("chapter"):
+        intro["chapter"] = first.pop("chapter")
+    out["scenes"].insert(0, intro)
+    return out
+
+
 def build_timeline(script: dict, spoken: dict[tuple[int, int], dict]) -> dict:
     """A copy of the script with "start" and "length" on every scene and beat, the list of
     chapters and the total "seconds". spoken[(scene, beat)] is that line's audio info."""
@@ -59,6 +72,9 @@ def build_timeline(script: dict, spoken: dict[tuple[int, int], dict]) -> dict:
                          typing_seconds(beat) + 0.6 if beat.get("run") else 0.0)
             beat["words_said"] = _shown_words(beat["say"], said["words"]) if said else []
             beat["length"] = round(length, 3)
+            if beat.get("stamp"):
+                # A stamp is a second change of picture, so it lands near the middle of the line.
+                beat["stamp"].setdefault("at", round(max(0.25, length * 0.4), 2))
             t += length
     out["seconds"] = round(t + TAIL, 3)
     chapters = merge_short(chapters, out["seconds"])
@@ -76,8 +92,21 @@ def sound_events(timeline: dict) -> list[tuple[float, str]]:
             events.append((scene["start"] - 0.35, "whoosh"))
         for beat in scene["beats"]:
             start = beat["start"]
+            step = max(float(beat.get("step", 0.45)), beat["length"] * 0.38)
             for n in range(len(beat.get("words") or [])):
-                events.append((start + n * float(beat.get("step", 0.45)) + 0.1, "boom"))
+                events.append((start + n * step + 0.1, "boom"))
+            if beat.get("point"):
+                events.append((start + beat["length"] * 0.45, "pop"))
+            if scene["type"] == "intro":
+                events.append((start + 0.1, "boom"))
+            elif scene["type"] == "checklist":
+                events.append((start + 0.1, "pop"))
+            elif scene["type"] == "end":
+                events.append((start + beat["length"] * 0.45, "click"))
+                events.append((start + beat["length"] * 0.45 + 0.1, "ding"))
+            elif scene["type"] == "browser" and beat is scene["beats"][0]:
+                events += [(start + 0.2 + c * 0.09, "click") for c in range(int(len(scene["url"]) / 22 / 0.09))]
+                events.append((start + 0.7 + len(scene["url"]) / 22, "ding"))
             if beat.get("stamp"):
                 events.append((start + float(beat["stamp"].get("at", 0.25)) + 0.15, "pop"))
             events += [(start + 0.1, "pop")] * bool(beat.get("show") or beat.get("card") or scene["type"] == "recap")
@@ -186,6 +215,7 @@ def thumbnail(script: dict, out: Path) -> Path:
 def render(script: dict, *, voice: dict, out_dir: Path, assets: Path, fps: int = 30) -> Path:
     """voice: a free voice {"name", "rate"} or narration.clone(settings)."""
     out_dir.mkdir(parents=True, exist_ok=True)
+    script = with_intro(script)
     session = narration.open_session(voice) if voice.get("engine") == "elevenlabs" else None
     lines = [(i, j, b) for i, s in enumerate(script["scenes"]) for j, b in enumerate(s["beats"]) if b.get("say")]
     if session:
