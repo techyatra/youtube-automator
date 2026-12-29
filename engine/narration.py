@@ -44,7 +44,7 @@ LEAD_IN = 0.25      # before the hook starts
 # The closing call-out every video ends with, in the owner's voice.
 # Hinglish is said from Devanagari (the voice reads it naturally), as the scripts' voice lines are.
 CTA_LINES = {
-    "hinglish": "वीडियो अच्छी लगी? तो like, share और Tech Yatra को subscribe करो!",
+    "hinglish": "वीडियो अच्छी लगी? तो like, share और टैक यात्रा को subscribe करो!",  # Latin "Tech" was heard as "tag", टेक as "take"
     "english": "Liked this video? Like, share and subscribe to Tech Yatra!",
 }
 
