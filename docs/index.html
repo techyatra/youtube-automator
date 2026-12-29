@@ -1484,11 +1484,7 @@ async function uploadedAction(act, v) {
 }
 
 $("#upRefresh").onclick = async () => {
-  try {
-    await gh(`/repos/{repo}/actions/workflows/channel-stats.yml/dispatches`, { method: "POST", body: { ref: "main" } });
-    toast("Reading YouTube now. New numbers show in about a minute.");
-    setTimeout(() => loadChannel().then((c) => { renderChannel(c); renderUploaded(UPLOADED); }).catch(() => {}), 75000);
-  } catch (e) { toast(e.message, true); }
+  try { await refreshChannelNumbers(() => renderUploaded(UPLOADED)); } catch (e) { toast(e.message, true); }
 };
 
 // ---------------------------------------------------------------- channel
@@ -1496,6 +1492,29 @@ const num = (n) => n == null ? "–" : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/
 const secs = (s) => s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`;
 const COUNTRY = { IN: "India", US: "United States", PK: "Pakistan", BD: "Bangladesh", NP: "Nepal", GB: "United Kingdom", AE: "UAE", CA: "Canada", LK: "Sri Lanka", SA: "Saudi Arabia" };
 let CH = null, PERIOD = "28";
+// YouTube's public count shows only the first 3 digits (3,828 comes back as 3,820).
+// The snapshot adds the exact count from Analytics when it fits inside that range.
+function subsInfo(ch) {
+  const c = ch && ch.channel; if (!c || c.subscribers == null) return { n: null, big: "–", note: "" };
+  const ex = ch.subscribers_exact;
+  if (ex && ex.count != null) return { n: ex.count, big: num(ex.count), note: ex.step > 1 ? "exact count from Analytics, about 3 days behind" : "" };
+  const step = ex ? ex.step : (c.subscribers >= 1000 ? 10 ** (String(c.subscribers).length - 3) : 1);
+  if (step === 1) return { n: c.subscribers, big: num(c.subscribers), note: "" };
+  return { n: c.subscribers, big: num(c.subscribers) + "+", note: `YouTube shows only ${num(c.subscribers)}; the real count is up to ${num(c.subscribers + step - 1)}` };
+}
+// Starts the channel-stats run, then checks every 15 s (up to 5 min) until new numbers are saved.
+async function refreshChannelNumbers(after) {
+  const before = CH && CH.updated_at;
+  await gh(`/repos/{repo}/actions/workflows/channel-stats.yml/dispatches`, { method: "POST", body: { ref: "main" } });
+  toast("Reading your channel now. The numbers update here by themselves in a minute or two.");
+  setTimeout(refreshRuns, 5000);
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 15000));
+    const c = await loadChannel().catch(() => null);
+    if (c && c.channel && c.channel.updated_at !== before) { renderChannel(c); if (after) after(c); toast("Channel numbers updated."); return; }
+  }
+  toast("The numbers didn't arrive in 5 minutes. Check the run in the Runs list.", true);
+}
 async function loadChannel() {
   const [c, r] = await Promise.all([readFile("data/channel.json"), readFile("data/reports/latest.json")]);
   return { channel: c ? JSON.parse(c.text) : null, report: r ? JSON.parse(r.text) : null };
@@ -1545,7 +1564,7 @@ function renderChannel({ channel, report }) {
   const p90 = (channel.periods || {})["90"];
   const pace = p90 ? (p90.subs_gained - p90.subs_lost) / 90 : null;
   $("#chTotals").innerHTML = [
-    [num(c.subscribers), "Subscribers", "", "hl"], [num(c.views), "Total views", "all time"], [num(c.videos), "Videos", "all time"],
+    [subsInfo(channel).big, "Subscribers", subsInfo(channel).note, "hl"], [num(c.views), "Total views", "all time"], [num(c.videos), "Videos", "all time"],
     [pace == null ? "–" : (pace >= 0 ? "+" : "") + pace.toFixed(1), "Subscribers a day", "average, last 90 days"],
   ].map(([b, s, sm, cls]) => `<div class="${cls || ""}"><b>${esc(b)}</b><span>${esc(s)}</span>${sm ? `<small>${esc(sm)}</small>` : ""}</div>`).join("");
   renderPeriod();
@@ -1573,12 +1592,7 @@ function renderChannel({ channel, report }) {
   renderGoal();
 }
 $("#chRefresh").onclick = async () => {
-  try {
-    await gh(`/repos/{repo}/actions/workflows/channel-stats.yml/dispatches`, { method: "POST", body: { ref: "main" } });
-    toast("Reading your channel now. The numbers update here in about two minutes.");
-    setTimeout(() => loadChannel().then(renderChannel).catch(() => {}), 120000);
-    setTimeout(refreshRuns, 5000);
-  } catch (e) { toast(e.message, true); }
+  try { await refreshChannelNumbers(); } catch (e) { toast(e.message, true); }
 };
 
 // ---------------------------------------------------------------- goal
@@ -1586,7 +1600,7 @@ let GOAL = null, goalFile = null;
 async function loadGoal() { goalFile = await readFile("data/goal.json"); GOAL = goalFile ? JSON.parse(goalFile.text) : null; renderGoal(); }
 function renderGoal() {
   if (!GOAL) { $("#goalMeta").textContent = "No goal set yet. Press Change goal."; return; }
-  const subs = CH && CH.channel ? CH.channel.subscribers : null;
+  const subs = subsInfo(CH).n;
   const by = new Date(GOAL.by + "T00:00:00+05:30");
   const daysLeft = Math.max(0, Math.ceil((by - Date.now()) / 864e5));
   $("#goalTitle").textContent = `${num(GOAL.target)} subscribers by ${by.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}`;
@@ -1623,7 +1637,7 @@ $("#goalEdit").onclick = async () => {
   if (ok === null) return;
   const target = parseInt($("#gT").value.replace(/[^0-9]/g, ""), 10), by = $("#gB").value;
   if (!target || !by) { toast("Enter a number and a date.", true); return; }
-  const next = { ...cur, target, by, set_on: todayIST(), start_subscribers: CH && CH.channel ? CH.channel.subscribers : cur.start_subscribers };
+  const next = { ...cur, target, by, set_on: todayIST(), start_subscribers: subsInfo(CH).n ?? cur.start_subscribers };
   try {
     await putFile("data/goal.json", JSON.stringify(next, null, 2) + "\n", "change subscriber goal");
     GOAL = next; renderGoal(); toast("Goal saved.");

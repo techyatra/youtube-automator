@@ -485,6 +485,8 @@ def cmd_channel() -> None:
     channel_snapshot.write(DATA_DIR / "channel.json", data)
     c = data["channel"]
     print(f"[channel] {c['title']}: {c['subscribers']} subscribers, {c['views']} views, {len(data['recent'])} recent uploads")
+    ex = data.get("subscribers_exact") or {}
+    print(f"[channel] exact subscribers: {ex.get('count')} (Analytics all-time net {ex.get('analytics_net')}, public {ex.get('public_rounded')})")
     if data.get("analytics_note"):
         print(f"[channel] {data['analytics_note']}")
 

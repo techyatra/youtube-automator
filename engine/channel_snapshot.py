@@ -33,6 +33,33 @@ def _thumb(snippet: dict) -> str | None:
     return None
 
 
+def rounding_step(public: int | None) -> int:
+    """How much YouTube's public count is rounded down by.
+
+    Since 2019 the Data API shows only the first 3 digits of any count of 1,000
+    or more (3,828 comes back as 3,820, 12,345 as 12,300).
+    """
+    if public is None or public < 1000:
+        return 1
+    return 10 ** (len(str(public)) - 3)
+
+
+def exact_subscribers(public: int | None, lifetime_net: int | None) -> int | None:
+    """The exact count, from Analytics' all-time gained minus lost, when it fits.
+
+    The true count lies between the public (rounded down) number and the next
+    step. Analytics' all-time net is used only when it falls inside that range;
+    otherwise (Analytics behind, or old spam removals that it never counted as
+    lost) None is returned and the board shows the rounded number as it is.
+    """
+    if public is None or lifetime_net is None:
+        return None
+    step = rounding_step(public)
+    if step == 1:
+        return public
+    return lifetime_net if public <= lifetime_net < public + step else None
+
+
 def fetch(youtube: Any = None, analytics: Any = None) -> dict:
     from engine import channel_report
     from engine import youtube_uploader as yt
@@ -57,6 +84,7 @@ def fetch(youtube: Any = None, analytics: Any = None) -> dict:
             "videos": _int(st.get("videoCount")),
         },
         "recent": [],
+        "subscribers_exact": None,
         "last_28_days": None,
         "analytics_note": None,
     }
@@ -111,6 +139,23 @@ def fetch(youtube: Any = None, analytics: Any = None) -> dict:
                 "likes": _int(r.get("likes")) or 0, "shares": _int(r.get("shares")) or 0, "comments": _int(r.get("comments")) or 0,
             }
         out["periods"] = periods
+        # All-time gained minus lost, up to today (Analytics fills the last 2 to 3 days late).
+        born = (sn.get("publishedAt") or "2005-04-23")[:10]
+        try:
+            life = channel_report._query(analytics, startDate=born, endDate=date.today().isoformat(),
+                                         metrics="subscribersGained,subscribersLost")
+        except Exception as exc:  # noqa: BLE001
+            out.setdefault("analytics_parts_missing", []).append(str(exc)[:120])
+            life = []
+        lr = life[0] if life else {}
+        net = (_int(lr.get("subscribersGained")) or 0) - (_int(lr.get("subscribersLost")) or 0) if life else None
+        public = out["channel"]["subscribers"]
+        out["subscribers_exact"] = {
+            "count": exact_subscribers(public, net),
+            "analytics_net": net,
+            "public_rounded": public,
+            "step": rounding_step(public),
+        }
         p28 = periods["28"]
         out["last_28_days"] = {"start": p28["start"], "end": e, "views": p28["views"], "watch_hours": p28["watch_hours"],
                                "subscribers": p28["subs_gained"] - p28["subs_lost"]}
