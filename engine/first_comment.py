@@ -82,10 +82,13 @@ def post_for(record: dict, youtube: Any, videos: list[dict], language: str = "hi
     own = {v["id"]: v for v in videos}
     chosen = record.get("long_video") or {}
     video = own.get(chosen.get("id")) if chosen else None
-    related = (chosen or {}).get("why", "related") == "related"
-    if not video:  # only ever link a video from your own uploads list
-        video, why = long_videos.pick(f"{record.get('title', '')} {record.get('topic', '')}", videos,
-                                      fallback_to_top=fallback_to_top)
+    about = f"{record.get('title', '')} {record.get('topic', '')}"
+    # A saved "related" is checked again: records made before the GENERIC words hold wrong ones.
+    related = (chosen or {}).get("why", "related") == "related" \
+        and long_videos.pick(about, [video] if video else [], fallback_to_top=False)[0] is not None
+    if not video or (chosen.get("why", "related") == "related" and not related):
+        # Only ever link a video from your own uploads list.
+        video, why = long_videos.pick(about, videos, fallback_to_top=fallback_to_top)
         related = why == "related"
     if not video:
         return {**fc, "status": "skipped", "reason": "no long video of yours to link"}
