@@ -31,19 +31,20 @@ UA = {"User-Agent": "youtube-automator-ideas/1.0"}
 # Seed words per area. Each one is typed into YouTube's search box (as an API
 # call), and the suggestions that come back are what people search most.
 SEEDS: dict[str, list[str]] = {
-    "Programming": ["c#", ".net", "linq", "asp.net core web api", "c# interview questions",
-                    ".net interview questions", "entity framework core", "sql interview questions"],
-    "AI agents and tools": ["ai tools for developers", "claude code", "mcp server", "github copilot"],
-    "AI and LLMs": ["how llm works", "rag tutorial"],
-    "DevOps": ["docker tutorial", "github actions"],
-    "Cloud": ["azure tutorial"],
+    "Tech explained": ["how upi works", "how internet works", "how does", "how gps works", "how whatsapp works"],
+    "AI tools and careers": ["ai tools for developers", "claude code", "cursor ai", "ai jobs"],
+    "AI for everyone": ["chatgpt tricks", "gemini ai", "ai tools for students"],
+    "LLMs and agents": ["how llm works", "ai agents", "mcp server"],
+    "DevOps and core concepts": ["docker tutorial", "ci cd pipeline", "system design"],
 }
 
 AREA_WORDS = {
-    "AI agents and tools": ["agent", "mcp", "copilot", "cursor", "claude code", "n8n", "automation"],
-    "AI and LLMs": ["ai", "llm", "gpt", "chatgpt", "claude", "gemini", "rag", "prompt", "ollama", "model"],
-    "DevOps": ["docker", "kubernetes", "devops", "ci cd", "ci/cd", "github actions", "git", "jenkins"],
-    "Cloud": ["azure", "aws", "cloud", "serverless", "gcp"],
+    "AI for everyone": ["excel", "resume", "students", "study", "email", "chatgpt tricks", "gemini tricks"],
+    "AI tools and careers": ["cursor", "claude code", "copilot", "career", "jobs", "job", "no code"],
+    "LLMs and agents": ["agent", "agents", "mcp", "llm", "rag", "n8n", "automation", "workflow", "plugin", "plugins",
+                        "ai", "gpt", "chatgpt", "claude", "gemini", "prompt", "ollama", "model"],
+    "DevOps and core concepts": ["docker", "kubernetes", "devops", "ci cd", "ci/cd", "github actions", "git", "jenkins",
+                                 "azure", "aws", "cloud", "serverless", "dns", "server", "system design"],
 }
 
 
@@ -56,7 +57,7 @@ def area_for(term: str) -> str:
     for area, words in AREA_WORDS.items():
         if any(f" {w} " in t for w in words):
             return area
-    return "Programming"
+    return "Tech explained"
 
 
 # --------------------------------------------------------------------------- source 1

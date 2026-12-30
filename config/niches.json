@@ -1,23 +1,20 @@
 {
   "hinglish_dev": {
-    "description": "Tech Yatra: programming, AI, DevOps and cloud concepts explained visually in Hinglish (one-screen animated cheat sheets and step-by-step spotlight lists), aimed at getting freshers job-ready and making junior developers faster.",
-    "audience": "Hindi-speaking B.Tech, BCA and MCA students, freshers looking for their first developer job, and junior developers (0-3 years) in India, mostly in tier-2 and tier-3 cities, watching on their phones",
-    "tone": "friendly bade bhaiya / senior-developer voice: practical, confident, zero fluff, one concrete trick per video that the viewer can try today",
+    "description": "Tech Yatra: technology explained simply in Hinglish, with animated visuals. How the tech of daily life works (UPI, the internet, phones, apps, India's digital services), AI tools anyone can use, AI for work and careers, LLMs and agents, and DevOps and core computer concepts. Not tied to any one programming language.",
+    "audience": "Hindi-speaking students, young working people and tech-curious viewers in India (18-34), including freshers and developers, mostly in tier-2 and tier-3 cities, watching on their phones. Most are not programmers in a specific language.",
+    "tone": "friendly bade bhaiya voice: simple, confident, zero fluff, one clear 'aha' per video, everyday Indian examples (UPI, Swiggy, IRCTC, WhatsApp)",
     "language": {
       "narration": "Hindi written in Devanagari script, with technical terms, code names and product names kept in English letters exactly as developers say them (for example: async, await, LINQ, API, SQL, Azure, Claude, ChatGPT, interview)",
       "on_screen": "short Hinglish in Roman script (for example: 'Ye galti mat karna', 'Interview mein poocha jata hai'), code and product names in English"
     },
     "topic_pools": [
-      "C# and .NET interview questions freshers get asked, answered in 45 seconds",
-      ".NET / C# gotchas and tricks (async, LINQ, collections, null handling)",
-      "ASP.NET Core Web API practical tips",
-      "SQL queries and database tricks asked in interviews",
-      "Using Claude, ChatGPT and Gemini to code faster (prompt tricks, real examples)",
-      "AI coding tools for developers (Cursor, Copilot, Claude Code) - what they are good and bad at",
-      "Angular basics and tips for full-stack .NET developers",
-      "Azure and cloud basics a fresher should know",
-      "Resume, GitHub profile and job-hunt tips for developer freshers in India",
-      "Developer productivity: Git, VS Code and debugging shortcuts"
+      "How everyday tech in India works (UPI, FASTag, Aadhaar, OTP, DigiLocker, IRCTC Tatkal)",
+      "How the apps we use every day work (WhatsApp, Instagram feed, Google Maps traffic, YouTube recommendations, Swiggy, Uber pricing)",
+      "How the internet and phones work (websites, undersea cables, 5G, Wi-Fi, fast charging, Face ID, GPS)",
+      "AI tools anyone can use for work, study and daily life (ChatGPT, Gemini, Claude, Copilot) with one practical trick",
+      "AI tools and tech careers: what to learn, which jobs change, AI coding tools compared",
+      "How LLMs, AI agents, workflows, skills and plugins work, explained simply",
+      "DevOps, CI/CD and core computer concepts explained with everyday examples (servers, cloud, Docker, Git, databases, caching)"
     ],
     "cta": "Aise hi visual tech concepts ke liye Tech Yatra ko subscribe karo",
     "hashtags": [
@@ -28,28 +25,17 @@
     ],
     "format_topic_pools": {
       "grid": [
-        "LINQ methods visualised (Where, Select, OrderBy, GroupBy, Distinct, Take, Skip, First, Count, Any)",
-        "SQL clauses and joins in motion (WHERE, ORDER BY, GROUP BY, DISTINCT, TOP, all JOIN types)",
-        "Set operations (Union, Intersect, Except) with C# and SQL names",
-        "Git commands every fresher must know (clone, commit, push, pull, fetch, branch, merge, stash)",
-        "HTTP status codes developers meet daily (200, 201, 204, 301, 400, 401, 403, 404, 409, 500, 503)",
-        "HTTP methods and what they do (GET, POST, PUT, PATCH, DELETE)",
-        "Data structures in one screen (Stack, Queue, List, Dictionary, HashSet)",
-        "JavaScript / TypeScript array methods visualised (filter, map, sort, find, some, every, reduce)",
-        "C# keywords and access modifiers at a glance",
-        "Azure services a .NET developer should know, one screen"
+        "Tech words everyone hears but few understand (cloud, server, API, bandwidth, cache, encryption, algorithm, AI model)",
+        "How payments in India work in one screen (UPI, IMPS, NEFT, card, wallet, QR, OTP)",
+        "AI tools and what each is best at (ChatGPT, Gemini, Claude, Copilot, Perplexity, Midjourney)",
+        "Phone features explained (fast charging, Face ID, GPS, NFC, eSIM, 5G)"
       ],
       "spotlight": [
-        "Order of execution of a SQL query (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY)",
-        "ASP.NET Core middleware pipeline order",
-        "Angular component lifecycle hooks in order",
-        "5 C# interview questions every fresher gets, one line answers",
-        "Dependency injection lifetimes (Transient, Scoped, Singleton) explained",
-        "Steps to deploy a .NET API to Azure App Service",
-        "Best prompts to make Claude / ChatGPT / Gemini write better code",
-        "Git workflow for a feature branch, step by step",
-        "REST API design rules for beginners",
-        "Debugging steps senior developers follow"
+        "What happens when you pay with UPI, step by step",
+        "What happens when you open a website, step by step",
+        "How an OTP reaches your phone, step by step",
+        "How an AI agent completes a task, step by step",
+        "How a code change reaches users through CI/CD, step by step"
       ]
     },
     "subjects": {
@@ -89,11 +75,11 @@
         ]
       },
       "ai": {
-        "label": "AI for C#/.NET developers (how LLMs work, RAG, agents and MCP shown with C# or Visual Studio examples, Semantic Kernel, Azure OpenAI, GitHub Copilot, AI interview questions)",
+        "label": "LLMs, AI agents, workflows, skills and plugins explained simply: how ChatGPT and Claude work inside, tokens and context, RAG, MCP, agents that use tools, automation workflows (n8n, Zapier), skills and plugins",
         "hashtags": [
           "#AI",
-          "#ChatGPT",
-          "#machinelearning"
+          "#LLM",
+          "#AIAgents"
         ],
         "grid": [
           "AI and LLM words every developer should know (LLM, token, prompt, embedding, RAG, agent, fine-tuning, context window)",
@@ -111,14 +97,39 @@
           "How an AI agent completes a task (plan, call tool, observe, repeat)",
           "5 prompt tricks that make AI write better code",
           "Steps to build your first AI chatbot with an API"
+        ],
+        "pools": [
+          "How LLMs work inside (tokens, context window, training)",
+          "How AI agents use tools (MCP, function calling)",
+          "AI workflows and automation (n8n, Zapier, Make)",
+          "Skills, plugins and extensions for AI assistants",
+          "RAG and memory explained simply"
+        ],
+        "formats": [
+          "flowchart",
+          "archmap",
+          "whiteboard",
+          "chat",
+          "versus",
+          "layers",
+          "packet",
+          "mindmap",
+          "quiz",
+          "mythfact",
+          "timeline",
+          "countdown",
+          "spotlight",
+          "grid",
+          "story",
+          "terminal"
         ]
       },
       "devops": {
-        "label": "DevOps for .NET developers (Git, GitHub Actions CI/CD for a .NET app, Docker for ASP.NET Core, Kubernetes basics)",
+        "label": "DevOps, CI/CD and core computer concepts explained simply (servers, cloud, Docker, Kubernetes, Git, CI/CD pipelines, databases, caching, load balancers, DNS), with everyday examples, not tied to one programming language",
         "hashtags": [
           "#DevOps",
-          "#Docker",
-          "#Kubernetes"
+          "#CICD",
+          "#TechExplained"
         ],
         "grid": [
           "DevOps concepts in motion (CI/CD, Docker, Kubernetes, load balancer, health check, rollback, secrets)",
@@ -135,6 +146,33 @@
           "Git feature branch workflow, step by step",
           "Blue-green deployment explained in steps",
           "Steps to debug a failing production deployment"
+        ],
+        "pools": [
+          "CI/CD pipelines from push to production",
+          "Docker and Kubernetes explained simply",
+          "Core concepts: servers, cloud, DNS, caching, load balancers",
+          "Databases and how apps store data",
+          "Git and how teams ship code"
+        ],
+        "formats": [
+          "flowchart",
+          "archmap",
+          "terminal",
+          "pods",
+          "cloudcity",
+          "layers",
+          "packet",
+          "versus",
+          "whiteboard",
+          "timeline",
+          "mindmap",
+          "quiz",
+          "mythfact",
+          "countdown",
+          "spotlight",
+          "grid",
+          "story",
+          "datastruct"
         ]
       },
       "cloud": {
@@ -159,6 +197,130 @@
           "How autoscaling works, step by step",
           "5 ways to cut your cloud bill as a beginner",
           "Steps to host a static website on the cloud for free"
+        ]
+      },
+      "explained": {
+        "label": "Tech explained simply: how the technology of daily life works, with Indian examples. Groups: money and payments (UPI, cards, ATMs, online fraud), everyday apps (WhatsApp, Instagram feed, Google Maps, YouTube, Swiggy, Uber), the internet (websites, undersea cables, 5G, Wi-Fi), phones and devices (fast charging, Face ID, GPS, slow phones), India tech (Aadhaar, FASTag, IRCTC Tatkal, DigiLocker), AI inside (how ChatGPT writes, AI images, voice assistants in Hindi, deepfakes), behind the scenes (Netflix streaming, Swiggy delivery, Uber prices, OTP)",
+        "hashtags": [
+          "#TechExplained",
+          "#HowItWorks",
+          "#Technology"
+        ],
+        "pools": [
+          "Money and payments: how UPI, cards, ATMs and online fraud work",
+          "Everyday apps: how WhatsApp, Instagram, Google Maps, YouTube, Swiggy and Uber work",
+          "The internet: websites, undersea cables, 5G, Wi-Fi",
+          "Phones and devices: fast charging, Face ID, GPS, why phones get slow",
+          "India tech: Aadhaar, FASTag, IRCTC Tatkal, DigiLocker",
+          "AI inside: how ChatGPT writes, AI images, voice assistants, deepfakes",
+          "Behind the scenes: Netflix streaming, Swiggy delivery, Uber surge pricing, how an OTP reaches you"
+        ],
+        "grid": [
+          "How payments in India work in one screen (UPI, IMPS, NEFT, card, wallet, QR, OTP)",
+          "Phone features explained (fast charging, Face ID, GPS, NFC, eSIM, 5G)",
+          "Tech words everyone hears but few understand (cloud, server, API, bandwidth, cache, encryption)"
+        ],
+        "spotlight": [
+          "What happens when you pay with UPI, step by step",
+          "What happens when you open a website, step by step",
+          "How an OTP reaches your phone, step by step",
+          "How Swiggy assigns your delivery, step by step",
+          "How IRCTC handles the Tatkal rush, step by step"
+        ],
+        "formats": [
+          "flowchart",
+          "versus",
+          "whiteboard",
+          "archmap",
+          "mobile",
+          "packet",
+          "layers",
+          "timeline",
+          "stats",
+          "mindmap",
+          "quiz",
+          "mythfact",
+          "countdown",
+          "beforeafter",
+          "cloudcity",
+          "spotlight",
+          "grid",
+          "story"
+        ]
+      },
+      "ai_tools": {
+        "label": "AI tools and tech careers: AI tools for people who work in tech or study it (Claude Code, Cursor, Copilot, ChatGPT, no-code agents), what to learn, which jobs change in the AI era, honest comparisons",
+        "hashtags": [
+          "#AITools",
+          "#TechCareers",
+          "#AI"
+        ],
+        "pools": [
+          "AI coding tools compared honestly (Claude Code, Cursor, Copilot)",
+          "Build something useful with AI without writing code",
+          "Which tech jobs AI changes, and what to learn next",
+          "AI tools that save hours at a tech job"
+        ],
+        "grid": [
+          "AI tools and what each is best at (ChatGPT, Gemini, Claude, Copilot, Cursor, Perplexity)",
+          "Skills to learn in the AI era (prompting, agents, automation, data, cloud)"
+        ],
+        "spotlight": [
+          "How to build an AI agent without code, step by step",
+          "5 AI tools that save hours at work"
+        ],
+        "formats": [
+          "versus",
+          "flowchart",
+          "chat",
+          "countdown",
+          "mythfact",
+          "quiz",
+          "whiteboard",
+          "timeline",
+          "stats",
+          "mobile",
+          "devtools",
+          "beforeafter",
+          "spotlight",
+          "grid",
+          "story"
+        ]
+      },
+      "ai_everyday": {
+        "label": "AI for everyone: ChatGPT, Gemini and Claude tricks for office work, study and daily life (Excel reports, resumes, emails, notes, trip plans), in plain Hinglish for non-programmers",
+        "hashtags": [
+          "#ChatGPT",
+          "#AITricks",
+          "#Gemini"
+        ],
+        "pools": [
+          "ChatGPT and Gemini tricks for office work (Excel, emails, reports)",
+          "AI for students (notes, exam prep, projects)",
+          "AI for daily life (trip plans, budgets, recipes)",
+          "Free AI tools most people don't know"
+        ],
+        "grid": [
+          "Free AI tools and what each does (ChatGPT, Gemini, Claude, Perplexity, Canva AI, NotebookLM)",
+          "Prompt tricks that get better answers (role, example, format, step by step)"
+        ],
+        "spotlight": [
+          "Make a resume with AI in 5 steps",
+          "Make an Excel report with ChatGPT, step by step"
+        ],
+        "formats": [
+          "chat",
+          "mobile",
+          "versus",
+          "countdown",
+          "quiz",
+          "mythfact",
+          "beforeafter",
+          "flowchart",
+          "whiteboard",
+          "spotlight",
+          "grid",
+          "story"
         ]
       }
     }
