@@ -171,6 +171,21 @@ def assign_dates(first: date | None, count: int, taken: set[str]) -> list[str | 
     return out
 
 
+def _topic_words(text: str) -> set[str]:
+    skip = {"how", "what", "is", "the", "a", "an", "in", "to", "of", "kya", "hai", "kaise", "explained", "works"}
+    return set(re.findall(r"[a-z0-9#+]+", str(text or "").lower())) - skip
+
+
+def same_topic(topic: str, queued: list[dict]) -> str | None:
+    """The title of a queued video on the same topic, or None."""
+    mine = _topic_words(topic)
+    for m in queued:
+        theirs = _topic_words(m.get("topic"))
+        if mine and theirs and len(mine & theirs) / len(mine | theirs) >= 0.7:
+            return str(m.get("title") or m.get("topic"))
+    return None
+
+
 def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_date: str | None,
         made_at: str, voice: dict | None = None, hold: str | None = None) -> dict:
     """Stores a finished video (video.mp4, poster.png, spec.json in video_dir) in the queue."""
@@ -188,6 +203,15 @@ def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_da
         "voice": voice_meta(voice),
         "logo": brand_logo.enabled(),  # whether the logo is in the frames (engine/brand_logo.py)
     }
+    if not hold:
+        try:
+            twin = same_topic(topic, items())
+        except Exception as exc:  # noqa: BLE001 - a failed look must not lose the video
+            print(f"[queue] could not look for the same topic: {exc}")
+            twin = None
+        if twin:
+            hold = f"same topic as the queued video {twin!r}"
+            print(f"[queue] held: {hold}")
     if hold:
         meta["hold"] = hold
     release = github_api.create_draft_release(tag=TAG_PREFIX + meta["id"], name=f"[Queued] {meta['title']}", body=_body(meta))

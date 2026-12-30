@@ -885,7 +885,8 @@ at a time.""",
     ), '"STACK PUSH POP"', clean_datastruct),
     "cloudcity": (_prompt(
         intro="""It shows a CLOUD CITY in 3D: every Azure (or other cloud) service is a building, and data
-flows between them as lights on the roads.""",
+flows between them as lights on the roads. The city is only how it is drawn: never say the words building,
+city or road to the viewer.""",
         fields="""- services: 3 to 6, in the order the data usually meets them. Each: id, label (<= 13
   characters, the service's real name, e.g. "App Service", "Blob Storage"), kind (web, app,
   function, db, storage, queue, cache, gateway, monitor, identity, ai or cdn) and note (what

@@ -49,7 +49,7 @@ def with_intro(script: dict) -> dict:
         return script
     out = copy.deepcopy(script)
     first = out["scenes"][0]
-    intro = {"type": "intro", "beats": [{"hold": 1.4}]}
+    intro = {"type": "intro", "beats": [{"hold": 0.4}]}
     if first.get("chapter"):
         intro["chapter"] = first.pop("chapter")
     out["scenes"].insert(0, intro)

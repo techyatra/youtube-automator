@@ -37,7 +37,10 @@ Check specifically for:
    tool name that may not exist or is deprecated; a comment inside JSON; a picture
    that shows another technology than the one spoken about (Kubernetes pods to
    explain plain Docker).
-6. Anything else that plausibly violates YouTube's Community Guidelines.
+6. A product, tool or language you do not actually know, explained as if it were known
+   (the meaning guessed from its name). A misspelled word on screen. A code comment
+   that says something false. A number about results or growth with no source.
+7. Anything else that plausibly violates YouTube's Community Guidelines.
 
 Respond with ONLY a JSON object, no markdown fences, no commentary:
 {{
