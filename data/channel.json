@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-29T20:46:49Z",
+  "updated_at": "2026-12-30T15:44:47Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
     "handle": "@tech_yatra",
     "thumbnail": "https://yt3.ggpht.com/CnQR1tU8D6DClzPWT_9AaZa9rk164X3XSDCZ3GijFUM7_XOy3YYX-SKnVtg9E0SejGcGS6L_QQ=s240-c-k-c0x00ffffff-no-rj",
     "subscribers": 3830,
-    "views": 289856,
+    "views": 290240,
     "videos": 239
   },
   "recent": [
@@ -17,8 +17,8 @@
       "thumbnail": "https://i.ytimg.com/vi/BECkYLnypTw/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT52S",
-      "views": 48,
-      "likes": 2,
+      "views": 103,
+      "likes": 3,
       "comments": 0,
       "avg_pct": null
     },
@@ -26,7 +26,7 @@
       "id": "zBZuTpO_K_Y",
       "title": "How AI Code Assistant Works context retrieval in RAG 🤖",
       "published_at": "2026-12-29T15:04:50Z",
-      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CMy30NkG&rs=AOn4CLBMd0H2fyXkf5AERz9et9uRxLo5ow",
+      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CNDL1NkG&rs=AOn4CLD6YkPkM9cp4XEZ_2f38URLAK1_hQ",
       "privacy": "private",
       "duration": "PT51S",
       "views": 0,
@@ -41,8 +41,8 @@
       "thumbnail": "https://i.ytimg.com/vi/vb0pRGQceNg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 406,
-      "likes": 10,
+      "views": 466,
+      "likes": 11,
       "comments": 0,
       "avg_pct": null
     },
@@ -53,10 +53,10 @@
       "thumbnail": "https://i.ytimg.com/vi/7EeIvu5tus0/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 101,
+      "views": 106,
       "likes": 6,
       "comments": 0,
-      "avg_pct": null
+      "avg_pct": 73.3
     },
     {
       "id": "GJ37CWhWAMk",
@@ -65,16 +65,16 @@
       "thumbnail": "https://i.ytimg.com/vi/GJ37CWhWAMk/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 98,
+      "views": 103,
       "likes": 7,
       "comments": 1,
-      "avg_pct": 38.7
+      "avg_pct": 39.6
     },
     {
       "id": "srvtZ1_U354",
       "title": "Build Autonomous AI Agents with Google Gemini",
       "published_at": "2026-12-26T06:36:53Z",
-      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CMy30NkG&rs=AOn4CLCeumMzCKuLBkPOmix8GEAAm5wdFQ",
+      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CNDL1NkG&rs=AOn4CLC_BoEaDbJZ1hccUFEUqe03Zk2aRg",
       "privacy": "private",
       "duration": "PT1M1S",
       "views": 0,
@@ -89,10 +89,10 @@
       "thumbnail": "https://i.ytimg.com/vi/wJM7BbxhBU4/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT30S",
-      "views": 179,
+      "views": 191,
       "likes": 10,
       "comments": 1,
-      "avg_pct": 66.1
+      "avg_pct": 69.7
     },
     {
       "id": "VabJQAIhKHE",
@@ -104,7 +104,7 @@
       "views": 135,
       "likes": 8,
       "comments": 1,
-      "avg_pct": 105.3
+      "avg_pct": 173.9
     },
     {
       "id": "Uxv7hAWi7hg",
@@ -116,7 +116,7 @@
       "views": 76,
       "likes": 12,
       "comments": 0,
-      "avg_pct": 127.3
+      "avg_pct": 120.8
     },
     {
       "id": "ZLq5VMcPnys",
@@ -152,7 +152,7 @@
       "views": 272,
       "likes": 8,
       "comments": 3,
-      "avg_pct": 43.4
+      "avg_pct": 43.9
     }
   ],
   "subscribers_exact": {
@@ -162,72 +162,72 @@
     "step": 10
   },
   "last_28_days": {
-    "start": "2026-11-29",
-    "end": "2026-12-26",
-    "views": 3392,
-    "watch_hours": 70.8,
+    "start": "2026-11-30",
+    "end": "2026-12-27",
+    "views": 3456,
+    "watch_hours": 68.9,
     "subscribers": 14
   },
   "analytics_note": null,
   "periods": {
     "7": {
-      "start": "2026-12-20",
-      "end": "2026-12-26",
-      "views": 1137,
-      "watch_hours": 19.6,
-      "subs_gained": 11,
-      "subs_lost": 2,
-      "avg_view_seconds": 132,
-      "avg_pct": 16.0,
-      "likes": 55,
+      "start": "2026-12-21",
+      "end": "2026-12-27",
+      "views": 1280,
+      "watch_hours": 19.9,
+      "subs_gained": 14,
+      "subs_lost": 4,
+      "avg_view_seconds": 124,
+      "avg_pct": 15.9,
+      "likes": 76,
       "shares": 0,
       "comments": 3
     },
     "28": {
-      "start": "2026-11-29",
-      "end": "2026-12-26",
-      "views": 3392,
-      "watch_hours": 70.8,
-      "subs_gained": 26,
-      "subs_lost": 12,
-      "avg_view_seconds": 160,
-      "avg_pct": 15.7,
-      "likes": 66,
-      "shares": 9,
+      "start": "2026-11-30",
+      "end": "2026-12-27",
+      "views": 3456,
+      "watch_hours": 68.9,
+      "subs_gained": 28,
+      "subs_lost": 14,
+      "avg_view_seconds": 155,
+      "avg_pct": 15.6,
+      "likes": 86,
+      "shares": 8,
       "comments": 3
     },
     "90": {
-      "start": "2026-09-28",
-      "end": "2026-12-26",
-      "views": 12629,
-      "watch_hours": 309.9,
-      "subs_gained": 63,
-      "subs_lost": 26,
-      "avg_view_seconds": 183,
-      "avg_pct": 16.6,
-      "likes": 112,
-      "shares": 70,
+      "start": "2026-09-29",
+      "end": "2026-12-27",
+      "views": 12650,
+      "watch_hours": 306.3,
+      "subs_gained": 65,
+      "subs_lost": 28,
+      "avg_view_seconds": 181,
+      "avg_pct": 16.5,
+      "likes": 131,
+      "shares": 64,
       "comments": 6
     }
   },
   "by_type_28": [
     {
       "type": "Shorts",
-      "views": 625,
-      "subs": 8,
-      "avg_pct": 62.4
+      "views": 774,
+      "subs": 11,
+      "avg_pct": 69.9
     },
     {
       "type": "Long videos",
-      "views": 2767,
-      "subs": 7,
-      "avg_pct": 15.3
+      "views": 2682,
+      "subs": 6,
+      "avg_pct": 15.1
     }
   ],
   "traffic_28": [
     {
       "source": "YouTube search",
-      "share": 62
+      "share": 61
     },
     {
       "source": "Subscriptions",
@@ -242,22 +242,22 @@
       "share": 7
     },
     {
-      "source": "Playlists",
-      "share": 5
+      "source": "Shorts feed",
+      "share": 4
     },
     {
-      "source": "Shorts feed",
-      "share": 3
+      "source": "Playlists",
+      "share": 4
     }
   ],
   "search_28": [
     {
       "term": "linq",
-      "views": 20
+      "views": 17
     },
     {
       "term": "events in c#",
-      "views": 9
+      "views": 12
     },
     {
       "term": "how claude llm works",
@@ -265,7 +265,7 @@
     },
     {
       "term": "linq c#",
-      "views": 8
+      "views": 9
     },
     {
       "term": "visual studio 2026",
@@ -295,7 +295,7 @@
   "countries_28": [
     {
       "country": "IN",
-      "views": 1872
+      "views": 1907
     }
   ],
   "audience_90": [
@@ -309,11 +309,6 @@
     }
   ],
   "subs_daily_90": [
-    {
-      "day": "2026-09-28",
-      "net": 1,
-      "views": 206
-    },
     {
       "day": "2026-09-29",
       "net": 0,
@@ -758,6 +753,11 @@
       "day": "2026-12-26",
       "net": 0,
       "views": 273
+    },
+    {
+      "day": "2026-12-27",
+      "net": 1,
+      "views": 227
     }
   ]
 }

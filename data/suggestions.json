@@ -370,6 +370,17 @@
       "title": "End AI tool Shorts with a clear question",
       "text": "End the Short on advanced AI developer tools like Claude Code with a clear question to drive comments.",
       "decided_at": "2026-12-29T20:32:26Z"
+    },
+    {
+      "id": "97c4952cb5",
+      "at": "2026-12-30T15:46:15Z",
+      "source": "After \"Azure for .NET developers? Architecture samajhna hai toh dekho\" (day1)",
+      "link": null,
+      "status": "open",
+      "advice": "Broaden the title and hook to target general cloud beginners rather than limiting the topic exclusively to .NET developers.",
+      "kind": "note",
+      "title": "Broaden hooks for cloud beginners",
+      "text": "Start with general cloud concepts that appeal to all developers, avoiding exclusive focus on .NET."
     }
   ]
 }
