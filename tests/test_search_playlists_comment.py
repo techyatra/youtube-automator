@@ -4,6 +4,7 @@ network and no live channel: every YouTube call goes to a fake client."""
 import json
 import tempfile
 import unittest
+from unittest import mock
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -130,6 +131,22 @@ class LongVideoTest(unittest.TestCase):
         v, why = long_videos.pick("Docker basics", LONG)
         self.assertEqual((v["id"], why), ("L1", "most viewed"))
         self.assertEqual(long_videos.pick("Docker basics", LONG, fallback_to_top=False)[0], None)
+
+    def test_a_chance_word_is_not_related(self):
+        videos = [{"id": "ef", "title": "Entity Framework Core in C# - Database First Approach", "views": 9},
+                  {"id": "ssms", "title": "SQL Server Management Studio: Download, Install & Connect", "views": 5}]
+        for short in ("How Copilot Works? AI code assistants use a vector database C#",
+                      "Claude Code MCP Setup: Connect external tools"):
+            self.assertEqual(long_videos.pick(short, videos)[1], "most viewed")
+
+    def test_a_saved_wrong_related_link_is_checked_again(self):
+        record = {"video_id": "s", "title": "Claude Code MCP Setup: Connect external tools",
+                  "long_video": {"id": "ssms", "why": "related"}}
+        videos = [{"id": "ssms", "title": "SQL Server Management Studio: Download, Install & Connect", "views": 5}]
+        with mock.patch.object(first_comment, "post", return_value="c1") as post:
+            out = first_comment.post_for(record, None, videos)
+        self.assertEqual(out["status"], "posted")
+        self.assertNotIn("Poori", post.call_args.args[2])
 
     def test_link_on_first_line_once(self):
         d = long_videos.description_with_link("LINQ samjho\n\n#Shorts", LONG[0])

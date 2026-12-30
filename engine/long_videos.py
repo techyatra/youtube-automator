@@ -31,6 +31,20 @@ STOP = {
     "galat", "bolte", "samjho", "seekho", "ek", "do", "kaise", "kab", "kyun", "ye", "yeh", "wo", "vo",
 }
 
+# A long video is "about the same thing" only when it shares one of these with the Short. Any
+# other shared word is chance: "database", "connect" or "top" once made an unrelated video
+# "the full video". A new topic needs its word here to be linked that way.
+TOPIC_WORDS = set("""
+upi atm payment payments fraud otp deepfake whatsapp instagram youtube maps netflix swiggy zomato uber ola
+internet website dns cables wifi wi-fi 5g phone phones charging gps aadhaar fastag irctc tatkal digilocker
+excel resume career careers jobs
+llm llms chatgpt claude gemini copilot cursor mcp rag ollama agent agents n8n
+docker kubernetes devops git github azure aws caching
+linq iqueryable ienumerable groupby async await asynchronous events delegates jwt solid liskov repository
+middleware dapper pagination deadlock partition pivot recursion tuples indexes encapsulation abstraction
+inheritance versioning aspire
+""".split())
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
@@ -122,13 +136,14 @@ def load(cache: Path, youtube: Any = None, *, refresh: bool = False) -> list[dic
 
 def pick(text: str, videos: list[dict], *, fallback_to_top: bool = True) -> tuple[dict | None, str]:
     """(video, why): the long video whose title shares the most topic words with `text`
-    (ties go to the one with more views). With no shared word, the most viewed one."""
+    (ties go to the one with more views). "related" needs a shared TOPIC_WORDS word; without
+    one it is the most viewed video, and callers don't call it the full video."""
     want = words(text)
     best, best_score = None, 0.0
     for v in videos:
         have = words(v.get("title", ""))
         shared = want & have
-        if not shared:
+        if not shared & TOPIC_WORDS:
             continue
         # A rare, specific word (linq, iqueryable) counts more than a broad one (c#, ai).
         score = sum(0.5 if w in {"c#", ".net", "ai", "sql", "api", "code"} else 1.0 for w in shared)
