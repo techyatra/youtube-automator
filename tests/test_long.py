@@ -8,7 +8,9 @@ from engine.elevenlabs_voice import spoken_text
 HOOK = {"type": "hook", "beats": [{"say": "पहली line", "words": [{"text": "STUCK?"}]}, {"say": "दूसरी line", "words": [{"text": "FIX"}]}]}
 JOURNEY = {"type": "journey", "carrier": "money", "stops": [{"name": "a", "icon": "📱"}, {"name": "b", "icon": "bank"}, {"name": "c"}],
            "beats": [{"say": "एक", "show": 1}, {"say": "दो", "show": 3, "lit": 2}]}
-PLAN = {"title": "T", "thumbnail_text": "T", "thumbnail_icons": ["📡", "cable"], "description": "d", "tags": [], "next_video": "n",
+CODE = {"type": "code", "language": "python", "lines": ["x = 1"] * 4 + ["print(x)"], "output": ["?"],
+        "beats": [{"say": "एक", "on": 1}, {"say": "दो", "show_output": True}]}
+PLAN = {"style": "explain", "title": "T", "thumbnail_text": "T", "thumbnail_icons": ["📡", "cable"], "description": "d", "tags": [], "next_video": "n",
         "chapters": [{"title": f"C{i}", "type": "journey"} for i in range(3)]}
 
 
@@ -47,14 +49,47 @@ class LongWriter(unittest.TestCase):
             script, concerns = long_writer.write("x", 3)
         self.assertEqual([s["type"] for s in script["scenes"]], ["hook", "flow", "flow", "flow", "recap", "end"])
 
-    def test_nothing_asks_for_program_code(self):
-        self.assertNotIn("code", long_writer.SHAPES)
-        self.assertNotIn("term", long_writer.SHAPES)
+    def test_explainer_never_asks_for_program_code(self):
         prompts = []
         with mock.patch.object(long_writer, "_ask", lambda p, f: (prompts.append(p), fake_ask(p, f))[1]):
             long_writer.write("x", 3)
-        for word in ("C#", ".NET", "PowerShell"):
-            self.assertFalse(any(word in p for p in prompts), word)
+        for p in prompts[1:-1]:  # the plan offers both styles; the reviewer covers both
+            self.assertNotIn('"type":"code"', p)
+            self.assertNotIn("C#", p)
+
+    def coding(self, result, language="python"):
+        plan = dict(copy.deepcopy(PLAN), style="coding", chapters=[{"title": f"C{i}", "type": "code"} for i in range(3)])
+
+        def ask(prompt, fields):
+            if "thumbnail_text" in fields:
+                return copy.deepcopy(plan)
+            if "cards" in fields:
+                return {"cards": [{"text": "a"}] * 3, "says": ["a", "b", "c"], "steps": ["a", "b", "c"], "needs": [],
+                        "checklist_say": ["a", "b"]}
+            if "A diagram of" in prompt and "A program in an editor" not in prompt:
+                return {"type": "flow", "nodes": [{"name": "a"}, {"name": "b"}],
+                        "beats": [{"say": "x", "show": 1}, {"say": "y", "show": 2}]}
+            if "first 15 seconds" not in prompt and "type" in fields:
+                return dict(copy.deepcopy(CODE), language=language)
+            return fake_ask(prompt, fields)
+
+        with mock.patch.object(long_writer, "_ask", ask), \
+                mock.patch.object(long_writer.long_check, "run", lambda lang, lines: result):
+            return long_writer.write("x", 3)[0]["scenes"]
+
+    def test_coding_video_shows_the_real_output(self):
+        scenes = self.coding((True, ["1"]))
+        self.assertEqual([s["type"] for s in scenes], ["hook", "code", "code", "code", "recap", "checklist", "end"])
+        self.assertEqual(scenes[1]["output"], ["1"])
+
+    def test_code_that_fails_becomes_a_diagram(self):
+        scenes = self.coding((False, ["SyntaxError"]))
+        self.assertEqual([s["type"] for s in scenes], ["hook", "flow", "flow", "flow", "recap", "checklist", "end"])
+
+    def test_code_that_cannot_be_run_shows_no_output(self):
+        scene = self.coding((True, ["1"]), language="yaml")[1]
+        self.assertEqual(scene["output"], [])
+        self.assertFalse(any("show_output" in b for b in scene["beats"]))
 
     def test_new_diagrams_are_checked(self):
         beats = [{"say": "a", "show": 1, "lit": 0}, {"say": "b", "show": 3, "lit": 2}]

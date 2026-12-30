@@ -1,4 +1,4 @@
-"""Makes one long explainer video from a topic: script, checks, video, thumbnail and YouTube text.
+"""Makes one long video (explainer or coding) from a topic: script, checks, video, thumbnail and YouTube text.
 
     python scripts/long_make.py --topic "How UPI works" --minutes 6 [--free-voice] [--upload]
 
@@ -45,6 +45,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--topic", default="")
     parser.add_argument("--minutes", type=int, default=6, choices=[3, 6, 9])
+    parser.add_argument("--style", default="auto", choices=("auto",) + long_writer.STYLES,
+                        help="explain or coding; auto picks by topic")
     parser.add_argument("--series", default="", help='for example "Part 1 of 3"')
     parser.add_argument("--theme", default="auto", choices=("auto",) + THEMES)
     parser.add_argument("--free-voice", action="store_true", help="test with the free voice, no credits")
@@ -60,7 +62,7 @@ def main() -> None:
     if not args.free_voice:
         narration.open_session(voice)
 
-    script, concerns = long_writer.write(topic, args.minutes)
+    script, concerns = long_writer.write(topic, args.minutes, args.style)
     script["series"] = args.series.strip()[:30]
     script["theme"] = pick_theme(args.theme)
     (out / "script.json").write_text(json.dumps(script, ensure_ascii=False, indent=1), encoding="utf-8")

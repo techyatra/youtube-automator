@@ -25,6 +25,7 @@ from engine import brand_logo, long_sfx, music, narration, voice_generator
 TEMPLATE = frames_engine.TEMPLATES_DIR / "long.html"
 THUMBNAIL = TEMPLATE.with_name("long_thumb.html")
 SIZE = {"width": 1920, "height": 1080}
+TYPE_SPEED = 38     # characters a second typed in the terminal
 LEAD_IN = 0.3
 GAP = 0.35          # silence after each spoken line
 TAIL = 1.5
@@ -68,7 +69,8 @@ def build_timeline(script: dict, spoken: dict[tuple[int, int], dict]) -> dict:
         for j, beat in enumerate(scene["beats"]):
             beat["start"] = round(t, 3)
             said = spoken.get((i, j))
-            length = max(float(beat.get("hold") or 0), said["duration_seconds"] + GAP if said else 0.0)
+            length = max(float(beat.get("hold") or 0), said["duration_seconds"] + GAP if said else 0.0,
+                         typing_seconds(beat) + 0.6 if beat.get("run") else 0.0)
             beat["words_said"] = _shown_words(beat["say"], said["words"]) if said else []
             beat["length"] = round(length, 3)
             if beat.get("stamp"):
@@ -98,13 +100,31 @@ def sound_events(timeline: dict) -> list[tuple[float, str]]:
                 events.append((start + beat["length"] * 0.45, "pop"))
             if scene["type"] == "intro":
                 events.append((start + 0.1, "boom"))
+            elif scene["type"] == "checklist":
+                events.append((start + 0.1, "pop"))
             elif scene["type"] == "end":
                 events.append((start + beat["length"] * 0.45, "click"))
                 events.append((start + beat["length"] * 0.45 + 0.1, "ding"))
             if beat.get("stamp"):
                 events.append((start + float(beat["stamp"].get("at", 0.25)) + 0.15, "pop"))
-            events += [(start + 0.1, "pop")] * bool(beat.get("show") or scene["type"] in ("recap", "versus"))
+            events += [(start + 0.1, "pop")] * bool(beat.get("show") or beat.get("card") or scene["type"] in ("recap", "versus"))
+            if scene["type"] == "code" and beat is scene["beats"][0]:
+                events += [(start + 0.1 + c * 0.11, "click") for c in range(int(min(beat["length"], len(scene["lines"]) / 7) / 0.11))]
+            if beat.get("show_output"):
+                events.append((start + 0.2, "ding"))
+            at = start + 0.15
+            for run in beat.get("run") or []:
+                if scene["type"] != "term":
+                    break
+                typing = len(run["cmd"]) / TYPE_SPEED
+                events += [(at + c * 0.075, "click") for c in range(int(typing / 0.075))]
+                at += typing + 0.4 + len(run.get("out") or []) * 0.3
     return events
+
+
+def typing_seconds(beat: dict) -> float:
+    return sum(len(r["cmd"]) / TYPE_SPEED + 0.4 + len(r.get("out") or []) * 0.3 for r in beat.get("run") or []
+               if isinstance(r, dict))
 
 
 def merge_short(chapters: list[dict], seconds: float) -> list[dict]:
@@ -175,9 +195,13 @@ def _free_speech(text: str, voice: dict, mp3: Path) -> dict:
 
 
 def thumbnail(script: dict, out: Path) -> Path:
-    """1280x720: the big words and the topic's pictures."""
+    """1280x720: the big words, with the code from a coding video or else the topic's pictures."""
     from playwright.sync_api import sync_playwright
 
+    compare = next((s for s in script["scenes"] if s["type"] == "compare"), None)
+    code = next((s for s in script["scenes"] if s["type"] == "code"), None)
+    cards = [{"lines": compare[k]["lines"][:5], "tone": k} for k in ("left", "right")] if compare else \
+        [{"lines": code["lines"][:8], "tone": "right"}] if code else []
     launch: dict[str, Any] = {}
     if os.environ.get("PLAYWRIGHT_CHROMIUM_PATH"):
         launch["executable_path"] = os.environ["PLAYWRIGHT_CHROMIUM_PATH"]
@@ -186,7 +210,7 @@ def thumbnail(script: dict, out: Path) -> Path:
         page = browser.new_page(viewport={"width": 1280, "height": 720})
         page.goto(THUMBNAIL.as_uri())
         page.wait_for_function("window.draw !== undefined")
-        page.evaluate("draw", {"text": script["thumbnail_text"], "icons": script.get("thumbnail_icons") or [], "theme": script.get("theme")})
+        page.evaluate("draw", {"text": script["thumbnail_text"], "cards": cards, "icons": script.get("thumbnail_icons") or [], "theme": script.get("theme")})
         page.screenshot(path=str(out))
         browser.close()
     return out
@@ -219,6 +243,7 @@ def render(script: dict, *, voice: dict, out_dir: Path, fps: int = 30) -> Path:
             spoken[i, j] = _free_speech(beat["say"], voice, mp3)
 
     timeline = build_timeline(script, spoken)
+    timeline["type_speed"] = TYPE_SPEED
     chapters = chapter_lines(timeline["chapters"])
     (out_dir / "chapters.txt").write_text(chapters, encoding="utf-8")
     (out_dir / "captions.srt").write_text(captions(timeline, spoken), encoding="utf-8")

@@ -37,6 +37,23 @@ body { font-family: "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Nirmala UI
 .winbar i { width: 18px; height: 18px; border-radius: 50%; flex: none; }
 .big { position: absolute; left: 0; width: 1920px; text-align: center; font-weight: 900; line-height: 1.04; white-space: nowrap; }
 .grad { background: linear-gradient(90deg,#0067c5,#2a57d6 50%,#6a35c9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mono { font-family: "Cascadia Code", "Noto Sans Mono", "DejaVu Sans Mono", Consolas, monospace; font-variant-ligatures: none; }
+/* code and terminal windows stay dark, so the code stands out on the light page */
+.dark { background: #0d1730; border-color: #1d2c52; color: #f4f8ff; }
+.dark .winbar { background: #1a2747; color: #b9cdf0; }
+.line { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.line.now { background: rgba(80,230,255,.13); border-radius: 10px; box-shadow: -10px 0 0 #50e6ff; }
+.ps { color: #50e6ff; font-weight: 800; }
+.flag { color: #c6a6ff; } .str { color: #8ff0b0; }
+.res { color: #8ea6cc; } .res.ok { color: #3ee58a; font-weight: 700; }
+.caret { display: inline-block; width: 15px; height: 1em; vertical-align: -.14em; background: #50e6ff; }
+.side { position: absolute; left: 1370px; width: 494px; padding: 40px 36px; text-align: center; }
+.side h3 { font-size: 44px; font-weight: 900; margin: 22px 0 14px; line-height: 1.15; }
+.side p { font-size: 31px; color: #47597d; font-weight: 600; line-height: 1.35; }
+
+.item { position: absolute; display: flex; align-items: center; gap: 28px; font-size: 46px; font-weight: 800; padding: 0 36px; }
+.item i { flex: none; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 38px; font-weight: 900; color: #fff; background: #0f8a4a; }
+.item.warn i { background: #d9243a; }
 .emoji { display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-family: "Noto Color Emoji", "Segoe UI Emoji", "Apple Color Emoji", sans-serif; }
 .stamp { position: absolute; font-weight: 900; font-size: 54px; padding: 16px 40px; border-radius: 20px; white-space: nowrap; box-shadow: 0 18px 44px rgba(30,50,90,.28); }
 .red { background: #d9243a; color: #fff; } .green { background: #0f8a4a; color: #fff; } .yellow { background: #ffd23f; color: #241a00; } .blue { background: #0078d4; color: #fff; }
@@ -116,6 +133,32 @@ function stamp(b, x, y, k, tilt = -4) {
   const v = clamp((k - (b.at || 0.25)) / 0.3);
   return v ? `<div class="stamp ${b.tone || "yellow"}" style="left:${x}px;top:${y}px;opacity:${clamp(v * 2)};transform:translate(-50%,-50%) rotate(${tilt}deg) scale(${2.2 - 1.2 * ease(v)})">${esc(b.text)}</div>` : "";
 }
+// Colouring for most languages: comments, strings, common keywords, type names and numbers.
+const WORDS = "var let const new return for foreach while in of if else elif try except catch finally using import from export package class record struct def fn func function public private protected static async await void int string bool true false null none True False None self this select from where join group order by insert update delete create table into values and or not with as lambda yield throw raise";
+function highlight(line, language) {
+  const note = ["python", "bash", "shell", "yaml", "dockerfile", "ruby"].includes(language) ? "#" : language === "sql" ? "--" : "//";
+  const sql = language === "sql";
+  const words = new RegExp(`(${note}.*$)|([$f]?"(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|\\b(${WORDS.split(" ").join("|")})\\b|\\b([A-Z][A-Za-z0-9]+)\\b|\\b(\\d+)\\b`, sql ? "gi" : "g");
+  let out = "", last = 0, m;
+  while ((m = words.exec(line))) {
+    const colour = m[1] ? "#7d8fb3" : m[2] ? "#8ff0b0" : m[3] ? "#ff8fa3" : m[4] && !sql ? "#6fd8ff" : m[5] ? "#ffbf80" : "";
+    out += esc(line.slice(last, m.index)) + (colour ? `<span style="color:${colour}">${esc(m[0])}</span>` : esc(m[0]));
+    last = m.index + m[0].length;
+  }
+  return out + esc(line.slice(last));
+}
+// An editor whose font fits its longest line and its line count; lines appear as if written.
+function editorWin(title, lines, x, y, w, h, on, written, style = "", language = "") {
+  const longest = Math.max(30, ...lines.map((l) => l.length));
+  const size = Math.min(52, (w - 140) / (longest * 0.6), (h - 120) / (lines.length * 1.6));
+  const rows = lines.map((l, i) => {
+    const lit = on && on.length ? on.includes(i + 1) : null;
+    const shown = i < written ? "" : "visibility:hidden;";
+    return `<div style="display:flex;white-space:pre;height:${size * 1.6}px;align-items:center;border-left:10px solid ${lit ? "#50e6ff" : "transparent"};background:${lit ? "rgba(80,230,255,.18)" : "none"};opacity:${lit === false ? 0.45 : 1}"><span style="width:76px;text-align:right;margin-right:28px;color:#6c7fa8;flex:none">${i + 1}</span><span style="${shown}">${highlight(l, language)}</span></div>`;
+  }).join("");
+  return `<div class="abs glass win dark" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${style}"><div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="mono" style="margin-left:16px">${esc(title)}</span></div><div class="mono" style="padding-top:22px;font-size:${size}px">${rows}</div></div>`;
+}
+
 let FOCUS = null; // what the close-up shot looks at; a scene sets it as it draws
 
 // Seconds since item j first appeared (99 once it is old), or -1 while it is still hidden.
@@ -194,6 +237,49 @@ const DRAW = {
     return html;
   },
 
+  compare(s, b, k) {
+    let html = "";
+    [s.left, s.right].forEach((side, j) => {
+      const focus = b.side === undefined || b.side === j, x = 56 + j * 924;
+      const v = ease((b.start - s.start + k - j * 0.25) / 0.7);
+      html += `<div style="opacity:${focus ? 1 : 0.4};perspective:2000px">${editorWin(side.title, side.lines, x, 136, 884, 610, null, 99, `transform:rotateY(${(1 - v) * (j ? -35 : 35)}deg);opacity:${v}`, s.language)}</div>`;
+      if ((b.verdicts || []).includes(j)) html += stamp({ text: side.verdict, tone: side.tone === "bad" ? "red" : "green" }, x + 442, 830, k, 0);
+    });
+    FOCUS = { x: b.side === 1 ? 1422 : 498, y: 380 };
+    return html;
+  },
+
+  /* A terminal that types the commands, with a card saying what the command does. */
+  term(s, b, k) {
+    const width = 1270;
+    let shown = "", at = 0.15, typed = 0;
+    for (const beat of s.beats.slice(0, s.beats.indexOf(b) + 1)) {
+      const now = beat === b;
+      for (const r of beat.run || []) {
+        const n = now ? Math.max(0, Math.floor((k - at) * SPEC.type_speed)) : r.cmd.length;
+        const done = n >= r.cmd.length;
+        const after = now ? k - at - r.cmd.length / SPEC.type_speed : 99;
+        if (!now || k >= at) {
+          const paint = esc(r.cmd.slice(0, n)).replace(/(--[a-z-]+)|('[^']*'|"[^"]*")/g, (m, f) => `<span class="${f ? "flag" : "str"}">${m}</span>`);
+          typed++;
+          shown += `<div class="line${now ? " now" : ""}"><span class="ps">$</span> ${paint}${done ? "" : '<span class="caret"></span>'}</div>`;
+          (r.out || []).forEach((o, i) => { if (after > 0.3 + i * 0.7) shown += `<div class="line res ${o.includes("✓") ? "ok" : ""}">${esc(o)}</div>`; });
+        }
+        if (now) at += r.cmd.length / SPEC.type_speed + 0.4 + (r.out || []).length * 0.3;
+      }
+    }
+    const enter = ease((b.start - s.start + k) / 0.7);
+    let html = `<div style="perspective:2200px"><div class="abs glass win dark" style="left:56px;top:136px;width:${width}px;height:770px;transform:rotateY(${(1 - enter) * 22}deg) translateY(${(1 - enter) * 60}px)">
+      <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span style="margin-left:16px">Terminal</span><span style="margin-left:auto;font-size:16px;opacity:.45">example output</span></div>
+      <div class="mono" style="height:704px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:24px 34px 34px;font-size:38px;-webkit-mask-image:linear-gradient(transparent,#000 90px)"><div style="margin-bottom:auto">${shown}</div></div></div></div>`;
+    if (b.card) {
+      const c = b.card;
+      html += `<div class="side glass" style="top:250px;${pop(k, 0.2)}">${icon(c.icon, 200)}<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`;
+    }
+    FOCUS = { x: 380, y: Math.min(820, 250 + typed * 95) };
+    return html + stamp(b.stamp, 1180, 850, k);
+  },
+
   /* Big words slammed in under a picture. */
   hook(s, b, k, t) {
     let html = "";
@@ -209,6 +295,25 @@ const DRAW = {
       html += `<div class="big ${w.tone === "grad" ? "grad" : ""}" style="top:${y}px;font-size:${w.size || 150}px;opacity:${v};transform:scale(${2.4 - 1.4 * ease(v)});${colour}">${esc(w.text)}</div>`;
     });
     return html;
+  },
+
+  code(s, b, k) {
+    const i = s.beats.indexOf(b), since = b.start - s.start + k;
+    const from = s.beats.findIndex((x) => x.show_output);
+    const hasOutput = s.output && s.output.length;
+    const width = hasOutput ? 1230 : 1808, enter = ease(since / 0.7);
+    let html = `<div style="perspective:2200px">${editorWin(s.file || "code", s.lines, 56, 136, width, 770, b.on, since * 7, `transform:rotateY(${(1 - enter) * 20}deg)`, s.language)}</div>`;
+    if (hasOutput) {
+      const shown = from >= 0 && i >= from;
+      const after = i === from ? k : 99;
+      const size = Math.min(36, 470 / (Math.max(14, ...s.output.map((l) => l.length)) * 0.6));
+      const rows = shown ? s.output.map((o, n) => (after > 0.2 + n * 0.25 ? `<div style="line-height:1.7;white-space:pre">${esc(o)}</div>` : "")).join("") : "";
+      html += `<div class="abs glass win dark" style="left:1320px;top:136px;width:544px;height:770px;${shown ? "border-color:#3ee58a" : ""}"><div class="winbar">Output</div><div class="mono" style="padding:28px 34px;font-size:${size}px;color:#3ee58a">${rows || '<span style="color:#6c7fa8">…</span>'}</div></div>`;
+    }
+    const lit = b.on && b.on.length ? b.on.reduce((a, n) => a + n, 0) / b.on.length : 2;
+    const line = Math.min(52, (width - 140) / (Math.max(30, ...s.lines.map((l) => l.length)) * 0.6), 650 / (s.lines.length * 1.6)) * 1.6;
+    FOCUS = b.show_output ? { x: 1600, y: 330 } : { x: 420, y: 224 + (lit - 0.5) * line };
+    return html + stamp(b.stamp, width - 300, 840, k);
   },
 
   flow(s, b, k, t) {
@@ -308,6 +413,26 @@ const DRAW = {
       <div class="abs" style="left:840px;top:250px;${pop(k)}">${icon("🚀", 240)}</div>
       <div class="big grad" style="top:540px;font-size:150px;${rise(k, 0.15)}">TECH YATRA</div>
       <div class="big" style="top:740px;font-size:46px;color:#47597d;${rise(k, 0.4)}">${esc(SPEC.series || "Tech, aasaan Hinglish mein")}</div></div>`;
+  },
+
+  /* A screen worth a screenshot: items tick in one by one. */
+  checklist(s, b, k) {
+    const i = s.beats.indexOf(b), warn = s.tone === "warn";
+    const shownAt = (j) => { const first = s.beats.findIndex((x) => (x.show || 0) > j); return first < 0 || first > i ? -1 : first === i ? k : 99; };
+    const needs = s.needs || [], wide = needs.length ? 1100 : 1500, left = needs.length ? 90 : 210;
+    const step = Math.min(150, 620 / s.items.length);
+    let html = `<div class="big" style="top:140px;font-size:84px">${esc(s.title)}</div>`;
+    let before = 0;
+    s.items.forEach((text, j) => {
+      const first = s.beats.findIndex((x) => (x.show || 0) > j), a0 = shownAt(j);
+      const same = s.items.slice(0, j).filter((_, m) => s.beats.findIndex((x) => (x.show || 0) > m) === first).length;
+      const a = a0 < 0 ? -1 : a0 - (a0 === 99 ? 0 : same * 0.9);
+      if (a <= 0) return;
+      html += `<div class="item glass ${warn ? "warn" : ""}" style="left:${left}px;top:${300 + j * step}px;width:${wide}px;height:${step - 22}px;transform:translateX(${(1 - ease(a / 0.4)) * -700}px)"><i>${warn ? "!" : "✓"}</i>${esc(text)}</div>`;
+    });
+    if (needs.length) html += `<div class="abs glass" style="left:1240px;top:300px;width:590px;padding:30px 40px;${rise(b.start - s.start + k, 1)}"><div style="font-size:38px;font-weight:900;color:#0078d4;margin-bottom:14px">Pehle ye chahiye</div>${needs.map((n) => `<div style="font-size:36px;font-weight:700;line-height:1.35;padding:14px 0;border-bottom:1px solid #dbe6f5">• ${esc(n)}</div>`).join("")}</div>`;
+    FOCUS = { x: 500, y: 300 + Math.max(0, Math.min(s.items.length, b.show || 1) - 1) * step };
+    return html + stamp(b.stamp, 1535, 850, k);
   },
 
   /* Subscribe, and where to go next. */
