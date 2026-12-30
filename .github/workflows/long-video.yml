@@ -1,13 +1,13 @@
 name: Make a long video (16:9)
 
-# Writes, checks and renders one tutorial. The result goes to a draft release (only people
+# Writes, checks and renders one video (explainer or coding). The result goes to a draft release (only people
 # with write access see drafts). With "upload" ticked it also goes to YouTube as PRIVATE;
 # nothing is ever made public from here.
 on:
   workflow_dispatch:
     inputs:
       topic:
-        description: 'Topic (empty = a phrase people searched on your channel)'
+        description: 'Topic (empty = a long-video idea from the Ideas tab)'
         required: false
         default: ''
       minutes:
@@ -15,6 +15,11 @@ on:
         type: choice
         options: ['3', '6', '9']
         default: '6'
+      style:
+        description: 'Kind of video (auto picks by topic)'
+        type: choice
+        options: ['auto', 'explain', 'coding']
+        default: 'auto'
       series:
         description: 'Series label shown on screen, e.g. Part 1 of 3 (optional)'
         required: false
@@ -51,7 +56,6 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono fonts-noto-color-emoji
           pip install -r requirements.txt
           playwright install --with-deps chromium
-          docker pull -q mcr.microsoft.com/dotnet/sdk:10.0
       - name: Make the video
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -67,12 +71,13 @@ jobs:
           PYTHONUNBUFFERED: '1'
           INPUT_TOPIC: ${{ inputs.topic }}
           INPUT_MINUTES: ${{ inputs.minutes }}
+          INPUT_STYLE: ${{ inputs.style }}
           INPUT_SERIES: ${{ inputs.series }}
           INPUT_THEME: ${{ inputs.theme }}
           INPUT_CLONE: ${{ inputs.clone_voice }}
           INPUT_UPLOAD: ${{ inputs.upload }}
         run: |
-          args=(--topic "$INPUT_TOPIC" --minutes "$INPUT_MINUTES" --series "$INPUT_SERIES" --theme "$INPUT_THEME")
+          args=(--topic "$INPUT_TOPIC" --minutes "$INPUT_MINUTES" --series "$INPUT_SERIES" --style "$INPUT_STYLE" --theme "$INPUT_THEME")
           if [ "$INPUT_CLONE" = "false" ]; then args+=(--free-voice); fi
           if [ "$INPUT_UPLOAD" = "true" ]; then args+=(--upload); fi
           python scripts/long_make.py "${args[@]}"

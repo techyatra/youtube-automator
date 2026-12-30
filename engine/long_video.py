@@ -25,11 +25,12 @@ from engine import brand_logo, long_sfx, music, narration, voice_generator
 TEMPLATE = frames_engine.TEMPLATES_DIR / "long.html"
 THUMBNAIL = TEMPLATE.with_name("long_thumb.html")
 SIZE = {"width": 1920, "height": 1080}
+TYPE_SPEED = 38     # characters a second typed in the terminal
 LEAD_IN = 0.3
 GAP = 0.35          # silence after each spoken line
 TAIL = 1.5
 CUE_CHARS = 80      # longest caption
-TYPE_SPEED = 38     # characters a second typed in the terminal
+
 
 
 def _shown_words(shown: str, words: list[dict]) -> list[dict]:
@@ -104,15 +105,12 @@ def sound_events(timeline: dict) -> list[tuple[float, str]]:
             elif scene["type"] == "end":
                 events.append((start + beat["length"] * 0.45, "click"))
                 events.append((start + beat["length"] * 0.45 + 0.1, "ding"))
-            elif scene["type"] == "browser" and beat is scene["beats"][0]:
-                events += [(start + 0.2 + c * 0.09, "click") for c in range(int(len(scene["url"]) / 22 / 0.09))]
-                events.append((start + 0.7 + len(scene["url"]) / 22, "ding"))
             if beat.get("stamp"):
                 events.append((start + float(beat["stamp"].get("at", 0.25)) + 0.15, "pop"))
-            events += [(start + 0.1, "pop")] * bool(beat.get("show") or beat.get("card") or scene["type"] == "recap")
+            events += [(start + 0.1, "pop")] * bool(beat.get("show") or beat.get("card") or scene["type"] in ("recap", "versus"))
             if scene["type"] == "code" and beat is scene["beats"][0]:
                 events += [(start + 0.1 + c * 0.11, "click") for c in range(int(min(beat["length"], len(scene["lines"]) / 7) / 0.11))]
-            if beat.get("result") or beat.get("status") == "Running" or beat.get("show_output"):
+            if beat.get("show_output"):
                 events.append((start + 0.2, "ding"))
             at = start + 0.15
             for run in beat.get("run") or []:
@@ -197,7 +195,7 @@ def _free_speech(text: str, voice: dict, mp3: Path) -> dict:
 
 
 def thumbnail(script: dict, out: Path) -> Path:
-    """1280x720: the big words, and the wrong-against-right code from the video when it has one."""
+    """1280x720: the big words, with the code from a coding video or else the topic's pictures."""
     from playwright.sync_api import sync_playwright
 
     compare = next((s for s in script["scenes"] if s["type"] == "compare"), None)
@@ -212,13 +210,13 @@ def thumbnail(script: dict, out: Path) -> Path:
         page = browser.new_page(viewport={"width": 1280, "height": 720})
         page.goto(THUMBNAIL.as_uri())
         page.wait_for_function("window.draw !== undefined")
-        page.evaluate("draw", {"text": script["thumbnail_text"], "cards": cards, "theme": script.get("theme")})
+        page.evaluate("draw", {"text": script["thumbnail_text"], "cards": cards, "icons": script.get("thumbnail_icons") or [], "theme": script.get("theme")})
         page.screenshot(path=str(out))
         browser.close()
     return out
 
 
-def render(script: dict, *, voice: dict, out_dir: Path, assets: Path, fps: int = 30) -> Path:
+def render(script: dict, *, voice: dict, out_dir: Path, fps: int = 30) -> Path:
     """voice: a free voice {"name", "rate"} or narration.clone(settings)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     script = with_intro(script)
@@ -246,10 +244,6 @@ def render(script: dict, *, voice: dict, out_dir: Path, assets: Path, fps: int =
 
     timeline = build_timeline(script, spoken)
     timeline["type_speed"] = TYPE_SPEED
-    for scene in timeline["scenes"]:
-        for key in ("image", "phone"):
-            if scene.get(key):
-                scene[key] = (assets / scene[key]).resolve().as_uri()
     chapters = chapter_lines(timeline["chapters"])
     (out_dir / "chapters.txt").write_text(chapters, encoding="utf-8")
     (out_dir / "captions.srt").write_text(captions(timeline, spoken), encoding="utf-8")
