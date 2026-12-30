@@ -52,6 +52,12 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9#+.\s]", " ", (text or "").lower())).strip()
 
 
+def fits_an_area(term: str) -> bool:
+    """True when the term has a word from one of the areas (not just the Tech explained default)."""
+    t = f" {_norm(term)} "
+    return any(f" {w} " in t for words in AREA_WORDS.values() for w in words)
+
+
 def area_for(term: str) -> str:
     t = f" {_norm(term)} "
     for area, words in AREA_WORDS.items():
@@ -211,9 +217,9 @@ def for_prompt(root: Path, limit: int = 15) -> list[str]:
 
 HOW_PICKED = [
     "Your channel's search terms: what viewers typed into YouTube before watching your videos (last 90 days).",
-    "Most searched in your niche: YouTube's own search suggestions for C#, .NET, LINQ, interview questions and AI tools for developers.",
+    "Most searched in your niche: YouTube's own search suggestions for the five topic areas: Tech explained, AI tools and careers, AI for everyone, LLMs and agents, and DevOps and core concepts.",
     "Trending this week: YouTube videos with the most views per day, top Hacker News posts and fast-rising GitHub projects.",
     "One AI call ranks 12 ideas from all of these, skips topics you already made or hid, and drops dated versions and names it can't confirm.",
-    "Your top search terms that the AI left out are added as extra ideas, so they always show here.",
+    "C#/.NET topics are left out, by your choice. Every idea shows its topic area.",
     "The daily video also reads these search lists when it picks its topic, with no extra AI call.",
 ]

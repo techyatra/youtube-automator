@@ -250,3 +250,17 @@ class QuestionTitleTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NoAiFallbackTest(unittest.TestCase):
+    def test_fallback_drops_paused_and_off_area_terms(self):
+        raw = [{"title": "Repository pattern", "search_term": "repository pattern", "source": "your search"},
+               {"title": "How claude llm works", "search_term": "how claude llm works", "source": "your search"},
+               {"title": "Linq in asp.net c# in hindi", "search_term": "linq in asp.net c#", "source": "youtube search"},
+               {"title": "How UPI works", "search_term": "upi", "source": "trending"}]
+        self.assertEqual([i["title"] for i in trend_ideas.no_paused(raw)], ["How claude llm works", "How UPI works"])
+
+    def test_fallback_titles_are_clean(self):
+        sig = {"youtube": [{"title": "How India&#39;s UPI Works ☕ #upi #shorts", "area": "Tech explained",
+                            "views_per_day": 10, "query": "upi", "short": True}]}
+        self.assertEqual(trend_ideas.fallback(sig)[0]["title"], "How India's UPI Works ☕")

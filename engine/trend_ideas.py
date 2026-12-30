@@ -12,6 +12,7 @@ named in "sources_missing".
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -229,7 +230,21 @@ def build(signals: dict, root: Path) -> list[dict]:
             return add_missing_search(kept, search_extra)[:15]
     except Exception as e:  # noqa: BLE001 - fall back to the raw signals
         print(f"Gemini didn't answer ({e}); using the search lists and top YouTube videos as ideas.")
-    return (search_extra + fallback(signals))[:15]
+    return no_paused(search_extra + fallback(signals))[:15]
+
+
+def no_paused(ideas: list[dict]) -> list[dict]:
+    """The raw-list ideas used when the AI doesn't answer, without C#/.NET topics and without
+    your old search terms that fit none of the channel's areas (repository pattern and such)."""
+    out = []
+    for i in ideas:
+        words = f" {i.get('title', '')} {i.get('search_term', '')} ".lower()
+        if PAUSED.search(words):
+            continue
+        if i.get("source") == "your search" and not search_topics.fits_an_area(i.get("search_term", "")):
+            continue
+        out.append(i)
+    return out
 
 
 def dotnet_version(today: date | None = None) -> int:
@@ -296,7 +311,8 @@ def add_missing_search(ideas: list[dict], search_extra: list[dict], most: int = 
 def fallback(signals: dict) -> list[dict]:
     out = []
     for v in signals.get("youtube", [])[:12]:
-        out.append({"title": v["title"][:70], "area": v["area"], "best_as": "short" if v.get("short") else "long",
+        title = re.sub(r"\s+", " ", re.sub(r"#\S+", "", html.unescape(v["title"]))).strip()
+        out.append({"title": title[:70], "area": v["area"], "best_as": "short" if v.get("short") else "long",
                     "why": f"A video on this got about {v['views_per_day']:,} views a day this week.",
                     "search_term": v["query"], "heat": 3, "source": "trending"})
     return out
@@ -314,7 +330,8 @@ def fetch_and_build(root: Path, youtube: Any = None) -> dict:
             missing.append(name)
             signals[name] = []
     try:
-        signals["popular"] = search_topics.popular_searches(signals["own_search"])
+        own = [t for t in signals["own_search"] if not PAUSED.search(f" {t.get('term', '')} ".lower())]
+        signals["popular"] = search_topics.popular_searches(own)
     except Exception as e:  # noqa: BLE001
         print(f"popular searches skipped: {e}")
         missing.append("popular")
