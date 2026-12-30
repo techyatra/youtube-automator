@@ -28,7 +28,7 @@
     background: var(--ed-bg); box-shadow: 0 40px 100px rgba(0,0,0,.45); border: 2px solid var(--ed-line); display: none; }
   #editor .bar { height: 76px; display: flex; align-items: center; gap: 14px; padding: 0 28px; background: var(--ed-bar); border-bottom: 2px solid var(--ed-line); }
   #editor .bar i { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
-  #editor .tab { margin-left: 22px; padding: 10px 24px; border-radius: 14px 14px 0 0; background: var(--ed-bg); font-size: 28px; font-weight: 700; color: var(--ed-ink); opacity: .9; }
+  #editor .tab { margin-left: 22px; padding: 10px 24px; border-radius: 14px 14px 0 0; background: var(--ed-bg); font-size: 32px; font-weight: 700; color: var(--ed-ink); opacity: .9; }
   #editor .code { padding: 26px 0; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; font-size: 38px; line-height: 1.55; }
   #editor .ln { display: flex; padding: 0 30px 0 0; border-left: 8px solid transparent; transition: none; }
   #editor .ln .n { width: 80px; text-align: right; padding-right: 26px; color: var(--ed-num); flex: none; }
@@ -70,7 +70,7 @@
     background: var(--acc2); color: var(--acc2-ink); font-size: 30px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
   #flow .node.now { border-color: var(--acc); border-style: solid; box-shadow: 0 0 0 8px color-mix(in srgb, var(--acc) 30%, transparent), 0 24px 60px rgba(0,0,0,.4); }
   #flow .node.seen { border-color: color-mix(in srgb, var(--acc) 55%, var(--line-strong)); }
-  #flow .elab { position: absolute; transform: translate(-50%, -50%); padding: 4px 16px; border-radius: 14px; font-size: 28px; font-weight: 800;
+  #flow .elab { position: absolute; transform: translate(-50%, -50%); padding: 4px 16px; border-radius: 14px; font-size: 36px; font-weight: 800;
     background: var(--bg-solid); color: var(--ink-strong); border: 3px solid var(--line-strong); white-space: nowrap; }
 
   /* Terminal (always a dark shell, like a real one) */
@@ -78,7 +78,7 @@
     box-shadow: 0 40px 100px rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.08); display: none; }
   #term .bar { height: 76px; display: flex; align-items: center; gap: 14px; padding: 0 28px; background: #161b22; border-bottom: 2px solid rgba(255,255,255,.08); }
   #term .bar i { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
-  #term .tab { margin-left: 22px; font-size: 28px; font-weight: 700; color: #c9d1d9; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; }
+  #term .tab { margin-left: 22px; font-size: 32px; font-weight: 700; color: #c9d1d9; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; }
   #term .screen { padding: 26px 0; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; font-size: 36px; line-height: 1.5; box-sizing: content-box; }
   #term .r { white-space: pre; padding: 0 30px 0 22px; border-left: 8px solid transparent; color: #c9d1d9; min-height: 1.5em; }
   #term .r.on { background: color-mix(in srgb, var(--term-acc) 22%, transparent); border-left-color: var(--term-acc); }
@@ -156,6 +156,7 @@ function planTimes() {
 }
 
 function setSpec(spec) {
+  VFIT = null;
   SPEC = spec;
   const L = spec.look, C = L.code;  // always complete: engine/looks.py resolve()
   const r = document.documentElement.style;
@@ -233,8 +234,14 @@ function setupFlow(f) {
     const y = r * rowH + (rowH - boxH) / 2;
     const el = holder.children[i];
     Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${boxW}px`, height: `${boxH}px` });
-    el.querySelector(".lb").style.fontSize = `${big ? 46 : (String(n.label).length > 12 ? 32 : 36)}px`;
-    const sb = el.querySelector(".sb"); if (sb) sb.style.fontSize = `${big ? 30 : 24}px`;
+    // Big text first, smaller only until the longest word and both lines fit the box.
+    const lb = el.querySelector(".lb"), sb = el.querySelector(".sb");
+    let size = big ? 48 : 42, small = big ? 36 : 32;
+    const fit = () => { lb.style.fontSize = `${size}px`; if (sb) sb.style.fontSize = `${small}px`; };
+    fit();
+    while (size > 30 && (el.scrollWidth > el.clientWidth || lb.offsetWidth > boxW - 30 || el.scrollHeight > el.clientHeight)) {
+      size -= 2; small = Math.max(26, small - 2); fit();
+    }
     return { x, y, w: boxW, h: boxH, r, c, cx: x + boxW / 2, cy: y + boxH / 2 };
   });
   const svg = $("#flow svg");
@@ -401,7 +408,33 @@ function renderEditor(t, si) {
   } else c.style.display = "none";
 }
 
+// The largest point size at which every point of the fuller card, all shown, stays above the verdict.
+let VFIT = null;
+function styleVersus(col, size) {
+  const tight = size < 40;
+  col.style.paddingTop = tight ? "14px" : "";
+  col.querySelectorAll(".pt").forEach((el) => Object.assign(el.style, { fontSize: `${size}px`,
+    lineHeight: tight ? "1.12" : "", padding: tight ? "6px 14px" : "", marginBottom: tight ? "8px" : "" }));
+}
+function fitVersus() {
+  const v = $("#verdict"), both = STEPS.find((s) => s.side === "both");
+  let room = 880;
+  if (both) { v.style.display = "block"; v.textContent = both.point || both.caption || ""; room = v.offsetTop - 12; v.style.display = "none"; }
+  const sides = ["left", "right"].map((k) => {
+    const col = $(k === "left" ? "#versus .l .pts" : "#versus .r .pts");
+    const all = STEPS.flatMap((s) => [s.side === k ? s.point || s.caption || "" : null, s[k] || null]).filter((x) => x !== null);
+    col.innerHTML = all.map((x) => `<div class="pt">${esc(x)}</div>`).join("");
+    return col;
+  });
+  let size = 40;
+  const tooTall = () => sides.some((col) => { styleVersus(col, size); return col.offsetTop + col.offsetHeight > room; });
+  while (size > 30 && tooTall()) size -= 2;
+  sides.forEach((col) => { col.innerHTML = ""; delete col.dataset.k; });
+  return size;
+}
+
 function renderVersus(t, si) {
+  VFIT = VFIT || fitVersus();
   const cols = { left: $("#versus .l .pts"), right: $("#versus .r .pts") };
   const html = { left: [], right: [] };
   let verdict = "";
@@ -419,14 +452,7 @@ function renderVersus(t, si) {
     if (s.right) html.right.push(`<div class="pt${now}" style="opacity:${b};transform:translateY(${(1 - b) * 30}px)">${esc(s.right)}</div>`);
   });
   for (const k of ["left", "right"]) { const h = html[k].join(""); if (cols[k].dataset.k !== h) { cols[k].dataset.k = h; cols[k].innerHTML = h; } }
-  // Seven or eight points are smaller, so they stay inside their card and above the verdict.
-  const points = STEPS.filter((s) => s.side !== "both").length;
-  for (const k of ["left", "right"]) {
-    cols[k].querySelectorAll(".pt").forEach((el) => Object.assign(el.style, points > 5
-      ? { fontSize: "31px", lineHeight: "1.12", padding: "5px 14px", marginBottom: "6px" } : {}));
-    cols[k].style.paddingTop = points > 5 ? "14px" : "";
-  }
-  Object.assign($("#verdict").style, points > 5 ? { bottom: "4px", padding: "16px 24px", fontSize: "34px" } : {});
+  for (const k of ["left", "right"]) styleVersus(cols[k], VFIT);
   const v = $("#verdict");
   v.style.display = verdict ? "block" : "none"; v.textContent = verdict;
 }

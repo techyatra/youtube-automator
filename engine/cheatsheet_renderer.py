@@ -116,6 +116,8 @@ def _capture(job: dict[str, Any]) -> list[str]:
             page.screenshot(path=str(frames_dir / f"frame_{i:05d}.{FRAME_EXT}"), **FRAME_SHOT)
         if job.get("poster_png"):
             page.evaluate(f"renderFrame({job['poster_t']})")
+            # A list's thumbnail: the list behind the question stays readable, not washed out.
+            page.evaluate("const v = document.getElementById('veil'); if (v) v.style.opacity = Math.min(+v.style.opacity, 0.5)")
             Path(job["poster_png"]).parent.mkdir(parents=True, exist_ok=True)
             page.screenshot(path=str(job["poster_png"]))
         browser.close()
@@ -222,9 +224,11 @@ def render_cheatsheet(
                               out_audio=work_dir / "mix.m4a", sfx=effects)
         audio_in = ["-i", str(audio)]
         audio_filter: list[str] = []
+        audio_codec = ["-c:a", "copy"]  # already AAC: encoding it again pushes the peaks up
     else:
         audio_in = ["-stream_loop", "-1", "-i", str(track)]
         audio_filter = ["-af", f"afade=t=in:d=0.4,afade=t=out:st={max(0.0, seconds - 0.8):.2f}:d=0.8,volume=0.9"]
+        audio_codec = ["-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2"]
     logo_in, logo_video = brand_logo.ffmpeg_parts(logo_input=2, kind="short")
     result = subprocess.run(
         [
@@ -236,7 +240,7 @@ def render_cheatsheet(
             "-t", f"{seconds:.2f}",
             *audio_filter,
             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
-            "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
+            *audio_codec,
             "-shortest", str(out_mp4),
         ],
         capture_output=True,
