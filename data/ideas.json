@@ -1,155 +1,125 @@
 {
-  "updated_at": "2026-12-30T07:33:47Z",
+  "updated_at": "2026-12-30T08:27:27Z",
   "ideas": [
     {
-      "title": "Repository pattern",
+      "title": "Bina Internet Authenticator App OTP Kaise Banata Hai?",
       "area": "Tech explained",
-      "why": "14 views came from people searching \"repository pattern\" on YouTube and finding your channel.",
-      "best_as": "long",
-      "search_term": "repository pattern",
-      "heat": 5,
-      "source": "your search",
+      "why": "Viewers are fascinated by how authenticator apps generate security codes offline, a topic that gained over 16K views per day this week.",
+      "best_as": "short",
+      "search_term": "how authenticator app works without internet",
+      "source": "trending",
+      "heat": 4,
       "id": "20261230-01"
     },
     {
-      "title": "Visual studio 2026",
+      "title": "UPI 2 Second Mein Instant Paise Kaise Bhejta Hai?",
       "area": "Tech explained",
-      "why": "11 views came from people searching \"visual studio 2026\" on YouTube and finding your channel.",
-      "best_as": "long",
-      "search_term": "visual studio 2026",
+      "why": "Instant payments are part of daily Indian life, and a recent breakdown gained over 190K views per day showing massive audience curiosity.",
+      "best_as": "short",
+      "search_term": "how upi works in india",
+      "source": "trending",
       "heat": 5,
-      "source": "your search",
       "id": "20261230-02"
     },
     {
-      "title": "Unit of work",
+      "title": "Samundar Ke Niche Se Internet India Kaise Aata Hai?",
       "area": "Tech explained",
-      "why": "10 views came from people searching \"unit of work\" on YouTube and finding your channel.",
-      "best_as": "long",
-      "search_term": "unit of work",
-      "heat": 5,
-      "source": "your search",
+      "why": "Millions of curious users frequently search how the physical internet reaches their screens through underwater fiber lines.",
+      "best_as": "short",
+      "search_term": "how internet works in hindi",
+      "source": "youtube search",
+      "heat": 4,
       "id": "20261230-03"
     },
     {
-      "title": "How claude llm works",
-      "area": "LLMs and agents",
-      "why": "9 views came from people searching \"how claude llm works\" on YouTube and finding your channel.",
-      "best_as": "long",
-      "search_term": "how claude llm works",
+      "title": "Phone Bina SIM Ya Internet Ke GPS Location Kaise Leta Hai?",
+      "area": "Tech explained",
+      "why": "Explaining how phones track navigation without cellular network or data is a consistently popular search among daily commuters.",
+      "best_as": "short",
+      "search_term": "how gps works in car",
+      "source": "youtube search",
       "heat": 4,
-      "source": "your search",
       "id": "20261230-04"
     },
     {
-      "title": "Linq c# tamil",
+      "title": "IRCTC Tatkal Booking 1 Minute Mein Full Kaise Ho Jati Hai?",
       "area": "Tech explained",
-      "why": "YouTube suggests \"linq c# tamil\" as search number 1 when people type \"linq c#\".",
+      "why": "Tatkal booking failure is a universal pain point in India, making the server-side queuing and concurrency explanation an evergreen viral topic.",
       "best_as": "short",
-      "search_term": "linq c# tamil",
-      "heat": 4,
-      "source": "youtube search",
+      "search_term": "irctc tatkal booking kaise kare fast",
+      "source": "evergreen",
+      "heat": 5,
       "id": "20261230-05"
     },
     {
-      "title": "Linq in asp.net c# in hindi",
+      "title": "WhatsApp End-to-End Encryption Asal Mein Kaise Kaam Karta Hai?",
       "area": "Tech explained",
-      "why": "YouTube suggests \"linq in asp.net c# in hindi\" as search number 1 when people type \"linq in asp.net c#\".",
+      "why": "WhatsApp privacy and encryption mechanics remain a top search topic for users curious about how message security really functions.",
       "best_as": "short",
-      "search_term": "linq in asp.net c# in hindi",
-      "heat": 4,
+      "search_term": "how whatsapp works system design",
       "source": "youtube search",
+      "heat": 4,
       "id": "20261230-06"
     },
     {
-      "title": "2027 Will Be Brutal. You Need To Be Ready!",
+      "title": "AI Engineer Roadmap 2027: ML Se Shuru Mat Karo!",
       "area": "AI tools and careers",
+      "why": "Aspiring engineers in India are eager for clear career guidance, as evidenced by nearly 195K views per day on an AI career roadmap.",
       "best_as": "long",
-      "why": "A video on this got about 5,575,259 views a day this week.",
-      "search_term": "ai jobs future",
-      "heat": 3,
+      "search_term": "ai jobs in india",
       "source": "trending",
+      "heat": 5,
       "id": "20261230-07"
     },
     {
-      "title": "A caneta com IA que responde a PROVA 😱 #professora #escola #react #hum",
-      "area": "AI for everyone",
-      "best_as": "long",
-      "why": "A video on this got about 433,049 views a day this week.",
-      "search_term": "ai tools for students",
-      "heat": 3,
-      "source": "trending",
+      "title": "Cursor AI Setup: Normal Editor Se 10x Fast Coding Trick",
+      "area": "AI tools and careers",
+      "why": "Developers are actively looking for editor productivity tips, making Cursor AI tutorials a top trending search.",
+      "best_as": "short",
+      "search_term": "cursor ai tutorial",
+      "source": "youtube search",
+      "heat": 4,
       "id": "20261230-08"
     },
     {
-      "title": "I Asked Claude What the Future Would Be Like, and It Created This Film",
-      "area": "AI tools and careers",
-      "best_as": "long",
-      "why": "A video on this got about 265,049 views a day this week.",
-      "search_term": "ai jobs future",
-      "heat": 3,
+      "title": "ChatGPT Se Exam Ke Questions Predict Kaise Karein? PYQ Trick",
+      "area": "AI for everyone",
+      "why": "Indian students preparing for competitive exams are eager to use ChatGPT for quick previous-year question analysis, driving nearly 64K views daily.",
+      "best_as": "short",
+      "search_term": "chatgpt tricks for students",
       "source": "trending",
+      "heat": 4,
       "id": "20261230-09"
     },
     {
-      "title": "How To Fool AI in 10 Seconds 😆💀 #ai #gemini #aishorts #tech #yt",
+      "title": "Google Gemini Free vs Paid: Kya ₹1,950 Dena Worth Hai?",
       "area": "AI for everyone",
+      "why": "Users want to know whether paying for Gemini is worth the money, an angle that pulled over 54K views per day this week.",
       "best_as": "short",
-      "why": "A video on this got about 219,687 views a day this week.",
-      "search_term": "gemini ai tricks",
-      "heat": 3,
+      "search_term": "gemini ai prompt",
       "source": "trending",
+      "heat": 4,
       "id": "20261230-10"
     },
     {
-      "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
-      "area": "AI tools and careers",
-      "best_as": "long",
-      "why": "A video on this got about 195,308 views a day this week.",
-      "search_term": "ai jobs future",
-      "heat": 3,
+      "title": "AI Agents Aapas Mein Baat Kaise Karte Hain? Simulation Explained",
+      "area": "LLMs and agents",
+      "why": "Viral stories of interacting AI agents getting married captured over 108K daily views, creating an ideal hook to explain agent autonomous loops.",
+      "best_as": "short",
+      "search_term": "ai agents full course",
       "source": "trending",
+      "heat": 4,
       "id": "20261230-11"
     },
     {
-      "title": "Ye AI sirf UPSC aspirants ke liye bana hai 🤯 #UPSC #Shorts",
-      "area": "AI for everyone",
+      "title": "Docker Container vs Virtual Machine: Asal Farak Kya Hai?",
+      "area": "DevOps and core concepts",
+      "why": "Beginner developers frequently search for basic container concepts, making a quick comparison between Docker and virtual machines highly demanded.",
       "best_as": "short",
-      "why": "A video on this got about 180,365 views a day this week.",
-      "search_term": "ai tools for students",
-      "heat": 3,
-      "source": "trending",
+      "search_term": "docker tutorial for beginners",
+      "source": "youtube search",
+      "heat": 4,
       "id": "20261230-12"
-    },
-    {
-      "title": "How India&#39;s UPI Really Works: America Asks the Hard Questions ☕🇮🇳 ",
-      "area": "Tech explained",
-      "best_as": "long",
-      "why": "A video on this got about 179,869 views a day this week.",
-      "search_term": "how upi works",
-      "heat": 3,
-      "source": "trending",
-      "id": "20261230-13"
-    },
-    {
-      "title": "OpenAI&#39;s AI agents held a wedding. Here&#39;s the full story",
-      "area": "LLMs and agents",
-      "best_as": "long",
-      "why": "A video on this got about 140,741 views a day this week.",
-      "search_term": "ai agents explained",
-      "heat": 3,
-      "source": "trending",
-      "id": "20261230-14"
-    },
-    {
-      "title": "AI Took My Job",
-      "area": "AI tools and careers",
-      "best_as": "long",
-      "why": "A video on this got about 128,520 views a day this week.",
-      "search_term": "ai jobs future",
-      "heat": 3,
-      "source": "trending",
-      "id": "20261230-15"
     }
   ],
   "made": [
@@ -214,70 +184,70 @@
     {
       "title": "2027 Will Be Brutal. You Need To Be Ready!",
       "channel": "Dhruv Rathee",
-      "views_per_day": 5575259,
+      "views_per_day": 5542097,
       "area": "AI tools and careers",
       "id": "Lu9BDYBUQrk"
     },
     {
       "title": "A caneta com IA que responde a PROVA 😱 #professora #escola #react #humor",
       "channel": "profkaren",
-      "views_per_day": 433049,
+      "views_per_day": 422132,
       "area": "AI for everyone",
       "id": "YU6XsZssXvA"
     },
     {
       "title": "I Asked Claude What the Future Would Be Like, and It Created This Film | 2026: The Last Normal Year",
       "channel": "Hemant",
-      "views_per_day": 265049,
+      "views_per_day": 264187,
       "area": "AI tools and careers",
       "id": "MYQGssn2azk"
     },
     {
       "title": "How To Fool AI in 10 Seconds 😆💀 #ai #gemini #aishorts #tech #yt",
       "channel": "TechAkshay 2.0",
-      "views_per_day": 219687,
+      "views_per_day": 218971,
       "area": "AI for everyone",
       "id": "oEN6kKm-h_I"
     },
     {
       "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
       "channel": "CodeWithHarry",
-      "views_per_day": 195308,
+      "views_per_day": 194194,
       "area": "AI tools and careers",
       "id": "qi95XCEGgrA"
     },
     {
-      "title": "Ye AI sirf UPSC aspirants ke liye bana hai 🤯 #UPSC #Shorts",
-      "channel": "UPSC with Radhika",
-      "views_per_day": 180365,
-      "area": "AI for everyone",
-      "id": "UVs-0mBpWkg"
-    },
-    {
       "title": "How India&#39;s UPI Really Works: America Asks the Hard Questions ☕🇮🇳 #shorts",
       "channel": "GeoBharat",
-      "views_per_day": 179869,
+      "views_per_day": 190724,
       "area": "Tech explained",
       "id": "0yOshJnY4dA"
     },
     {
+      "title": "Ye AI sirf UPSC aspirants ke liye bana hai 🤯 #UPSC #Shorts",
+      "channel": "UPSC with Radhika",
+      "views_per_day": 176847,
+      "area": "AI for everyone",
+      "id": "UVs-0mBpWkg"
+    },
+    {
       "title": "OpenAI&#39;s AI agents held a wedding. Here&#39;s the full story",
       "channel": "Connor Davis",
-      "views_per_day": 140741,
+      "views_per_day": 139837,
       "area": "LLMs and agents",
       "id": "9q94A4_r87M"
     },
     {
       "title": "AI Took My Job",
       "channel": "matt bernstein",
-      "views_per_day": 128520,
+      "views_per_day": 127695,
       "area": "AI tools and careers",
       "id": "bR0S-vpuxd8"
     },
     {
       "title": "AI Agents Started Proposing, Kissing And Getting Married. What Happened? | The Palki Sharma Show",
       "channel": "India Global Review",
-      "views_per_day": 109269,
+      "views_per_day": 108466,
       "area": "LLMs and agents",
       "id": "cx_HtgYrwv4"
     }
@@ -353,18 +323,6 @@
       "rank": 1
     },
     {
-      "term": "linq c# tamil",
-      "seed": "linq c#",
-      "area": "Tech explained",
-      "rank": 1
-    },
-    {
-      "term": "linq in asp.net c# in hindi",
-      "seed": "linq in asp.net c#",
-      "area": "Tech explained",
-      "rank": 1
-    },
-    {
       "term": "mcp server and ai agents",
       "seed": "mcp server",
       "area": "LLMs and agents",
@@ -413,6 +371,12 @@
       "rank": 2
     },
     {
+      "term": "claude llm model",
+      "seed": "how claude llm works",
+      "area": "LLMs and agents",
+      "rank": 2
+    },
+    {
       "term": "cursor ai tutorial",
       "seed": "cursor ai",
       "area": "AI tools and careers",
@@ -422,12 +386,6 @@
       "term": "docker tutorial for beginners",
       "seed": "docker tutorial",
       "area": "DevOps and core concepts",
-      "rank": 2
-    },
-    {
-      "term": "events in c# in hindi",
-      "seed": "events in c#",
-      "area": "Tech explained",
       "rank": 2
     },
     {
@@ -465,14 +423,26 @@
       "seed": "how upi works",
       "area": "Tech explained",
       "rank": 2
+    },
+    {
+      "term": "how whatsapp works system design",
+      "seed": "how whatsapp works",
+      "area": "Tech explained",
+      "rank": 2
+    },
+    {
+      "term": "mcp server in vscode",
+      "seed": "mcp server",
+      "area": "LLMs and agents",
+      "rank": 2
     }
   ],
   "how_picked": [
     "Your channel's search terms: what viewers typed into YouTube before watching your videos (last 90 days).",
-    "Most searched in your niche: YouTube's own search suggestions for C#, .NET, LINQ, interview questions and AI tools for developers.",
+    "Most searched in your niche: YouTube's own search suggestions for the five topic areas: Tech explained, AI tools and careers, AI for everyone, LLMs and agents, and DevOps and core concepts.",
     "Trending this week: YouTube videos with the most views per day, top Hacker News posts and fast-rising GitHub projects.",
     "One AI call ranks 12 ideas from all of these, skips topics you already made or hid, and drops dated versions and names it can't confirm.",
-    "Your top search terms that the AI left out are added as extra ideas, so they always show here.",
-    "The daily video also reads these search lists when it picks its topic, with no extra AI call."
+    "C#/.NET topics are left out, by your choice. Every idea shows its topic area.",
+    "The daily video picks its topic from the same five areas, Tech explained most often."
   ]
 }
