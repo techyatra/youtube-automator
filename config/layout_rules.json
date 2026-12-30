@@ -144,6 +144,14 @@
   },
   "subjects": [
     {
+      "subject": "ai_everyday",
+      "match": "\\b(excel|resume|cv|email|students?|exam|notes|daily life|office|trip|budget)\\b"
+    },
+    {
+      "subject": "ai_tools",
+      "match": "\\b(cursor|claude code|copilot|career|jobs?|skills? to learn|no-?code|vibe cod\\w*)\\b"
+    },
+    {
       "subject": "ai",
       "match": "\\b(ai|llms?|gpt\\w*|chatgpt|claude|gemini|copilot|prompt\\w*|rag|agents?|mcp|machine learning|ml|hallucinat\\w*)\\b"
     },
@@ -154,9 +162,13 @@
     {
       "subject": "cloud",
       "match": "\\b(azure|aws|gcp|google cloud|cloud|serverless|lambda functions?|blob storage|app service)\\b"
+    },
+    {
+      "subject": "programming",
+      "match": "(^|\\W)(c#|\\.net|dotnet|asp\\.net|linq|entity framework|sql|java|python)(\\W|$)"
     }
   ],
-  "subject_fallback": "programming",
+  "subject_fallback": "explained",
   "subject_looks": {
     "ai": [
       "indigo",
@@ -181,6 +193,24 @@
       "dark",
       "orange",
       "indigo"
+    ],
+    "explained": [
+      "light",
+      "orange",
+      "indigo",
+      "dark"
+    ],
+    "ai_tools": [
+      "indigo",
+      "dark",
+      "orange",
+      "light"
+    ],
+    "ai_everyday": [
+      "orange",
+      "light",
+      "indigo",
+      "dark"
     ]
   },
   "look_labels": {

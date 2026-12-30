@@ -23,13 +23,18 @@ import requests
 
 from engine import search_topics
 
+# The channel's topic areas (Dec 29 2026: broad tech, no longer C#/.NET). Each area's
+# searches find what is getting views this week. The names show on the board's Ideas cards.
 AREAS = {
-    "AI and LLMs": ["new AI model", "LLM explained", "ChatGPT Claude Gemini"],
-    "AI agents and tools": ["AI agents tutorial", "MCP server", "Claude Code Cursor AI coding"],
-    "Cloud": ["Azure AWS cloud tutorial", "serverless"],
-    "DevOps": ["DevOps Docker Kubernetes", "GitHub Actions CI CD"],
-    "Programming": ["C# .NET new features", "system design interview", "python tips"],
+    "Tech explained": ["how upi works", "how internet works explained", "how it works technology explained hindi"],
+    "AI tools and careers": ["claude code cursor", "ai tools for developers", "ai jobs future"],
+    "AI for everyone": ["chatgpt tips and tricks", "gemini ai tricks", "ai tools for students"],
+    "LLMs and agents": ["ai agents explained", "mcp server", "how llm works"],
+    "DevOps and core concepts": ["devops explained", "ci cd pipeline explained", "system design basics"],
 }
+AREA_NAMES = list(AREAS)
+# C#/.NET and other single-language topics are paused (owner's choice, 29 Dec 2026).
+PAUSED = re.compile(r"(^|\W)(c#|\.net|dotnet|asp\.net|linq|entity framework|ef core|blazor)(\W|$)")
 WEEK = 7
 UA = {"User-Agent": "youtube-automator-ideas/1.0"}
 
@@ -107,14 +112,28 @@ def github_rising(limit: int = 20) -> list[dict]:
             for it in r.json().get("items", [])]
 
 
-PROMPT = """You plan videos for the YouTube channel "Tech Yatra" (Hinglish, for Indian developers
-aged 25 to 34, mostly found through YouTube search). It already ranks for C#, .NET, LINQ,
-Web API and interview topics, and those bring most of its views. The owner wants ideas
-across technology: AI, LLMs, agents, cloud, DevOps and programming, with at least 4 of the
-12 on C#, .NET, SQL or interview questions that developers search for every day.
-At least 7 of the 12 must work as a 45 to 60 second Short: one clear question or
-comparison that a developer can understand in under a minute. Skip rumours, names you
-can't confirm from the signals, and news that will be old in a week.
+PROMPT = """You plan videos for the YouTube channel "Tech Yatra" (Hinglish, for Indian viewers aged 18 to 34:
+students, young working people and developers, watching on phones). The owner has moved the
+channel away from C#, .NET and any single programming language. It now covers five areas:
+- Tech explained: how the technology of daily life works, with Indian examples. Groups:
+  money and payments (UPI, cards, ATMs, online fraud), everyday apps (WhatsApp, Instagram feed,
+  Google Maps traffic, YouTube recommendations, Swiggy, Uber prices), the internet (websites,
+  undersea cables, 5G, Wi-Fi), phones and devices (fast charging, Face ID, GPS, slow phones),
+  India tech (Aadhaar, FASTag, IRCTC Tatkal, DigiLocker), AI inside (how ChatGPT writes, AI
+  images, voice assistants in Hindi, deepfakes), behind the scenes (Netflix streaming, Swiggy
+  delivery, OTPs). The owner likes this area most.
+- AI tools and careers: AI tools for people in tech (Claude Code, Cursor, Copilot, no-code
+  agents), what to learn and which jobs change in the AI era.
+- AI for everyone: ChatGPT, Gemini and Claude tricks for office work, study and daily life.
+- LLMs and agents: how LLMs, agents, workflows, skills and plugins work.
+- DevOps and core concepts: CI/CD, Docker, Kubernetes, servers, cloud, DNS, caching.
+
+Give 12 ideas: at least 5 "Tech explained", at least 1 from each other area. No idea about
+C#, .NET, LINQ, ASP.NET, Java or any one programming language's syntax. At least 8 of the 12
+must work as a 45 to 60 second Short: one clear question a non-expert understands in under a
+minute. Skip rumours, names you can't confirm from the signals, and news that will be old in
+a week. A "Tech explained" idea may be evergreen (how UPI works) with no signal behind it:
+then set "source" to "evergreen" and "evidence" to "evergreen". Every other idea needs a signal.
 
 This week's signals:
 
@@ -127,32 +146,28 @@ Most upvoted on Hacker News this week (title | points):
 New GitHub projects collecting stars fast (name | about | stars):
 {github}
 
-What viewers typed into YouTube before watching THIS channel, last 90 days (search term | views):
+What viewers typed into YouTube before watching THIS channel, last 90 days (search term | views;
+mostly C#/.NET, so use only the ones outside programming languages):
 {own_search}
 
-Most searched in this niche: YouTube's own search suggestions, best first (search term | typed seed):
+Most searched in these areas: YouTube's own search suggestions, best first (search term | typed seed):
 {popular}
 
 Topics the channel already covered (do not repeat):
 {covered}
 
-Pick 12 video ideas this channel could make now that are most likely to get views.
-Mix the areas. At least 4 of the 12 must come from the two search lists (the channel's own
-search terms first), keeping the viewer's English search words in "search_term". Prefer
-topics that are new this week or that people search for, and that a developer can learn
-something concrete from. Today is {today}: the current versions are .NET {dotnet} and C# {csharp}.
-Never pitch an older version as new (no "Minimal API in .NET 8"). Never name a product,
-language or tool that does not appear in the signals above. For each idea give the evidence from the signals
-above in plain words (for example "3 videos on this got over 50K views a day this week").
+Today is {today}. Never name a product or tool that does not appear in the signals above.
+For each idea give the evidence from the signals in plain words (for example "3 videos on
+this got over 50K views a day this week"), or say it is an evergreen question people ask.
 
 Respond with ONLY JSON, no markdown:
 {{"ideas": [{{
   "title": "video title, under 70 characters",
-  "area": "one of: AI and LLMs, AI agents and tools, Cloud, DevOps, Programming",
+  "area": "one of: Tech explained, AI tools and careers, AI for everyone, LLMs and agents, DevOps and core concepts",
   "why": "one sentence: why it may get views, with the evidence",
   "best_as": "short or long",
   "search_term": "what a viewer would type into YouTube",
-  "source": "your search, youtube search or trending",
+  "source": "your search, youtube search, trending or evergreen",
   "evidence": "copy the signal line this idea comes from, word for word",
   "heat": 1 to 5
 }}]}}
@@ -188,6 +203,8 @@ def build(signals: dict, root: Path) -> list[dict]:
                    for v in signals.get("youtube", [])[:40]) or "(not available)"
     hn = "\n".join(f"- {h['title']} | {h['points']}" for h in signals.get("hn", [])[:25]) or "(not available)"
     gh = "\n".join(f"- {g['name']} | {g['about']} | {g['stars']}" for g in signals.get("github", [])[:15]) or "(not available)"
+    # The channel's own search terms are mostly C#/.NET, which is paused: keep the rest.
+    signals = {**signals, "own_search": [t for t in signals.get("own_search", []) if not PAUSED.search(f" {t.get('term', '')} ".lower())]}
     covered_list = _covered(root)
     covered = "\n".join(f"- {t}" for t in covered_list) or "(none yet)"
     own = "\n".join(f"- {t['term']} | {t['views']}" for t in signals.get("own_search", [])[:25]) or "(not available)"
@@ -245,6 +262,12 @@ def doubtful(idea: dict, text: str, today: date | None = None) -> str | None:
     for m in re.finditer(r"c#\s*(\d+)", words):
         if int(m.group(1)) < dn + 4 - 1:
             return f"dated: C# {m.group(1)} (current is C# {dn + 4})"
+    if str(idea.get("area", "")) not in AREA_NAMES:
+        return f"area {idea.get('area')!r} isn't one of the channel's areas"
+    if PAUSED.search(f" {words} "):
+        return "C#/.NET topics are paused (owner's choice, 29 Dec 2026)"
+    if str(idea.get("source", "")).lower() == "evergreen":
+        return None if idea.get("area") == "Tech explained" else "only Tech explained ideas may be evergreen"
     ev = [w for w in _words(idea.get("evidence", "")) if not w.isdigit() and w not in {"yes", "no", "k"}]
     if not ev:
         return "no evidence from the signals"
@@ -255,8 +278,9 @@ def doubtful(idea: dict, text: str, today: date | None = None) -> str | None:
     return None
 
 
-def add_missing_search(ideas: list[dict], search_extra: list[dict], most: int = 3) -> list[dict]:
-    """Adds your own top search terms the AI left out, up to `most` of them."""
+def add_missing_search(ideas: list[dict], search_extra: list[dict], most: int = 0) -> list[dict]:
+    """Adds your own top search terms the AI left out, up to `most` of them. Off (0) since the
+    channel moved away from C#/.NET, which is what those terms are about."""
     have = " | ".join(f"{i.get('title', '')} {i.get('search_term', '')}".lower() for i in ideas)
     added = 0
     for s in search_extra:
@@ -300,7 +324,8 @@ def fetch_and_build(root: Path, youtube: Any = None) -> dict:
         i["id"] = f"{_now():%Y%m%d}-{n:02d}"
         i["best_as"] = "long" if str(i.get("best_as", "")).lower().startswith("long") else "short"
         src = str(i.get("source", "")).lower()
-        i["source"] = "your search" if "your" in src else "youtube search" if "search" in src else "trending"
+        i["source"] = ("your search" if "your" in src else "youtube search" if "search" in src
+                       else "evergreen" if "evergreen" in src else "trending")
         i.pop("evidence", None)
         try:
             i["heat"] = max(1, min(5, int(i.get("heat", 3))))

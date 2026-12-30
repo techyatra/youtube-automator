@@ -20,15 +20,24 @@ from engine.long_videos import words
 # First match wins when a new playlist has to be made. Override in settings.json
 # under "playlists": {"rules": [...]}.
 DEFAULT_RULES: list[dict] = [
+    # The five topic areas (Dec 29 2026), first match wins.
+    {"name": "Tech Explained in Hindi (Shorts)", "keywords": [
+        "upi", "atm", "card", "fraud", "payment", "payments", "whatsapp", "instagram", "maps", "youtube", "swiggy",
+        "zomato", "uber", "ola", "netflix", "internet", "website", "cables", "5g", "wifi", "wi-fi", "phone", "phones",
+        "charging", "gps", "aadhaar", "fastag", "irctc", "tatkal", "digilocker", "otp", "deepfake", "deepfakes"]},
+    {"name": "AI for Everyone (Shorts)", "keywords": ["excel", "resume", "students", "study", "email", "office", "notes"]},
+    {"name": "AI Tools and Tech Careers (Shorts)", "keywords": ["cursor", "copilot", "career", "careers", "jobs", "job",
+                                                                "no-code", "nocode"]},
+    {"name": "LLMs and AI Agents (Shorts)", "keywords": ["ai", "llm", "llms", "claude", "chatgpt", "gemini", "mcp", "ollama",
+                                                         "agent", "agents", "rag", "prompt", "workflow", "workflows",
+                                                         "plugin", "plugins", "skills", "n8n"]},
+    {"name": "DevOps and Core Concepts (Shorts)", "keywords": ["docker", "kubernetes", "devops", "git", "github", "actions",
+                                                               "azure", "aws", "cloud", "ci", "cd", "pipeline", "dns",
+                                                               "server", "servers", "cache", "caching", "database"]},
+    # Older areas, kept so older Shorts still find their playlists.
     {"name": "LINQ in C# (Shorts)", "keywords": ["linq", "groupby", "iqueryable", "ienumerable"]},
-    {"name": "Interview Questions (Shorts)", "keywords": ["interview"]},
-    {"name": "C# and .NET Shorts", "keywords": ["c#", ".net", "dotnet", "asp.net", "ef", "entity", "blazor",
-                                                "async", "await", "delegate", "events", "solid", "jwt", "api"]},
-    {"name": "SQL Shorts", "keywords": ["sql", "join", "joins", "database", "index", "query"]},
-    {"name": "AI Tools for Developers (Shorts)", "keywords": ["ai", "llm", "claude", "chatgpt", "gemini", "copilot",
-                                                              "cursor", "mcp", "ollama", "agent", "agents", "rag", "prompt"]},
-    {"name": "DevOps and Cloud (Shorts)", "keywords": ["docker", "kubernetes", "devops", "git", "github", "actions",
-                                                       "azure", "aws", "cloud", "ci", "cd", "pipeline"]},
+    {"name": "C# and .NET Shorts", "keywords": ["c#", ".net", "dotnet", "asp.net", "blazor", "solid", "jwt"]},
+    {"name": "SQL Shorts", "keywords": ["sql", "join", "joins"]},
 ]
 FALLBACK = "Tech Yatra Shorts"
 
@@ -58,13 +67,26 @@ def choose(video_text: str, playlists: list[dict], rules: list[dict] | None = No
     rules = rules if rules is not None else DEFAULT_RULES
     vw = words(video_text)
     rule = rule_for(vw, rules)
-    keys = vw | ({k.lower() for k in rule["keywords"]} & vw if rule else set())
+    # A matching rule decides: its own playlist, or a new one with its name. Word overlap with
+    # other playlists put a Docker Short in ".NET 8 tips" (the word "net") before.
+    if rule:
+        for p in playlists:
+            if p["title"].strip().lower() == rule["name"].lower():
+                return p, None, f"same name as the {rule['name']!r} rule"
+        hits = {k.lower() for k in rule["keywords"]} & vw  # the rule's words this video has
+        best, best_n = None, 0
+        for p in playlists:
+            n = len(hits & words(p["title"]))
+            if n > best_n:
+                best, best_n = p, n
+        if best:
+            return best, None, f"shares the {rule['name']!r} rule's words {sorted(hits & words(best['title']))}"
+        return None, rule["name"], f"no playlist fits; the {rule['name']!r} rule matches"
+    keys = vw
     best, best_score = None, 0.0
     for p in playlists:
         pw = words(p["title"])
-        if rule and p["title"].strip().lower() == rule["name"].lower():
-            return p, None, f"same name as the {rule['name']!r} rule"
-        shared = keys & pw
+        shared = {w for w in keys & pw if len(w) > 3}
         if not shared:
             continue
         score = sum(0.5 if w in {"c#", ".net", "ai"} else 1.0 for w in shared)
@@ -72,10 +94,8 @@ def choose(video_text: str, playlists: list[dict], rules: list[dict] | None = No
             score += 0.25
         if score > best_score:
             best, best_score = p, score
-    if best:
-        return best, None, f"shares the words {sorted(keys & words(best['title']))}"
-    if rule:
-        return None, rule["name"], f"no playlist fits; the {rule['name']!r} rule matches"
+    if best and best_score >= 2:
+        return best, None, f"shares the words {sorted(w for w in keys & words(best['title']) if len(w) > 3)}"
     return None, FALLBACK, "no playlist or rule fits"
 
 
