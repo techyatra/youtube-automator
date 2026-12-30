@@ -1272,7 +1272,7 @@ function renderQueue(raw) {
         <h3>${esc(m.title)}</h3>
         <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag">${esc(m.language || "english")}</span>${voiceTag(m)}${esc(m.topic || "")}</div>
         ${usedFreeVoice(m) ? `<div class="warn"><b>⚠ Free voice, not yours.</b> It won't be posted. Press Remake to get your voice.</div>` : ""}
-        ${m.hold && !(usedFreeVoice(m) && voiceProblem(m)) ? `<div class="warn"><b>Held:</b> ${esc(m.hold)}. The daily run skips it. Press Remake.</div>` : ""}
+        ${m.hold && !(usedFreeVoice(m) && voiceProblem(m)) ? `<div class="warn"><b>Held:</b> ${esc(m.hold)}. The daily run skips it. ${m.hold.startsWith("same topic") ? "Remove it, or press Upload now if you want it anyway." : "Press Remake."}</div>` : ""}
         ${isOldStyle(m) ? `<div class="meta"><b>Older style:</b> made ${esc(ago(m.updated_at || m.created_at))}. Remake gives it Hinglish captions and the new layouts.</div>` : ""}
         ${!m.hold && DAILY_ON ? `<div class="meta">Goes public at about <b>${publicTime(i)}</b> on that day.</div>` : ""}
         ${m.redo_note ? `<div class="meta">Remade with: ${esc(m.redo_note)}</div>` : ""}
