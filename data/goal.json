@@ -4,9 +4,9 @@
   "set_on": "2026-12-21",
   "start_subscribers": 3810,
   "plan": [
-    "Two long tutorials a week, 10 to 20 minutes, on topics people already search for (LINQ, async/await, SOLID interview questions, JWT, repository pattern)",
-    "Remake the best old .NET 7 videos for .NET 10 and 11 (JWT, API versioning, LINQ)",
-    "One Short a day, each an interview question that links to the matching long video",
+    "One long video a week, about 10 minutes, in Hinglish for non-programmers, each answering one question people search (how UPI works, why Wi-Fi is slow, how internet reaches India, how GPS works, how OTP scams work)",
+    "Rotate the areas: everyday tech and online safety first, then AI for work and study, then tech careers",
+    "One Short a day on the same areas, linking the matching long video when there is one",
     "Chapters, end screens and a playlist on every long video"
   ]
 }
