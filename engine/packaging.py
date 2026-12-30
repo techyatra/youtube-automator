@@ -2,9 +2,8 @@
 
 Why: every Short used to get the same generic hashtags (#Shorts #TechYatra #coding
 #hindi plus a few subject words) and tags the AI guessed. Viewers find this channel
-by searching exact C#/.NET phrases ("linq c#", "events in c#", "solid principles
-interview questions"), so the hashtags now name the video's own topic and the tags
-include the channel's real search terms that match it.
+by searching for the thing itself ("upi payment", "wifi slow"), so the hashtags name
+the video's own topic and the tags include the channel's real search terms that match it.
 
 apply(spec, ...) changes spec["description"] and spec["tags"] in place.
 """
@@ -23,17 +22,31 @@ MAX_TAG_CHARS = 450  # YouTube allows 500 characters of tags in all
 # Words in a topic -> the hashtag people actually use for it. Checked in order; the
 # first three that match become the video's topic hashtags.
 TOPIC_HASHTAGS: list[tuple[str, str]] = [
-    (r"\blinq\b", "#linq"),
-    (r"\bc#|\bcsharp\b", "#csharp"),
-    (r"\.net\b|\bdotnet\b|\basp\.?net\b", "#dotnet"),
-    (r"\bentity framework\b|\bef core\b", "#efcore"),
-    (r"\bweb ?api\b|\brest\b", "#webapi"),
+    # Everyday tech (the channel's main areas)
+    (r"\bupi\b", "#UPI"),
+    (r"\bupi\b|\bpayments?\b|\bfastag\b|\bqr\b|\batm\b|\b(credit|debit) cards?\b", "#DigitalPayments"),
+    (r"\bwhatsapp\b", "#WhatsApp"),
+    (r"\bwi-?fi\b|\brouters?\b", "#WiFi"),
+    (r"\b5g\b", "#5G"),
+    (r"\binternet\b|\bwebsites?\b|\b(undersea|submarine) cables?\b|\bdns\b", "#Internet"),
+    (r"\bfast[- ]charging\b|\bchargers?\b|\bcharging\b", "#Charging"),
+    (r"\bbattery\b", "#Battery"),
+    (r"\b(smart)?phones?\b|\bmobile\b|\bandroid\b|\biphone\b", "#Smartphone"),
+    (r"\bgps\b|\bgoogle maps\b", "#GPS"),
+    (r"\bscams?\b|\bfraud\b|\bphishing\b|\botp\b|\bdeepfakes?\b|\bhack|\bpasswords?\b|\bonline safety\b|\bcyber",
+     "#OnlineSafety"),
+    (r"\baadhaar\b|\birctc\b|\bdigilocker\b|\btatkal\b", "#DigitalIndia"),
+    (r"\bgemini\b", "#Gemini"),
+    (r"\bai tools?\b", "#AITools"),
+    (r"\bcareers?\b|\bjobs\b|\btech job\b|\bresumes?\b|\bfreshers?\b", "#TechCareers"),
+    # DevOps and core concepts
+    (r"\bweb ?api\b|\brest api\b", "#webapi"),
     (r"\bsql\b", "#sql"),
-    (r"\bsolid\b", "#solidprinciples"),
+    (r"\bsolid principles?\b", "#solidprinciples"),
     (r"\bdesign pattern|\brepository pattern\b|\bunit of work\b", "#designpatterns"),
-    (r"\boop\b|\binheritance\b|\bpolymorphism\b|\babstract\b|\binterface\b|\bencapsulation\b", "#oops"),
-    (r"\basync\b|\bawait\b|\btask\b|\bthread", "#asyncawait"),
-    (r"\bjwt\b|\bauthenticat|\bauthoriz", "#jwt"),
+    (r"\boop\b|\binheritance\b|\bpolymorphism\b|\bencapsulation\b", "#oops"),
+    (r"\basync\b|\bawait\b|\bmultithread", "#asyncawait"),
+    (r"\bjwt\b", "#jwt"),
     (r"\bangular\b", "#angular"),
     (r"\btypescript\b", "#typescript"),
     (r"\bjavascript\b|\bjs\b", "#javascript"),
@@ -51,11 +64,13 @@ TOPIC_HASHTAGS: list[tuple[str, str]] = [
     (r"\bllm|\blarge language model", "#llm"),
     (r"\brag\b", "#rag"),
     (r"\bai\b|\bagent", "#ai"),
-    (r"\bdata structure|\bstack\b|\bqueue\b|\bdictionary\b|\bhashset\b", "#datastructures"),
+    (r"\bdata structure|\bhashset\b|\blinked list\b|\bbinary (tree|search)\b", "#datastructures"),
     (r"\bbig[- ]?o\b|\balgorithm", "#algorithms"),
 ]
 INTERVIEW = (r"\binterview\b|\?\s*$", "#interviewquestions")
 BRAND = "#TechYatra"
+# Terms from the channel's C# days: only for a video that is itself about them.
+OLD_DEV_TERM = r"c#|\.net\b|\bdotnet\b|\bcsharp\b|\blinq\b"
 
 # Search suggestions that are noise for this channel (other languages, music).
 NOISE_WORDS = ("tamil", "telugu", "kannada", "malayalam", "bangla", "bengali", "marathi",
@@ -130,10 +145,11 @@ def _words(text: str) -> set[str]:
 def matching_search_terms(text: str, own_terms: list[dict], *, limit: int = 5) -> list[str]:
     """The channel's real search terms that share a topic word with this video."""
     words = _words(text)
+    dev = re.search(OLD_DEV_TERM, (text or "").lower())
     out = []
     for t in own_terms:
         term = str(t.get("term") or "").strip()
-        if not term or is_noise(term):
+        if not term or is_noise(term) or (not dev and re.search(OLD_DEV_TERM, term.lower())):
             continue
         if _words(term) & words:
             out.append(term)
@@ -175,7 +191,7 @@ def apply(spec: dict[str, Any], *, search_term: str | None, topic: str = "", roo
           subject_tags: list[str] | None = None, language: str = "hinglish", brand: str = BRAND) -> dict[str, Any]:
     """Topic hashtags in the description and real search terms in the tags."""
     text = " ".join([spec.get("title", ""), topic or "", search_term or ""])
-    interview = "interview" in text.lower() or "?" in (spec.get("title") or "")
+    interview = "interview" in text.lower()  # not every question title: most are everyday questions
     spec["description"] = set_hashtags(spec.get("description", ""), pick_hashtags(
         text, interview=interview, subject_tags=subject_tags, brand=brand, search_term=search_term))
     extra: list[str] = []

@@ -25,22 +25,22 @@ class BadScript(ValueError):
     """No script with the right number of steps and words after every attempt."""
 
 ANIMATIONS = """
-- filter: items that don't match fall away (LINQ Where, SQL WHERE, filter())
-- map: every item changes shape and colour (Select, map(), projection)
-- sort: items line up smallest to largest (OrderBy, ORDER BY, sort())
-- group: same-coloured items cluster together (GroupBy, GROUP BY)
-- distinct: duplicate items disappear (Distinct, SELECT DISTINCT, HashSet)
-- take: the first n items stay (Take, TOP, LIMIT). params: {"n": 1-4}
-- skip: the first n items are dropped (Skip, OFFSET). params: {"n": 1-4}
-- first: only the first item is picked (First, FirstOrDefault, find())
-- count: items collapse into one number (Count, Sum, Max, Min, Average). params: {"text": "the result, e.g. 5 or MAX"}
-- check: items are checked one by one, then a verdict (Any, All, Contains, validation). params: {"text": "true or false"}
+- filter: items that don't match fall away (spam filter, search filters, SQL WHERE)
+- map: every item changes shape and colour (photo filter, format change, map())
+- sort: items line up smallest to largest (sort by price, ORDER BY)
+- group: same-coloured items cluster together (folders by date, GROUP BY)
+- distinct: duplicate items disappear (removing duplicate contacts or photos)
+- take: the first n items stay (top results, LIMIT). params: {"n": 1-4}
+- skip: the first n items are dropped (skip ad, next page). params: {"n": 1-4}
+- first: only the first item is picked (best match, first search result)
+- count: items collapse into one number (total bill, count, average). params: {"text": "the result, e.g. 5 or MAX"}
+- check: items are checked one by one, then a verdict (PIN check, verification). params: {"text": "true or false"}
 - join: two overlapping circles A and B with one region lit. params: {"variant": "inner|left|right|full|left_only|right_only|symmetric"}
   (SQL INNER/LEFT/RIGHT/FULL JOIN, Union=full, Intersect=inner, Except=left_only)
 - stack: last in, first out. params: {"variant": "push|pop|peek"}
 - queue: first in, first out. params: {"variant": "enqueue|dequeue"}
 - flow: something moves between two boxes. params: {"from": "<=8 chars", "to": "<=8 chars", "variant": "one_way|round_trip"}
-  (git push: Local->GitHub, git pull: GitHub->Local, HTTP request/response: round_trip, deploy, API call)
+  (a payment: Phone->Bank, a message: You->Friend, request and reply: round_trip, git push)
 - git: commit history. params: {"variant": "branch|merge"}
 - loop: a spinning arrow (for, while, retry, polling, event loop). params: {"text": "<=5 chars"}
 - layers: 2-4 stacked bars appear one by one (architecture tiers, lifecycle order, middleware). params: {"items": ["<=12 chars", ...]}
@@ -64,16 +64,16 @@ ANIMATIONS = """
 LANGUAGES = {
     "english": dict(
         lang_name="simple English",
-        caption_ex='"only matching rows", "local to GitHub"',
+        caption_ex='"bank checks your PIN", "phone to router"',
         title_bottom_ex='"IN MOTION", "CHEAT SHEET", "IN 1 SCREEN"',
-        cta_ex='"Save this before your next interview"',
+        cta_ex='"Save this, you will need it"',
         hook_ex='"Why does your query return duplicates?"',
     ),
     "hinglish": dict(
         lang_name="simple Hinglish (Hindi in Roman script, tech words in English)",
-        caption_ex='"only matching rows", "local to GitHub"',
+        caption_ex='"bank PIN check karta hai", "phone se router"',
         title_bottom_ex='"IN MOTION", "CHEAT SHEET", "IN 1 SCREEN"',
-        cta_ex='"Save this before your next interview"',
+        cta_ex='"Save karo, kaam aayega"',
         hook_ex='"Query mein duplicate kyun aa rahe hain?"',
     ),
 }
@@ -104,29 +104,29 @@ Angle: {angle}
 
 Rules:
 - {min_tiles} to {max_tiles} tiles. Each tile is one concrete item of the topic
-  (for "LINQ methods": Where, Select, OrderBy...). Same kind of thing in every tile.
+  (for "ways to pay": UPI, Card, Wallet...). Same kind of thing in every tile.
   Use 3 to 5 big tiles when the topic or the owner's feedback asks for a short list
   ("top 3", "3 mistakes"); otherwise use 8 to 16.
-- label: the exact technical name, <= 13 characters, in English (e.g. "WHERE", "git push", "404").
+- label: the exact technical name, <= 13 characters, in English (e.g. "UPI PIN", "5G", "404").
 - caption: what it does, in {lang_name}, <= 22 characters
   (e.g. {caption_ex}).
 - anim + params: pick the animation that shows what the item DOES. Every
   pairing must be technically correct. Use "badge" when nothing else fits.
   Available animations:
 {animations}
-- title_top: 1-3 words in English, the subject (e.g. "SQL JOINS").
+- title_top: 1-3 words in English, the subject (e.g. "PHONE FEATURES").
 - title_bottom: 1-3 words, the hook (e.g. {title_bottom_ex}).
 - subtitle: one short line in {lang_name} (<= 40 characters).
 - cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
 - title: the YouTube title, <= 60 characters. Start with the exact English phrase a
-  developer types into YouTube search for this topic (e.g. "C# Stack vs Heap",
-  "LINQ GroupBy", "Docker vs VM"), then a short hook in {lang_name}. No clickbait the
+  person types into YouTube search for this topic (e.g. "UPI PIN Safety",
+  "Wi-Fi vs Mobile Data", "How GPS Works"), then a short hook in {lang_name}. No clickbait the
   video doesn't deliver, no ALL CAPS words, at most one emoji.
 - description: first line repeats the search phrase naturally in {lang_name} and says
   what the viewer learns; second line adds 2-3 related phrases people also search
   (English tech words); a blank line, then these hashtags only: {hashtags}
 - tags: 6-10 search phrases: the main phrase, its common variants and misspellings, the
-  same in Hinglish word order, and "<topic> interview question" when it fits.
+  same in Hinglish word order, and "<topic> kaise kaam karta hai" when it fits.
 Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or code):
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
@@ -161,14 +161,14 @@ Rules:
 - title_top (1-3 words, English subject), title_bottom (1-3 word hook),
   subtitle (<= 40 chars, {lang_name}), cta (<= 45 chars save prompt, {lang_name}).
 - title: the YouTube title, <= 60 characters. Start with the exact English phrase a
-  developer types into YouTube search for this topic (e.g. "C# Stack vs Heap",
-  "LINQ GroupBy", "Docker vs VM"), then a short hook in {lang_name}. No clickbait the
+  person types into YouTube search for this topic (e.g. "UPI PIN Safety",
+  "Wi-Fi vs Mobile Data", "How GPS Works"), then a short hook in {lang_name}. No clickbait the
   video doesn't deliver, no ALL CAPS words, at most one emoji.
 - description: first line repeats the search phrase naturally in {lang_name} and says
   what the viewer learns; second line adds 2-3 related phrases people also search
   (English tech words); a blank line, then these hashtags only: {hashtags}
 - tags: 6-10 search phrases: the main phrase, its common variants and misspellings, the
-  same in Hinglish word order, and "<topic> interview question" when it fits.
+  same in Hinglish word order, and "<topic> kaise kaam karta hai" when it fits.
 Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or code):
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
@@ -190,9 +190,9 @@ STORY_PROMPT = """You write a short visual lesson (a YouTube Short) for "{channe
 It teaches ONE concept properly, step by step, on a small 3D stage: a few zones
 (a stack, a heap, a server, a database...) where objects drop in, move, get
 copied, point at each other or fly between zones, while a narrator explains.
-By the end, a student should understand how the thing actually works, the way a
+By the end, the viewer should understand how the thing actually works, the way a
 good teacher would draw it on a whiteboard. Don't list features; build one
-mental model, with a real code line for each step.
+mental model, with a real example for each step (a code line only for a coding topic).
 
 Subject area: {subject}
 Topic: {topic}
@@ -201,8 +201,8 @@ Angle: {angle}
 Stage vocabulary (use only these):
 - zones: 1 to 3, each {{"id": "short_id", "kind": KIND, "label": "<= 10 chars, shown on a plate"}}
   KIND: stack (items pile up, last in on top), pool (a round platform, e.g. heap,
-  memory, cache, thread pool), box (a glass container, e.g. DI container, Docker
-  image, object, collection), row (items in a line, e.g. queue, array, pipeline),
+  memory, cache, bank), box (a glass container, e.g. phone storage, app, wallet,
+  Docker image), row (items in a line, e.g. queue, array, pipeline),
   server, client (a laptop), database, cloud.
 - actions inside a step (they play in order, about 0.2 s apart):
   {{"do": "add", "id": "x", "zone": "zone_id", "label": "<= 12 chars", "shape": "block|cube|ball|card|chip", "color": COLOR}}
@@ -228,7 +228,7 @@ Pick the stage that fits this kind of topic, so the picture explains it:
 - Memory, references or dependencies: link arrows between the items.
 
 Teach in this order across the steps:
-1. the problem or question, in a real situation a developer meets,
+1. the problem or question, in a real situation from daily life or work,
 2. the core idea,
 3. a concrete example with a real code line or a real system,
 4. the common mistake, and how to avoid it,
@@ -236,25 +236,25 @@ Teach in this order across the steps:
 
 Rules:
 - 7 to 9 steps. Each step: caption (<= 34 characters, {lang_name}, the idea of this
-  step), code (one real, correct line, <= 32 characters, or "" if none fits),
+  step), code (only for a coding topic: one real, correct line, <= 32 characters, or "" if none fits),
   say (what the narrator says, 2 short, complete sentences, 17 to 19 words (end each sentence properly, e.g. with hai; never drop words to hit the count), {lang_name},
   plain words, no symbols), actions (1 to 5).
 - hook: first spoken line, <= 10 words, a question that makes a student keep
   watching (e.g. {hook_ex}).
 - outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
   (shown on the end banner; the video's spoken ending is added for you).
-- title_top: 1-3 words, the concept (e.g. "STACK vs HEAP"); title_bottom: 1-3 words
-  (e.g. "IN C#", "EXPLAINED", "IN 1 MINUTE").
+- title_top: 1-3 words, the concept (e.g. "UPI PAYMENT"); title_bottom: 1-3 words
+  (e.g. "IN HINDI", "EXPLAINED", "IN 1 MINUTE").
 - cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
 - title: the YouTube title, <= 60 characters. Start with the exact English phrase a
-  developer types into YouTube search for this topic (e.g. "C# Stack vs Heap",
-  "LINQ GroupBy", "Docker vs VM"), then a short hook in {lang_name}. No clickbait the
+  person types into YouTube search for this topic (e.g. "UPI PIN Safety",
+  "Wi-Fi vs Mobile Data", "How GPS Works"), then a short hook in {lang_name}. No clickbait the
   video doesn't deliver, no ALL CAPS words, at most one emoji.
 - description: first line repeats the search phrase naturally in {lang_name} and says
   what the viewer learns; second line adds 2-3 related phrases people also search
   (English tech words); a blank line, then these hashtags only: {hashtags}
 - tags: 6-10 search phrases: the main phrase, its common variants and misspellings, the
-  same in Hinglish word order, and "<topic> interview question" when it fits.
+  same in Hinglish word order, and "<topic> kaise kaam karta hai" when it fits.
 - Every statement must be technically correct.
 {voice_rule}{owner_notes}
 Respond with ONLY a JSON object, no markdown fences:
@@ -297,7 +297,7 @@ def draft_lines(spec: dict) -> str:
     return f"\nThe spoken lines of that answer were:\n{listed}\nKeep their facts and make each one about 19 words. Finish every sentence: never cut words off to hit the count." if listed else ""
 
 
-LENGTHEN_PROMPT = """These are the spoken lines of a short coding video about "{topic}", in {lang_name}:
+LENGTHEN_PROMPT = """These are the spoken lines of a short tech video about "{topic}", in {lang_name}:
 {lines}
 
 Write ONE more sentence of about {extra} words to follow each line: a real, correct detail or
@@ -431,7 +431,7 @@ Topic: {topic}
 Angle: {angle}
 Language for captions and voice: {lang_name}
 
-- editor.file: a realistic file name (e.g. "OrderService.cs", "query.sql", "app.py").
+- editor.file: a realistic file name (e.g. "app.py", "query.sql", "index.js").
 - editor.lines: the snippet, 6 to 14 lines, each <= 34 characters, real working code a
   developer would write at work (real names, not foo/bar). Include one line that shows
   the common mistake as a comment when it fits.
@@ -442,13 +442,13 @@ Language for captions and voice: {lang_name}
 - title_top: 1-3 words in English, the subject (e.g. {title_top_ex}); title_bottom: 1-3 words.
 - cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
 - title: the YouTube title, <= 60 characters. Start with the exact English phrase a
-  developer types into YouTube search for this topic, then a short hook in {lang_name}.
+  person types into YouTube search for this topic, then a short hook in {lang_name}.
   No clickbait the video doesn't deliver, no ALL CAPS words, at most one emoji.
 - description: first line repeats the search phrase naturally in {lang_name} and says
   what the viewer learns; second line adds 2-3 related phrases people also search
   (English tech words); a blank line, then these hashtags only: {hashtags}
 - tags: 6-10 search phrases: the main phrase, its common variants, the same in
-  Hinglish word order, and "<topic> interview question" when it fits.
+  Hinglish word order, and "<topic> kaise kaam karta hai" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
@@ -480,18 +480,18 @@ Language for captions and voice: {lang_name}
 - steps: 7 or 8. Steps 1 to n-1: caption (the question being compared), left and right
   (<= 28 characters each, the honest answer for each side, in {lang_name}), say.
   Last step: caption, side "both", point (<= 60 characters, when to use which), say.
-  Compare what developers actually decide on: behaviour, speed, cost, when to use.
+  Compare what people actually decide on: behaviour, speed, cost, when to use.
   In steps 1 to n-1 the first sentence of say is about the left one and the second about the right.
 - title_top: 1-3 words in English, the subject (e.g. {title_top_ex}); title_bottom: 1-3 words.
 - cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
 - title: the YouTube title, <= 60 characters. Start with the exact English phrase a
-  developer types into YouTube search for this topic, then a short hook in {lang_name}.
+  person types into YouTube search for this topic, then a short hook in {lang_name}.
   No clickbait the video doesn't deliver, no ALL CAPS words, at most one emoji.
 - description: first line repeats the search phrase naturally in {lang_name} and says
   what the viewer learns; second line adds 2-3 related phrases people also search
   (English tech words); a blank line, then these hashtags only: {hashtags}
 - tags: 6-10 search phrases: the main phrase, its common variants, the same in
-  Hinglish word order, and "<topic> interview question" when it fits.
+  Hinglish word order, and "<topic> kaise kaam karta hai" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
@@ -521,7 +521,7 @@ Angle: {angle}
 Language for captions and voice: {lang_name}
 
 - flow.nodes: 4 to 7 boxes, in the order the flow visits them. Each: label (<= 16
-  characters, the real name: "Browser", "API Gateway", "JWT check", "Postgres"), sub
+  characters, the real name: "Phone", "UPI app", "PIN check", "Bank server"), sub
   (optional, <= 20 characters, what it does), kind ("start", "box", "decision", "store"
   for a database or cache, "end"), row (0-5, top to bottom) and col (0, 1 or 2, left to
   right; 1 is the middle). A straight flow keeps every box in col 1, one per row. Use
@@ -533,18 +533,18 @@ Language for captions and voice: {lang_name}
 - steps: 7 to 9. Each step: caption, nodes (1-based box numbers it lights up, usually one
   new box, in flow order; several steps may stay on one box), note (<= 30 characters, what happens there), say. The steps
   walk the flow from start to end; the last step can light the whole path as the takeaway.
-- Pick a flow developers really meet at work (HTTP request to a .NET API, CI/CD from push
-  to deploy, OAuth or JWT login, DNS lookup, a message queue) with real component names.
+- Pick a flow people really meet (a UPI payment, an OTP login, opening a website, a
+  WhatsApp message, CI/CD from push to deploy) with real component names.
 - title_top: 1-3 words in English, the subject (e.g. {title_top_ex}); title_bottom: 1-3 words.
 - cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
 - title: the YouTube title, <= 60 characters. Start with the exact English phrase a
-  developer types into YouTube search for this topic, then a short hook in {lang_name}.
+  person types into YouTube search for this topic, then a short hook in {lang_name}.
   No clickbait the video doesn't deliver, no ALL CAPS words, at most one emoji.
 - description: first line repeats the search phrase naturally in {lang_name} and says
   what the viewer learns; second line adds 2-3 related phrases people also search
   (English tech words); a blank line, then these hashtags only: {hashtags}
 - tags: 6-10 search phrases: the main phrase, its common variants, the same in
-  Hinglish word order, and "<topic> interview question" when it fits.
+  Hinglish word order, and "<topic> kaise kaam karta hai" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
@@ -578,7 +578,7 @@ Language for captions and voice: {lang_name}
 - terminal.lines: 10 to 20 lines in the order they appear. Each: kind ("cmd" for a command
   the developer types, without the "$"; "out" for normal output; "ok" for a success line;
   "err" for an error; "info" for a hint or warning) and text (<= 40 characters). Real
-  commands and realistic, shortened output (git, docker, dotnet, npm, kubectl, az). A cmd
+  commands and realistic, shortened output (git, docker, npm, kubectl, ping, ipconfig). A cmd
   may end with a short "# comment". Show the common mistake as an "err" line when it fits.
 - steps: 7 to 9. Each step: caption, lines (1-based line numbers it types and explains,
   in order: usually one cmd plus its output lines), note (<= 30 characters), say.
@@ -587,13 +587,13 @@ Language for captions and voice: {lang_name}
 - title_top: 1-3 words in English, the subject (e.g. {title_top_ex}); title_bottom: 1-3 words.
 - cta: a short save prompt in {lang_name} (<= 45 characters), e.g. {cta_ex}.
 - title: the YouTube title, <= 60 characters. Start with the exact English phrase a
-  developer types into YouTube search for this topic, then a short hook in {lang_name}.
+  person types into YouTube search for this topic, then a short hook in {lang_name}.
   No clickbait the video doesn't deliver, no ALL CAPS words, at most one emoji.
 - description: first line repeats the search phrase naturally in {lang_name} and says
   what the viewer learns; second line adds 2-3 related phrases people also search
   (English tech words); a blank line, then these hashtags only: {hashtags}
 - tags: 6-10 search phrases: the main phrase, its common variants, the same in
-  Hinglish word order, and "<topic> interview question" when it fits.
+  Hinglish word order, and "<topic> kaise kaam karta hai" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
@@ -663,7 +663,7 @@ def clean_editor(spec: dict) -> dict:
                       "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")})
     if len(steps) < 3:
         raise ValueError("Gemini returned fewer than 3 usable editor steps")
-    spec["editor"] = {"file": str(ed.get("file") or "Program.cs")[:28], "lines": rows, "nums": nums}
+    spec["editor"] = {"file": str(ed.get("file") or "app.py")[:28], "lines": rows, "nums": nums}
     spec["steps"] = steps
     return spec
 
@@ -797,7 +797,7 @@ words in English letters (e.g. "Copilot आपका code कैसे predict �
 named "voice" (for steps and rows), "hook_voice", "narration_voice" and "outro_voice". The
 Hindi voice reads Devanagari naturally; Roman Hindi makes it sound foreign. In these voice
 fields write numbers as words (two, ten) and spell tech terms the way they are said: "dot net",
-"C sharp", "link" for LINQ, "A P I". Keep each voice line to one short paragraph, and write
+"A P I", "U P I", "G P S". Keep each voice line to one short paragraph, and write
 each sentence once (never the Roman and the Devanagari copy together). Speak like a
 confident Indian developer teaching a friend: short sentences, no filler.
 """
@@ -805,9 +805,9 @@ confident Indian developer teaching a friend: short sentences, no filler.
 
 # Layouts drawn by templates/explain.html: Gemini prompt, title example, cleaner.
 EXPLAIN_LAYOUTS = {
-    "editor": (EDITOR_PROMPT, '"LINQ GROUPBY"', clean_editor),
-    "versus": (VERSUS_PROMPT, '"SQL vs NoSQL"', clean_versus),
-    "flowchart": (FLOWCHART_PROMPT, '"JWT LOGIN"', clean_flowchart),
+    "editor": (EDITOR_PROMPT, '"PYTHON LOOPS"', clean_editor),
+    "versus": (VERSUS_PROMPT, '"WIFI vs DATA"', clean_versus),
+    "flowchart": (FLOWCHART_PROMPT, '"OTP LOGIN"', clean_flowchart),
     "terminal": (TERMINAL_PROMPT, '"GIT BRANCH"', clean_terminal),
     **LAYOUTS,  # one page each, in templates/layouts/
 }
@@ -817,7 +817,7 @@ FORMATS = ("story", "grid", "spotlight", *EXPLAIN_LAYOUTS)
 QUESTION_RULE = """
 Title and opening (these win over the title and hook rules above):
 - title: a question that keeps the viewer's exact English search words{search_hint}, then a
-  short {lang_name} hook, e.g. "IEnumerable vs IQueryable? Interview mein sab galat bolte hain".
+  short {lang_name} hook, e.g. "UPI PIN safe hai? Log yahan galti karte hain".
   Put the question mark straight after the search words. <= 60 characters.
 - hook: the interview question itself (or the error message), <= 10 words. It is shown in
   big text from the first second, so it must make sense without the rest of the video.

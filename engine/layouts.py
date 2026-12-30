@@ -32,13 +32,13 @@ Language for captions and voice: {{lang_name}}
 - title_top: 1-3 words in English, the subject (e.g. {{title_top_ex}}); title_bottom: 1-3 words.
 - cta: a short save prompt in {{lang_name}} (<= 45 characters), e.g. {{cta_ex}}.
 - title: the YouTube title, <= 60 characters. Start with the exact English phrase a
-  developer types into YouTube search for this topic, then a short hook in {{lang_name}}.
+  person types into YouTube search for this topic, then a short hook in {{lang_name}}.
   No clickbait the video doesn't deliver, no ALL CAPS words, at most one emoji.
 - description: first line repeats the search phrase naturally in {{lang_name}} and says
   what the viewer learns; second line adds 2-3 related phrases people also search
   (English tech words); a blank line, then these hashtags only: {{hashtags}}
 - tags: 6-10 search phrases: the main phrase, its common variants, the same in
-  Hinglish word order, and "<topic> interview question" when it fits.
+  Hinglish word order, and "<topic> kaise kaam karta hai" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {{hook_ex}}). Shown big on screen for the first two seconds.
 - outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
@@ -189,7 +189,7 @@ def clean_bugfix(spec: dict) -> dict:
         line = 0
     output = spec.get("output") if isinstance(spec.get("output"), dict) else {}
     spec.pop("bad_line", None)
-    spec.update(file=_text(spec.get("file") or "Program.cs", 28), bad=bad, fixed=fixed, bad_lines=where.get(line, []),
+    spec.update(file=_text(spec.get("file") or "app.py", 28), bad=bad, fixed=fixed, bad_lines=where.get(line, []),
                 error=_text(spec.get("error") or "Error", 32),
                 output={"bad": _text(output.get("bad"), 70), "good": _text(output.get("good"), 70)},
                 steps=_phases(_steps(spec, lambda raw: {"phase": str(raw.get("phase") or "")}), ("show", "error", "fix", "output")))
@@ -624,13 +624,13 @@ drawn stroke by stroke while the narrator explains. Best for "how X works".""",
         step_fields=", show (ids of the shapes this step draws, [] for a step that only explains; every shape drawn\n  exactly once).",
         example='"draw": {"shapes": [{"id": "a", "kind": "box", "label": "...", "col": 0, "row": 0}], '
                 '"arrows": [{"from": "a", "to": "b", "label": ""}]},\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": ["a"]}]',
-    ), '"HOW DNS WORKS"', clean_whiteboard),
+    ), '"HOW 5G WORKS"', clean_whiteboard),
     "archmap": (_prompt(
         intro="""It shows an ARCHITECTURE: boxes (client, API, cache, database, queue) appear and connect,
 and a request dot travels between them; a failing path flashes red.""",
         fields="""- nodes: 3 to 6 boxes. Each: id, icon (browser, phone, user, api, server, db, cache,
-  queue, cloud or container), label (<= 12 characters, the real name: "Orders API",
-  "Redis", "SQL DB"), col (0 or 1) and row (0 to 3). Never two in the same col and row.
+  queue, cloud or container), label (<= 12 characters, the real name: "UPI app",
+  "Bank server", "Database"), col (0 or 1) and row (0 to 3). Never two in the same col and row.
   Put the client at the top and databases lower down.
 - links: the connections, pairs of node ids, e.g. [["web","api"],["api","db"]].""",
         step_count="7 to 9: the normal request first, then what goes wrong or gets faster, then the takeaway",
@@ -638,16 +638,16 @@ and a request dot travels between them; a failing path flashes red.""",
   must be a link), fail (true only when the last hop of this path fails).""",
         example='"nodes": [{"id": "web", "icon": "browser", "label": "...", "col": 0, "row": 0}], "links": [["web", "api"]],\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "path": ["web", "api"], "fail": false}]',
-    ), '"REDIS CACHE"', clean_archmap),
+    ), '"UPI PAYMENT"', clean_archmap),
     "bugfix": (_prompt(
         intro="""It FIXES A BUG on screen: buggy code appears, the bad line turns red with the error, the
 code changes into the fixed version which turns green, and an Output panel shows the result.""",
-        fields="""- file: a realistic file name (e.g. "OrderService.cs").
-- bad: the buggy snippet, 3 to 6 lines, each <= 32 characters, a real mistake developers make.
+        fields="""- file: a realistic file name (e.g. "app.py").
+- bad: the buggy snippet, 3 to 6 lines, each <= 32 characters, a real mistake people make when coding.
 - bad_line: the 1-based number of the line in `bad` that is wrong.
 - fixed: the corrected snippet, 3 to 7 lines, <= 32 characters, keeping unchanged lines
   exactly as they are in `bad`.
-- error: the error or symptom, <= 28 characters (e.g. "NullReferenceException").
+- error: the error or symptom, <= 28 characters (e.g. "TypeError").
 - output.bad: what the Output panel prints with the bug (<= 60 characters); output.good:
   what it prints once fixed (<= 60 characters).""",
         step_count="8, two for each phase",
@@ -655,12 +655,13 @@ code changes into the fixed version which turns green, and an Output panel shows
   order; neighbouring steps share a phase and each adds something new).""",
         example='"file": "...", "bad": ["..."], "bad_line": 2, "fixed": ["..."], "error": "...", "output": {"bad": "...", "good": "..."},\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "show"}]',
-    ), '"NULL REFERENCE"', clean_bugfix),
+    ), '"BUG FIX"', clean_bugfix),
     "beforeafter": (_prompt(
         intro="""It compares SLOW code with FAST code: a split screen with a slider, the slow version on the
 left and the fast one on the right, then their timing bars race.""",
-        fields="""- before and after: label (<= 10 characters, e.g. "N+1 QUERY", "ONE QUERY"), code (3 to 7
-  lines, each <= 26 characters, real code) and ms (a realistic time in milliseconds for the
+        fields="""- before and after: label (<= 10 characters, e.g. "ONE BY ONE", "ALL AT ONCE"), code (3 to 7
+  lines, each <= 26 characters: real code for a coding topic, otherwise the short steps of
+  that way in plain words) and ms (a realistic time in milliseconds for the
   same work; after must be much smaller).
 - note: "illustrative numbers" unless the topic itself gives measured numbers.""",
         step_count="7 or 8",
@@ -668,12 +669,12 @@ left and the fast one on the right, then their timing bars race.""",
   for the timing comparison, in that order).""",
         example='"before": {"label": "...", "code": ["..."], "ms": 900}, "after": {"label": "...", "code": ["..."], "ms": 60}, "note": "illustrative numbers",\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "before"}]',
-    ), '"EF CORE SPEED"', clean_beforeafter),
+    ), '"FASTER SEARCH"', clean_beforeafter),
     "chat": (_prompt(
-        intro="""It demonstrates an AI CHAT: a developer's prompt types into a chat window, the assistant's
+        intro="""It demonstrates an AI CHAT: a person's prompt types into a chat window, the assistant's
 reply streams in, and its most useful part is highlighted. Best for prompting tips and how
 LLMs behave. The assistant has no brand name.""",
-        fields="""- prompt: what the developer types, <= 80 characters, realistic.
+        fields="""- prompt: what the user types, <= 80 characters, realistic.
 - reply: the assistant's answer, <= 200 characters, plain text, correct and concrete.
 - highlight: a short part of the reply (<= 40 characters), copied exactly, that matters most.""",
         step_count="7 or 8",
@@ -698,7 +699,7 @@ and patterns that solve them (cache, queue, retry, rate limit, index, load balan
   order; neighbouring steps share a phase and each adds something new).""",
         example='"parts": [{"icon": "browser", "label": "..."}], "broken": 3, "error": "...", "fix": {"icon": "cache", "label": "...", "note": "..."}, "metric": {"label": "...", "bad": "...", "good": "..."},\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "run"}]',
-    ), '"SLOW API"', clean_breakfix),
+    ), '"SLOW INTERNET"', clean_breakfix),
     "countdown": (_prompt(
         intro="""It is a TOP 3 COUNTDOWN: number 3 opens, then number 2, and number 1 stays locked until the
 end. Best for tips, mistakes, commands and features.""",
@@ -710,11 +711,11 @@ end. Best for tips, mistakes, commands and features.""",
   the hook.""",
         example='"picks": [{"name": "...", "why": "...", "code": "..."}],\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "three"}]',
-    ), '"TOP 3 LINQ"', clean_countdown),
+    ), '"TOP 3 AI TOOLS"', clean_countdown),
     "quiz": (_prompt(
         intro="""It is a QUIZ: a question with four options, a five second countdown ring while the viewer
-thinks, then the correct option glows with a one-line reason. Best for output guesses and
-interview questions.""",
+thinks, then the correct option glows with a one-line reason. Best for everyday
+"which one is correct" questions.""",
         fields="""- question: <= 80 characters, with exactly one clearly correct option.
 - options: exactly 4 different short answers, each <= 30 characters.
 - answer: the number (1 to 4) of the correct option. Check it twice.
@@ -722,17 +723,17 @@ interview questions.""",
 - Nothing before the answer step may give the answer away.""",
         step_count="7 or 8",
         step_fields=""", phase (exactly one "ask", one "think", one "answer", then 4 or 5 "reason" steps
-  that explain why, why each other option is wrong and where it matters at work: "ask" reads the question and the options, then "think", then
+  that explain why, why each other option is wrong and where it matters in real life: "ask" reads the question and the options, then "think", then
   "answer", then "reason", in that order). The "ask" step also has cues: four words
   copied from its say, one per option in order, so each option appears as it is read
   (words that appear only once in that say).
   The "think" step's say is at most 6 words and the "ask" step's say may be 30 words.""",
         example='"question": "...", "options": ["...", "...", "...", "..."], "answer": 2, "reason": "...",\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "phase": "ask", "cues": ["...", "...", "...", "..."]}]',
-    ), '"C# QUIZ"', clean_quiz),
+    ), '"UPI QUIZ"', clean_quiz),
     "mythfact": (_prompt(
         intro="""It busts MYTHS: cards showing a common belief flip over to show the fact.""",
-        fields="""- cards: 3 or 4. Each: myth (something developers really believe, <= 50 characters) and
+        fields="""- cards: 3 or 4. Each: myth (something people really believe, <= 50 characters) and
   fact (the correction, <= 60 characters, precise and true).""",
         step_count="two per card in card order (7 to 9 in all, so add a closing step if needed)",
         step_fields=""", card (the card's number, from 1; 0 for a closing step). The first step of a card
@@ -740,16 +741,16 @@ interview questions.""",
   flips there), a word not used earlier in that say. Its second step gives the reason or a
   real example.""",
         example='"cards": [{"myth": "...", "fact": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "card": 1}]',
-    ), '"ASYNC MYTHS"', clean_mythfact),
+    ), '"BATTERY MYTHS"', clean_mythfact),
     "timeline": (_prompt(
         intro="""It tells a HISTORY on a timeline: version nodes appear one by one along a line.""",
-        fields="""- items: 3 to 5 points, oldest first. Each: label (<= 12 characters, e.g. ".NET 8"), date
+        fields="""- items: 3 to 5 points, oldest first. Each: label (<= 12 characters, e.g. "UPI 2.0"), date
   (<= 8 characters, e.g. "Nov 2023") and note (the headline change, <= 34 characters).
   Only real releases with dates and features you are certain of.""",
         step_count="7 to 9, in item order, about two per item",
         step_fields=", show (the item's number, from 1; steps about the same item repeat it). cue is the version\n  or name in its say.",
         example='"items": [{"label": "...", "date": "...", "note": "..."}],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "show": 1}]',
-    ), '".NET HISTORY"', clean_timeline),
+    ), '"UPI HISTORY"', clean_timeline),
     "stats": (_prompt(
         intro="""It COMPARES NUMBERS with an animated chart: bars or a line grow while their values count up.
 The screen labels them "illustrative numbers".""",
@@ -776,7 +777,7 @@ explained. Best for an overview of one topic.""",
         step_fields=", branch (the branch's number from 1; 0 for the last step, which shows the whole map).",
         example='"center": "...", "branches": [{"label": "...", "leaves": ["...", "..."]}],\n'
                 '  "steps": [{"caption": "...", "say": "...", "cue": "...", "branch": 1}]',
-    ), '"C# MEMORY"', clean_mindmap),
+    ), '"PHONE STORAGE"', clean_mindmap),
     "mobile": (_prompt(
         intro="""It shows a MOBILE APP on a phone: a finger taps, a ripple spreads and the next screen slides
 in. Best for "what happens when you tap", app flows and mobile development ideas. Use an
@@ -884,18 +885,18 @@ at a time.""",
         example='"structure": "stack", "items": ["10", "20"],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "op": "insert", "value": "30", "cost": "O(1)", "note": "..."}]',
     ), '"STACK PUSH POP"', clean_datastruct),
     "cloudcity": (_prompt(
-        intro="""It shows a CLOUD CITY in 3D: every Azure (or other cloud) service is a building, and data
+        intro="""It shows a CLOUD CITY in 3D: every cloud service is a building, and data
 flows between them as lights on the roads. The city is only how it is drawn: never say the words building,
 city or road to the viewer.""",
         fields="""- services: 3 to 6, in the order the data usually meets them. Each: id, label (<= 13
-  characters, the service's real name, e.g. "App Service", "Blob Storage"), kind (web, app,
+  characters, the service's real name, e.g. "Web Server", "Photo Storage"), kind (web, app,
   function, db, storage, queue, cache, gateway, monitor, identity, ai or cdn) and note (what
   it does, <= 50 characters).
 - links: pairs of service ids that talk to each other.""",
         step_count="7 to 9, following the data through the system",
         step_fields=", path (1 to 3 service ids the data visits in this step, in order).",
         example='"services": [{"id": "web", "label": "...", "kind": "web", "note": "..."}], "links": [["web", "api"]],\n  "steps": [{"caption": "...", "say": "...", "cue": "...", "path": ["web", "api"]}]',
-    ), '"AZURE APP"', clean_cloudcity),
+    ), '"CLOUD PHOTOS"', clean_cloudcity),
 }
 
 # The parts of a spec that only these layouts put on screen, so the safety and accuracy check reads them.
