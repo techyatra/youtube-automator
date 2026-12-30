@@ -221,5 +221,5 @@ HOW_PICKED = [
     "Trending this week: YouTube videos with the most views per day, top Hacker News posts and fast-rising GitHub projects.",
     "One AI call ranks 12 ideas from all of these, skips topics you already made or hid, and drops dated versions and names it can't confirm.",
     "C#/.NET topics are left out, by your choice. Every idea shows its topic area.",
-    "The daily video also reads these search lists when it picks its topic, with no extra AI call.",
+    "The daily video picks its topic from the same five areas, Tech explained most often.",
 ]
