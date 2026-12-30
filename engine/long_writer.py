@@ -32,7 +32,7 @@ All on-screen text is Roman Hinglish or English, never Devanagari.
 In a drawing, "lit" is the part this line is talking about, so it moves on as the lines do.
 The examples in the shapes below show the form only: take every word and picture from the topic itself.
 A "stamp" is a 1 to 3 word verdict slapped on the screen, never a time or a number on its own.
-Every "icon" is exactly one emoji that pictures that thing (📱 🏦 🔒 📡 🌊 🔋).
+Every "icon" is exactly one emoji that pictures that thing.
 Every beat of a chapter also has "point": 2 to 4 words (at most 28 characters) that sum up a detail of that line.
 """ + FACTS
 AUDIENCES = {
@@ -453,6 +453,8 @@ def check_code(scene: dict) -> str:
         return ""
     if not ok:
         return "the program does not compile or run: " + " | ".join(out)[:600]
+    if not out:
+        return "the program prints nothing: call your function and print the result"
     scene["output"] = [line[:40] for line in out[:6]]
     return ""
 

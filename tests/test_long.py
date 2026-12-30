@@ -86,6 +86,10 @@ class LongWriter(unittest.TestCase):
         scenes = self.coding((False, ["SyntaxError"]))
         self.assertEqual([s["type"] for s in scenes], ["hook", "flow", "flow", "flow", "recap", "checklist", "end"])
 
+    def test_a_program_that_prints_nothing_is_not_shown(self):
+        scenes = self.coding((True, []))
+        self.assertNotIn("code", [s["type"] for s in scenes])
+
     def test_code_that_cannot_be_run_shows_no_output(self):
         scene = self.coding((True, ["1"]), language="yaml")[1]
         self.assertEqual(scene["output"], [])
