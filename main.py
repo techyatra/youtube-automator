@@ -44,7 +44,7 @@ from engine import channel_insights, channel_report, channel_snapshot, video_que
 from engine.cheatsheet_renderer import probe_seconds, render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_check, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
-from engine import brand_logo, first_comment, hook_test, long_videos, playlists, search_topics  # noqa: E402
+from engine import brand_logo, first_comment, hook_test, long_videos, playlists, search_topics, series  # noqa: E402
 from engine.scene_renderer import render_video  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
@@ -281,7 +281,10 @@ def after_upload(record: dict, settings: dict) -> None:
             and safe and not record.get("rejected"):
         try:
             text = f"{record.get('title', '')} {record.get('topic', '')} {pl.get('text', '')}"
-            record["playlist"] = playlists.add_video(yt.youtube_client(), record["video_id"], text, settings.get("playlists"))
+            add = playlists.add_video
+            if record.get("series"):  # an episode goes to the series' own playlist
+                add, text = playlists.add_named, record["series"]["name"]
+            record["playlist"] = add(yt.youtube_client(), record["video_id"], text, settings.get("playlists"))
             print(f"[playlist] {record['title']!r} -> {record['playlist']['playlist']!r}"
                   f"{' (new playlist)' if record['playlist']['created'] else ''}: {record['playlist']['why']}")
         except Exception as exc:  # noqa: BLE001
@@ -430,7 +433,7 @@ def cmd_insights() -> None:
     if not yt.has_credentials():
         print("[insights] YouTube secrets not set; skipping")
         return
-    data = channel_insights.fetch()
+    data = channel_insights.fetch(series_arms=series.arms(load_settings(), load_state()["videos"]))
     channel_snapshot.write(DATA_DIR / "insights.json", data)
     print(channel_insights.to_markdown(data))
 
@@ -805,6 +808,13 @@ def cmd_create(
         else:
             privacy, publish_at = "private", iso(when)
         print(f"[6/8] Go-public time chosen on the board: {go_public_at} IST")
+    episode = None
+    if safety["safe"]:
+        episode = series.next_episode(settings, state["videos"],
+                                      series.public_day({"publish_at": publish_at, "created_at": iso(now_utc())}))
+    if episode:
+        script["title"] = series.title(script["title"], episode)
+        print(f"[6/8] Series: episode {episode['episode']} of {episode['name']!r}")
     video_id = yt.upload_video(
         video_path=final_mp4,
         thumbnail_path=thumbnail,
@@ -842,6 +852,8 @@ def cmd_create(
         "long_video": {"id": long_video["id"], "title": long_video.get("title", ""),
                        "why": long_video.get("why", "related")} if long_video else None,
     }
+    if episode:
+        record["series"] = episode
     # Pending until done; records from before these features have no field and are left alone.
     if (settings.get("playlists") or {}).get("enabled", True):
         record["playlist"] = {"status": "pending", "text": " ".join([topic.get("pool") or "", *script.get("tags", [])])[:300]}

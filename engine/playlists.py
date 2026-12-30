@@ -114,6 +114,15 @@ def add(youtube: Any, playlist_id: str, video_id: str) -> str:
     return res.get("id", "")
 
 
+def add_named(youtube: Any, video_id: str, name: str, cfg: dict | None = None) -> dict:
+    """Adds the video to the playlist with exactly this title, creating it the first time."""
+    found = next((p for p in list_playlists(youtube) if p["title"].strip().lower() == name.lower()), None)
+    playlist = found or create(youtube, name, (cfg or {}).get("privacy_for_new", "public"))
+    item = add(youtube, playlist["id"], video_id)
+    return {"status": "added", "playlist_id": playlist["id"], "playlist": playlist["title"],
+            "created": found is None, "why": "series episode", "item_id": item}
+
+
 def add_video(youtube: Any, video_id: str, video_text: str, cfg: dict | None = None) -> dict:
     """Adds the video to the best playlist, creating one only when none fits.
     Returns what happened, for the upload record."""
