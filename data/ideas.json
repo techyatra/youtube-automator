@@ -1,154 +1,154 @@
 {
-  "updated_at": "2026-12-30T01:17:49Z",
+  "updated_at": "2026-12-30T07:33:47Z",
   "ideas": [
     {
-      "title": "Partition By in SQL: Window Functions Explained",
-      "area": "Programming",
-      "why": "It answers a direct search query from the channel's history, backed by strong daily developer search intent.",
-      "best_as": "short",
-      "search_term": "partition by in sql",
-      "source": "your search",
+      "title": "Repository pattern",
+      "area": "Tech explained",
+      "why": "14 views came from people searching \"repository pattern\" on YouTube and finding your channel.",
+      "best_as": "long",
+      "search_term": "repository pattern",
       "heat": 5,
+      "source": "your search",
       "id": "20261230-01"
     },
     {
-      "title": "Repository Pattern in .NET 11: When to Use?",
-      "area": "Programming",
-      "why": "It leverages consistent channel search volume for architecture patterns in modern .NET development.",
+      "title": "Visual studio 2026",
+      "area": "Tech explained",
+      "why": "11 views came from people searching \"visual studio 2026\" on YouTube and finding your channel.",
       "best_as": "long",
-      "search_term": "repository pattern",
+      "search_term": "visual studio 2026",
+      "heat": 5,
       "source": "your search",
-      "heat": 4,
       "id": "20261230-02"
     },
     {
-      "title": "API Versioning in ASP.NET Core Web API",
-      "area": "Programming",
-      "why": "It directly targets high-intent Web API searches that consistently bring traffic to the channel.",
+      "title": "Unit of work",
+      "area": "Tech explained",
+      "why": "10 views came from people searching \"unit of work\" on YouTube and finding your channel.",
       "best_as": "long",
-      "search_term": "api versioning asp.net core web api",
+      "search_term": "unit of work",
+      "heat": 5,
       "source": "your search",
-      "heat": 4,
       "id": "20261230-03"
     },
     {
-      "title": "Visual Studio 2026: Top 5 Hidden C# Features",
-      "area": "Programming",
-      "why": "It targets daily searches for Visual Studio 2026 by Indian developers looking for IDE upgrades.",
-      "best_as": "short",
-      "search_term": "visual studio 2026",
-      "source": "your search",
+      "title": "How claude llm works",
+      "area": "LLMs and agents",
+      "why": "9 views came from people searching \"how claude llm works\" on YouTube and finding your channel.",
+      "best_as": "long",
+      "search_term": "how claude llm works",
       "heat": 4,
+      "source": "your search",
       "id": "20261230-04"
     },
     {
-      "title": "Claude Code vs Antigravity: Best AI Coding Plan?",
-      "area": "AI agents and tools",
-      "why": "It compares two trending developer tools seen in YouTube signals getting significant daily views.",
-      "best_as": "long",
-      "search_term": "claude code tutorial",
+      "title": "Linq c# tamil",
+      "area": "Tech explained",
+      "why": "YouTube suggests \"linq c# tamil\" as search number 1 when people type \"linq c#\".",
+      "best_as": "short",
+      "search_term": "linq c# tamil",
+      "heat": 4,
       "source": "youtube search",
-      "heat": 5,
       "id": "20261230-05"
     },
     {
-      "title": "Skyfall Agent: Run Local AI on Mac Without Cloud",
-      "area": "AI and LLMs",
-      "why": "It features a fast-growing GitHub project that allows local AI computer use without cloud reliance.",
+      "title": "Linq in asp.net c# in hindi",
+      "area": "Tech explained",
+      "why": "YouTube suggests \"linq in asp.net c# in hindi\" as search number 1 when people type \"linq in asp.net c#\".",
       "best_as": "short",
-      "search_term": "ai tools for developers 2026",
-      "source": "trending",
-      "heat": 5,
+      "search_term": "linq in asp.net c# in hindi",
+      "heat": 4,
+      "source": "youtube search",
       "id": "20261230-06"
     },
     {
-      "title": "GitHub Actions CI/CD Pipeline for .NET Developers",
-      "area": "DevOps",
-      "why": "It taps into the high-ranking YouTube search suggestion for GitHub Actions automation workflows.",
+      "title": "2027 Will Be Brutal. You Need To Be Ready!",
+      "area": "AI tools and careers",
       "best_as": "long",
-      "search_term": "github actions ci/cd",
-      "source": "youtube search",
-      "heat": 4,
+      "why": "A video on this got about 5,575,259 views a day this week.",
+      "search_term": "ai jobs future",
+      "heat": 3,
+      "source": "trending",
       "id": "20261230-07"
     },
     {
-      "title": "Azure Tutorial for Beginners: .NET Deployment Guide",
-      "area": "Cloud",
-      "why": "It answers the top-suggested Azure tutorial search term that developers look up every day.",
+      "title": "A caneta com IA que responde a PROVA 😱 #professora #escola #react #hum",
+      "area": "AI for everyone",
       "best_as": "long",
-      "search_term": "azure tutorial for beginners",
-      "source": "youtube search",
-      "heat": 4,
+      "why": "A video on this got about 433,049 views a day this week.",
+      "search_term": "ai tools for students",
+      "heat": 3,
+      "source": "trending",
       "id": "20261230-08"
     },
     {
-      "title": "Entity Framework Core vs Dapper in .NET 11",
-      "area": "Programming",
-      "why": "It targets standard data access interview and performance questions searched heavily by C# devs.",
-      "best_as": "short",
-      "search_term": "entity framework core tutorial",
-      "source": "youtube search",
-      "heat": 4,
+      "title": "I Asked Claude What the Future Would Be Like, and It Created This Film",
+      "area": "AI tools and careers",
+      "best_as": "long",
+      "why": "A video on this got about 265,049 views a day this week.",
+      "search_term": "ai jobs future",
+      "heat": 3,
+      "source": "trending",
       "id": "20261230-09"
     },
     {
-      "title": "MCP Server and Playwright: Automate Browser Actions",
-      "area": "AI agents and tools",
-      "why": "It matches the high-volume MCP server search trends observed across technical YouTube channels.",
+      "title": "How To Fool AI in 10 Seconds 😆💀 #ai #gemini #aishorts #tech #yt",
+      "area": "AI for everyone",
       "best_as": "short",
-      "search_term": "mcp server playwright",
-      "source": "youtube search",
-      "heat": 5,
+      "why": "A video on this got about 219,687 views a day this week.",
+      "search_term": "gemini ai tricks",
+      "heat": 3,
+      "source": "trending",
       "id": "20261230-10"
     },
     {
-      "title": "SQL Interview Questions for Freshers & Data Engineers",
-      "area": "Programming",
-      "why": "It captures the massive search volume around SQL interview questions for Indian tech jobs.",
-      "best_as": "short",
-      "search_term": "sql interview questions for freshers",
-      "source": "youtube search",
-      "heat": 5,
+      "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
+      "area": "AI tools and careers",
+      "best_as": "long",
+      "why": "A video on this got about 195,308 views a day this week.",
+      "search_term": "ai jobs future",
+      "heat": 3,
+      "source": "trending",
       "id": "20261230-11"
     },
     {
-      "title": "Docker Tutorial for Beginners: Containerize .NET Apps",
-      "area": "DevOps",
-      "why": "It addresses the persistent beginner search intent for containerization tools in backend stacks.",
+      "title": "Ye AI sirf UPSC aspirants ke liye bana hai 🤯 #UPSC #Shorts",
+      "area": "AI for everyone",
       "best_as": "short",
-      "search_term": "docker tutorial for beginners",
-      "source": "youtube search",
-      "heat": 4,
+      "why": "A video on this got about 180,365 views a day this week.",
+      "search_term": "ai tools for students",
+      "heat": 3,
+      "source": "trending",
       "id": "20261230-12"
     },
     {
-      "title": "Events in c#",
-      "area": "Programming",
-      "why": "67 views came from people searching \"events in c#\" on YouTube and finding your channel.",
+      "title": "How India&#39;s UPI Really Works: America Asks the Hard Questions ☕🇮🇳 ",
+      "area": "Tech explained",
       "best_as": "long",
-      "search_term": "events in c#",
-      "heat": 5,
-      "source": "your search",
+      "why": "A video on this got about 179,869 views a day this week.",
+      "search_term": "how upi works",
+      "heat": 3,
+      "source": "trending",
       "id": "20261230-13"
     },
     {
-      "title": "Linq in asp.net c#",
-      "area": "Programming",
-      "why": "30 views came from people searching \"linq in asp.net c#\" on YouTube and finding your channel.",
+      "title": "OpenAI&#39;s AI agents held a wedding. Here&#39;s the full story",
+      "area": "LLMs and agents",
       "best_as": "long",
-      "search_term": "linq in asp.net c#",
-      "heat": 5,
-      "source": "your search",
+      "why": "A video on this got about 140,741 views a day this week.",
+      "search_term": "ai agents explained",
+      "heat": 3,
+      "source": "trending",
       "id": "20261230-14"
     },
     {
-      "title": "Asynchronous programming c#",
-      "area": "Programming",
-      "why": "19 views came from people searching \"asynchronous programming c#\" on YouTube and finding your channel.",
+      "title": "AI Took My Job",
+      "area": "AI tools and careers",
       "best_as": "long",
-      "search_term": "asynchronous programming c#",
-      "heat": 5,
-      "source": "your search",
+      "why": "A video on this got about 128,520 views a day this week.",
+      "search_term": "ai jobs future",
+      "heat": 3,
+      "source": "trending",
       "id": "20261230-15"
     }
   ],
@@ -212,74 +212,74 @@
   ],
   "top_youtube": [
     {
-      "title": "AI Gave Bald Ronaldo New Hair 😳⚽",
-      "channel": "Askiw AI Use",
-      "views_per_day": 1350623,
-      "area": "AI and LLMs",
-      "id": "wiUXlKyVato"
+      "title": "2027 Will Be Brutal. You Need To Be Ready!",
+      "channel": "Dhruv Rathee",
+      "views_per_day": 5575259,
+      "area": "AI tools and careers",
+      "id": "Lu9BDYBUQrk"
     },
     {
-      "title": "¡Les dieron ARMAS a ChatGPT, Claude y Gemini! #shorts #simulación #ia",
-      "channel": "Facundo Barreda",
-      "views_per_day": 476514,
-      "area": "AI and LLMs",
-      "id": "S7ZLW13oCog"
-    },
-    {
-      "title": "Google Antigravity Just Became a Whole New App Again (13 New Features You Need to See)",
-      "channel": "Vaibhav Sisinty",
-      "views_per_day": 306891,
-      "area": "AI agents and tools",
-      "id": "t8ScbZtHnZ4"
+      "title": "A caneta com IA que responde a PROVA 😱 #professora #escola #react #humor",
+      "channel": "profkaren",
+      "views_per_day": 433049,
+      "area": "AI for everyone",
+      "id": "YU6XsZssXvA"
     },
     {
       "title": "I Asked Claude What the Future Would Be Like, and It Created This Film | 2026: The Last Normal Year",
       "channel": "Hemant",
-      "views_per_day": 272167,
-      "area": "AI and LLMs",
+      "views_per_day": 265049,
+      "area": "AI tools and careers",
       "id": "MYQGssn2azk"
     },
     {
-      "title": "6 Must Know Databases #systemdesign",
-      "channel": "DevMonk | System Design & AI",
-      "views_per_day": 238441,
-      "area": "Programming",
-      "id": "SzsewhmADt8"
+      "title": "How To Fool AI in 10 Seconds 😆💀 #ai #gemini #aishorts #tech #yt",
+      "channel": "TechAkshay 2.0",
+      "views_per_day": 219687,
+      "area": "AI for everyone",
+      "id": "oEN6kKm-h_I"
     },
     {
       "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
       "channel": "CodeWithHarry",
-      "views_per_day": 207171,
-      "area": "AI and LLMs",
+      "views_per_day": 195308,
+      "area": "AI tools and careers",
       "id": "qi95XCEGgrA"
     },
     {
-      "title": "AI Agents Just Got a New Programming Language (Blood is INSANE)",
-      "channel": "Igor Kudryk",
-      "views_per_day": 157827,
-      "area": "AI agents and tools",
-      "id": "7K14OLdGvu8"
+      "title": "Ye AI sirf UPSC aspirants ke liye bana hai 🤯 #UPSC #Shorts",
+      "channel": "UPSC with Radhika",
+      "views_per_day": 180365,
+      "area": "AI for everyone",
+      "id": "UVs-0mBpWkg"
     },
     {
-      "title": "AI की शादी! वैज्ञानिकों को क्यों चौंकाया? | OpenAI EIM 1 Model | Is ChatGPT Dangerous?",
-      "channel": "MobiShiksha-Karan Sir ",
-      "views_per_day": 157444,
-      "area": "AI and LLMs",
-      "id": "aQ5hCjQ_txQ"
+      "title": "How India&#39;s UPI Really Works: America Asks the Hard Questions ☕🇮🇳 #shorts",
+      "channel": "GeoBharat",
+      "views_per_day": 179869,
+      "area": "Tech explained",
+      "id": "0yOshJnY4dA"
     },
     {
-      "title": "Stop Paying ₹2,000/Month for AI",
-      "channel": "aivvorr",
-      "views_per_day": 147221,
-      "area": "AI and LLMs",
-      "id": "OmetlaKqQvk"
+      "title": "OpenAI&#39;s AI agents held a wedding. Here&#39;s the full story",
+      "channel": "Connor Davis",
+      "views_per_day": 140741,
+      "area": "LLMs and agents",
+      "id": "9q94A4_r87M"
     },
     {
-      "title": "AI-க்கு கல்யாணம்... அதுக்குள்ள குழந்தையும்?! 😱 #shorts",
-      "channel": "Tamil Tech - MrTT",
-      "views_per_day": 90416,
-      "area": "AI and LLMs",
-      "id": "iyoAw8m8LgM"
+      "title": "AI Took My Job",
+      "channel": "matt bernstein",
+      "views_per_day": 128520,
+      "area": "AI tools and careers",
+      "id": "bR0S-vpuxd8"
+    },
+    {
+      "title": "AI Agents Started Proposing, Kissing And Getting Married. What Happened? | The Palki Sharma Show",
+      "channel": "India Global Review",
+      "views_per_day": 109269,
+      "area": "LLMs and agents",
+      "id": "cx_HtgYrwv4"
     }
   ],
   "sources_missing": [],
@@ -290,11 +290,11 @@
     },
     {
       "term": "events in c#",
-      "views": 67
+      "views": 68
     },
     {
       "term": "linq c#",
-      "views": 40
+      "views": 41
     },
     {
       "term": "linq in asp.net c#",
@@ -347,123 +347,123 @@
   ],
   "popular_searches": [
     {
-      "term": "azure tutorial for beginners",
-      "seed": "azure tutorial",
-      "area": "Cloud",
-      "rank": 1
-    },
-    {
-      "term": "c# tanpura",
-      "seed": "c#",
-      "area": "Programming",
-      "rank": 1
-    },
-    {
       "term": "how llms work",
       "seed": "how llm works",
-      "area": "AI and LLMs",
+      "area": "LLMs and agents",
       "rank": 1
     },
     {
       "term": "linq c# tamil",
       "seed": "linq c#",
-      "area": "Programming",
+      "area": "Tech explained",
       "rank": 1
     },
     {
       "term": "linq in asp.net c# in hindi",
       "seed": "linq in asp.net c#",
-      "area": "Programming",
+      "area": "Tech explained",
       "rank": 1
     },
     {
       "term": "mcp server and ai agents",
       "seed": "mcp server",
-      "area": "AI agents and tools",
+      "area": "LLMs and agents",
       "rank": 1
     },
     {
-      "term": "sql interview questions for data engineer",
-      "seed": "sql interview questions",
-      "area": "Programming",
-      "rank": 1
+      "term": "ai agents full course",
+      "seed": "ai agents",
+      "area": "LLMs and agents",
+      "rank": 2
+    },
+    {
+      "term": "ai jobs in india",
+      "seed": "ai jobs",
+      "area": "AI tools and careers",
+      "rank": 2
     },
     {
       "term": "ai tools for developers 2026",
       "seed": "ai tools for developers",
-      "area": "AI agents and tools",
+      "area": "AI tools and careers",
       "rank": 2
     },
     {
-      "term": "asp.net core web api tutorial",
-      "seed": "asp.net core web api",
-      "area": "Programming",
+      "term": "ai tools for students free",
+      "seed": "ai tools for students",
+      "area": "AI for everyone",
       "rank": 2
     },
     {
-      "term": "c# interview questions and answers in hindi",
-      "seed": "c# interview questions",
-      "area": "Programming",
+      "term": "chatgpt tricks for students",
+      "seed": "chatgpt tricks",
+      "area": "AI for everyone",
+      "rank": 2
+    },
+    {
+      "term": "ci cd pipeline tutorial",
+      "seed": "ci cd pipeline",
+      "area": "DevOps and core concepts",
       "rank": 2
     },
     {
       "term": "claude code tutorial",
       "seed": "claude code",
-      "area": "AI agents and tools",
+      "area": "AI tools and careers",
+      "rank": 2
+    },
+    {
+      "term": "cursor ai tutorial",
+      "seed": "cursor ai",
+      "area": "AI tools and careers",
       "rank": 2
     },
     {
       "term": "docker tutorial for beginners",
       "seed": "docker tutorial",
-      "area": "DevOps",
-      "rank": 2
-    },
-    {
-      "term": "entity framework core tutorial",
-      "seed": "entity framework core",
-      "area": "Programming",
+      "area": "DevOps and core concepts",
       "rank": 2
     },
     {
       "term": "events in c# in hindi",
       "seed": "events in c#",
-      "area": "Programming",
+      "area": "Tech explained",
       "rank": 2
     },
     {
-      "term": "github actions ci/cd",
-      "seed": "github actions",
-      "area": "DevOps",
+      "term": "gemini ai prompt",
+      "seed": "gemini ai",
+      "area": "AI for everyone",
       "rank": 2
     },
     {
-      "term": "github copilot vscode",
-      "seed": "github copilot",
-      "area": "AI agents and tools",
+      "term": "how does ai work",
+      "seed": "how does",
+      "area": "Tech explained",
+      "rank": 2
+    },
+    {
+      "term": "how gps works in car",
+      "seed": "how gps works",
+      "area": "Tech explained",
+      "rank": 2
+    },
+    {
+      "term": "how internet works in hindi",
+      "seed": "how internet works",
+      "area": "Tech explained",
       "rank": 2
     },
     {
       "term": "how llm works hindi",
       "seed": "how llm works",
-      "area": "AI and LLMs",
+      "area": "LLMs and agents",
       "rank": 2
     },
     {
-      "term": "linq c# telugu",
-      "seed": "linq c#",
-      "area": "Programming",
-      "rank": 2
-    },
-    {
-      "term": "linq interview questions and answers",
-      "seed": "linq",
-      "area": "Programming",
-      "rank": 2
-    },
-    {
-      "term": "mcp server in vscode",
-      "seed": "mcp server",
-      "area": "AI agents and tools",
+      "term": "how upi works in india",
+      "seed": "how upi works",
+      "area": "Tech explained",
       "rank": 2
     }
   ],

@@ -1,0 +1,54 @@
+{
+  "day": "2026-12-29",
+  "run": "52703858584",
+  "workflow": "Video ideas for the board (read-only)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 0,
+      "failed": 1,
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-30T07:33:25Z",
+      "last": {
+        "at": "2026-12-30T07:33:25Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "last_error": {
+        "at": "2026-12-30T07:33:25Z",
+        "error": "quota used up"
+      }
+    },
+    "gemini-3.6-flash": {
+      "ok": 0,
+      "failed": 1,
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-30T07:33:26Z",
+      "last": {
+        "at": "2026-12-30T07:33:26Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "last_error": {
+        "at": "2026-12-30T07:33:26Z",
+        "error": "quota used up"
+      }
+    },
+    "gemini-3.5-flash-lite": {
+      "ok": 3,
+      "failed": 0,
+      "prompt_tokens": 12528,
+      "output_tokens": 3926,
+      "tokens": 16454,
+      "last": {
+        "at": "2026-12-30T07:33:47Z",
+        "ok": true
+      }
+    }
+  },
+  "youtube": {
+    "units": 2,
+    "uploads": 0,
+    "searches": 15,
+    "last_at": "2026-12-30T07:33:17Z"
+  }
+}
