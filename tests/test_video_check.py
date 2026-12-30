@@ -50,6 +50,11 @@ class Narration(unittest.TestCase):
         self.assertTrue(long_writer.mostly_english(english))
         self.assertFalse(long_writer.mostly_english(hinglish))
 
+    def test_hinglish_in_english_letters_is_not_english(self):
+        scene = {"beats": [{"say": "Dekho kaise ek chota keyword sara game palat deta hai."},
+                           {"say": "Python mein default code synchronous hota hai."}]}
+        self.assertFalse(long_writer.mostly_english(scene))
+
 
 class OwnProject(unittest.TestCase):
     def test_a_video_about_the_owners_pipeline_gets_the_real_facts(self):

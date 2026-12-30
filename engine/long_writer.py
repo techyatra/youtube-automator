@@ -16,6 +16,7 @@ from typing import Any
 from engine import accuracy, feedback, gemini_client, long_check, own_facts
 
 TRIES = 3
+TITLE_LIMIT = 60  # YouTube cuts longer titles off in search
 ICON = "💡"  # drawn when the AI gives no usable picture
 STYLES = ("explain", "coding")
 
@@ -326,10 +327,16 @@ def tidy(scene: dict) -> dict:
     return scene
 
 
+# Common Hindi words that are not also English words.
+_ROMAN_HINDI = re.compile(r"\b(hai|hain|ka|ki|ke|ko|se|mein|aur|nahi|kya|kaise|yeh|woh|hota|hoti|hote|karta|karti|karte|karo"
+                          r"|aap|jab|tab|toh|phir|lekin|agar|isliye|kyunki|bhi|wala)\b", re.I)
+
+
 def mostly_english(scene: dict) -> bool:
-    """True when the narration drifted to plain English: Hinglish lines carry Devanagari."""
+    """True when the narration drifted to plain English. Hinglish comes with Devanagari or
+    with Hindi words in English letters ("Dekho kaise ..."); both are fine."""
     says = [str(b.get("say", "")) for b in scene.get("beats") or []]
-    plain = sum(not re.search(r"[\u0900-\u097F]", s) for s in says)
+    plain = sum(not (re.search(r"[\u0900-\u097F]", s) or _ROMAN_HINDI.search(s)) for s in says)
     return bool(says) and plain * 2 > len(says)
 
 
@@ -397,14 +404,20 @@ commands the viewer must run), include one common mistake (compare). Types allow
 journey: something travels through stops. flow: parts and what moves between them. versus: two sides in plain words.
 numbers: big figures. timeline: years. cycle: a loop. layers: stacked levels. sequence: who says what to whom.
 table: comparison. Pick the one that fits the idea, and never use the same diagram type twice."""
-    for _ in range(TRIES):
+    for attempt in range(TRIES):
         plan = _ask(prompt, ("style", "title", "thumbnail_text", "description", "tags", "chapters", "next_video"))
         chosen = style if style in STYLES else str(plan["style"]).strip().lower()
         plan["style"] = chosen if chosen in STYLES else "explain"
         chapters = [c for c in plan["chapters"] if isinstance(c, dict) and c.get("type") in KINDS[plan["style"]] and c.get("title")]
         if len(chapters) >= 3:
             plan["chapters"] = chapters[:9]
-            return plan
+            title = str(plan["title"]).strip()
+            if len(title) <= TITLE_LIMIT:
+                return plan
+            if attempt == TRIES - 1:
+                plan["title"] = _cut(title, TITLE_LIMIT)
+                return plan
+            prompt += f"\nThe title \"{title}\" is too long: at most {TITLE_LIMIT} characters."
     raise ValueError("the AI could not plan the chapters")
 
 
