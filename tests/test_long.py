@@ -135,6 +135,18 @@ class LongWriter(unittest.TestCase):
         with mock.patch.object(long_writer, "_ask", lambda prompt, fields: next(replies)):
             self.assertEqual(len(long_writer._scene("p", "cycle", least=1000)["beats"]), 4)
 
+    def test_a_reply_that_is_not_an_object_is_asked_again(self):
+        replies = iter([ValueError("expected a JSON object, got list"), copy.deepcopy(JOURNEY)])
+
+        def ask(prompt, fields):
+            reply = next(replies)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+
+        with mock.patch.object(long_writer, "_ask", ask):
+            self.assertEqual(long_writer._scene("p", "journey")["type"], "journey")
+
     def test_code_names_are_spoken_as_words(self):
         for shown, said in {
             "app.Use() aur next() call karo": "app dot Use aur next call karo",

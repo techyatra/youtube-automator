@@ -323,7 +323,12 @@ def _scene(prompt: str, kind: str, least: int = 0) -> dict:
     A scene that stays short is still used: a shorter video is better than none."""
     note, longest = "", None
     for _ in range(TRIES):
-        scene = _ask(prompt + note, ("type", "beats"))
+        try:
+            scene = _ask(prompt + note, ("type", "beats"))
+        except ValueError as exc:  # not the object asked for: ask again, saying so
+            note = f"\n\nYour last reply was rejected ({str(exc)[:120]}). Reply with ONE JSON object, not a list."
+            problems = [str(exc)[:200]]
+            continue
         problems = problems_in(scene, kind)
         if not problems:
             if longest is None or spoken_chars(scene) > spoken_chars(longest):
