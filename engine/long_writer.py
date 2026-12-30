@@ -29,6 +29,8 @@ Every "say" is one short spoken sentence (40 to 100 characters) in natural Hingl
 Hindi words in Devanagari, technical words in English (Roman). No greetings, no "welcome",
 no "subscribe" except in the recap. Talk to one person. Explain WHY, not only what.
 All on-screen text is Roman Hinglish or English, never Devanagari.
+In a drawing, "lit" is the part this line is talking about, so it moves on as the lines do.
+The examples in the shapes below show the form only: take every word and picture from the topic itself.
 A "stamp" is a 1 to 3 word verdict slapped on the screen, never a time or a number on its own.
 Every "icon" is exactly one emoji that pictures that thing (📱 🏦 🔒 📡 🌊 🔋).
 Every beat of a chapter also has "point": 2 to 4 words (at most 28 characters) that sum up a detail of that line.
@@ -64,9 +66,9 @@ scene, cmd at most 120 characters. out: at most 2 short lines (at most 56 charac
 {"type":"compare","language":"python","left":{"title":"...","lines":["..."],"verdict":"...","tone":"bad"},"right":{"title":"...","lines":["..."],"verdict":"...","tone":"good"},"beats":[{"say":"...","side":0,"verdicts":[0]}]}
 Only real code or commands on both sides, never sentences. At most 8 lines a side, each at most 34 characters. title at most 20,
 verdict at most 24 characters.""",
-    "journey": """Something travelling from stop to stop (money in a payment, a message, a video, electricity).
-{"type":"journey","title":"...","carrier":"💸","stops":[{"icon":"📱","name":"...","sub":"..."}],"beats":[{"say":"...","show":1,"lit":0}]}
-3 to 6 stops, name at most 14 characters, sub at most 20. title at most 30. "carrier" is the emoji that travels.
+    "journey": """Something travelling from stop to stop (a message, a video, electricity, an order).
+{"type":"journey","title":"...","carrier":"📦","stops":[{"icon":"📱","name":"...","sub":"..."}],"beats":[{"say":"...","show":1,"lit":0}]}
+3 to 6 stops, name at most 14 characters, sub at most 20. title at most 30. "carrier" is the emoji of the thing that travels in THIS topic.
 "show" is how many stops are visible (never decreases), "lit" the stop it has reached (0 based).""",
     "flow": """A diagram of 2 to 4 boxes, revealed one by one, with data moving between them.
 {"type":"flow","nodes":[{"name":"...","sub":"...","icon":"🖥️"}],"beats":[{"say":"...","show":1,"lit":0,"flow":false,"title":"...","stamp":{"text":"..."}}]}
