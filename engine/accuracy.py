@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import textwrap
 import urllib.error
 import urllib.request
 from typing import Any
@@ -28,6 +29,12 @@ Accuracy (a viewer will copy what the video shows):
   The npm packages @modelcontextprotocol/server-github and server-postgres are deprecated;
   GitHub's own server is at https://api.githubcopilot.com/mcp/ (--transport http).
   An MCP server is a program you choose to trust, not a "free plugin".
+- A code comment is a claim: check it like a spoken line.
+- LINQ First() throws when no element matches (not when a value is null).
+- A transient service is a new object every time it is asked for, not once per request.
+- MCP over localhost is plain local traffic, not a "secure tunnel".
+- A new or unfamiliar product, tool or language name: if you do not know what it is,
+  never guess from the sound of the name.
 """
 
 # Spoken or descriptive fields: a sentence here is not a command line.
@@ -103,6 +110,18 @@ def lookup(registry: str, name: str) -> str | None:
     return None
 
 
+def await_problem(lines: list, name: str = "the Python code") -> str | None:
+    """Python that uses await outside a function never runs. Other faults in a snippet
+    are not judged here: a short example may leave things out."""
+    source = textwrap.dedent("\n".join(str(x) for x in lines))
+    try:
+        compile(source, "snippet", "exec")
+    except SyntaxError as exc:
+        if "outside" in str(exc.msg) and ("await" in str(exc.msg) or "async" in str(exc.msg)):
+            return f"{name} uses await outside an async function (line {exc.lineno}); put it inside one and run it with asyncio.run"
+    return None
+
+
 def problem(spec: dict) -> str | None:
     """Why this script would teach something wrong, or None."""
     problems = []
@@ -114,5 +133,7 @@ def problem(spec: dict) -> str | None:
         bare = (re.sub(r'"(?:\\.|[^"\\])*"', '""', str(line)) for line in editor.get("lines") or [])
         if any("//" in line or "/*" in line for line in bare):
             problems.append("JSON cannot have comments, remove them from the editor lines")
+    if str(editor.get("file", "")).lower().endswith(".py"):
+        problems += [p for p in [await_problem(editor.get("lines") or [])] if p]
     problems += [p for p in (lookup(*package) for package in sorted(packages(spec))) if p]
     return "; ".join(problems) or None

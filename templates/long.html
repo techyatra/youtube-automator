@@ -518,10 +518,10 @@ window.renderFrame = function (t) {
   $("chip").innerHTML = `<em>${chapter + 1}/${SPEC.chapters.length}</em>${esc(SPEC.chapters[chapter].title)}`;
   $("bar").style.width = `${(1920 * t) / SPEC.seconds}px`;
 
-  // Captions: a few words at a time, the spoken one lit. Not over the big-word screens.
+  // Captions: a few words at a time, the spoken one lit, on the opening too.
   let cap = "";
   const words = beat.words_said || [];
-  if (words.length && !beat.words) {
+  if (words.length) {
     const at = Math.max(0, words.findLastIndex((w) => k >= w.start));
     const from = Math.floor(at / 6) * 6;
     cap = words.slice(from, from + 6).map((w, i) => `<span class="${from + i === at ? "on" : ""}">${esc(w.text)}</span>`).join(" ");

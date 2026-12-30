@@ -9,8 +9,9 @@ import re
 from pathlib import Path
 from typing import Any
 
-from engine import accuracy, gemini_client, packaging, screen_text, voice_text
+from engine import accuracy, gemini_client, packaging, screen_text, voice_text, own_facts
 from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
+from engine.layouts import _text as _fit
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -365,7 +366,7 @@ def clean_story(spec: dict, max_steps: int = MAX_STEPS) -> dict:
         if not isinstance(z, dict) or not z.get("id"):
             continue
         kind = str(z.get("kind", "")).lower()
-        zones.append({"id": str(z["id"]), "kind": kind if kind in ZONE_KINDS else "pool", "label": str(z.get("label", ""))[:10]})
+        zones.append({"id": str(z["id"]), "kind": kind if kind in ZONE_KINDS else "pool", "label": _fit(z.get("label"), 12)})
     if not zones:
         raise ValueError("Gemini returned a story with no zones")
     zone_ids = {z["id"] for z in zones}
@@ -398,10 +399,10 @@ def clean_story(spec: dict, max_steps: int = MAX_STEPS) -> dict:
                 if a.get("from") not in known or a.get("to") not in known:
                     continue
             if "label" in a:
-                a["label"] = str(a["label"])[:14]
+                a["label"] = _fit(a["label"], 14)
             acts.append(a)
         if acts:
-            steps.append({"caption": str(st.get("caption", ""))[:40], "code": str(st.get("code", "") or "")[:40],
+            steps.append({"caption": _fit(st.get("caption"), 40), "code": str(st.get("code", "") or "")[:40],
                           "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or ""), "actions": acts})
     if len(steps) < 3:
         raise ValueError("Gemini returned fewer than 3 usable story steps")
@@ -413,7 +414,7 @@ def _clean_item(item: dict) -> dict:
     anim = str(item.get("anim") or "").strip().lower()
     params = item.get("params") if isinstance(item.get("params"), dict) else {}
     if anim and anim not in VALID:
-        params = {"text": str(item.get("label", "?"))[:14]}
+        params = {"text": _fit(item.get("label", "?"), 14)}
         anim = "badge"
     item["anim"] = anim or None
     item["params"] = params
@@ -658,7 +659,7 @@ def clean_editor(spec: dict) -> dict:
         shown = [r for n in picked[:6] for r in where[n]]
         if not shown:
             continue
-        steps.append({"caption": str(st.get("caption", ""))[:40], "lines": shown, "note": str(st.get("note", ""))[:40],
+        steps.append({"caption": _fit(st.get("caption"), 40), "lines": shown, "note": _fit(st.get("note"), 40),
                       "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")})
     if len(steps) < 3:
         raise ValueError("Gemini returned fewer than 3 usable editor steps")
@@ -678,14 +679,14 @@ def clean_versus(spec: dict) -> dict:
         raise ValueError("Gemini didn't name the two sides")
     steps = []
     for st in (spec.get("steps") or [])[:MAX_STEPS]:
-        base = {"caption": str(st.get("caption", ""))[:40], "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")}
+        base = {"caption": _fit(st.get("caption"), 40), "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")}
         if st.get("side") == "both":
             steps.append({**base, "side": "both", "point": _whole_words(str(st.get("point", "")), 90)})
         elif st.get("left") or st.get("right"):
-            steps.append({**base, "left": str(st.get("left", ""))[:34], "right": str(st.get("right", ""))[:34]})
+            steps.append({**base, "left": _fit(st.get("left"), 34), "right": _fit(st.get("right"), 34)})
     if len(steps) < 3:
         raise ValueError("Gemini returned fewer than 3 usable comparison steps")
-    spec["versus"] = {"left": str(v["left"])[:18], "right": str(v["right"])[:18]}
+    spec["versus"] = {"left": _fit(v["left"], 18), "right": _fit(v["right"], 18)}
     spec["steps"] = steps
     return spec
 
@@ -709,7 +710,7 @@ def clean_flowchart(spec: dict) -> dict:
     nodes = []
     for n in raw:
         kind = str(n.get("kind") or "box").lower()
-        nodes.append({"label": str(n["label"]).strip()[:18], "sub": str(n.get("sub") or "").strip()[:24],
+        nodes.append({"label": _fit(n["label"], 18), "sub": _fit(n.get("sub"), 24),
                       "kind": kind if kind in FLOW_KINDS else "box",
                       "row": _int(n.get("row"), 0, 5), "col": _int(n.get("col"), 0, 2)})
     # Missing, clashing or too many rows: fall back to a straight column, one box per row.
@@ -724,7 +725,7 @@ def clean_flowchart(spec: dict) -> dict:
             continue
         a, b = _int(e.get("from"), 1, len(nodes)), _int(e.get("to"), 1, len(nodes))
         if a and b and a != b and not any(x["from"] == a - 1 and x["to"] == b - 1 for x in edges):
-            edges.append({"from": a - 1, "to": b - 1, "label": str(e.get("label") or "").strip()[:12]})
+            edges.append({"from": a - 1, "to": b - 1, "label": _fit(e.get("label"), 12)})
     if not edges:
         edges = [{"from": i, "to": i + 1, "label": ""} for i in range(len(nodes) - 1)]
     steps = []
@@ -732,8 +733,8 @@ def clean_flowchart(spec: dict) -> dict:
         picked = [n - 1 for n in (_int(x, 1, len(nodes)) for x in (st.get("nodes") or [])) if n]
         if not picked:
             continue
-        steps.append({"caption": str(st.get("caption", ""))[:40], "nodes": sorted(set(picked), key=picked.index),
-                      "note": str(st.get("note", ""))[:40], "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")})
+        steps.append({"caption": _fit(st.get("caption"), 40), "nodes": sorted(set(picked), key=picked.index),
+                      "note": _fit(st.get("note"), 40), "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")})
     if len(steps) < 3:
         raise ValueError("Gemini returned fewer than 3 usable flowchart steps")
     spec["flow"] = {"nodes": nodes, "edges": edges}
@@ -780,8 +781,8 @@ def clean_terminal(spec: dict) -> dict:
         top = max(picked)
         reveal = [r for n in range(upto + 1, top + 1) for r in where.get(n, [])]
         upto = max(upto, top)
-        steps.append({"caption": str(st.get("caption", ""))[:40], "lines": [r for n in picked for r in where[n]],
-                      "reveal": reveal, "note": str(st.get("note", ""))[:40],
+        steps.append({"caption": _fit(st.get("caption"), 40), "lines": [r for n in picked for r in where[n]],
+                      "reveal": reveal, "note": _fit(st.get("note"), 40),
                       "say": str(st.get("say", "")), "voice": str(st.get("voice", "") or "")})
     if len(steps) < 3:
         raise ValueError("Gemini returned fewer than 3 usable terminal steps")
@@ -869,7 +870,7 @@ def write_cheatsheet(
         angle=angle,
         animations=ANIMATIONS,
         hashtags=" ".join(hashtags),
-        owner_notes=owner_notes_block(owner_notes, redo_note),
+        owner_notes=owner_notes_block(owner_notes, redo_note) + own_facts.about(f"{topic} {angle}"),
         voice_rule=VOICE_RULE + screen_text.RULE if language == "hinglish" else "",
         **LANGUAGES[language],
     )
@@ -943,7 +944,7 @@ def _write_once(format: str, common: dict, api_key: str | None) -> dict[str, Any
         for t in tiles:
             t["anim"] = t["anim"] or "badge"
             if t["anim"] == "badge" and not t["params"].get("text"):
-                t["params"]["text"] = str(t.get("label", "?"))[:14]
+                t["params"]["text"] = _fit(t.get("label", "?"), 14)
         if len(tiles) < MIN_TILES:
             raise ValueError(f"Gemini returned fewer than {MIN_TILES} grid tiles")
         spec["tiles"] = tiles

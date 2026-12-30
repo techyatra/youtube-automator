@@ -13,7 +13,7 @@ import json
 import re
 from typing import Any
 
-from engine import feedback, gemini_client, long_check
+from engine import accuracy, feedback, gemini_client, long_check, own_facts
 
 TRIES = 3
 ICON = "💡"  # drawn when the AI gives no usable picture
@@ -64,7 +64,8 @@ scene, cmd at most 120 characters. out: at most 2 short lines (at most 56 charac
 18 characters, text at most 50.""",
     "compare": """Two code snippets side by side, wrong way and right way.
 {"type":"compare","language":"python","left":{"title":"...","lines":["..."],"verdict":"...","tone":"bad"},"right":{"title":"...","lines":["..."],"verdict":"...","tone":"good"},"beats":[{"say":"...","side":0,"verdicts":[0]}]}
-Only real code or commands on both sides, never sentences. At most 8 lines a side, each at most 34 characters. title at most 20,
+Only real code or commands on both sides, never sentences. If neither side is a mistake (two valid choices), give both
+tone "" and no wrong/right verdicts. Python on screen never uses await outside an async function. At most 8 lines a side, each at most 34 characters. title at most 20,
 verdict at most 24 characters.""",
     "journey": """Something travelling from stop to stop (a message, a video, electricity, an order).
 {"type":"journey","title":"...","carrier":"📦","stops":[{"icon":"📱","name":"...","sub":"..."}],"beats":[{"say":"...","show":1,"lit":0}]}
@@ -207,6 +208,13 @@ def problems_in(scene: Any, kind: str) -> list[str]:
                 _text(p, point, 30, f"{side}.point")
     else:
         _diagram_problems(p, scene, kind, beats)
+    if str(scene.get("language", "")).lower() == "python":
+        sides = [scene] if kind == "code" else [scene.get(s) for s in ("left", "right")]
+        for side in sides:
+            lines = side.get("lines") if isinstance(side, dict) else None
+            wrong = accuracy.await_problem(lines) if isinstance(lines, list) else None
+            if wrong:
+                p.append(wrong)
     return p
 
 
@@ -318,6 +326,17 @@ def tidy(scene: dict) -> dict:
     return scene
 
 
+def mostly_english(scene: dict) -> bool:
+    """True when the narration drifted to plain English: Hinglish lines carry Devanagari."""
+    says = [str(b.get("say", "")) for b in scene.get("beats") or []]
+    plain = sum(not re.search(r"[\u0900-\u097F]", s) for s in says)
+    return bool(says) and plain * 2 > len(says)
+
+
+def _worth(scene: dict) -> tuple[bool, int]:
+    return not mostly_english(scene), spoken_chars(scene)
+
+
 def _scene(prompt: str, kind: str, least: int = 0) -> dict:
     """Asks for one scene until it has the right shape and at least `least` spoken characters.
     A scene that stays short is still used: a shorter video is better than none."""
@@ -331,11 +350,15 @@ def _scene(prompt: str, kind: str, least: int = 0) -> dict:
             continue
         problems = problems_in(scene, kind)
         if not problems:
-            if longest is None or spoken_chars(scene) > spoken_chars(longest):
+            # A Hinglish scene beats a longer English one.
+            if longest is None or _worth(scene) > _worth(longest):
                 longest = scene
-            if spoken_chars(scene) >= least:
+            if mostly_english(scene):
+                problems = ["the lines are in English: write every say in Hinglish, Hindi words in Devanagari"]
+            elif spoken_chars(scene) < least:
+                problems = [f"too short: {spoken_chars(scene)} spoken characters, write at least {least} by adding beats"]
+            else:
                 break
-            problems = [f"too short: {spoken_chars(scene)} spoken characters, write at least {least} by adding beats"]
         note = "\n\nYour last reply was rejected. Fix these and reply again:\n- " + "\n- ".join(problems[:8])
     if longest is not None:
         return tidy(longest)
@@ -353,16 +376,16 @@ teaches coding. Topic: {topic}
 {choose}
 Audience in the "explain" style: {AUDIENCES["explain"]}
 Audience in the "coding" style: {AUDIENCES["coding"]}
-Titles and on-screen text are Roman Hinglish or English. {FACTS}
+Titles and on-screen text are Roman Hinglish or English. {FACTS}{own_facts.about(topic)}
 The owner's notes on earlier videos:
 {notes or "- none"}
 
 Reply with ONLY this JSON:
 {{"style": "explain or coding",
-  "title": "searchable YouTube title, at most 90 characters",
+  "title": "searchable YouTube title, at most 60 characters",
   "thumbnail_text": "at most 4 punchy words",
   "thumbnail_icons": ["1 to 3 emoji that picture the topic"],
-  "description": "3 short lines for YouTube",
+  "description": "3 short lines for YouTube, promising only what the chapters teach",
   "tags": ["..."],
   "chapters": [{{"title": "at most 24 characters", "type": "...", "goal": "what this chapter teaches"}}],
   "next_video": "at most 32 characters"}}
@@ -392,7 +415,7 @@ def chapter_prompt(topic: str, plan: dict, index: int, fix: str = "", beats: int
 All chapters:
 {toc}
 Write ONLY chapter {index + 1}. Do not repeat what other chapters teach.
-{rules(plan['style'])}
+{rules(plan['style'])}{own_facts.about(topic)}
 
 Reply with ONLY one JSON object of this shape:
 {SHAPES[chapter['type']]}
@@ -405,7 +428,8 @@ def hook_prompt(topic: str, plan: dict) -> str:
     return f"""Write the first 15 seconds of this Hinglish video: {plan['title']}. Topic: {topic}
 {rules(plan['style'])}
 Line 1: a sharp question or surprising fact about the viewer's own life or work (never a greeting).
-Line 2: why it matters to them. Line 3: what they will understand at the end. Line 4: tease one surprise shown later.
+Line 2: why it matters to them. Line 3: what they will understand at the end. Line 4: tease one surprise that a chapter really explains.
+Spell every on-screen word correctly ("HANG", not "HAANG").
 Reply with ONLY this JSON:
 {{"type":"hook","beats":[{{"say":"...","icon":"📱","words":[{{"text":"BIG WORDS","tone":"red"}},{{"text":"second line","tone":"grad"}}],"shake":true}}]}}
 4 beats. "words" are 1 or 2 huge on-screen texts of at most 18 characters each, Roman letters. tone is "red", "grad" or ""."""
@@ -464,18 +488,19 @@ def check_code(scene: dict) -> str:
     return ""
 
 
-def review(plan: dict, scenes: list[dict]) -> list[dict]:
+def review(plan: dict, scenes: list[dict], topic: str = "") -> list[dict]:
     """Wrong facts the reviewer sees: [{"chapter": n (1 based, 0 = hook or recap), "problem": "..."}]."""
     body = json.dumps([{"chapter": s.get("number", 0), **{k: v for k, v in s.items() if k != "number"}} for s in scenes],
                       ensure_ascii=False)
     result = _ask(f"""You are a strict fact checker of a technology video. Title: {plan['title']}
 Script as JSON:
 {body}
-{FACTS}
+{FACTS}{own_facts.about(topic)}
 Check every spoken sentence, label, number and year against that, one by one.
 List only real problems that would mislead a viewer: a false or outdated fact, a claim true only under an unstated
 condition, a doubtful number or date, unsafe advice about money, passwords or devices, wrong or deprecated code, commands
-or APIs, narration that contradicts the picture, the code or its output, a secret shown on screen. Style is not a problem. Reply with ONLY: {{"problems": [{{"chapter": 1, "problem": "..."}}]}} (empty list if none).""",
+or APIs, a false code comment, narration that contradicts the picture, the code or its output, a secret shown on screen,
+a misspelled word on screen, something the opening promises that no chapter delivers. Style is not a problem. Reply with ONLY: {{"problems": [{{"chapter": 1, "problem": "..."}}]}} (empty list if none).""",
                   ("problems",))
     return [x for x in result["problems"] if isinstance(x, dict) and x.get("problem")]
 
@@ -519,7 +544,7 @@ def write(topic: str, minutes: int = 6, style: str = "auto") -> tuple[dict, list
     scenes += ending(plan)
 
     concerns: list[str] = []
-    found = review(plan, scenes)
+    found = review(plan, scenes, topic)
     flagged: dict[int, list[str]] = {}
     for item in found:
         number = item.get("chapter")
@@ -529,7 +554,7 @@ def write(topic: str, minutes: int = 6, style: str = "auto") -> tuple[dict, list
         print(f"[write] rewriting chapter {number}: {problems}")
         scenes[number] = chapter(number - 1, "\nA reviewer found these mistakes. Fix them:\n- " + "\n- ".join(problems))
     if found:
-        concerns += [f"chapter {x.get('chapter')}: {x['problem']}" for x in review(plan, scenes)]
+        concerns += [f"chapter {x.get('chapter')}: {x['problem']}" for x in review(plan, scenes, topic)]
 
     for scene in scenes:
         scene.pop("number", None)
