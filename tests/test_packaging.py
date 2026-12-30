@@ -12,8 +12,8 @@ OWN = [{"term": "linq", "views": 95}, {"term": "events in c#", "views": 65},
 
 
 def test_topic_hashtags_name_the_topic():
-    tags = packaging.pick_hashtags("LINQ GroupBy in C#? Interview mein galti", interview=True)
-    assert tags[:3] == ["#linq", "#csharp", "#interviewquestions"]
+    tags = packaging.pick_hashtags("SQL index aur data structure? Interview mein galti", interview=True)
+    assert tags[:3] == ["#sql", "#datastructures", "#interviewquestions"]
     assert "#Shorts" in tags and len(tags) <= 5
     assert "#coding" not in tags and "#hindi" not in tags
 
@@ -21,6 +21,34 @@ def test_topic_hashtags_name_the_topic():
 def test_subject_tags_fill_in_when_topic_has_none():
     tags = packaging.pick_hashtags("Clean code naming rules", subject_tags=["#programming", "#csharp", "#dotnet"])
     assert tags[:2] == ["#csharp", "#dotnet"]
+
+
+def test_upi_and_wifi_topics_get_topic_hashtags():
+    for title, term, want in (("UPI payment kaise hota hai?", "upi payment", ["#UPI", "#DigitalPayments"]),
+                              ("Wi-Fi slow kyun hota hai?", "wifi slow", ["#WiFi"])):
+        spec = {"title": title, "description": "x\n\n#coding", "tags": []}
+        packaging.apply(spec, search_term=term, topic=title, subject_tags=["#TechExplained", "#HowItWorks"])
+        tags = spec["description"].splitlines()[-1].split()
+        assert tags[:len(want)] == want
+        assert "#interviewquestions" not in tags
+        assert not any("interview" in t for t in spec["tags"])
+
+
+def test_everyday_areas_have_a_hashtag():
+    for topic, tag in (("WhatsApp encryption", "#WhatsApp"), ("how the internet works", "#Internet"),
+                       ("fast charging", "#Charging"), ("phone slow", "#Smartphone"), ("how GPS works", "#GPS"),
+                       ("OTP scam", "#OnlineSafety"), ("ChatGPT for resume", "#ChatGPT"),
+                       ("which jobs change", "#TechCareers")):
+        assert tag.lower() in [t.lower() for t in packaging.topic_hashtags(topic)], topic
+
+
+def test_everyday_words_do_not_bring_developer_hashtags():
+    for topic in ("agent completes a task", "Tatkal queue", "solid state battery", "two-factor authentication"):
+        assert not {"#asyncawait", "#datastructures", "#solidprinciples", "#jwt"} & set(packaging.topic_hashtags(topic))
+
+
+def test_old_dev_search_terms_stay_off_everyday_videos():
+    assert packaging.matching_search_terms("WhatsApp events", OWN) == []
 
 
 def test_description_keeps_text_and_replaces_hashtags():
