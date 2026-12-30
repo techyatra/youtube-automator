@@ -299,6 +299,7 @@ def scene_audio(*, scenes: list[dict], voice: dict, work_dir: Path) -> dict:
 
 
 LOUDNESS = -14.0     # LUFS, what YouTube plays everything at
+PEAK_LIMIT = 0.8     # about -2 dBFS, so peaks stay under -1 dBTP after AAC
 MUSIC_UNDER_VOICE = 0.30  # the music's level; it dips further while the voice speaks
 # The voice pushes the music down while it speaks, and lets it back up in the pauses.
 DUCK = "sidechaincompress=threshold=0.025:ratio=8:attack=20:release=450"
@@ -349,7 +350,8 @@ def mix(*, clips: list[dict], music: Path | None, seconds: float, out_audio: Pat
     if not final:
         raise ValueError("nothing to mix")
     mixed = f"{''.join(final)}amix=inputs={len(final)}:normalize=0:duration=longest" if len(final) > 1 else f"{final[0]}anull"
-    parts.append(f"{mixed},apad,atrim=0:{seconds:.2f},loudnorm=I={LOUDNESS}:TP=-1.5:LRA=11,aresample=44100[out]")
+    parts.append(f"{mixed},apad,atrim=0:{seconds:.2f},loudnorm=I={LOUDNESS}:TP=-1.5:LRA=11,aresample=44100,"
+                 f"alimiter=limit={PEAK_LIMIT}:level=false:attack=2:release=60[out]")
     cmd += ["-filter_complex", ";".join(parts), "-map", "[out]", "-t", f"{seconds:.2f}",
             "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(out_audio)]
     result = subprocess.run(cmd, capture_output=True, text=True)

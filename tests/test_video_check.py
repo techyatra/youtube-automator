@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
-from engine import accuracy, cheatsheet_writer, long_writer, video_queue
+from engine import accuracy, cheatsheet_writer, long_writer, narration, video_queue
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -69,6 +73,27 @@ class Screens(unittest.TestCase):
         page = (ROOT / "templates" / "cheatsheet.html").read_text(encoding="utf-8")
         self.assertIn(".row .mean { font-size: 32px;", page)
         self.assertNotIn("white-space: nowrap; overflow: hidden; text-overflow: ellipsis", page)
+
+    def test_list_videos_caption_the_spoken_words(self):
+        page = (ROOT / "templates" / "cheatsheet.html").read_text(encoding="utf-8")
+        self.assertIn('id="said"', page)
+        self.assertIn("drawSaid(t, idx)", page)
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+class Peaks(unittest.TestCase):
+    def test_sharp_sounds_stay_under_minus_one_dbtp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            voice, out = Path(tmp) / "v.wav", Path(tmp) / "mix.m4a"
+            # quiet speech-like tone with sharp clicks, the kind that overshoots after loudness evening
+            subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i",
+                            "aevalsrc='0.05*sin(2*PI*220*t)+0.9*lt(mod(t,0.7),0.002)':d=8", str(voice)],
+                           check=True, capture_output=True)
+            narration.mix(clips=[{"path": voice, "start": 0.0}], music=None, seconds=8, out_audio=out)
+            log = subprocess.run(["ffmpeg", "-i", str(out), "-af", "ebur128=peak=true", "-f", "null", "-"],
+                                 capture_output=True, text=True).stderr
+            peak = float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", log)[-1])
+            self.assertLessEqual(peak, -1.0)
 
 
 if __name__ == "__main__":

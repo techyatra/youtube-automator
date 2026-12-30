@@ -28,6 +28,7 @@
 <script>
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 window.draw = function ({ text, cards, icons, theme }) {
+  icons = icons && icons.length ? icons : ["💻"];
   const looks = { cream: ["#8a2f12", "#7a3b5c", "#1f0f08", "#ffcf8a"], mint: ["#0c6b52", "#0d4f66", "#04181a", "#7ff0cd"] };
   if (looks[theme]) {
     const [a, b, base, ink] = looks[theme];
@@ -39,6 +40,8 @@ window.draw = function ({ text, cards, icons, theme }) {
   let size = 150;
   box.style.fontSize = size + "px";
   while (size > 60 && [...box.children].some((s) => s.offsetWidth < s.scrollWidth || s.scrollWidth > 640 || box.scrollHeight > 560)) box.style.fontSize = (size -= 6) + "px";
+  // Long code lines become unreadably small on a thumbnail: show the topic's pictures instead.
+  if (cards.some((c) => c.lines.some((l) => l.length > 34))) cards = [];
   document.getElementById("cards").innerHTML = cards.map((c, i) => {
     const bad = c.tone === "left", colour = bad ? "#ff4d5e" : "#3ee58a";
     const longest = Math.max(20, ...c.lines.map((l) => l.length));
