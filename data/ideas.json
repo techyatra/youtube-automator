@@ -1,15 +1,135 @@
 {
-  "updated_at": "2026-12-29T20:32:53Z",
+  "updated_at": "2026-12-30T01:17:49Z",
   "ideas": [
+    {
+      "title": "Partition By in SQL: Window Functions Explained",
+      "area": "Programming",
+      "why": "It answers a direct search query from the channel's history, backed by strong daily developer search intent.",
+      "best_as": "short",
+      "search_term": "partition by in sql",
+      "source": "your search",
+      "heat": 5,
+      "id": "20261230-01"
+    },
+    {
+      "title": "Repository Pattern in .NET 11: When to Use?",
+      "area": "Programming",
+      "why": "It leverages consistent channel search volume for architecture patterns in modern .NET development.",
+      "best_as": "long",
+      "search_term": "repository pattern",
+      "source": "your search",
+      "heat": 4,
+      "id": "20261230-02"
+    },
+    {
+      "title": "API Versioning in ASP.NET Core Web API",
+      "area": "Programming",
+      "why": "It directly targets high-intent Web API searches that consistently bring traffic to the channel.",
+      "best_as": "long",
+      "search_term": "api versioning asp.net core web api",
+      "source": "your search",
+      "heat": 4,
+      "id": "20261230-03"
+    },
+    {
+      "title": "Visual Studio 2026: Top 5 Hidden C# Features",
+      "area": "Programming",
+      "why": "It targets daily searches for Visual Studio 2026 by Indian developers looking for IDE upgrades.",
+      "best_as": "short",
+      "search_term": "visual studio 2026",
+      "source": "your search",
+      "heat": 4,
+      "id": "20261230-04"
+    },
+    {
+      "title": "Claude Code vs Antigravity: Best AI Coding Plan?",
+      "area": "AI agents and tools",
+      "why": "It compares two trending developer tools seen in YouTube signals getting significant daily views.",
+      "best_as": "long",
+      "search_term": "claude code tutorial",
+      "source": "youtube search",
+      "heat": 5,
+      "id": "20261230-05"
+    },
+    {
+      "title": "Skyfall Agent: Run Local AI on Mac Without Cloud",
+      "area": "AI and LLMs",
+      "why": "It features a fast-growing GitHub project that allows local AI computer use without cloud reliance.",
+      "best_as": "short",
+      "search_term": "ai tools for developers 2026",
+      "source": "trending",
+      "heat": 5,
+      "id": "20261230-06"
+    },
+    {
+      "title": "GitHub Actions CI/CD Pipeline for .NET Developers",
+      "area": "DevOps",
+      "why": "It taps into the high-ranking YouTube search suggestion for GitHub Actions automation workflows.",
+      "best_as": "long",
+      "search_term": "github actions ci/cd",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20261230-07"
+    },
+    {
+      "title": "Azure Tutorial for Beginners: .NET Deployment Guide",
+      "area": "Cloud",
+      "why": "It answers the top-suggested Azure tutorial search term that developers look up every day.",
+      "best_as": "long",
+      "search_term": "azure tutorial for beginners",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20261230-08"
+    },
+    {
+      "title": "Entity Framework Core vs Dapper in .NET 11",
+      "area": "Programming",
+      "why": "It targets standard data access interview and performance questions searched heavily by C# devs.",
+      "best_as": "short",
+      "search_term": "entity framework core tutorial",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20261230-09"
+    },
+    {
+      "title": "MCP Server and Playwright: Automate Browser Actions",
+      "area": "AI agents and tools",
+      "why": "It matches the high-volume MCP server search trends observed across technical YouTube channels.",
+      "best_as": "short",
+      "search_term": "mcp server playwright",
+      "source": "youtube search",
+      "heat": 5,
+      "id": "20261230-10"
+    },
+    {
+      "title": "SQL Interview Questions for Freshers & Data Engineers",
+      "area": "Programming",
+      "why": "It captures the massive search volume around SQL interview questions for Indian tech jobs.",
+      "best_as": "short",
+      "search_term": "sql interview questions for freshers",
+      "source": "youtube search",
+      "heat": 5,
+      "id": "20261230-11"
+    },
+    {
+      "title": "Docker Tutorial for Beginners: Containerize .NET Apps",
+      "area": "DevOps",
+      "why": "It addresses the persistent beginner search intent for containerization tools in backend stacks.",
+      "best_as": "short",
+      "search_term": "docker tutorial for beginners",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20261230-12"
+    },
     {
       "title": "Events in c#",
       "area": "Programming",
-      "why": "65 views came from people searching \"events in c#\" on YouTube and finding your channel.",
+      "why": "67 views came from people searching \"events in c#\" on YouTube and finding your channel.",
       "best_as": "long",
       "search_term": "events in c#",
       "heat": 5,
       "source": "your search",
-      "id": "20261229-01"
+      "id": "20261230-13"
     },
     {
       "title": "Linq in asp.net c#",
@@ -19,7 +139,7 @@
       "search_term": "linq in asp.net c#",
       "heat": 5,
       "source": "your search",
-      "id": "20261229-02"
+      "id": "20261230-14"
     },
     {
       "title": "Asynchronous programming c#",
@@ -29,127 +149,7 @@
       "search_term": "asynchronous programming c#",
       "heat": 5,
       "source": "your search",
-      "id": "20261229-03"
-    },
-    {
-      "title": "Jwt token authentication web api c#",
-      "area": "Programming",
-      "why": "14 views came from people searching \"jwt token authentication web api c#\" on YouTube and finding your channel.",
-      "best_as": "long",
-      "search_term": "jwt token authentication web api c#",
-      "heat": 5,
-      "source": "your search",
-      "id": "20261229-04"
-    },
-    {
-      "title": "Azure tutorial for beginners",
-      "area": "Cloud",
-      "why": "YouTube suggests \"azure tutorial for beginners\" as search number 1 when people type \"azure tutorial\".",
-      "best_as": "short",
-      "search_term": "azure tutorial for beginners",
-      "heat": 4,
-      "source": "youtube search",
-      "id": "20261229-05"
-    },
-    {
-      "title": "C# tanpura",
-      "area": "Programming",
-      "why": "YouTube suggests \"c# tanpura\" as search number 1 when people type \"c#\".",
-      "best_as": "short",
-      "search_term": "c# tanpura",
-      "heat": 4,
-      "source": "youtube search",
-      "id": "20261229-06"
-    },
-    {
-      "title": "AI Gave Bald Ronaldo New Hair 😳⚽",
-      "area": "AI and LLMs",
-      "best_as": "short",
-      "why": "A video on this got about 1,436,207 views a day this week.",
-      "search_term": "new AI model",
-      "heat": 3,
-      "source": "trending",
-      "id": "20261229-07"
-    },
-    {
-      "title": "¡Les dieron ARMAS a ChatGPT, Claude y Gemini! #shorts #simulación #ia",
-      "area": "AI and LLMs",
-      "best_as": "long",
-      "why": "A video on this got about 397,135 views a day this week.",
-      "search_term": "ChatGPT Claude Gemini",
-      "heat": 3,
-      "source": "trending",
-      "id": "20261229-08"
-    },
-    {
-      "title": "Google Antigravity Just Became a Whole New App Again (13 New Features ",
-      "area": "AI agents and tools",
-      "best_as": "long",
-      "why": "A video on this got about 327,861 views a day this week.",
-      "search_term": "AI agents tutorial",
-      "heat": 3,
-      "source": "trending",
-      "id": "20261229-09"
-    },
-    {
-      "title": "6 Must Know Databases #systemdesign",
-      "area": "Programming",
-      "best_as": "long",
-      "why": "A video on this got about 249,836 views a day this week.",
-      "search_term": "system design interview",
-      "heat": 3,
-      "source": "trending",
-      "id": "20261229-10"
-    },
-    {
-      "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
-      "area": "AI and LLMs",
-      "best_as": "long",
-      "why": "A video on this got about 217,226 views a day this week.",
-      "search_term": "new AI model",
-      "heat": 3,
-      "source": "trending",
-      "id": "20261229-11"
-    },
-    {
-      "title": "AI की शादी! वैज्ञानिकों को क्यों चौंकाया? | OpenAI EIM 1 Model | Is Ch",
-      "area": "AI and LLMs",
-      "best_as": "long",
-      "why": "A video on this got about 163,322 views a day this week.",
-      "search_term": "new AI model",
-      "heat": 3,
-      "source": "trending",
-      "id": "20261229-12"
-    },
-    {
-      "title": "AI Agents Just Got a New Programming Language (Blood is INSANE)",
-      "area": "AI agents and tools",
-      "best_as": "long",
-      "why": "A video on this got about 163,200 views a day this week.",
-      "search_term": "AI agents tutorial",
-      "heat": 3,
-      "source": "trending",
-      "id": "20261229-13"
-    },
-    {
-      "title": "Stop Paying ₹2,000/Month for AI",
-      "area": "AI and LLMs",
-      "best_as": "short",
-      "why": "A video on this got about 149,605 views a day this week.",
-      "search_term": "new AI model",
-      "heat": 3,
-      "source": "trending",
-      "id": "20261229-14"
-    },
-    {
-      "title": "Criminals Using New ChatGPT to Unlock Your Door &amp; Phone…",
-      "area": "AI and LLMs",
-      "best_as": "long",
-      "why": "A video on this got about 108,232 views a day this week.",
-      "search_term": "new AI model",
-      "heat": 3,
-      "source": "trending",
-      "id": "20261229-15"
+      "id": "20261230-15"
     }
   ],
   "made": [
@@ -214,70 +214,70 @@
     {
       "title": "AI Gave Bald Ronaldo New Hair 😳⚽",
       "channel": "Askiw AI Use",
-      "views_per_day": 1436207,
+      "views_per_day": 1350623,
       "area": "AI and LLMs",
       "id": "wiUXlKyVato"
     },
     {
       "title": "¡Les dieron ARMAS a ChatGPT, Claude y Gemini! #shorts #simulación #ia",
       "channel": "Facundo Barreda",
-      "views_per_day": 397135,
+      "views_per_day": 476514,
       "area": "AI and LLMs",
       "id": "S7ZLW13oCog"
     },
     {
       "title": "Google Antigravity Just Became a Whole New App Again (13 New Features You Need to See)",
       "channel": "Vaibhav Sisinty",
-      "views_per_day": 327861,
+      "views_per_day": 306891,
       "area": "AI agents and tools",
       "id": "t8ScbZtHnZ4"
     },
     {
+      "title": "I Asked Claude What the Future Would Be Like, and It Created This Film | 2026: The Last Normal Year",
+      "channel": "Hemant",
+      "views_per_day": 272167,
+      "area": "AI and LLMs",
+      "id": "MYQGssn2azk"
+    },
+    {
       "title": "6 Must Know Databases #systemdesign",
       "channel": "DevMonk | System Design & AI",
-      "views_per_day": 249836,
+      "views_per_day": 238441,
       "area": "Programming",
       "id": "SzsewhmADt8"
     },
     {
       "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
       "channel": "CodeWithHarry",
-      "views_per_day": 217226,
+      "views_per_day": 207171,
       "area": "AI and LLMs",
       "id": "qi95XCEGgrA"
     },
     {
-      "title": "AI की शादी! वैज्ञानिकों को क्यों चौंकाया? | OpenAI EIM 1 Model | Is ChatGPT Dangerous?",
-      "channel": "MobiShiksha-Karan Sir ",
-      "views_per_day": 163322,
-      "area": "AI and LLMs",
-      "id": "aQ5hCjQ_txQ"
-    },
-    {
       "title": "AI Agents Just Got a New Programming Language (Blood is INSANE)",
       "channel": "Igor Kudryk",
-      "views_per_day": 163200,
+      "views_per_day": 157827,
       "area": "AI agents and tools",
       "id": "7K14OLdGvu8"
     },
     {
+      "title": "AI की शादी! वैज्ञानिकों को क्यों चौंकाया? | OpenAI EIM 1 Model | Is ChatGPT Dangerous?",
+      "channel": "MobiShiksha-Karan Sir ",
+      "views_per_day": 157444,
+      "area": "AI and LLMs",
+      "id": "aQ5hCjQ_txQ"
+    },
+    {
       "title": "Stop Paying ₹2,000/Month for AI",
       "channel": "aivvorr",
-      "views_per_day": 149605,
+      "views_per_day": 147221,
       "area": "AI and LLMs",
       "id": "OmetlaKqQvk"
     },
     {
-      "title": "Criminals Using New ChatGPT to Unlock Your Door &amp; Phone…",
-      "channel": "Neal K. Shah",
-      "views_per_day": 108232,
-      "area": "AI and LLMs",
-      "id": "OXX-AnEF5M0"
-    },
-    {
       "title": "AI-க்கு கல்யாணம்... அதுக்குள்ள குழந்தையும்?! 😱 #shorts",
       "channel": "Tamil Tech - MrTT",
-      "views_per_day": 93498,
+      "views_per_day": 90416,
       "area": "AI and LLMs",
       "id": "iyoAw8m8LgM"
     }
@@ -286,23 +286,23 @@
   "search_terms": [
     {
       "term": "linq",
-      "views": 96
+      "views": 95
     },
     {
       "term": "events in c#",
-      "views": 65
+      "views": 67
     },
     {
       "term": "linq c#",
       "views": 40
     },
     {
-      "term": "solid principles interview questions in c#",
-      "views": 31
-    },
-    {
       "term": "linq in asp.net c#",
       "views": 30
+    },
+    {
+      "term": "solid principles interview questions in c#",
+      "views": 28
     },
     {
       "term": "async await c#",
@@ -333,16 +333,16 @@
       "views": 14
     },
     {
-      "term": "solid principles c#",
-      "views": 14
-    },
-    {
       "term": "abstraction in c#",
       "views": 13
     },
     {
       "term": "api versioning asp.net core web api",
       "views": 13
+    },
+    {
+      "term": "c# linq",
+      "views": 12
     }
   ],
   "popular_searches": [
@@ -437,7 +437,7 @@
       "rank": 2
     },
     {
-      "term": "github copilot tutorial",
+      "term": "github copilot vscode",
       "seed": "github copilot",
       "area": "AI agents and tools",
       "rank": 2
