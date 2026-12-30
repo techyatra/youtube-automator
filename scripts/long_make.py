@@ -1,6 +1,6 @@
-"""Makes one long video from a topic: script, checks, video, thumbnail and YouTube text.
+"""Makes one long explainer video from a topic: script, checks, video, thumbnail and YouTube text.
 
-    python scripts/long_make.py --topic "async await in C#" --minutes 6 [--free-voice] [--upload]
+    python scripts/long_make.py --topic "How UPI works" --minutes 6 [--free-voice] [--upload]
 
 --upload sends it to YouTube as PRIVATE, only when the checks found nothing; you publish it
 in YouTube Studio after watching. Everything lands in output/long/.
@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -21,6 +22,7 @@ from engine import long_video, long_writer, narration  # noqa: E402
 
 
 THEMES = ("sky", "cream", "mint")
+DOTNET = re.compile(r"c#|\.net|linq|entity framework|visual studio", re.IGNORECASE)
 
 
 def pick_theme(wanted: str) -> str:
@@ -29,13 +31,14 @@ def pick_theme(wanted: str) -> str:
 
 
 def pick_topic() -> str:
-    """Without a topic: a phrase people searched to find the channel."""
-    data = json.loads((ROOT / "data" / "channel.json").read_text(encoding="utf-8"))
-    terms = [t["term"] for t in data.get("search_28", [])]
-    if not terms:
-        raise SystemExit("No topic given and no search terms in data/channel.json")
-    # Each run takes the next phrase, so two runs without a topic do not repeat.
-    return terms[int(os.environ.get("GITHUB_RUN_NUMBER") or 0) % len(terms)]
+    """Without a topic: a long-video idea from the board's Ideas tab, leaving out the .NET ones."""
+    data = json.loads((ROOT / "data" / "ideas.json").read_text(encoding="utf-8"))
+    titles = [i["title"] for i in data.get("ideas", [])
+              if i.get("best_as") == "long" and not DOTNET.search(f"{i.get('title', '')} {i.get('search_term', '')}")]
+    if not titles:
+        raise SystemExit("No topic given and no long-video idea to use; type a topic")
+    # Each run takes the next idea, so two runs without a topic do not repeat.
+    return titles[int(os.environ.get("GITHUB_RUN_NUMBER") or 0) % len(titles)]
 
 
 def main() -> None:
@@ -61,7 +64,7 @@ def main() -> None:
     script["series"] = args.series.strip()[:30]
     script["theme"] = pick_theme(args.theme)
     (out / "script.json").write_text(json.dumps(script, ensure_ascii=False, indent=1), encoding="utf-8")
-    video = long_video.render(script, voice=voice, out_dir=out, assets=out)
+    video = long_video.render(script, voice=voice, out_dir=out)
     thumbnail = long_video.thumbnail(script, out / "thumbnail.png")
     chapters = (out / "chapters.txt").read_text(encoding="utf-8")
     text = script["description"]

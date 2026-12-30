@@ -1,3 +1,4 @@
+import copy
 import unittest
 from unittest import mock
 
@@ -5,54 +6,62 @@ from engine import long_video, long_writer
 from engine.elevenlabs_voice import spoken_text
 
 HOOK = {"type": "hook", "beats": [{"say": "पहली line", "words": [{"text": "STUCK?"}]}, {"say": "दूसरी line", "words": [{"text": "FIX"}]}]}
-CODE = {"type": "code", "lines": ["var x = 1;"] * 5 + ["Console.WriteLine(x);"], "output": ["1"],
-        "beats": [{"say": "एक", "on": 1}, {"say": "दो", "show_output": True}]}
-PLAN = {"title": "T", "thumbnail_text": "T", "description": "d", "tags": [], "next_video": "n",
-        "chapters": [{"title": f"C{i}", "type": "code"} for i in range(3)]}
+JOURNEY = {"type": "journey", "carrier": "money", "stops": [{"name": "a", "icon": "📱"}, {"name": "b", "icon": "bank"}, {"name": "c"}],
+           "beats": [{"say": "एक", "show": 1}, {"say": "दो", "show": 3, "lit": 2}]}
+PLAN = {"title": "T", "thumbnail_text": "T", "thumbnail_icons": ["📡", "cable"], "description": "d", "tags": [], "next_video": "n",
+        "chapters": [{"title": f"C{i}", "type": "journey"} for i in range(3)]}
 
 
 def fake_ask(prompt, fields):
     if "thumbnail_text" in fields:
-        import copy
         return copy.deepcopy(PLAN)
     if "cards" in fields:
-        return {"cards": [{"icon": "nope", "text": "a"}] * 3, "says": ["a", "b", "c"], "steps": ["a", "b", "c"], "needs": [],
-                "checklist_say": ["a", "b"]}
+        return {"cards": [{"icon": "nope", "text": "a"}] * 3, "says": ["a", "b", "c"]}
     if "problems" in fields:
         return {"problems": []}
-    import copy
-    return copy.deepcopy(HOOK if "first 15 seconds" in prompt else CODE)
+    return copy.deepcopy(HOOK if "first 15 seconds" in prompt else JOURNEY)
 
 
 class LongWriter(unittest.TestCase):
     def test_writes_hook_chapters_and_recap(self):
-        with mock.patch.object(long_writer, "_ask", fake_ask), \
-                mock.patch.object(long_writer.long_check, "run_csharp", lambda lines: (True, ["1"])):
+        with mock.patch.object(long_writer, "_ask", fake_ask):
             script, concerns = long_writer.write("x", 3)
-        self.assertEqual([s["type"] for s in script["scenes"]], ["hook", "code", "code", "code", "recap", "checklist", "end"])
+        self.assertEqual([s["type"] for s in script["scenes"]], ["hook", "journey", "journey", "journey", "recap", "end"])
         self.assertEqual(concerns, [])
-        self.assertNotIn("on", script["scenes"][1]["beats"][0])
-        self.assertEqual(script["scenes"][-3]["cards"][0]["icon"], "box")
+        # A word where an emoji belongs is replaced, so it is never drawn as huge text.
+        self.assertEqual([x["icon"] for x in script["scenes"][1]["stops"]], ["📱", "💡", "💡"])
+        self.assertEqual(script["scenes"][1]["carrier"], "●")
+        self.assertEqual(script["thumbnail_icons"], ["📡", "💡"])
+        self.assertEqual(script["scenes"][-2]["cards"][0]["icon"], "💡")
 
-    def test_code_that_fails_becomes_a_diagram(self):
+    def test_a_scene_that_cannot_be_written_becomes_a_flow(self):
         flow = {"type": "flow", "nodes": [{"name": "a"}, {"name": "b"}],
                 "beats": [{"say": "x", "show": 1}, {"say": "y", "show": 2}]}
 
         def ask(prompt, fields):
-            if "A diagram of" in prompt and "A C# program" not in prompt:
-                import copy
-                return copy.deepcopy(flow)
+            if "type" in fields and "first 15 seconds" not in prompt:
+                return copy.deepcopy(flow) if "A diagram of" in prompt else {"type": "journey", "beats": []}
             return fake_ask(prompt, fields)
 
-        with mock.patch.object(long_writer, "_ask", ask), \
-                mock.patch.object(long_writer.long_check, "run_csharp", lambda lines: (False, ["error CS1002"])):
+        with mock.patch.object(long_writer, "_ask", ask):
             script, concerns = long_writer.write("x", 3)
-        self.assertEqual([s["type"] for s in script["scenes"]], ["hook", "flow", "flow", "flow", "recap", "checklist", "end"])
-        self.assertEqual(concerns, [])
+        self.assertEqual([s["type"] for s in script["scenes"]], ["hook", "flow", "flow", "flow", "recap", "end"])
+
+    def test_nothing_asks_for_program_code(self):
+        self.assertNotIn("code", long_writer.SHAPES)
+        self.assertNotIn("term", long_writer.SHAPES)
+        prompts = []
+        with mock.patch.object(long_writer, "_ask", lambda p, f: (prompts.append(p), fake_ask(p, f))[1]):
+            long_writer.write("x", 3)
+        for word in ("C#", ".NET", "PowerShell"):
+            self.assertFalse(any(word in p for p in prompts), word)
 
     def test_new_diagrams_are_checked(self):
         beats = [{"say": "a", "show": 1, "lit": 0}, {"say": "b", "show": 3, "lit": 2}]
         good = {
+            "journey": {"stops": [{"name": "a"}] * 3},
+            "timeline": {"items": [{"when": "2016", "what": "x"}] * 3},
+            "numbers": {"items": [{"value": "2 sec", "label": "x"}] * 3},
             "cycle": {"items": ["a", "b", "c"]},
             "layers": {"items": [{"name": "a"}] * 3},
             "sequence": {"actors": ["a", "b"], "messages": [{"from": 0, "to": 1, "text": "x"}] * 3},
@@ -63,6 +72,9 @@ class LongWriter(unittest.TestCase):
             self.assertTrue(long_writer.problems_in({"type": kind, "beats": beats}, kind), kind)
         bad = {"type": "sequence", "actors": ["a", "b"], "messages": [{"from": 0, "to": 5, "text": "x"}] * 3, "beats": beats}
         self.assertTrue(long_writer.problems_in(bad, "sequence"))
+        side = {"title": "a", "verdict": "v", "points": ["x", "y"]}
+        self.assertEqual(long_writer.problems_in({"type": "versus", "left": side, "right": side, "beats": beats}, "versus"), [])
+        self.assertTrue(long_writer.problems_in({"type": "versus", "left": side, "beats": beats}, "versus"))
 
     def test_label_without_words_is_dropped(self):
         bad = [{}, {"tone": "red"}, {"text": None}, {"text": " "}, "Done", {"text": "0:45"}]
@@ -94,10 +106,6 @@ class LongWriter(unittest.TestCase):
             "IDs aur URLs, e.g. NuGet": "IDs aur URLs, e.g. new get",
         }.items():
             self.assertEqual(spoken_text(shown), said)
-
-    def test_too_long_line_is_rejected(self):
-        bad = dict(CODE, lines=["x" * 90, "y"])
-        self.assertTrue(long_writer.problems_in(bad, "code"))
 
     def test_captions_keep_the_written_words(self):
         said = long_video._shown_words("next C# video", [{"text": t, "start": i} for i, t in enumerate(("next", "C", "#", "video"))])

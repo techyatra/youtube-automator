@@ -11,20 +11,17 @@
   #text { position: absolute; left: 56px; top: 110px; width: 640px; height: 560px; display: flex; flex-direction: column; justify-content: center;
     font-weight: 900; text-transform: uppercase; line-height: 1.04; text-shadow: 0 10px 30px rgba(0,0,0,.6); }
   #text span:nth-child(even) { color: #ffd23f; }
-  .card { position: absolute; right: 40px; width: 540px; border-radius: 26px; border: 8px solid; background: #101a38; padding: 26px 24px;
-    font-family: "Cascadia Mono", "Noto Sans Mono", Consolas, monospace; white-space: pre; font-variant-ligatures: none;
-    box-shadow: 0 30px 60px rgba(0,0,0,.55); transform: rotate(-3deg); }
-  .mark { position: absolute; right: -14px; top: -44px; width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center;
-    justify-content: center; font-size: 62px; font-weight: 900; font-family: "Noto Sans", "Segoe UI Symbol", sans-serif; }
+  .pic { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50px; background: #fff; box-shadow: 0 30px 60px rgba(0,0,0,.55);
+    font-family: "Noto Color Emoji", "Segoe UI Emoji", sans-serif; line-height: 1; }
 </style>
 </head>
 <body>
 <div id="badge">TECH YATRA</div>
 <div id="text"></div>
-<div id="cards"></div>
+<div id="pics"></div>
 <script>
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-window.draw = function ({ text, cards, theme }) {
+window.draw = function ({ text, icons, theme }) {
   const looks = { cream: ["#8a2f12", "#7a3b5c", "#1f0f08", "#ffcf8a"], mint: ["#0c6b52", "#0d4f66", "#04181a", "#7ff0cd"] };
   if (looks[theme]) {
     const [a, b, base, ink] = looks[theme];
@@ -36,12 +33,12 @@ window.draw = function ({ text, cards, theme }) {
   let size = 150;
   box.style.fontSize = size + "px";
   while (size > 60 && [...box.children].some((s) => s.offsetWidth < s.scrollWidth || s.scrollWidth > 640 || box.scrollHeight > 560)) box.style.fontSize = (size -= 6) + "px";
-  document.getElementById("cards").innerHTML = cards.map((c, i) => {
-    const bad = c.tone === "left", colour = bad ? "#ff4d5e" : "#3ee58a";
-    const longest = Math.max(20, ...c.lines.map((l) => l.length));
-    const font = Math.min(30, 470 / (longest * 0.6), (cards.length > 1 ? 200 : 480) / (c.lines.length * 1.45));
-    const top = cards.length > 1 ? (bad ? 70 : 400) : 110;
-    return `<div class="card" style="top:${top}px;border-color:${colour};font-size:${font}px;line-height:1.45">${c.lines.map(esc).join("\n")}<div class="mark" style="background:${colour}">${bad ? "✕" : "✓"}</div></div>`;
+  // Where 1, 2 or 3 pictures sit: [right, top, size, tilt].
+  const places = [[[90, 150, 420, -5]], [[230, 70, 320, -6], [70, 350, 300, 6]], [[300, 60, 280, -7], [50, 210, 260, 7], [260, 390, 270, -3]]];
+  const pics = icons.slice(0, 3);
+  document.getElementById("pics").innerHTML = pics.map((e, i) => {
+    const [right, top, size, tilt] = places[pics.length - 1][i];
+    return `<div class="pic" style="right:${right}px;top:${top}px;width:${size}px;height:${size}px;font-size:${size * 0.62}px;transform:rotate(${tilt}deg)">${esc(e)}</div>`;
   }).join("");
 };
 </script>

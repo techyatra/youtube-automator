@@ -9,11 +9,9 @@
   captions that follow the voice, and the scene-change wipe.
 -->
 <style>
-  .mono { font-variant-ligatures: none; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 1920px; height: 1080px; overflow: hidden; background: #f4f7fc; }
-body { font-family: "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", Arial, sans-serif; color: #0f1b33; --ic: #0a74c9; }
-.mono { font-family: "Cascadia Code", "Noto Sans Mono", "DejaVu Sans Mono", Consolas, monospace; }
+body { font-family: "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", Arial, sans-serif; color: #0f1b33; }
 #bg, #stage, #cap, #wipe, #top { position: absolute; }
 #spot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none; }
 #bg { left: 0; top: 0; }
@@ -37,39 +35,16 @@ body { font-family: "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Nirmala UI
 .win { overflow: hidden; }
 .winbar { height: 66px; display: flex; align-items: center; gap: 12px; padding: 0 24px; background: #e9f1fb; font-size: 26px; font-weight: 700; color: #3c5177; }
 .winbar i { width: 18px; height: 18px; border-radius: 50%; flex: none; }
-/* code and terminal windows stay dark, so the code stands out on the light page */
-.dark { background: #0d1730; border-color: #1d2c52; color: #f4f8ff; --ic: #7fdcff; }
-.dark .winbar { background: #1a2747; color: #b9cdf0; }
-.url { flex: 1; margin-left: 18px; background: #fff; border: 2px solid #cbdcf2; border-radius: 30px; padding: 7px 24px; white-space: nowrap; overflow: hidden; color: #14264a; }
-
 .big { position: absolute; left: 0; width: 1920px; text-align: center; font-weight: 900; line-height: 1.04; white-space: nowrap; }
 .grad { background: linear-gradient(90deg,#0067c5,#2a57d6 50%,#6a35c9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.emoji { display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-family: "Noto Color Emoji", "Segoe UI Emoji", "Apple Color Emoji", sans-serif; }
 .stamp { position: absolute; font-weight: 900; font-size: 54px; padding: 16px 40px; border-radius: 20px; white-space: nowrap; box-shadow: 0 18px 44px rgba(30,50,90,.28); }
 .red { background: #d9243a; color: #fff; } .green { background: #0f8a4a; color: #fff; } .yellow { background: #ffd23f; color: #241a00; } .blue { background: #0078d4; color: #fff; }
 
-.line { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
-.line.now { background: rgba(80,230,255,.13); border-radius: 10px; box-shadow: -10px 0 0 #50e6ff; }
-.ps { color: #50e6ff; font-weight: 800; }
-.flag { color: #c6a6ff; } .str { color: #8ff0b0; }
-.res { color: #8ea6cc; } .res.ok { color: #3ee58a; font-weight: 700; }
-.caret { display: inline-block; width: 15px; height: 1em; vertical-align: -.14em; background: #50e6ff; }
-.side { position: absolute; left: 1370px; width: 494px; padding: 40px 36px; text-align: center; }
-.side h3 { font-size: 44px; font-weight: 900; margin: 22px 0 14px; line-height: 1.15; }
-.side p { font-size: 31px; color: #47597d; font-weight: 600; line-height: 1.35; }
-
-.zone { position: absolute; border-radius: 34px; border: 3px dashed; }
-.zone label { position: absolute; top: -28px; left: 36px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 900; padding: 6px 24px; border-radius: 40px; background: #fff; border: 2px solid; white-space: nowrap; }
 .node { position: absolute; width: 300px; text-align: center; }
-.node .tile { width: 190px; height: 190px; margin: 0 auto 16px; border-radius: 40px; display: flex; align-items: center; justify-content: center; background: linear-gradient(150deg,#1d63c8,#0b2f74); --ic: #9be6ff; box-shadow: 0 24px 48px rgba(20,60,140,.3); }
+.node .tile { width: 190px; height: 190px; margin: 0 auto 16px; border-radius: 40px; display: flex; align-items: center; justify-content: center; background: #fff; border: 4px solid #bcd6f2; box-shadow: 0 24px 48px rgba(20,60,140,.2); }
 .node b { display: block; font-size: 34px; font-weight: 900; } .node small { font-size: 26px; color: #47597d; font-weight: 700; }
 
-.nav div { padding: 17px 30px; font-size: 27px; font-weight: 600; color: #47597d; }
-.nav div.on { background: #dcebfb; color: #0f1b33; border-left: 6px solid #0078d4; }
-.kv { display: flex; font-size: 30px; padding: 17px 0; border-bottom: 1px solid #dbe6f5; }
-.kv span { width: 290px; color: #5b6b8c; } .kv b { font-weight: 700; white-space: nowrap; }
-.item { position: absolute; display: flex; align-items: center; gap: 28px; font-size: 46px; font-weight: 800; padding: 0 36px; }
-.item i { flex: none; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 38px; font-weight: 900; color: #fff; background: #0f8a4a; }
-.item.warn i { background: #d9243a; }
 #wipe { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 20; display: none; overflow: hidden; color: #fff; }
 #wipe div { position: absolute; top: -100px; height: 1280px; width: 2500px; transform: skewX(-14deg); }
 #wipeText { position: absolute; left: 0; width: 1920px; top: 480px; text-align: center; font-size: 100px; font-weight: 900; white-space: nowrap; z-index: 2; }
@@ -87,7 +62,7 @@ body { font-family: "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Nirmala UI
 <script>
 let SPEC = null;
 /* Colour themes. The page is written in the "sky" blues; the others swap those colours as each
-   frame is drawn. The Azure screens keep Azure's own blue. */
+   frame is drawn. */
 const SKY = ["#0078d4", "#0067c5", "#0a6cd6", "#0a5fb4", "#0a74c9", "#2f7fd8", "#1d63c8", "#0b2f74", "#0058a8", "#1b2a7a",
   "#2a57d6", "#6a35c9", "#22c1f1", "#f8fafe", "#e9f0fb", "#f4f7fc", "#bcd6f2", "#cbdcf2", "#e9f1fb", "#dcebfb", "#f1f6fd",
   "#dbe6f5", "#e3ecf9", "0,120,212", "106,53,201"];
@@ -130,21 +105,8 @@ function background(t) {
   }
 }
 
-/* ---------- own drawn icons ---------- */
-const ICONS = {
-  cloud: '<path d="M25 70h50a17 17 0 0 0 2-34 24 24 0 0 0-46-5 20 20 0 0 0-6 39z" fill="url(#g)"/>',
-  folder: '<path d="M10 26h30l9 11h41v43H10z" fill="#ffd23f"/><path d="M10 45h80v35H10z" fill="#ffe27a"/>',
-  server: '<g fill="url(#g)"><rect x="17" y="14" width="66" height="21" rx="5"/><rect x="17" y="40" width="66" height="21" rx="5"/><rect x="17" y="66" width="66" height="21" rx="5"/></g><g fill="#3ee58a"><circle cx="28" cy="24.5" r="3.6"/><circle cx="28" cy="50.5" r="3.6"/><circle cx="28" cy="76.5" r="3.6"/></g>',
-  globe: '<g fill="none" style="stroke:var(--ic)" stroke-width="5"><circle cx="50" cy="50" r="36"/><ellipse cx="50" cy="50" rx="16" ry="36"/><path d="M14 50h72M20 30h60M20 70h60"/></g>',
-  laptop: '<rect x="18" y="22" width="64" height="44" rx="5" fill="none" style="stroke:var(--ic)" stroke-width="6"/><path d="M6 72h88l-7 9H13z" style="fill:var(--ic)"/>',
-  user: '<circle cx="50" cy="34" r="18" style="fill:var(--ic)"/><path d="M16 86c2-24 16-32 34-32s32 8 34 32z" style="fill:var(--ic)"/>',
-  zip: '<path d="M24 10h37l17 18v62H24z" fill="#e9f4ff" stroke="#0a74c9" stroke-width="3"/><path d="M45 14h9v8h-9zm9 9h9v8h-9zm-9 9h9v8h-9zm9 9h9v8h-9zm-9 9h16v20H45z" fill="#0078d4"/>',
-  key: '<circle cx="34" cy="50" r="20" fill="none" stroke="#ffd23f" stroke-width="10"/><path d="M52 45h40v10h-6v13h-11V55H52z" fill="#ffd23f"/>',
-  rocket: '<path d="M50 6c18 14 22 36 14 56H36C28 42 32 20 50 6z" fill="#e9f4ff" stroke="#0a74c9" stroke-width="3"/><circle cx="50" cy="34" r="9" fill="#0078d4"/><path d="M36 46L20 72l18-6zm28 0l16 26-18-6z" fill="#ff6b6b"/><path d="M41 68h18l-9 27z" fill="#ffd23f"/>',
-  box: '<path d="M50 10l36 19v42L50 90 14 71V29z" fill="url(#g)"/><path d="M14 29l36 19 36-19M50 48v42" fill="none" stroke="#dff3ff" stroke-width="4"/>',
-  trash: '<path d="M22 28h56l-6 62H28zM16 17h68v8H16zM39 8h22v7H39z" fill="#ff6b78"/>',
-};
-const icon = (name, size) => `<svg width="${size}" height="${size}" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fe8ff"/><stop offset="1" stop-color="#0a6cd6"/></linearGradient></defs>${ICONS[name]}</svg>`;
+/* ---------- pictures: emoji, so there is one for any topic ---------- */
+const icon = (emoji, size) => `<span class="emoji" style="width:${size}px;height:${size}px;font-size:${size * 0.82}px">${esc(emoji || "💡")}</span>`;
 
 /* ---------- shared pieces ---------- */
 function pop(k, delay = 0) { const v = (k - delay) / 0.45; return v <= 0 ? "opacity:0" : `opacity:${clamp(v * 2)};transform:scale(${0.4 + 0.6 * back(v)})`; }
@@ -154,34 +116,6 @@ function stamp(b, x, y, k, tilt = -4) {
   const v = clamp((k - (b.at || 0.25)) / 0.3);
   return v ? `<div class="stamp ${b.tone || "yellow"}" style="left:${x}px;top:${y}px;opacity:${clamp(v * 2)};transform:translate(-50%,-50%) rotate(${tilt}deg) scale(${2.2 - 1.2 * ease(v)})">${esc(b.text)}</div>` : "";
 }
-function browser(x, y, w, url, image, style = "") {
-  const h = (w * 9) / 16;
-  return `<div class="abs glass win" style="left:${x}px;top:${y}px;width:${w}px;height:${h + 66}px;${style}"><div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><div class="url">🔒 ${esc(url)}</div></div><img src="${image}" style="width:${w - 4}px;display:block"></div>`;
-}
-
-// C# colouring: comments, strings, keywords, types and numbers.
-function csharp(line) {
-  const words = /(\/\/.*$)|(\$?"(?:[^"\\]|\\.)*")|\b(var|new|return|foreach|for|while|in|if|else|using|class|record|public|private|static|async|await|void|int|string|bool|true|false|null)\b|\b(Console|List|Task|Dictionary|Enumerable|String)\b|\b(\d+)\b/g;
-  let out = "", last = 0, m;
-  while ((m = words.exec(line))) {
-    const colour = m[1] ? "#7d8fb3" : m[2] ? "#8ff0b0" : m[3] ? "#ff8fa3" : m[4] ? "#6fd8ff" : "#ffbf80";
-    out += esc(line.slice(last, m.index)) + `<span style="color:${colour}">${esc(m[0])}</span>`;
-    last = m.index + m[0].length;
-  }
-  return out + esc(line.slice(last));
-}
-// An editor whose font fits its longest line and its line count; lines appear as if written.
-function editorWin(title, lines, x, y, w, h, on, written, style = "") {
-  const longest = Math.max(30, ...lines.map((l) => l.length));
-  const size = Math.min(52, (w - 140) / (longest * 0.6), (h - 120) / (lines.length * 1.6));
-  const rows = lines.map((l, i) => {
-    const lit = on && on.length ? on.includes(i + 1) : null;
-    const shown = i < written ? "" : "visibility:hidden;";
-    return `<div style="display:flex;white-space:pre;height:${size * 1.6}px;align-items:center;border-left:10px solid ${lit ? "#50e6ff" : "transparent"};background:${lit ? "rgba(80,230,255,.18)" : "none"};opacity:${lit === false ? 0.45 : 1}"><span style="width:76px;text-align:right;margin-right:28px;color:#6c7fa8;flex:none">${i + 1}</span><span style="${shown}">${csharp(l)}</span></div>`;
-  }).join("");
-  return `<div class="abs glass win dark" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${style}"><div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="mono" style="margin-left:16px">${esc(title)}</span></div><div class="mono" style="padding-top:22px;font-size:${size}px">${rows}</div></div>`;
-}
-
 let FOCUS = null; // what the close-up shot looks at; a scene sets it as it draws
 
 // Seconds since item j first appeared (99 once it is old), or -1 while it is still hidden.
@@ -191,23 +125,90 @@ function shownAt(s, b, k) {
 }
 
 const DRAW = {
-  code(s, b, k) {
-    const i = s.beats.indexOf(b), since = b.start - s.start + k;
-    const from = s.beats.findIndex((x) => x.show_output);
-    const hasOutput = s.output && s.output.length;
-    const width = hasOutput ? 1230 : 1808, enter = ease(since / 0.7);
-    let html = `<div style="perspective:2200px">${editorWin(s.file || "Program.cs", s.lines, 56, 136, width, 770, b.on, since * 7, `transform:rotateY(${(1 - enter) * 20}deg)`)}</div>`;
-    if (hasOutput) {
-      const shown = from >= 0 && i >= from;
-      const after = i === from ? k : 99;
-      const size = Math.min(36, 470 / (Math.max(14, ...s.output.map((l) => l.length)) * 0.6));
-      const rows = shown ? s.output.map((o, n) => (after > 0.2 + n * 0.25 ? `<div style="line-height:1.7;white-space:pre">${esc(o)}</div>` : "")).join("") : "";
-      html += `<div class="abs glass win dark" style="left:1320px;top:136px;width:544px;height:770px;${shown ? "border-color:#3ee58a" : ""}"><div class="winbar">Output</div><div class="mono" style="padding:28px 34px;font-size:${size}px;color:#3ee58a">${rows || '<span style="color:#6c7fa8">…</span>'}</div></div>`;
+  /* Something travels from stop to stop, and the stop it has reached lights up. */
+  journey(s, b, k, t) {
+    const n = s.stops.length, shown = shownAt(s, b, k), i = s.beats.indexOf(b);
+    const at = (j) => ({ x: 60 + (1800 / n) * (j + 0.5), y: j % 2 ? 660 : 440 });
+    let path = "";
+    for (let j = 1; j < n; j++) {
+      if (shown(j) < 0) continue;
+      const a = at(j - 1), z = at(j);
+      path += `<path d="M${a.x} ${a.y} C${(a.x + z.x) / 2} ${a.y} ${(a.x + z.x) / 2} ${z.y} ${z.x} ${z.y}" fill="none" stroke="#2f7fd8" stroke-width="9" stroke-dasharray="20 16" stroke-dashoffset="${-t * 70}"/>`;
     }
-    const lit = b.on && b.on.length ? b.on.reduce((a, n) => a + n, 0) / b.on.length : 2;
-    const line = Math.min(52, (width - 140) / (Math.max(30, ...s.lines.map((l) => l.length)) * 0.6), 650 / (s.lines.length * 1.6)) * 1.6;
-    FOCUS = b.show_output ? { x: 1600, y: 330 } : { x: 420, y: 224 + (lit - 0.5) * line };
-    return html + stamp(b.stamp, width - 300, 840, k);
+    let html = `<svg class="abs" style="left:0;top:0" width="1920" height="1080">${path}</svg><div class="big" style="top:145px;font-size:78px">${esc(s.title || "")}</div>`;
+    s.stops.forEach((stop, j) => {
+      const a = shown(j), c = at(j), lit = b.lit === j;
+      if (a < 0) return;
+      html += `<div class="node" style="left:${c.x - 150}px;top:${c.y - 85}px;${pop(a)};transform-origin:center 85px"><div class="tile" style="width:170px;height:170px;${lit ? "box-shadow:0 0 0 12px #ffd23f" : ""}">${icon(stop.icon, 110)}</div><b>${esc(stop.name)}</b><small>${esc(stop.sub || "")}</small></div>`;
+    });
+    const to = at(b.lit || 0), from = i ? at(s.beats[i - 1].lit || 0) : to, v = ease(k / 0.9);
+    const x = lerp(from.x, to.x, v), y = lerp(from.y, to.y, v) - 135 - Math.sin(v * Math.PI) * 60;
+    html += `<div class="abs" style="left:${x - 45}px;top:${y - 45 + Math.sin(t * 4) * 8}px;color:#0a6cd6">${icon(s.carrier || "●", 90)}</div>`;
+    FOCUS = { x: to.x, y: to.y };
+    return html + stamp(b.stamp, 960, 880, k);
+  },
+
+  /* Years along a line, cards above and below it in turn. */
+  timeline(s, b, k, t) {
+    const n = s.items.length, shown = shownAt(s, b, k), x = (j) => 100 + (1720 / n) * (j + 0.5);
+    let html = `<div class="big" style="top:145px;font-size:78px">${esc(s.title || "")}</div><div class="abs" style="left:100px;top:576px;width:1720px;height:12px;border-radius:8px;background:#bcd6f2"></div>`;
+    s.items.forEach((item, j) => {
+      const a = shown(j), lit = b.lit === j, up = j % 2 === 0;
+      if (a < 0) return;
+      html += `<div class="abs" style="left:${x(j) - 24}px;top:558px;width:48px;height:48px;border-radius:50%;background:${lit ? "#ffd23f" : "#0078d4"};border:8px solid #fff;${pop(a)}"></div>
+        <div class="abs" style="left:${x(j) - 4}px;top:${up ? 520 : 604}px;width:8px;height:40px;background:#bcd6f2;opacity:${clamp(a * 3)}"></div>
+        <div class="abs glass" style="left:${x(j) - 185}px;top:${up ? 270 : 644}px;width:370px;height:250px;padding:18px;text-align:center;opacity:${clamp(a * 3)};transform:translateY(${(1 - ease(a / 0.5)) * (up ? -80 : 80)}px);${lit ? "background:#0078d4;color:#fff;border-color:#0078d4" : ""}">${item.icon ? icon(item.icon, 64) : ""}<div style="font-size:52px;font-weight:900">${esc(item.when)}</div><div style="font-size:30px;font-weight:700;line-height:1.25">${esc(item.what)}</div></div>`;
+    });
+    FOCUS = { x: x(b.lit || 0), y: (b.lit || 0) % 2 ? 750 : 420 };
+    return html + stamp(b.stamp, 1600, 210, k);
+  },
+
+  /* One to three big figures. */
+  numbers(s, b, k, t) {
+    const n = s.items.length, shown = shownAt(s, b, k), width = Math.min(560, 1700 / n - 30);
+    const left = 960 - (n * (width + 40) - 40) / 2;
+    let html = `<div class="big" style="top:150px;font-size:80px">${esc(s.title || "")}</div>`;
+    s.items.forEach((item, j) => {
+      const a = shown(j), lit = b.lit === j;
+      if (a < 0) return;
+      const size = Math.min(170, (width - 60) / (Math.max(3, item.value.length) * 0.6));
+      html += `<div class="abs glass" style="left:${left + j * (width + 40)}px;top:${320 + Math.sin(t * 2 + j) * 6}px;width:${width}px;height:500px;text-align:center;padding:40px 24px;${pop(a)};${lit ? "box-shadow:0 0 0 12px #ffd23f" : ""}">${icon(item.icon || "💡", 140)}<div class="grad" style="font-size:${size}px;font-weight:900;line-height:1.3;white-space:nowrap">${esc(item.value)}</div><div style="font-size:40px;font-weight:800;line-height:1.25">${esc(item.label)}</div></div>`;
+    });
+    FOCUS = { x: left + (b.lit || 0) * (width + 40) + width / 2, y: 560 };
+    return html + stamp(b.stamp, 960, 890, k);
+  },
+
+  /* Two sides in plain words; each side's points arrive when it is first talked about. */
+  versus(s, b, k) {
+    const i = s.beats.indexOf(b);
+    let html = "";
+    [s.left, s.right].forEach((side, j) => {
+      const first = s.beats.findIndex((x) => x.side === j || x.side === undefined), age = first < 0 || first > i ? -1 : first === i ? k : 99;
+      const focus = b.side === undefined || b.side === j, x = 90 + j * 900, bad = side.tone === "bad";
+      const colour = bad ? "#d9243a" : "#0f8a4a";
+      const points = side.points.map((p, m) => `<div style="font-size:40px;font-weight:700;padding:20px 0;border-bottom:2px solid #dbe6f5;${age < 0 ? "opacity:0" : rise(age, 0.2 + m * 0.35)}">${esc(p)}</div>`).join("");
+      html += `<div class="abs glass" style="left:${x}px;top:150px;width:840px;height:750px;padding:36px 50px;text-align:center;border-top:18px solid ${colour};opacity:${focus ? 1 : 0.4};${b === s.beats[0] ? rise(k, j * 0.2) : ""}">${icon(side.icon || "💡", 130)}<div style="font-size:54px;font-weight:900;color:${colour};margin:10px 0 14px">${esc(side.title)}</div>${points}</div>`;
+      if ((b.verdicts || []).includes(j)) html += stamp({ text: side.verdict, tone: bad ? "red" : "green" }, x + 420, 892, k, 0);
+    });
+    FOCUS = { x: b.side === 1 ? 1410 : 510, y: 450 };
+    return html;
+  },
+
+  /* Big words slammed in under a picture. */
+  hook(s, b, k, t) {
+    let html = "";
+    if (b.words && b.icon) {
+      const rings = [0, 1, 2].map((n) => { const p = (t * 0.6 + n / 3) % 1; return `<div style="position:absolute;left:${960 - 90 - p * 260}px;top:${230 - 90 - p * 260}px;width:${180 + p * 520}px;height:${180 + p * 520}px;border-radius:50%;border:5px solid rgba(0,120,212,${0.5 * (1 - p)})"></div>`; }).join("");
+      html += rings + `<div style="position:absolute;left:840px;top:${110 + Math.sin(t * 2) * 10}px;filter:drop-shadow(0 16px 30px rgba(0,90,180,.35))"><div style="${pop(k)}">${icon(b.icon, 240)}</div></div>`;
+    }
+    (b.words || []).forEach((w, i) => {
+      const v = clamp((k - i * Math.max(b.step || 0.45, b.length * 0.38)) / 0.28);
+      if (!v) return;
+      const y = (b.icon ? 660 : 500) - b.words.length * 110 + i * 220;
+      const colour = w.tone === "red" ? "color:#d9243a" : "";
+      html += `<div class="big ${w.tone === "grad" ? "grad" : ""}" style="top:${y}px;font-size:${w.size || 150}px;opacity:${v};transform:scale(${2.4 - 1.4 * ease(v)});${colour}">${esc(w.text)}</div>`;
+    });
+    return html;
   },
 
   flow(s, b, k, t) {
@@ -226,144 +227,11 @@ const DRAW = {
       const a = shownAt(j);
       if (a < 0) return;
       const lit = b.lit === j;
-      html += `<div class="node" style="left:${centre(j) - 150}px;top:${400 + Math.sin(t * 2 + j * 2) * 8}px;${pop(a)};transform-origin:center 95px;scale:1.25"><div class="tile" style="${lit ? "width:220px;height:220px;margin-top:-15px;box-shadow:0 0 0 12px #ffd23f" : ""}">${icon(ICONS[node.icon] ? node.icon : "box", 120)}</div><b>${esc(node.name)}</b><small>${esc(node.sub || "")}</small></div>`;
+      html += `<div class="node" style="left:${centre(j) - 150}px;top:${400 + Math.sin(t * 2 + j * 2) * 8}px;${pop(a)};transform-origin:center 95px;scale:1.25"><div class="tile" style="${lit ? "width:220px;height:220px;margin-top:-15px;box-shadow:0 0 0 12px #ffd23f" : ""}">${icon(node.icon, 120)}</div><b>${esc(node.name)}</b><small>${esc(node.sub || "")}</small></div>`;
     });
     if (b.title) html += `<div class="big" style="top:175px;font-size:82px;${rise(k)}">${esc(b.title)}</div>`;
     FOCUS = { x: centre(b.lit || 0), y: 500 };
     return html + stamp(b.stamp, 960, 830, k);
-  },
-
-  compare(s, b, k) {
-    let html = "";
-    [s.left, s.right].forEach((side, j) => {
-      const focus = b.side === undefined || b.side === j, x = 56 + j * 924;
-      const v = ease((b.start - s.start + k - j * 0.25) / 0.7);
-      html += `<div style="opacity:${focus ? 1 : 0.4};perspective:2000px">${editorWin(side.title, side.lines, x, 136, 884, 610, null, 99, `transform:rotateY(${(1 - v) * (j ? -35 : 35)}deg);opacity:${v}`)}</div>`;
-      if ((b.verdicts || []).includes(j)) html += stamp({ text: side.verdict, tone: side.tone === "bad" ? "red" : "green" }, x + 442, 830, k, 0);
-    });
-    FOCUS = { x: b.side === 1 ? 1422 : 498, y: 380 };
-    return html;
-  },
-
-  /* Big words slammed in, or the finished result on a laptop window and a phone. */
-  hook(s, b, k, t) {
-    let html = "";
-    if (b.words && ICONS[b.icon]) {
-      const rings = [0, 1, 2].map((n) => { const p = (t * 0.6 + n / 3) % 1; return `<div style="position:absolute;left:${960 - 90 - p * 260}px;top:${230 - 90 - p * 260}px;width:${180 + p * 520}px;height:${180 + p * 520}px;border-radius:50%;border:5px solid rgba(0,120,212,${0.5 * (1 - p)})"></div>`; }).join("");
-      html += rings + `<div style="position:absolute;left:840px;top:${110 + Math.sin(t * 2) * 10}px;filter:drop-shadow(0 16px 30px rgba(0,90,180,.35))"><div style="${pop(k)}">${icon(b.icon, 240)}</div></div>`;
-    }
-    if (b.words) {
-      b.words.forEach((w, i) => {
-        const v = clamp((k - i * Math.max(b.step || 0.45, b.length * 0.38)) / 0.28);
-        if (!v) return;
-        const y = (ICONS[b.icon] ? 660 : 500) - b.words.length * 110 + i * 220;
-        const colour = w.tone === "red" ? "color:#d9243a" : "";
-        html += `<div class="big ${w.tone === "grad" ? "grad" : ""}" style="top:${y}px;font-size:${w.size || 150}px;opacity:${v};transform:scale(${2.4 - 1.4 * ease(v)});${colour}">${esc(w.text)}</div>`;
-      });
-    }
-    if (b.result) {
-      const v = ease(k / 0.8), float = Math.sin(t * 1.6) * 10;
-      html += `<div style="perspective:1800px">${browser(150, 130 + float, 1220, s.url, s.image, `transform:translateX(${(1 - v) * -900}px) rotateY(${16 - 7 * v}deg)`)}</div>`;
-      html += `<div style="${rise(k, 0.35)};position:absolute;left:1460px;top:${190 - float}px"><div class="glass" style="width:330px;height:660px;border-radius:56px;border-width:12px;overflow:hidden;transform:rotate(4deg)"><img src="${s.phone}" style="height:640px;width:310px;object-fit:cover;object-position:top"></div></div>`;
-      html += stamp(b.stamp, 960, 885, k);
-    }
-    return html;
-  },
-
-  /* A terminal that types the commands, with a card saying what the command does. */
-  term(s, b, k) {
-    const width = 1270;
-    let shown = "", at = 0.15, typed = 0;
-    for (const beat of s.beats.slice(0, s.beats.indexOf(b) + 1)) {
-      const now = beat === b;
-      for (const r of beat.run || []) {
-        const n = now ? Math.max(0, Math.floor((k - at) * SPEC.type_speed)) : r.cmd.length;
-        const done = n >= r.cmd.length;
-        const after = now ? k - at - r.cmd.length / SPEC.type_speed : 99;
-        if (!now || k >= at) {
-          const paint = esc(r.cmd.slice(0, n)).replace(/(--[a-z-]+)|('[^']*'|"[^"]*")/g, (m, f) => `<span class="${f ? "flag" : "str"}">${m}</span>`);
-          typed++;
-          shown += `<div class="line${now ? " now" : ""}"><span class="ps">PS C:\\demo&gt;</span> ${paint}${done ? "" : '<span class="caret"></span>'}</div>`;
-          (r.out || []).forEach((o, i) => { if (after > 0.3 + i * 0.7) shown += `<div class="line res ${o.includes("✓") ? "ok" : ""}">${esc(o)}</div>`; });
-        }
-        if (now) at += r.cmd.length / SPEC.type_speed + 0.4 + (r.out || []).length * 0.3;
-      }
-    }
-    const enter = ease((b.start - s.start + k) / 0.7);
-    let html = `<div style="perspective:2200px"><div class="abs glass win dark" style="left:56px;top:136px;width:${width}px;height:770px;transform:rotateY(${(1 - enter) * 22}deg) translateY(${(1 - enter) * 60}px)">
-      <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span style="margin-left:16px">Windows PowerShell</span><span style="margin-left:auto;font-size:16px;opacity:.45">example output</span></div>
-      <div class="mono" style="height:704px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:24px 34px 34px;font-size:38px;-webkit-mask-image:linear-gradient(transparent,#000 90px)"><div style="margin-bottom:auto">${shown}</div></div></div></div>`;
-    if (b.card) {
-      const c = b.card;
-      html += `<div class="side glass" style="top:250px;${pop(k, 0.2)}">${icon(c.icon, 200)}<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`;
-    }
-    FOCUS = { x: 380, y: Math.min(820, 250 + typed * 95) };
-    return html + stamp(b.stamp, 1180, 850, k);
-  },
-
-  /* What gets built in Azure: boxes inside boxes, then traffic flowing in. */
-  arch(s, b, k, t) {
-    const i = s.beats.indexOf(b);
-    const since = (part) => { const first = s.beats.findIndex((x) => (x.show || []).includes(part)); return first < 0 || first > i ? -1 : first === i ? k : 99; };
-    const lit = (part) => b.lit === part;
-    const zone = (part, x, y, w, h, color, text, pic) => {
-      const a = since(part);
-      return a < 0 ? "" : `<div class="zone" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-color:${color};background:${color}${lit(part) ? "30" : "12"};box-shadow:${lit(part) ? `0 0 70px ${color}88` : "none"};${pop(a)}"><label style="border-color:${color}">${icon(pic, 40)}${esc(text)}</label></div>`;
-    };
-    const node = (part, x, y, pic, name, sub, delay = 0) => {
-      const a = since(part);
-      return a < 0 ? "" : `<div class="node" style="left:${x}px;top:${y + Math.sin(t * 2 + x) * 6}px;${pop(a, delay)}"><div class="tile" style="${lit(part) ? "box-shadow:0 0 0 12px #ffd23f" : ""}">${icon(pic, 120)}</div><b>${esc(name)}</b><small>${esc(sub)}</small></div>`;
-    };
-    let html = zone("cloud", 640, 160, 1224, 750, "#0a6cd6", "Microsoft Azure", "cloud")
-      + zone("group", 700, 245, 1104, 625, "#b98500", "Resource group: rg-demo", "folder")
-      + zone("plan", 800, 345, 904, 485, "#6a35c9", "App Service plan: F1 (free)", "server")
-      + node("app", 1010, 435, "globe", "Web App", "aapki website")
-      + node("zip", 1360, 435, "zip", "app.zip", "aapka code", 0.1)
-      + node("users", 80, 435, "user", "Users", "browser / phone");
-    const a = since("traffic");
-    if (a >= 0) {
-      let dots = "";
-      for (let n = 0; n < 7; n++) {
-        const p = (t * 0.55 + n / 7) % 1;
-        dots += `<circle cx="${lerp(330, 1060, p)}" cy="${530 - Math.sin(p * Math.PI) * 120}" r="13" fill="#0a6cd6"/><circle cx="${lerp(1060, 330, p)}" cy="${560 + Math.sin(p * Math.PI) * 120}" r="11" fill="#0f8a4a"/>`;
-      }
-      html += `<svg class="abs" style="left:0;top:0;opacity:${clamp(a)};filter:none" width="1920" height="1080"><path d="M330 530 Q695 290 1060 530" fill="none" stroke="#0a6cd6" stroke-width="4" stroke-dasharray="14 14" stroke-dashoffset="${-t * 60}"/><path d="M1060 560 Q695 800 330 560" fill="none" stroke="#0f8a4a" stroke-width="4" stroke-dasharray="14 14" stroke-dashoffset="${-t * 60}"/>${dots}</svg>`;
-    }
-    if (b.title) html += `<div class="abs" style="left:70px;top:180px;width:540px;font-size:66px;font-weight:900;line-height:1.1;${rise(k)}">${esc(b.title)}</div>`;
-    FOCUS = { x: { group: 900, plan: 1100, app: 1160 }[b.lit] || 960, y: 560 };
-    return html + stamp(b.stamp, 1250, 880, k);
-  },
-
-  /* A drawing of the portal's overview page (labelled as an illustration). */
-  portal(s, b, k) {
-    const running = b.status === "Running";
-    const nav = ["Overview", "Activity log", "Deployment Center", "Configuration", "Log stream"].map((n, i) => `<div class="${i === 0 ? "on" : ""}">${n}</div>`).join("");
-    const rows = [["Resource group", "rg-demo"], ["Location", "East US"], ["Runtime", ".NET 10"], ["Pricing plan", "F1 (Free)"], ["Default domain", s.url]]
-      .map(([a, v], i) => `<div class="kv" style="${b === s.beats[0] ? rise(k, 0.35 + i * 0.18) : ""}"><span>${a}</span><b style="${i === 4 ? "color:#0067c5;text-decoration:underline" : ""}">${esc(v)}</b></div>`).join("");
-    const enter = ease((b.start - s.start + k) / 0.7);
-    let html = `<div style="perspective:2200px"><div class="abs glass win" style="left:100px;top:136px;width:1720px;height:770px;transform:rotateX(${(1 - enter) * 24}deg) translateY(${(1 - enter) * 120}px)">
-      <div class="winbar" style="background:#0078d4;color:#fff">${icon("cloud", 42)}<span>Azure portal</span><span style="margin-left:auto;font-size:22px;opacity:.85">illustration</span></div>
-      <div class="nav abs" style="left:0;top:66px;width:380px;height:704px;background:#f1f6fd;padding-top:20px">${nav}</div>
-      <div class="abs" style="left:440px;top:96px;width:1220px">
-        <div style="display:flex;align-items:center;gap:26px">${icon("globe", 92)}<div><div style="font-size:48px;font-weight:900">&lt;app-name&gt;</div><div style="font-size:28px;color:#5b6b8c">App Service</div></div>
-          <div class="stamp ${running ? "green" : "yellow"}" style="position:static;margin-left:auto;font-size:40px">${running ? "● Running" : "◌ Deploying…"}</div></div>
-        <div style="height:12px;border-radius:8px;background:#e3ecf9;margin:30px 0 14px;overflow:hidden"><div style="height:100%;width:${running ? 100 : 15 + 70 * ease(k / b.length)}%;background:linear-gradient(90deg,#0078d4,${running ? "#3ee58a" : "#50e6ff"})"></div></div>${rows}</div></div></div>`;
-    FOCUS = { x: 800, y: b.status === "Running" ? 330 : 600 };
-    return html + stamp(b.stamp, 1460, 810, k);
-  },
-
-  /* The bill warning, then the one command that removes everything. */
-  bill(s, b, k, t) {
-    const items = [["globe", "Web App"], ["server", "Plan"], ["folder", "Group"]];
-    const gone = b.wipe ? clamp((k - 1.2) / 1.4) : 0;
-    let html = `<div class="big" style="top:160px;font-size:96px;${rise(k)}">${esc(b.title)}</div>`;
-    items.forEach(([pic, name], i) => {
-      const fall = ease((gone - i * 0.18) / 0.6);
-      html += `<div class="node" style="left:${420 + i * 390}px;top:${340 + Math.sin(t * 2 + i) * 8 + fall * 190}px;opacity:${1 - fall};transform:rotate(${fall * (i - 1) * 40}deg) scale(${1 - fall * 0.6})"><div class="tile">${icon(pic, 120)}</div><b>${name}</b></div>`;
-    });
-    if (b.wipe) html += `<div class="abs" style="left:860px;top:600px;${pop(k, 0.6)}">${icon("trash", 200)}</div><div class="abs mono glass dark" style="left:460px;top:830px;width:1000px;text-align:center;font-size:40px;padding:14px;${rise(k, 0.2)}">az group delete --name rg-demo</div>`;
-    FOCUS = { x: 960, y: b.wipe && k > 2 ? 820 : 450 };
-    return html + stamp(b.stamp, 960, 750, k);
   },
 
   /* Steps in a ring: the one being talked about lights up and a dot travels round. */
@@ -437,44 +305,9 @@ const DRAW = {
   intro(s, b, k) {
     const out = ease((k - b.length + 0.3) / 0.3);
     return `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">
-      <div class="abs" style="left:840px;top:250px;${pop(k)}">${icon("rocket", 240)}</div>
+      <div class="abs" style="left:840px;top:250px;${pop(k)}">${icon("🚀", 240)}</div>
       <div class="big grad" style="top:540px;font-size:150px;${rise(k, 0.15)}">TECH YATRA</div>
-      <div class="big" style="top:740px;font-size:46px;color:#47597d;${rise(k, 0.4)}">${esc(SPEC.series || "Developers ke liye, Hinglish mein")}</div></div>`;
-  },
-
-  /* The address is typed, the page loads. A drawing, and labelled as one. */
-  browser(s, b, k) {
-    const first = b === s.beats[0], i = s.beats.indexOf(b);
-    const typed = first ? Math.floor(Math.max(0, k - 0.2) * 22) : 999;
-    const doneAt = 0.2 + s.url.length / 22 + 0.5;
-    const loading = first && k < doneAt, progress = first ? clamp((k - doneAt + 0.5) / 0.5) : 1;
-    const enter = ease((b.start - s.start + k) / 0.6);
-    let html = `<div class="abs glass win" style="left:260px;top:130px;width:1400px;height:800px;transform:translateY(${(1 - enter) * 200}px)">
-      <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><div class="url" style="font-size:32px">🔒 ${esc("https://".concat(s.url).slice(0, 8 + typed))}${first && typed < s.url.length ? '<span class="caret"></span>' : ""}</div><span style="margin-left:14px;font-size:16px;opacity:.6">illustration</span></div>
-      <div style="height:6px;background:#0078d4;width:${loading ? 100 * progress : 0}%"></div>
-      ${loading ? '<div style="margin-top:320px;text-align:center;font-size:40px;color:#5b6b8c">Loading…</div>' : `<img src="${s.image}" style="width:1396px;display:block;${first ? `opacity:${clamp((k - doneAt) / 0.35)}` : ""}">`}</div>`;
-    FOCUS = { x: i ? 960 : 700, y: i ? 560 : 300 };
-    return html + stamp(b.stamp, 960, 880, k);
-  },
-
-  /* A screen worth a screenshot: items tick in one by one. */
-  checklist(s, b, k) {
-    const i = s.beats.indexOf(b), warn = s.tone === "warn";
-    const shownAt = (j) => { const first = s.beats.findIndex((x) => (x.show || 0) > j); return first < 0 || first > i ? -1 : first === i ? k : 99; };
-    const needs = s.needs || [], wide = needs.length ? 1100 : 1500, left = needs.length ? 90 : 210;
-    const step = Math.min(150, 620 / s.items.length);
-    let html = `<div class="big" style="top:140px;font-size:84px">${esc(s.title)}</div>`;
-    let before = 0;
-    s.items.forEach((text, j) => {
-      const first = s.beats.findIndex((x) => (x.show || 0) > j), a0 = shownAt(j);
-      const same = s.items.slice(0, j).filter((_, m) => s.beats.findIndex((x) => (x.show || 0) > m) === first).length;
-      const a = a0 < 0 ? -1 : a0 - (a0 === 99 ? 0 : same * 0.9);
-      if (a <= 0) return;
-      html += `<div class="item glass ${warn ? "warn" : ""}" style="left:${left}px;top:${300 + j * step}px;width:${wide}px;height:${step - 22}px;transform:translateX(${(1 - ease(a / 0.4)) * -700}px)"><i>${warn ? "!" : "✓"}</i>${esc(text)}</div>`;
-    });
-    if (needs.length) html += `<div class="abs glass" style="left:1240px;top:300px;width:590px;padding:30px 40px;${rise(b.start - s.start + k, 1)}"><div style="font-size:38px;font-weight:900;color:#0078d4;margin-bottom:14px">Pehle ye chahiye</div>${needs.map((n) => `<div style="font-size:36px;font-weight:700;line-height:1.35;padding:14px 0;border-bottom:1px solid #dbe6f5">• ${esc(n)}</div>`).join("")}</div>`;
-    FOCUS = { x: 500, y: 300 + Math.max(0, Math.min(s.items.length, b.show || 1) - 1) * step };
-    return html + stamp(b.stamp, 1535, 850, k);
+      <div class="big" style="top:740px;font-size:46px;color:#47597d;${rise(k, 0.4)}">${esc(SPEC.series || "Tech, aasaan Hinglish mein")}</div></div>`;
   },
 
   /* Subscribe, and where to go next. */
@@ -483,7 +316,7 @@ const DRAW = {
     let html = `<div class="big grad" style="top:170px;font-size:110px;${rise(k)}">${esc(s.title || "Seekhte raho")}</div>
       <div class="abs" style="left:250px;top:470px;width:620px;text-align:center;transform:scale(${clicked ? 1 : beat})"><div class="stamp ${clicked ? "blue" : "red"}" style="position:static;display:inline-block;font-size:70px;padding:30px 60px">${clicked ? "✓ Subscribed" : "▶ Subscribe"}</div></div>
       <div class="abs" style="left:330px;top:640px;width:460px;text-align:center;font-size:44px;font-weight:800;color:#47597d;${rise(k, 0.5)}">👍 Like · 💬 Comment · ↗ Share</div>
-      <div class="abs glass" style="left:1030px;top:${400 + Math.sin(t * 2.4) * 14}px;width:640px;height:400px;padding:36px;text-align:center;${pop(k, 0.3)}"><div style="font-size:34px;font-weight:900;color:#0078d4">AGLA VIDEO</div><div style="margin:20px 0;transform:translateY(${Math.sin(t * 4) * 12}px) rotate(${Math.sin(t * 3) * 8}deg)">${icon("rocket", 150)}</div><div style="font-size:44px;font-weight:900;line-height:1.2">${esc(s.next || "Jald aa raha hai")}</div></div>`;
+      <div class="abs glass" style="left:1030px;top:${400 + Math.sin(t * 2.4) * 14}px;width:640px;height:400px;padding:36px;text-align:center;${pop(k, 0.3)}"><div style="font-size:34px;font-weight:900;color:#0078d4">AGLA VIDEO</div><div style="margin:20px 0;transform:translateY(${Math.sin(t * 4) * 12}px) rotate(${Math.sin(t * 3) * 8}deg)">${icon("🚀", 150)}</div><div style="font-size:44px;font-weight:900;line-height:1.2">${esc(s.next || "Jald aa raha hai")}</div></div>`;
     const x = lerp(1100, 660, ease((k - 0.4) / Math.max(0.5, b.length * 0.45 - 0.4))), y = lerp(950, 560, ease((k - 0.4) / Math.max(0.5, b.length * 0.45 - 0.4)));
     html += `<svg class="abs" style="left:${x}px;top:${y}px;transform:scale(${clicked && k < b.length * 0.45 + 0.2 ? 0.8 : 1})" width="70" height="90" viewBox="0 0 70 90"><path d="M5 5v66l18-15 11 28 14-6-11-26h24z" fill="#fff" stroke="#0f1b33" stroke-width="6"/></svg>`;
     FOCUS = null;
@@ -492,10 +325,10 @@ const DRAW = {
 
   recap(s, b, k) {
     const i = s.beats.indexOf(b);
-    let html = `<div class="big grad" style="top:150px;font-size:104px">${esc(s.title || "3 steps. Bas.")}</div><div style="perspective:1800px">`;
+    let html = `<div class="big grad" style="top:150px;font-size:104px">${esc(s.title || "3 baatein")}</div><div style="perspective:1800px">`;
     s.cards.forEach((c, n) => {
       const a = n < i ? 99 : n === i ? k : -1, v = a < 0 ? 0 : ease(a / 0.7);
-      html += `<div class="abs glass" style="left:${150 + n * 560}px;top:330px;width:500px;height:460px;text-align:center;padding:44px 30px;opacity:${v};transform:rotateY(${(1 - v) * 100}deg)">${icon(c.icon, 180)}<div style="font-size:34px;font-weight:900;color:#0078d4;margin-top:18px">STEP ${n + 1}</div><div style="font-size:44px;font-weight:900;margin-top:10px;line-height:1.2">${esc(c.text)}</div></div>`;
+      html += `<div class="abs glass" style="left:${150 + n * 560}px;top:330px;width:500px;height:460px;text-align:center;padding:44px 30px;opacity:${v};transform:rotateY(${(1 - v) * 100}deg)">${icon(c.icon, 180)}<div style="font-size:34px;font-weight:900;color:#0078d4;margin-top:18px">BAAT ${n + 1}</div><div style="font-size:44px;font-weight:900;margin-top:10px;line-height:1.2">${esc(c.text)}</div></div>`;
     });
     html += "</div>";
     FOCUS = { x: 400 + i * 560, y: 560 };
@@ -507,7 +340,7 @@ const DRAW = {
 window.setSpec = function (spec) {
   SPEC = spec;
   useTheme(spec.theme);
-  return Promise.all(spec.scenes.flatMap((s) => [s.image, s.phone].filter(Boolean)).map((src) => { const i = new Image(); i.src = src; return i.decode(); }));
+  return document.fonts.ready;
 };
 
 window.renderFrame = function (t) {
@@ -519,8 +352,7 @@ window.renderFrame = function (t) {
   const stage = $("stage");
   FOCUS = null;
   const drawn = DRAW[scene.type](scene, beat, k, t);
-  stage.innerHTML = ["arch", "portal"].includes(scene.type) ? drawn : paint(drawn);
-  stage.style.setProperty("--ic", ["arch", "portal"].includes(scene.type) ? "#0a74c9" : paint("#0a74c9"));
+  stage.innerHTML = paint(drawn);
 
   // Camera: a line longer than about 3 seconds is cut into shots, wide then close, like an
   // editor would. Inside a shot it keeps pushing in, so no frame is ever still.

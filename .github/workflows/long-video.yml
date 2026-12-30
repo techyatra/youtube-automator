@@ -1,13 +1,13 @@
 name: Make a long video (16:9)
 
-# Writes, checks and renders one tutorial. The result goes to a draft release (only people
+# Writes, checks and renders one explainer. The result goes to a draft release (only people
 # with write access see drafts). With "upload" ticked it also goes to YouTube as PRIVATE;
 # nothing is ever made public from here.
 on:
   workflow_dispatch:
     inputs:
       topic:
-        description: 'Topic (empty = a phrase people searched on your channel)'
+        description: 'Topic (empty = a long-video idea from the Ideas tab)'
         required: false
         default: ''
       minutes:
@@ -51,7 +51,6 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-mono fonts-noto-color-emoji
           pip install -r requirements.txt
           playwright install --with-deps chromium
-          docker pull -q mcr.microsoft.com/dotnet/sdk:10.0
       - name: Make the video
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
