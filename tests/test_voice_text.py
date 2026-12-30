@@ -84,3 +84,27 @@ class LabelTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RealLongVideoLinesTest(unittest.TestCase):
+    """Lines from the long videos made on 30 December: all correct Hindi, so the voice must read them as written."""
+
+    LINES = [
+        "Ye waiting mein poora time waste hota hai junior developer ka.",
+        "Async def keyword batata hai ki yeh function ruk sakta hai execution ke beech mein.",
+        "Hum apni voice use karte hain taaki long term me brand consistency bani rahe.",
+        "Network call par retry policy honi chahiye warna poora upload fail ho jayega beech me.",
+        "Automation se bina browser khole, video seedhe live ho jata hai YouTube par.",
+        "Fiber optics glass ke andar light ke pulses use karta hai bina kisi rukawat ke.",
+        "Ek ke done par baaki sabhi tasks wait karte rehte hain, koi fayda nahi milta.",
+        "अगली video: Building MCP Servers in C# .NET। Subscribe कर लो, ताकि miss ना हो।",
+    ]
+
+    def test_correct_lines_are_left_alone(self):
+        for line in self.LINES:
+            with self.subTest(line=line):
+                self.assertEqual(voice_text.tidy_line(line), line)
+
+    def test_cut_lines_are_still_finished(self):
+        self.assertEqual(voice_text.tidy_line("Wo kuch bhi productive nahi kar raha."), "Wo kuch bhi productive nahi kar raha.")
+        self.assertEqual(voice_text.tidy_line("Iska future represent karta."), "Iska future represent karta hai.")

@@ -76,10 +76,11 @@ def dedupe(text: str) -> str:
     n = len(kept)
     if n >= 2 and n % 2 == 0:
         a, b = kept[: n // 2], kept[n // 2:]
+        alike = all(0.6 <= len(x) / max(1, len(y)) <= 1.6 for x, y in zip(a, b))
         sa, sb = [_script_share(x) for x in a], [_script_share(x) for x in b]
-        if max(sa) < 0.3 <= min(sb):
+        if alike and max(sa) < 0.05 and min(sb) > 0.9:
             kept = b
-        elif max(sb) < 0.3 <= min(sa):
+        elif alike and max(sb) < 0.05 and min(sa) > 0.9:
             kept = a
     return " ".join(kept)
 
@@ -121,13 +122,14 @@ def clean(text: str) -> str:
 _PARTICIPLE = {  # ending word -> helper verb to add
     **{w: "hai" for w in "deta karta banata banta hota jata leta sakta lagta milta chalta rakhta badhta padta "
                          "deti karti banati banti hoti jati leti sakti lagti milti chalti rakhti badhti padti "
-                         "raha rahi".split()},
-    **{w: "hain" for w in "dete karte banate bante hote jate lete sakte lagte milte chalte rakhte padte paate rahe".split()},
+                         .split()},
+    **{w: "hain" for w in "dete karte banate bante hote jate lete sakte lagte milte chalte rakhte padte paate".split()},
     **{w: "है" for w in "देता करता बनाता बनता होता जाता लेता सकता लगता मिलता चलता रखता बढ़ता पड़ता "
-                         "देती करती बनाती बनती होती जाती लेती सकती लगती मिलती चलती रखती पड़ती रहा रही".split()},
-    **{w: "हैं" for w in "देते करते बनाते बनते होते जाते लेते सकते लगते मिलते चलते रखते पड़ते पाते रहे".split()},
+                         "देती करती बनाती बनती होती जाती लेती सकती लगती मिलती चलती रखती पड़ती".split()},
+    **{w: "हैं" for w in "देते करते बनाते बनते होते जाते लेते सकते लगते मिलते चलते रखते पड़ते पाते".split()},
 }
-_DANGLING = set("har ke ki ka ko se mein me par aur ya हर के की का को से में पर और या".split())
+_DANGLING = set("har aur ya हर और या".split())  # never the last word of a sentence
+_NEGATIVE = set("nahi nahin na mat नहीं ना मत".split())
 _END = re.compile(r"^(.*?)([.?!\u0964]*)$", re.S)
 
 
@@ -141,7 +143,7 @@ def finish(sentence: str) -> str:
     while len(words) > 3 and words[-1].lower() in _DANGLING:
         words.pop()
     last = words[-1].lower()
-    if last in _PARTICIPLE:
+    if last in _PARTICIPLE and not _NEGATIVE & {w.lower() for w in words[-4:-1]}:
         words.append(_PARTICIPLE[last])
     return " ".join(words) + (stop or ".")
 
