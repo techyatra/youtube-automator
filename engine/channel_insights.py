@@ -38,7 +38,8 @@ def by_month(day_rows: list[dict]) -> list[dict]:
     return [months[k] for k in sorted(months)]
 
 
-def fetch(youtube: Any = None, analytics: Any = None, today: date | None = None) -> dict:
+def fetch(youtube: Any = None, analytics: Any = None, today: date | None = None,
+          series_arms: dict[str, list[str]] | None = None) -> dict:
     from engine import channel_report as cr
     from engine import youtube_uploader as yt
 
@@ -79,6 +80,20 @@ def fetch(youtube: Any = None, analytics: Any = None, today: date | None = None)
                                filters="insightTrafficSourceType==YT_SEARCH", metrics="views", sort="-views", maxResults=25)
     out["countries_90"] = q("countries_90", startDate=d90, dimensions="country", metrics="views,subscribersGained", sort="-views", maxResults=8)
     out["age_gender_90"] = q("age_gender_90", startDate=d90, dimensions="ageGroup,gender", metrics="viewerPercentage")
+
+    # The named-series test (engine/series.py): each half's totals since its Shorts went up.
+    test: dict[str, dict] = {}
+    for arm, ids_ in (series_arms or {}).items():
+        if not ids_:
+            continue
+        rows = q(f"series_test {arm}", startDate=d365, filters="video==" + ",".join(ids_[:200]),
+                 metrics="views,subscribersGained,subscribersLost,averageViewPercentage")
+        if rows:
+            r = rows[0]
+            per_1000 = round(1000 * (r.get("subscribersGained") or 0) / r["views"], 2) if r.get("views") else None
+            test[arm] = {"videos": len(ids_), **r, "subscribers_per_1000_views": per_1000}
+    if test:
+        out["series_test"] = test
 
     # Titles and lengths for the top videos, and the upload history.
     ch = youtube.channels().list(part="contentDetails,statistics", mine=True).execute()["items"][0]
@@ -137,6 +152,8 @@ def to_markdown(d: dict) -> str:
     for key in ("by_type_90", "by_type_365"):
         for r in d.get(key, []):
             lines.append(f"- {key}: {r}")
+    if d.get("series_test"):
+        lines += ["", "### Series test"] + [f"- {arm}: {r}" for arm, r in d["series_test"].items()]
     lines += ["", "### Uploads per month (public)"] + [f"- {m}: {c}" for m, c in d.get("uploads_per_month", {}).items()]
     lines += ["", "### Top videos by subscribers (365 days)"]
     for r in d.get("top_by_subscribers_365", [])[:15]:
