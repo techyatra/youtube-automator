@@ -323,8 +323,11 @@ def generate_json(
             last_err = exc
             print(f"[ai] reply was not valid JSON ({exc}); asking again ({attempt + 1}/{JSON_ATTEMPTS})")
             continue
-        if isinstance(data, list) and len(data) == 1:  # smaller models sometimes wrap the object in a list
-            data = data[0]
+        if isinstance(data, list) and len(data) == 1 and isinstance(data[0], dict) \
+                and all(f in data[0] for f in required_fields):
+            data = data[0]  # smaller models sometimes wrap the object in a list
+        elif isinstance(data, list) and len(required_fields) == 1:
+            data = {required_fields[0]: data}  # a bare list of what was asked for (lite models do this)
         if not isinstance(data, dict):
             last_err = ValueError(f"expected a JSON object, got {type(data).__name__}")
             print(f"[ai] {last_err}; asking again ({attempt + 1}/{JSON_ATTEMPTS})")
