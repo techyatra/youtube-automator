@@ -1,0 +1,51 @@
+{
+  "day": "2026-12-30",
+  "run": "52837433916",
+  "workflow": "Video commands (/approve, /reject, /feedback, /redo, /date, /remove)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 3,
+      "failed": 1,
+      "prompt_tokens": 5206,
+      "output_tokens": 10435,
+      "tokens": 15641,
+      "last": {
+        "at": "2026-12-30T21:41:37Z",
+        "ok": false,
+        "error": "quota used up"
+      },
+      "daily_limit": 20,
+      "limit_hit_at": "2026-12-30T21:41:37Z",
+      "last_error": {
+        "at": "2026-12-30T21:41:37Z",
+        "error": "quota used up"
+      }
+    },
+    "gemini-3.6-flash": {
+      "ok": 2,
+      "failed": 0,
+      "prompt_tokens": 1329,
+      "output_tokens": 2705,
+      "tokens": 4034,
+      "last": {
+        "at": "2026-12-30T21:47:38Z",
+        "ok": true
+      }
+    }
+  },
+  "elevenlabs": {
+    "characters": 430,
+    "calls": 9,
+    "videos": 1,
+    "balance": {
+      "used": 27188,
+      "limit": 131000,
+      "reset_unix": 1800817984,
+      "at": "2026-12-30T21:42:11Z"
+    },
+    "last_error": {
+      "at": "2026-12-30T21:42:01Z",
+      "error": "balance_unreadable"
+    }
+  }
+}
