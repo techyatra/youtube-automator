@@ -72,6 +72,12 @@ class SameTopic(unittest.TestCase):
                          video_queue.same_topic("Python async await: fetch many things at once", queued))
         self.assertIsNone(video_queue.same_topic("How DNS works", queued))
 
+    def test_a_duplicate_is_not_advised_to_be_remade(self):
+        meta = {"title": "B", "hold": "same topic as the queued video 'A'",
+                "voice": {"status": "ok", "provider": "elevenlabs"}}
+        self.assertIn("/remove", video_queue._body(meta))
+        self.assertNotIn("/redo.", video_queue._body(meta))
+
 
 class Screens(unittest.TestCase):
     def test_list_text_is_big_enough_and_not_cut_off(self):

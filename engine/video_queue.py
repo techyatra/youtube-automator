@@ -79,6 +79,13 @@ def hold_reason(meta: dict) -> str | None:
     return meta.get("hold")
 
 
+def _what_to_do(reason: str, redo: str) -> str:
+    """Remaking a duplicate spends credits on a topic already queued, so don't suggest it."""
+    if reason.startswith("same topic"):
+        return "Comment `/remove` to drop it, or press Upload now on the board if you want it anyway."
+    return redo
+
+
 def _body(meta: dict) -> str:
     when = meta.get("date") or "the next free day"
     lines = [
@@ -90,7 +97,7 @@ def _body(meta: dict) -> str:
         f"- {voice_check.label(meta.get('voice'))}",
     ]
     if hold_reason(meta):
-        lines.append(f"- **Held, won't post:** {hold_reason(meta)}. Remake it with /redo.")
+        lines.append(f"- **Held, won't post:** {hold_reason(meta)}. {_what_to_do(hold_reason(meta), 'Remake it with /redo.')}")
     if meta.get("issue"):
         lines.append(f"- To change the date, remake or remove it, comment on issue #{meta['issue']}")
     if meta.get("redo_note"):
@@ -293,7 +300,7 @@ def issue_body(meta: dict, release: dict | None) -> str:
         f"- {voice_check.label(meta.get('voice'))}",
     ]
     if hold_reason(meta):
-        lines.append(f"- **Held, won't post:** {hold_reason(meta)}. Comment `/redo` to make it again.")
+        lines.append(f"- **Held, won't post:** {hold_reason(meta)}. {_what_to_do(hold_reason(meta), 'Comment `/redo` to make it again.')}")
     if url:
         lines.append(f"- Watch: download `video.mp4` from the [draft release]({url}) (only you can see it)")
     if meta.get("redo_note"):
