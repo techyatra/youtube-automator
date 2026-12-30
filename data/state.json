@@ -38,11 +38,11 @@
       "crossposted_at": "2026-12-21T19:41:18Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 76,
-        "likes": 12,
+        "views": 77,
+        "likes": 13,
         "comments": 0
       },
-      "stats_at": "2026-12-30T15:44:46Z",
+      "stats_at": "2026-12-30T21:39:53Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -133,11 +133,11 @@
       "crossposted_at": "2026-12-23T04:10:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 135,
+        "views": 137,
         "likes": 8,
         "comments": 1
       },
-      "stats_at": "2026-12-30T15:44:46Z",
+      "stats_at": "2026-12-30T21:39:53Z",
       "review": {
         "day1": {
           "at": "2026-12-24T08:33:57Z",
@@ -215,11 +215,11 @@
       "created_at": "2026-12-25T07:05:26Z",
       "issue": null,
       "stats": {
-        "views": 191,
+        "views": 192,
         "likes": 10,
         "comments": 1
       },
-      "stats_at": "2026-12-30T15:44:46Z",
+      "stats_at": "2026-12-30T21:39:53Z",
       "published_at": "2026-12-25T14:30:00Z",
       "crosspost": {
         "linkedin": {
@@ -343,11 +343,11 @@
       "created_at": "2026-12-26T13:21:45Z",
       "issue": null,
       "stats": {
-        "views": 103,
+        "views": 105,
         "likes": 7,
         "comments": 1
       },
-      "stats_at": "2026-12-30T15:44:46Z",
+      "stats_at": "2026-12-30T21:39:53Z",
       "published_at": "2026-12-26T13:25:00Z",
       "crosspost": {
         "linkedin": {
@@ -472,11 +472,11 @@
       "crossposted_at": "2026-12-27T16:14:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 106,
-        "likes": 6,
+        "views": 110,
+        "likes": 7,
         "comments": 0
       },
-      "stats_at": "2026-12-30T15:44:46Z",
+      "stats_at": "2026-12-30T21:39:53Z",
       "review": {
         "day1": {
           "at": "2026-12-28T23:22:43Z",
@@ -487,6 +487,39 @@
           "verdict": "higher",
           "why": "The Short outperformed the baseline at 91 views versus 60.5 because the 'Docker vs Kubernetes' versus format directly addresses an active architecture dilemma for enterprise .NET developers. Posting late Sunday evening (09:44 PM IST) likely reached working developers catching up on tech before the week started. However, with only 91 views and missing retention metrics, the sample size is too early and small to declare a strong trend.",
           "try_next": "Test a punchier, question-based hook in the first 3 seconds like 'Stop using Kubernetes for .NET microservices unless you have this problem' to generate comment debate."
+        },
+        "day3": {
+          "at": "2026-12-30T21:39:57Z",
+          "views": 95,
+          "avg_pct": 57.2,
+          "avg_seconds": 29,
+          "subs": 1,
+          "likes": 6,
+          "shares": 0,
+          "sources": [
+            {
+              "source": "Shorts feed",
+              "share": 63
+            },
+            {
+              "source": "Your channel page",
+              "share": 18
+            },
+            {
+              "source": "YouTube search",
+              "share": 13
+            },
+            {
+              "source": "Subscriptions",
+              "share": 3
+            }
+          ],
+          "baseline_views": 43.0,
+          "channel_shorts_avg_pct": 69.9,
+          "verdict": "higher",
+          "note": "YouTube Analytics runs 2-3 days behind, so these may still grow.",
+          "why": "Reach beat the channel baseline with 95 views compared to the 43.0 median, largely driven by the Shorts feed (63%) and targeted search intent (13%) around a concrete developer comparison. However, the 57.2% average percentage viewed fell well below the channel average of 69.9%, showing viewers dropped off across the roughly 50-second runtime. At under 100 total views, the data is still an early sample.",
+          "try_next": "Tighten the versus format to roughly 30 seconds by delivering the core trade-off immediately in the opening five seconds to lift retention back toward your 70% benchmark."
         }
       }
     },
@@ -556,11 +589,11 @@
       "crossposted_at": "2026-12-28T15:03:16Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 466,
-        "likes": 11,
+        "views": 482,
+        "likes": 13,
         "comments": 0
       },
-      "stats_at": "2026-12-30T15:44:46Z",
+      "stats_at": "2026-12-30T21:39:53Z",
       "review": {
         "day1": {
           "at": "2026-12-29T15:04:46Z",
@@ -733,10 +766,12 @@
         "why": "related"
       },
       "playlist": {
-        "status": "failed",
-        "text": "queue How Copilot Works how AI code assistant works Copilot C# tutorial Semantic Kernel RAG vector database C# AI code assistant interview question GitHub Copilot working hindi",
-        "reason": "<HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details",
-        "attempts": 1
+        "status": "added",
+        "playlist_id": "PLEcgoJBwdKR8",
+        "playlist": "AI Tools and Tech Careers (Shorts)",
+        "created": false,
+        "why": "same name as the 'AI Tools and Tech Careers (Shorts)' rule",
+        "item_id": "UExFY2dvSkJ3ZEtSOC41NkI0NEY2RDEwNTU3Q0M2"
       },
       "first_comment": {
         "status": "needs_permission",
@@ -758,7 +793,13 @@
         }
       },
       "crossposted_at": "2026-12-30T15:46:24Z",
-      "crosspost_attempts": 1
+      "crosspost_attempts": 1,
+      "stats": {
+        "views": 34,
+        "likes": 5,
+        "comments": 0
+      },
+      "stats_at": "2026-12-30T21:39:53Z"
     }
   ]
 }

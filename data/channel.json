@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T15:44:47Z",
+  "updated_at": "2026-12-30T21:39:54Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
@@ -7,9 +7,21 @@
     "thumbnail": "https://yt3.ggpht.com/CnQR1tU8D6DClzPWT_9AaZa9rk164X3XSDCZ3GijFUM7_XOy3YYX-SKnVtg9E0SejGcGS6L_QQ=s240-c-k-c0x00ffffff-no-rj",
     "subscribers": 3830,
     "views": 290240,
-    "videos": 239
+    "videos": 240
   },
   "recent": [
+    {
+      "id": "4CkXGknzuww",
+      "title": "How Copilot Works? AI code kaise samajhta hai",
+      "published_at": "2026-12-30T15:46:44Z",
+      "thumbnail": "https://i.ytimg.com/vi/4CkXGknzuww/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT52S",
+      "views": 34,
+      "likes": 5,
+      "comments": 0,
+      "avg_pct": null
+    },
     {
       "id": "BECkYLnypTw",
       "title": "SOLID principles in C#? Interview mein confuse mat ho",
@@ -17,16 +29,16 @@
       "thumbnail": "https://i.ytimg.com/vi/BECkYLnypTw/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT52S",
-      "views": 103,
-      "likes": 3,
-      "comments": 0,
+      "views": 119,
+      "likes": 4,
+      "comments": 1,
       "avg_pct": null
     },
     {
       "id": "zBZuTpO_K_Y",
       "title": "How AI Code Assistant Works context retrieval in RAG 🤖",
       "published_at": "2026-12-29T15:04:50Z",
-      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CNDL1NkG&rs=AOn4CLD6YkPkM9cp4XEZ_2f38URLAK1_hQ",
+      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CITy1dkG&rs=AOn4CLDHUIDhvKoIxzaMq2-HyvoTE3CLCA",
       "privacy": "private",
       "duration": "PT51S",
       "views": 0,
@@ -41,8 +53,8 @@
       "thumbnail": "https://i.ytimg.com/vi/vb0pRGQceNg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 466,
-      "likes": 11,
+      "views": 482,
+      "likes": 13,
       "comments": 0,
       "avg_pct": null
     },
@@ -53,8 +65,8 @@
       "thumbnail": "https://i.ytimg.com/vi/7EeIvu5tus0/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 106,
-      "likes": 6,
+      "views": 110,
+      "likes": 7,
       "comments": 0,
       "avg_pct": 73.3
     },
@@ -65,7 +77,7 @@
       "thumbnail": "https://i.ytimg.com/vi/GJ37CWhWAMk/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 103,
+      "views": 105,
       "likes": 7,
       "comments": 1,
       "avg_pct": 39.6
@@ -74,7 +86,7 @@
       "id": "srvtZ1_U354",
       "title": "Build Autonomous AI Agents with Google Gemini",
       "published_at": "2026-12-26T06:36:53Z",
-      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CNDL1NkG&rs=AOn4CLC_BoEaDbJZ1hccUFEUqe03Zk2aRg",
+      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CITy1dkG&rs=AOn4CLDohES3qtMj8fd2KbjySZHAvW3BAA",
       "privacy": "private",
       "duration": "PT1M1S",
       "views": 0,
@@ -89,7 +101,7 @@
       "thumbnail": "https://i.ytimg.com/vi/wJM7BbxhBU4/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT30S",
-      "views": 191,
+      "views": 192,
       "likes": 10,
       "comments": 1,
       "avg_pct": 69.7
@@ -101,7 +113,7 @@
       "thumbnail": "https://i.ytimg.com/vi/VabJQAIhKHE/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT25S",
-      "views": 135,
+      "views": 137,
       "likes": 8,
       "comments": 1,
       "avg_pct": 173.9
@@ -113,8 +125,8 @@
       "thumbnail": "https://i.ytimg.com/vi/Uxv7hAWi7hg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT50S",
-      "views": 76,
-      "likes": 12,
+      "views": 77,
+      "likes": 13,
       "comments": 0,
       "avg_pct": 120.8
     },
@@ -141,31 +153,19 @@
       "likes": 0,
       "comments": 0,
       "avg_pct": null
-    },
-    {
-      "id": "lHXvhcoqXXw",
-      "title": "A Day in Life as a Software Engineer: Daily Routine & Coding",
-      "published_at": "2025-08-16T10:49:10Z",
-      "thumbnail": "https://i.ytimg.com/vi/lHXvhcoqXXw/mqdefault.jpg",
-      "privacy": "public",
-      "duration": "PT1M17S",
-      "views": 272,
-      "likes": 8,
-      "comments": 3,
-      "avg_pct": 43.9
     }
   ],
   "subscribers_exact": {
     "count": null,
-    "analytics_net": 3826,
+    "analytics_net": 3828,
     "public_rounded": 3830,
     "step": 10
   },
   "last_28_days": {
     "start": "2026-11-30",
     "end": "2026-12-27",
-    "views": 3456,
-    "watch_hours": 68.9,
+    "views": 3430,
+    "watch_hours": 68.7,
     "subscribers": 14
   },
   "analytics_note": null,
@@ -173,8 +173,8 @@
     "7": {
       "start": "2026-12-21",
       "end": "2026-12-27",
-      "views": 1280,
-      "watch_hours": 19.9,
+      "views": 1254,
+      "watch_hours": 19.7,
       "subs_gained": 14,
       "subs_lost": 4,
       "avg_view_seconds": 124,
@@ -186,8 +186,8 @@
     "28": {
       "start": "2026-11-30",
       "end": "2026-12-27",
-      "views": 3456,
-      "watch_hours": 68.9,
+      "views": 3430,
+      "watch_hours": 68.7,
       "subs_gained": 28,
       "subs_lost": 14,
       "avg_view_seconds": 155,
@@ -199,8 +199,8 @@
     "90": {
       "start": "2026-09-29",
       "end": "2026-12-27",
-      "views": 12650,
-      "watch_hours": 306.3,
+      "views": 12624,
+      "watch_hours": 306.1,
       "subs_gained": 65,
       "subs_lost": 28,
       "avg_view_seconds": 181,
@@ -752,7 +752,7 @@
     {
       "day": "2026-12-26",
       "net": 0,
-      "views": 273
+      "views": 247
     },
     {
       "day": "2026-12-27",

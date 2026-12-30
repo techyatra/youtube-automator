@@ -381,6 +381,17 @@
       "kind": "note",
       "title": "Broaden hooks for cloud beginners",
       "text": "Start with general cloud concepts that appeal to all developers, avoiding exclusive focus on .NET."
+    },
+    {
+      "id": "3f41e23943",
+      "at": "2026-12-30T21:40:40Z",
+      "source": "After \"Docker vs Kubernetes for .NET Microservices guide 🚀\" (day3)",
+      "link": null,
+      "status": "open",
+      "advice": "Tighten the versus format to roughly 30 seconds by delivering the core trade-off immediately in the opening five seconds to lift retention back toward your 70% benchmark.",
+      "kind": "note",
+      "title": "State the core trade-off in the first five seconds of versus Shorts",
+      "text": "Hook viewers by presenting the core trade-off within the first five seconds and pace versus scripts to around 30 seconds."
     }
   ]
 }

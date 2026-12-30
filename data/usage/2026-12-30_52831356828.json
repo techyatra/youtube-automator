@@ -1,0 +1,28 @@
+{
+  "day": "2026-12-30",
+  "run": "52831356828",
+  "workflow": "Sweep (stats + cross-post published Shorts)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 2,
+      "failed": 0,
+      "prompt_tokens": 1081,
+      "output_tokens": 1603,
+      "tokens": 2684,
+      "last": {
+        "at": "2026-12-30T21:40:40Z",
+        "ok": true
+      }
+    }
+  },
+  "youtube": {
+    "units": 155,
+    "uploads": 0,
+    "searches": 0,
+    "last_at": "2026-12-30T21:39:54Z",
+    "last_error": {
+      "at": "2026-12-30T21:39:54Z",
+      "error": "HTTP 403"
+    }
+  }
+}
