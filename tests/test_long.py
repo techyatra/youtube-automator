@@ -162,10 +162,10 @@ class LongWriter(unittest.TestCase):
         said = long_video._shown_words("next C# video", [{"text": t, "start": i} for i, t in enumerate(("next", "C", "#", "video"))])
         self.assertEqual([w["text"] for w in said], ["next", "C#", "video"])
 
-    def test_intro_keeps_the_first_chapter_at_zero(self):
+    def test_intro_follows_the_hook_and_the_first_chapter_stays_at_zero(self):
         script = {"intro": True, "scenes": [dict(HOOK, chapter="Start")]}
         timeline = long_video.build_timeline(long_video.with_intro(script), {})
-        self.assertEqual([s["type"] for s in timeline["scenes"]], ["intro", "hook"])
+        self.assertEqual([s["type"] for s in timeline["scenes"]], ["hook", "intro"])
         self.assertEqual(timeline["chapters"][0], {"title": "Start", "start": 0.0, "end": timeline["seconds"]})
 
     def test_short_chapters_are_merged(self):

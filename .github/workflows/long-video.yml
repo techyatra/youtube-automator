@@ -27,7 +27,7 @@ on:
       theme:
         description: 'Colours (auto takes turns)'
         type: choice
-        options: ['auto', 'sky', 'cream', 'mint']
+        options: ['auto', 'neon', 'sky', 'cream', 'mint']
         default: 'auto'
       clone_voice:
         description: 'Use your ElevenLabs voice (untick to test with the free voice)'

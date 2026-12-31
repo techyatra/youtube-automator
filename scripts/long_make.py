@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 from engine import long_video, long_writer, narration  # noqa: E402
 
 
-THEMES = ("sky", "cream", "mint")
+THEMES = ("neon", "sky", "cream", "mint")
 DOTNET = re.compile(r"c#|\.net|linq|entity framework|visual studio", re.IGNORECASE)
 
 

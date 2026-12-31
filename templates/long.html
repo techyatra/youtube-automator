@@ -65,6 +65,17 @@ body { font-family: "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Nirmala UI
 #wipe { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 20; display: none; overflow: hidden; color: #fff; }
 #wipe div { position: absolute; top: -100px; height: 1280px; width: 2500px; transform: skewX(-14deg); }
 #wipeText { position: absolute; left: 0; width: 1920px; top: 480px; text-align: center; font-size: 100px; font-weight: 900; white-space: nowrap; z-index: 2; }
+
+/* The dark theme. */
+body.neon { color: #f2f6ff; }
+body.neon .glass:not(.dark) { background: #121b40; border-color: #3b55a8; box-shadow: 0 0 34px rgba(54,230,255,.22), 0 30px 70px rgba(0,0,0,.5); }
+body.neon .dark { box-shadow: 0 0 34px rgba(54,230,255,.22); }
+body.neon #chip { background: #121b40; border-color: #3b55a8; }
+body.neon #brand small, body.neon .side p, body.neon .node small { color: #a9bbe0; }
+body.neon #point span { background: #ffd23f; color: #1a1400; }
+body.neon #cap span { color: #fff; -webkit-text-stroke-color: rgba(4,7,22,.95); }
+body.neon #cap span.on { color: #1a1400; }
+body.neon .node .tile { background: #16224f; border-color: #36e6ff; box-shadow: 0 0 40px rgba(54,230,255,.35); }
 </style>
 </head>
 <body>
@@ -90,12 +101,23 @@ const THEMES = {
   mint: ["#0b8a6a", "#087a5d", "#0b8a6a", "#076650", "#0a7d60", "#1f9e7e", "#13916f", "#064235", "#0a7359", "#0c3f4a",
     "#0d6e8a", "#2f5fb0", "#2fd3a5", "#f6fdfa", "#e6f6f0", "#f1faf7", "#bfe3d5", "#c9e6dc", "#e6f5ef", "#d5f0e6", "#eff9f5",
     "#d8ede5", "#def1ea", "11,138,106", "47,95,176"],
+  neon: ["#2f5bff", "#36e6ff", "#36e6ff", "#36e6ff", "#2f9bff", "#36e6ff", "#2f5bff", "#141c4a", "#3a1c9e", "#12082e",
+    "#7aa2ff", "#ff5fd2", "#36e6ff", "#070b1f", "#151040", "#070b1f", "#2c3f7d", "#2c3f7d", "#1a2552", "#1a2552", "#111a3e",
+    "#2a3a6b", "#1a2552", "54,230,255", "255,95,210"],
 };
+// The dark theme also turns white cards dark, and puts dark words on yellow.
+const NIGHT = [[/background:#fff(?![0-9a-f])/g, "background:#141f47"], [/background:#ffd23f/g, "background:#ffd23f;color:#1a1400"], [/#47597d/g, "#a9bbe0"]];
+let DARK = false;
 let SWAP = null;
-const paint = (text) => (SWAP ? text.replace(SWAP.find, (m) => SWAP.map[m.toLowerCase()]) : text);
+const paint = (text) => {
+  if (DARK) for (const [from, to] of NIGHT) text = text.replace(from, to);
+  return SWAP ? text.replace(SWAP.find, (m) => SWAP.map[m.toLowerCase()]) : text;
+};
 function useTheme(name) {
   const colours = THEMES[name];
   SWAP = colours ? { find: new RegExp(SKY.join("|"), "gi"), map: Object.fromEntries(SKY.map((c, i) => [c, colours[i]])) } : null;
+  DARK = name === "neon";
+  document.body.classList.toggle("neon", DARK);
   const style = document.querySelector("style");
   style.dataset.sky = style.dataset.sky || style.textContent;
   style.textContent = paint(style.dataset.sky);
@@ -117,8 +139,19 @@ function background(t) {
   for (const [x, y, r, c, s] of [[280, 180, 620, "0,120,212", 0.23], [1660, 880, 700, "106,53,201", 0.17]]) {
     const cx = x + Math.sin(t * s + x) * 120, cy = y + Math.cos(t * s * 1.3 + y) * 80;
     const glow = g.createRadialGradient(cx, cy, 0, cx, cy, r);
-    glow.addColorStop(0, `rgba(${paint(c)},.10)`); glow.addColorStop(1, `rgba(${paint(c)},0)`);
+    glow.addColorStop(0, `rgba(${paint(c)},${DARK ? 0.28 : 0.1})`); glow.addColorStop(1, `rgba(${paint(c)},0)`);
     g.fillStyle = glow; g.fillRect(0, 0, 1920, 1080);
+  }
+  if (!DARK) return;
+  // A glowing floor grid that runs towards the viewer, and slow stars.
+  g.strokeStyle = "rgba(54,230,255,.16)"; g.lineWidth = 2;
+  g.beginPath();
+  for (let x = -12; x <= 12; x++) { g.moveTo(960 + x * 40, 760); g.lineTo(960 + x * 330, 1080); }
+  for (let n = 0; n < 7; n++) { const p = (n + (t * 0.7) % 1) / 7, y = 760 + p * p * 320; g.moveTo(0, y); g.lineTo(1920, y); }
+  g.stroke();
+  for (let n = 0; n < 60; n++) {
+    g.fillStyle = `rgba(200,225,255,${0.15 + 0.35 * Math.abs(Math.sin(t * 1.5 + n))})`;
+    g.fillRect(rnd(n) * 1920, (rnd(n + 100) * 760 + t * 8) % 760, 3, 3);
   }
 }
 
@@ -280,20 +313,47 @@ const DRAW = {
     return html + stamp(b.stamp, 1180, 850, k);
   },
 
-  /* Big words slammed in under a picture. */
+  /* The opening. Every line is a new shot with its own layout: a blast, a giant picture with
+     the words beside it, warning tapes, and a secret. Always dark, whatever the theme. */
   hook(s, b, k, t) {
-    let html = "";
-    if (b.words && b.icon) {
-      const rings = [0, 1, 2].map((n) => { const p = (t * 0.6 + n / 3) % 1; return `<div style="position:absolute;left:${960 - 90 - p * 260}px;top:${230 - 90 - p * 260}px;width:${180 + p * 520}px;height:${180 + p * 520}px;border-radius:50%;border:5px solid rgba(0,120,212,${0.5 * (1 - p)})"></div>`; }).join("");
-      html += rings + `<div style="position:absolute;left:840px;top:${110 + Math.sin(t * 2) * 10}px;filter:drop-shadow(0 16px 30px rgba(0,90,180,.35))"><div style="${pop(k)}">${icon(b.icon, 240)}</div></div>`;
+    const i = s.beats.indexOf(b), look = i % 4;
+    const cut = k;
+    if (!i) k += 0.3; // the very first frame already shows the picture and the first word
+    const words = b.words || [], step = Math.max(b.step || 0.45, b.length * 0.38);
+    const [deep, mid, ray] = [["#1a0208", "#8c0f2b", "255,77,100"], ["#030b26", "#10409c", "80,200,255"], ["#0b0b0f", "#2b2410", "255,210,63"], ["#10021f", "#4c1280", "214,120,255"]][look];
+    let html = `<div class="abs" style="left:-80px;top:-80px;width:2080px;height:1240px;background:radial-gradient(circle at ${look === 1 ? 30 : 50}% 45%,${mid},${deep} 70%)"></div>
+      <div class="abs" style="left:${(look === 1 ? 500 : 960) - 1300}px;top:-800px;width:2600px;height:2600px;border-radius:50%;background:repeating-conic-gradient(rgba(${ray},.16) 0 6deg,transparent 6deg 15deg);transform:rotate(${t * (look % 2 ? -14 : 14)}deg)"></div>`;
+    for (let n = 0; n < 36; n++) {
+      const y = 1100 - ((t * (60 + rnd(n) * 140) + rnd(n + 40) * 1100) % 1150), d = 6 + rnd(n + 80) * 12;
+      html += `<div class="abs" style="left:${rnd(n + 7) * 1920}px;top:${y}px;width:${d}px;height:${d}px;border-radius:50%;background:rgba(${ray},.55)"></div>`;
     }
-    (b.words || []).forEach((w, i) => {
-      const v = clamp((k - i * Math.max(b.step || 0.45, b.length * 0.38)) / 0.28);
-      if (!v) return;
-      const y = (b.icon ? 660 : 500) - b.words.length * 110 + i * 220;
-      const colour = w.tone === "red" ? "color:#d9243a" : "";
-      html += `<div class="big ${w.tone === "grad" ? "grad" : ""}" style="top:${y}px;font-size:${w.size || 150}px;opacity:${v};transform:scale(${2.4 - 1.4 * ease(v)});${colour}">${esc(w.text)}</div>`;
-    });
+    // One word on a slanted slab, slammed in from very large.
+    const slab = (w, n, x, y, room) => {
+      const v = clamp((k - n * step) / 0.22);
+      if (!v) return "";
+      const size = Math.min(n ? 130 : 180, room / (Math.max(4, w.text.length) * 0.68));
+      const [fill, ink] = w.tone === "red" ? ["#ff2d4b", "#fff"] : w.tone === "grad" ? ["#ffd23f", "#170f00"] : ["#fefefe", "#0b1020"];
+      return `<div class="abs" style="left:${x - 900}px;top:${y}px;width:1800px;text-align:center;white-space:nowrap;opacity:${v};transform:scale(${2.6 - 1.6 * ease(v)}) rotate(${n ? 2 : -3}deg)"><span style="display:inline-block;font-size:${size}px;font-weight:900;line-height:1.12;padding:6px ${size * 0.3}px;border-radius:22px;background:${fill};color:${ink};box-shadow:14px 16px 0 rgba(0,0,0,.55)">${esc(w.text)}</span></div>`;
+    };
+    const emoji = (x, y, size, tilt) => b.icon ? `<div class="abs" style="left:${x - size / 2}px;top:${y - size / 2 + Math.sin(t * 3) * 14}px;filter:drop-shadow(0 0 45px rgba(${ray},.9))"><div style="${pop(k)}"><div style="transform:rotate(${tilt + Math.sin(t * 2.2) * 5}deg)">${icon(b.icon, size)}</div></div></div>` : "";
+    if (look === 0) {
+      html += [0, 1, 2].map((n) => { const p = (t * 0.8 + n / 3) % 1, d = 260 + p * 760; return `<div class="abs" style="left:${960 - d / 2}px;top:${290 - d / 2}px;width:${d}px;height:${d}px;border-radius:50%;border:8px solid rgba(${ray},${0.7 * (1 - p)})"></div>`; }).join("");
+      html += emoji(960, 290, 340, 0) + words.map((w, n) => slab(w, n, 960, 530 + n * 220, 1600)).join("");
+    } else if (look === 1) {
+      html += emoji(440, 490, 520, -12) + words.map((w, n) => slab(w, n, 1290, (words.length > 1 ? 270 : 390) + n * 260, 1060)).join("");
+    } else if (look === 2) {
+      const tape = (y, tilt, way) => `<div class="abs" style="left:-300px;top:${y}px;width:2520px;height:100px;overflow:hidden;white-space:nowrap;background:#ffd23f;color:#141000;font-size:54px;font-weight:900;line-height:100px;transform:rotate(${tilt}deg);box-shadow:0 18px 40px rgba(0,0,0,.5)"><span style="display:inline-block;transform:translateX(${way * ((t * 220) % 640) - 700}px)">${"⚠ DHYAN SE DEKHO &nbsp;&nbsp;".repeat(9)}</span></div>`;
+      html += tape(70, -4, -1) + tape(850, 3, 1) + emoji(960, 320, 270, 8) + words.map((w, n) => slab(w, n, 960, 480 + n * 200, 1600)).join("");
+    } else {
+      for (let n = 0; n < 9; n++) {
+        const x = 120 + rnd(n + 3) * 1680, y = 80 + rnd(n + 13) * 760;
+        html += `<div class="abs" style="left:${x}px;top:${y + Math.sin(t * 2 + n) * 30}px;font-size:${70 + rnd(n) * 90}px;font-weight:900;color:rgba(${ray},.45);transform:rotate(${Math.sin(t + n) * 20}deg)">?</div>`;
+      }
+      html += emoji(960, 300, 320, 0) + words.map((w, n) => slab(w, n, 960, 530 + n * 210, 1600)).join("");
+      html += `<div class="abs" style="left:0;top:44px;width:1920px;text-align:center;${rise(k, 0.5)}"><span style="display:inline-block;font-size:40px;font-weight:900;color:#fff;border:4px dashed rgba(255,255,255,.8);border-radius:50px;padding:6px 34px">🤫 Aage pata chalega</span></div>`;
+    }
+    // A white flash on every cut.
+    if (i && cut < 0.2) html += `<div class="abs" style="left:-80px;top:-80px;width:2080px;height:1240px;background:#fefefe;opacity:${0.85 * (1 - cut / 0.2)}"></div>`;
     return html;
   },
 
@@ -495,10 +555,8 @@ window.renderFrame = function (t) {
   } else if (shot) {
     scale += 0.03;
   }
-  if (scene.type === "hook") {
-    const half = k > beat.length * 0.5;
-    scale = 1 + 0.05 * clamp(k / beat.length) + (half ? 0.08 : 0);
-  }
+  // The opening punches in on every cut, and again half way through the line.
+  if (scene.type === "hook") scale = 1 + 0.14 * (1 - ease(k / 0.3)) + 0.04 * clamp(k / beat.length) + (k > beat.length * 0.55 ? 0.05 : 0);
   const shake = beat.shake && k < 0.5 ? (0.5 - k) * 34 * Math.sin(k * 90) : 0;
   stage.style.transformOrigin = `${origin.x}px ${origin.y}px`;
   stage.style.transform = `translate(${shake}px,${-shake * 0.6}px) scale(${scale})`;
