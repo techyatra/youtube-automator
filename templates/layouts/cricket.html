@@ -28,7 +28,7 @@ const prog = (t, a, d) => clamp((t - a) / d);
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 const images = {};
-for (const name of ["backlift", "contact", "follow", "sky", "stands"]) {
+for (const name of ["backlift", "contact", "follow", "sky", "stands", "roof", "city"]) {
   images[name] = new Image();
   images[name].src = `../assets/cricket/photo_${name}.webp`;
 }
@@ -284,26 +284,37 @@ const SCENES = {
     note("General physics, Vaibhav ke measured numbers nahi");
   },
   flight(lt, len) {
-    const cut = len * .45, land = Math.max(.6, len * .25);
-    if (lt < cut) {
-      // up into the sky, the camera tipping up after the ball
-      const q = lt / cut;
+    // One ball, three views: up into the sky, over the roof, down outside the ground.
+    const one = len * .3, two = len * .62;
+    if (lt < one) {
+      const q = lt / one;
       photo("sky", 1.3 - .2 * ease(q), [540, lerp(1900, 300, ease(q))]);
       const x = lerp(230, 600, q), y = lerp(1650, 560, out(q));
       streak([120, 1980], [200, 1000], [x, y], 90, 1);
       ball(x, y, lerp(80, 34, out(q)), lt * 12);
+    } else if (lt < two) {
+      // from above: the ball leaves the pitch and clears the far stand
+      const q = prog(lt, one, two - one), at = photo("roof", 1.55 - .5 * ease(q), [540, 1250]);
+      const from = at([540, 1280]), bend = [250, 560], to = [900, 640];
+      const u = ease(q), v = 1 - u;
+      const x = v * v * from[0] + 2 * v * u * bend[0] + u * u * to[0], y = v * v * from[1] + 2 * v * u * bend[1] + u * u * to[1];
+      streak(from, [(from[0] + bend[0]) / 2, (from[1] + bend[1]) / 2], [x, y], 60, 1);
+      ball(x, y, 18 + 55 * Math.sin(Math.PI * u), lt * 12);
+      words("SIX!", 540, 560, 260, { fill: YELLOW, width: 44, scale: back(prog(lt, one + .1, .4)), rot: -.06 });
     } else {
-      // and down into the crowd
-      const q = prog(lt, cut, land), hands = [480 * 1080 / 941, 1010 * 1920 / 1672];
-      const at = photo("stands", 1.02 + .12 * ease((lt - cut) / (len - cut)), hands);
-      const [tx, ty] = at(hands);
-      const x = lerp(160, tx, q), y = lerp(-40, ty, q * q);
-      if (q < 1) streak([60, -200], [x - 90, y - 300], [x, y], 60, 1);
-      ball(x, y, lerp(46, 30, q), lt * 12);
-      burst(tx, ty, lt - cut - land);
-      words("SIX!", 540, 560, 300, { fill: YELLOW, width: 48, scale: back(prog(lt, cut + .15, .4)), rot: -.06 });
-      confetti(lt, prog(lt, cut + .2, .3));
-      chip("LONG ON · LONG OFF", 540, 1700, prog(lt, len * .68, .35));
+      // and it comes down on the road outside
+      const land = two + (len - two) * .55, q = prog(lt, two, land - two);
+      const at = photo("city", 1.14 - .1 * out(prog(lt, two, len - two)), [400, 1300]);
+      const [tx, ty] = at([330, 1520]);
+      const v = 1 - q, x = v * v * 1060 + 2 * v * q * 620 + q * q * tx, y = v * v * 1050 + 2 * v * q * 720 + q * q * ty;
+      if (q < 1) streak([1180, 1150], [860, 850], [x, y], 55, 1);
+      ball(x, y, lerp(52, 24, q), lt * 12);
+      burst(tx, ty, lt - land);
+      const a = prog(lt, two + .15, .4);
+      words("STADIUM KE", 540, 520, 120, { scale: back(a), rot: -.04 });
+      words("BAHAR!", 540, 680, 210, { fill: YELLOW, width: 42, scale: back(a), rot: -.04 });
+      confetti(lt, prog(lt, land, .3));
+      chip("LONG ON · LONG OFF", 540, 1780, prog(lt, len * .68, .35));
     }
   },
   stat(lt, len) {
