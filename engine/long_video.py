@@ -44,15 +44,15 @@ def _shown_words(shown: str, words: list[dict]) -> list[dict]:
 
 
 def with_intro(script: dict) -> dict:
-    """A short logo screen in front. The first chapter still starts at 0:00, as YouTube needs."""
-    if not script.get("intro") or script["scenes"][0]["type"] == "intro":
+    """A short logo screen after the opening hook, so the video starts on the hook itself."""
+    if not script.get("intro") or any(x["type"] == "intro" for x in script["scenes"][:2]):
         return script
     out = copy.deepcopy(script)
-    first = out["scenes"][0]
+    at = 1 if out["scenes"][0]["type"] == "hook" else 0
     intro = {"type": "intro", "beats": [{"hold": 0.4}]}
-    if first.get("chapter"):
-        intro["chapter"] = first.pop("chapter")
-    out["scenes"].insert(0, intro)
+    if not at and out["scenes"][0].get("chapter"):
+        intro["chapter"] = out["scenes"][0].pop("chapter")
+    out["scenes"].insert(at, intro)
     return out
 
 

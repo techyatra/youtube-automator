@@ -29,7 +29,7 @@
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 window.draw = function ({ text, cards, icons, theme }) {
   icons = icons && icons.length ? icons : ["💻"];
-  const looks = { cream: ["#8a2f12", "#7a3b5c", "#1f0f08", "#ffcf8a"], mint: ["#0c6b52", "#0d4f66", "#04181a", "#7ff0cd"] };
+  const looks = { cream: ["#8a2f12", "#7a3b5c", "#1f0f08", "#ffcf8a"], mint: ["#0c6b52", "#0d4f66", "#04181a", "#7ff0cd"], neon: ["#b0127f", "#0a7bb8", "#05041a", "#36e6ff"] };
   if (looks[theme]) {
     const [a, b, base, ink] = looks[theme];
     document.body.style.background = `radial-gradient(circle at 80% 20%, ${a} 0%, transparent 55%), radial-gradient(circle at 10% 90%, ${b} 0%, transparent 55%), ${base}`;
