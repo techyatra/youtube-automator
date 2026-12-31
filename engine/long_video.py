@@ -277,7 +277,7 @@ def render(script: dict, *, voice: dict, out_dir: Path, fps: int = 30) -> Path:
     result = subprocess.run(
         ["ffmpeg", "-y", "-framerate", str(fps), "-i", str(frames_dir / f"frame_%05d.{frames_engine.FRAME_EXT}"),
          "-i", str(audio), *logo_in, *logo_video, *(["-map", "1:a"] if logo_video else []), "-t", f"{seconds:.2f}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22",
-         "-af", "alimiter=limit=0.9:level=false", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(video)],
+         "-af", f"alimiter=limit={narration.PEAK_LIMIT}:level=false", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(video)],
         capture_output=True, text=True)
     if result.returncode != 0:
         raise RuntimeError(f"ffmpeg failed:\n{result.stderr[-2000:]}")
