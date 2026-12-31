@@ -392,6 +392,28 @@
       "kind": "note",
       "title": "State the core trade-off in the first five seconds of versus Shorts",
       "text": "Hook viewers by presenting the core trade-off within the first five seconds and pace versus scripts to around 30 seconds."
+    },
+    {
+      "id": "4d7638e225",
+      "at": "2026-12-31T20:33:04Z",
+      "source": "After \"Claude Code MCP Setup: Connect external tools 🚀\" (day3)",
+      "link": null,
+      "status": "open",
+      "advice": "Show the end result of the MCP tool running successfully in the first 3 seconds before jumping into the editor setup steps.",
+      "kind": "note",
+      "title": "Hook viewers by showing the working MCP tool in the first 3 seconds",
+      "text": "Show the end result of the tool working successfully within the first 3 seconds before starting the setup steps."
+    },
+    {
+      "id": "97a39c4f2f",
+      "at": "2026-12-31T20:33:31Z",
+      "source": "After \"How Copilot Works? AI code kaise samajhta hai\" (day1)",
+      "link": null,
+      "status": "open",
+      "advice": "Add a clear question prompt at the end asking viewers which AI coding tool they rely on to spark discussions in the comments.",
+      "kind": "note",
+      "title": "Ask viewers which AI coding tool they use at the end",
+      "text": "End videos with a clear question asking viewers which AI coding tool they rely on to drive comments."
     }
   ]
 }

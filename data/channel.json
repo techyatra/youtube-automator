@@ -1,15 +1,27 @@
 {
-  "updated_at": "2026-12-30T21:39:54Z",
+  "updated_at": "2026-12-31T20:32:16Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
     "handle": "@tech_yatra",
     "thumbnail": "https://yt3.ggpht.com/CnQR1tU8D6DClzPWT_9AaZa9rk164X3XSDCZ3GijFUM7_XOy3YYX-SKnVtg9E0SejGcGS6L_QQ=s240-c-k-c0x00ffffff-no-rj",
-    "subscribers": 3830,
-    "views": 290240,
-    "videos": 240
+    "subscribers": 3850,
+    "views": 290576,
+    "videos": 241
   },
   "recent": [
+    {
+      "id": "I1L5fjs4P_U",
+      "title": "Tech Yatra: AI, Coding, DevOps aur Cloud, aasaan Hinglish mein",
+      "published_at": "2026-12-31T05:18:53Z",
+      "thumbnail": "https://i.ytimg.com/vi/I1L5fjs4P_U/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT45S",
+      "views": 168,
+      "likes": 6,
+      "comments": 0,
+      "avg_pct": null
+    },
     {
       "id": "4CkXGknzuww",
       "title": "How Copilot Works? AI code kaise samajhta hai",
@@ -17,8 +29,8 @@
       "thumbnail": "https://i.ytimg.com/vi/4CkXGknzuww/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT52S",
-      "views": 34,
-      "likes": 5,
+      "views": 103,
+      "likes": 11,
       "comments": 0,
       "avg_pct": null
     },
@@ -29,8 +41,8 @@
       "thumbnail": "https://i.ytimg.com/vi/BECkYLnypTw/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT52S",
-      "views": 119,
-      "likes": 4,
+      "views": 145,
+      "likes": 8,
       "comments": 1,
       "avg_pct": null
     },
@@ -38,10 +50,10 @@
       "id": "zBZuTpO_K_Y",
       "title": "How AI Code Assistant Works context retrieval in RAG 🤖",
       "published_at": "2026-12-29T15:04:50Z",
-      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CITy1dkG&rs=AOn4CLDHUIDhvKoIxzaMq2-HyvoTE3CLCA",
+      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CMj22tkG&rs=AOn4CLAjrOh1s87BxZtr-so7HLqQP5Gabw",
       "privacy": "private",
       "duration": "PT51S",
-      "views": 0,
+      "views": 2,
       "likes": 0,
       "comments": 0,
       "avg_pct": null
@@ -53,10 +65,10 @@
       "thumbnail": "https://i.ytimg.com/vi/vb0pRGQceNg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 482,
-      "likes": 13,
+      "views": 516,
+      "likes": 17,
       "comments": 0,
-      "avg_pct": null
+      "avg_pct": 50.1
     },
     {
       "id": "7EeIvu5tus0",
@@ -65,10 +77,10 @@
       "thumbnail": "https://i.ytimg.com/vi/7EeIvu5tus0/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 110,
-      "likes": 7,
+      "views": 119,
+      "likes": 11,
       "comments": 0,
-      "avg_pct": 73.3
+      "avg_pct": 57.2
     },
     {
       "id": "GJ37CWhWAMk",
@@ -77,19 +89,19 @@
       "thumbnail": "https://i.ytimg.com/vi/GJ37CWhWAMk/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 105,
-      "likes": 7,
+      "views": 118,
+      "likes": 9,
       "comments": 1,
-      "avg_pct": 39.6
+      "avg_pct": 41.7
     },
     {
       "id": "srvtZ1_U354",
       "title": "Build Autonomous AI Agents with Google Gemini",
       "published_at": "2026-12-26T06:36:53Z",
-      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CITy1dkG&rs=AOn4CLDohES3qtMj8fd2KbjySZHAvW3BAA",
+      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CMj22tkG&rs=AOn4CLBpebWi_GPlemIdqXnM6dGDrdJsgA",
       "privacy": "private",
       "duration": "PT1M1S",
-      "views": 0,
+      "views": 1,
       "likes": 0,
       "comments": 0,
       "avg_pct": null
@@ -101,10 +113,10 @@
       "thumbnail": "https://i.ytimg.com/vi/wJM7BbxhBU4/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT30S",
-      "views": 192,
-      "likes": 10,
+      "views": 200,
+      "likes": 12,
       "comments": 1,
-      "avg_pct": 69.7
+      "avg_pct": 65.6
     },
     {
       "id": "VabJQAIhKHE",
@@ -113,10 +125,10 @@
       "thumbnail": "https://i.ytimg.com/vi/VabJQAIhKHE/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT25S",
-      "views": 137,
-      "likes": 8,
+      "views": 142,
+      "likes": 10,
       "comments": 1,
-      "avg_pct": 173.9
+      "avg_pct": 170.5
     },
     {
       "id": "Uxv7hAWi7hg",
@@ -125,10 +137,10 @@
       "thumbnail": "https://i.ytimg.com/vi/Uxv7hAWi7hg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT50S",
-      "views": 77,
-      "likes": 13,
+      "views": 81,
+      "likes": 15,
       "comments": 0,
-      "avg_pct": 120.8
+      "avg_pct": 117.7
     },
     {
       "id": "ZLq5VMcPnys",
@@ -137,101 +149,93 @@
       "thumbnail": "https://i.ytimg.com/vi/ZLq5VMcPnys/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT46S",
-      "views": 82,
-      "likes": 7,
+      "views": 84,
+      "likes": 8,
       "comments": 1,
-      "avg_pct": 59.5
-    },
-    {
-      "id": "kOLbKhJaPDs",
-      "title": "Tech Yatra(Nishant Gupta) is live",
-      "published_at": "2025-10-20T16:54:59Z",
-      "thumbnail": "https://i.ytimg.com/vi/kOLbKhJaPDs/mqdefault.jpg",
-      "privacy": "unlisted",
-      "duration": "P0D",
-      "views": 0,
-      "likes": 0,
-      "comments": 0,
-      "avg_pct": null
+      "avg_pct": 58.4
     }
   ],
   "subscribers_exact": {
     "count": null,
-    "analytics_net": 3828,
-    "public_rounded": 3830,
+    "analytics_net": 3832,
+    "public_rounded": 3850,
     "step": 10
   },
   "last_28_days": {
-    "start": "2026-11-30",
-    "end": "2026-12-27",
-    "views": 3430,
-    "watch_hours": 68.7,
-    "subscribers": 14
+    "start": "2026-12-01",
+    "end": "2026-12-28",
+    "views": 3840,
+    "watch_hours": 71.4,
+    "subscribers": 16
   },
   "analytics_note": null,
   "periods": {
     "7": {
-      "start": "2026-12-21",
-      "end": "2026-12-27",
-      "views": 1254,
-      "watch_hours": 19.7,
+      "start": "2026-12-22",
+      "end": "2026-12-28",
+      "views": 1612,
+      "watch_hours": 20.8,
       "subs_gained": 14,
-      "subs_lost": 4,
-      "avg_view_seconds": 124,
-      "avg_pct": 15.9,
-      "likes": 76,
-      "shares": 0,
+      "subs_lost": 3,
+      "avg_view_seconds": 106,
+      "avg_pct": 16.2,
+      "likes": 84,
+      "shares": 4,
       "comments": 3
     },
     "28": {
-      "start": "2026-11-30",
-      "end": "2026-12-27",
-      "views": 3430,
-      "watch_hours": 68.7,
-      "subs_gained": 28,
+      "start": "2026-12-01",
+      "end": "2026-12-28",
+      "views": 3840,
+      "watch_hours": 71.4,
+      "subs_gained": 30,
       "subs_lost": 14,
-      "avg_view_seconds": 155,
-      "avg_pct": 15.6,
-      "likes": 86,
-      "shares": 8,
+      "avg_view_seconds": 148,
+      "avg_pct": 16.1,
+      "likes": 95,
+      "shares": 12,
       "comments": 3
     },
     "90": {
-      "start": "2026-09-29",
-      "end": "2026-12-27",
-      "views": 12624,
-      "watch_hours": 306.1,
-      "subs_gained": 65,
-      "subs_lost": 28,
-      "avg_view_seconds": 181,
+      "start": "2026-09-30",
+      "end": "2026-12-28",
+      "views": 12924,
+      "watch_hours": 304.4,
+      "subs_gained": 66,
+      "subs_lost": 27,
+      "avg_view_seconds": 177,
       "avg_pct": 16.5,
-      "likes": 131,
-      "shares": 64,
+      "likes": 141,
+      "shares": 67,
       "comments": 6
     }
   },
   "by_type_28": [
     {
       "type": "Shorts",
-      "views": 774,
+      "views": 1175,
       "subs": 11,
-      "avg_pct": 69.9
+      "avg_pct": 62.1
     },
     {
       "type": "Long videos",
-      "views": 2682,
+      "views": 2691,
       "subs": 6,
-      "avg_pct": 15.1
+      "avg_pct": 15.5
     }
   ],
   "traffic_28": [
     {
       "source": "YouTube search",
-      "share": 61
+      "share": 58
+    },
+    {
+      "source": "Shorts feed",
+      "share": 9
     },
     {
       "source": "Subscriptions",
-      "share": 9
+      "share": 8
     },
     {
       "source": "Your channel page",
@@ -239,11 +243,7 @@
     },
     {
       "source": "Suggested videos",
-      "share": 7
-    },
-    {
-      "source": "Shorts feed",
-      "share": 4
+      "share": 6
     },
     {
       "source": "Playlists",
@@ -256,20 +256,28 @@
       "views": 17
     },
     {
+      "term": "linq c#",
+      "views": 11
+    },
+    {
       "term": "events in c#",
-      "views": 12
+      "views": 9
     },
     {
       "term": "how claude llm works",
       "views": 9
     },
     {
-      "term": "linq c#",
-      "views": 9
+      "term": "ci cd pipeline",
+      "views": 6
     },
     {
       "term": "visual studio 2026",
       "views": 6
+    },
+    {
+      "term": "event in c#",
+      "views": 5
     },
     {
       "term": "linq in c#",
@@ -282,38 +290,33 @@
     {
       "term": "solid principles interview questions in c#",
       "views": 5
-    },
-    {
-      "term": "asynchronous programming c#",
-      "views": 4
-    },
-    {
-      "term": "ci cd pipeline",
-      "views": 4
     }
   ],
   "countries_28": [
     {
       "country": "IN",
-      "views": 1907
+      "views": 2187
+    },
+    {
+      "country": "PK",
+      "views": 27
     }
   ],
   "audience_90": [
     {
       "group": "25-34 male",
-      "share": 93.6
+      "share": 84.3
+    },
+    {
+      "group": "18-24 male",
+      "share": 11.0
     },
     {
       "group": "25-34 female",
-      "share": 6.4
+      "share": 4.7
     }
   ],
   "subs_daily_90": [
-    {
-      "day": "2026-09-29",
-      "net": 0,
-      "views": 197
-    },
     {
       "day": "2026-09-30",
       "net": 0,
@@ -758,6 +761,11 @@
       "day": "2026-12-27",
       "net": 1,
       "views": 227
+    },
+    {
+      "day": "2026-12-28",
+      "net": 2,
+      "views": 497
     }
   ]
 }

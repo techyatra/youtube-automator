@@ -38,11 +38,11 @@
       "crossposted_at": "2026-12-21T19:41:18Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 77,
-        "likes": 13,
+        "views": 81,
+        "likes": 15,
         "comments": 0
       },
-      "stats_at": "2026-12-30T21:39:53Z",
+      "stats_at": "2026-12-31T20:32:16Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -133,11 +133,11 @@
       "crossposted_at": "2026-12-23T04:10:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 137,
-        "likes": 8,
+        "views": 142,
+        "likes": 10,
         "comments": 1
       },
-      "stats_at": "2026-12-30T21:39:53Z",
+      "stats_at": "2026-12-31T20:32:16Z",
       "review": {
         "day1": {
           "at": "2026-12-24T08:33:57Z",
@@ -215,11 +215,11 @@
       "created_at": "2026-12-25T07:05:26Z",
       "issue": null,
       "stats": {
-        "views": 192,
-        "likes": 10,
+        "views": 200,
+        "likes": 12,
         "comments": 1
       },
-      "stats_at": "2026-12-30T21:39:53Z",
+      "stats_at": "2026-12-31T20:32:16Z",
       "published_at": "2026-12-25T14:30:00Z",
       "crosspost": {
         "linkedin": {
@@ -343,11 +343,11 @@
       "created_at": "2026-12-26T13:21:45Z",
       "issue": null,
       "stats": {
-        "views": 105,
-        "likes": 7,
+        "views": 118,
+        "likes": 9,
         "comments": 1
       },
-      "stats_at": "2026-12-30T21:39:53Z",
+      "stats_at": "2026-12-31T20:32:16Z",
       "published_at": "2026-12-26T13:25:00Z",
       "crosspost": {
         "linkedin": {
@@ -472,11 +472,11 @@
       "crossposted_at": "2026-12-27T16:14:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 110,
-        "likes": 7,
+        "views": 119,
+        "likes": 11,
         "comments": 0
       },
-      "stats_at": "2026-12-30T21:39:53Z",
+      "stats_at": "2026-12-31T20:32:16Z",
       "review": {
         "day1": {
           "at": "2026-12-28T23:22:43Z",
@@ -589,11 +589,11 @@
       "crossposted_at": "2026-12-28T15:03:16Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 482,
-        "likes": 13,
+        "views": 516,
+        "likes": 17,
         "comments": 0
       },
-      "stats_at": "2026-12-30T21:39:53Z",
+      "stats_at": "2026-12-31T20:32:16Z",
       "review": {
         "day1": {
           "at": "2026-12-29T15:04:46Z",
@@ -604,6 +604,39 @@
           "verdict": "higher",
           "why": "With 344 views against a baseline of 70, this Short performed significantly higher than your channel's median. The strong early traction comes from tapping into the highly relevant and trending topic of Claude Code MCP setup for developers. Additionally, the evening prime-time publication slot of 8:33 PM IST helped capture immediate attention from the Indian tech audience.",
           "try_next": "Continue covering advanced AI developer tools like Claude Code, but end the next Short with a clear question to drive comments since this one had zero."
+        },
+        "day3": {
+          "at": "2026-12-31T20:32:19Z",
+          "views": 445,
+          "avg_pct": 45.8,
+          "avg_seconds": 23,
+          "subs": 1,
+          "likes": 11,
+          "shares": 3,
+          "sources": [
+            {
+              "source": "YouTube search",
+              "share": 43
+            },
+            {
+              "source": "Shorts feed",
+              "share": 42
+            },
+            {
+              "source": "Outside YouTube",
+              "share": 6
+            },
+            {
+              "source": "Your channel page",
+              "share": 3
+            }
+          ],
+          "baseline_views": 58,
+          "channel_shorts_avg_pct": 62.1,
+          "verdict": "higher",
+          "note": "YouTube Analytics runs 2-3 days behind, so these may still grow.",
+          "why": "Views were substantially higher than baseline largely due to strong search demand (43%) and Shorts feed pickup (42%) for the trending Claude Code MCP topic. However, retention was relatively weak at 45.8% compared to the channel baseline of 62.1%, showing that viewers dropped off mid-way through the code editor demonstration. The specific tool-setup title captured high initial intent, but the pacing did not hold attention for the full duration.",
+          "try_next": "Show the end result of the MCP tool running successfully in the first 3 seconds before jumping into the editor setup steps."
         }
       }
     },
@@ -774,8 +807,12 @@
         "item_id": "UExFY2dvSkJ3ZEtSOC41NkI0NEY2RDEwNTU3Q0M2"
       },
       "first_comment": {
-        "status": "needs_permission",
-        "reason": "the YouTube key lacks the youtube.force-ssl permission"
+        "status": "posted",
+        "id": "Ugy2IV6odP84QQNCCvZ4AaABAg",
+        "linked": "qvbUqjr747c",
+        "linked_title": "JWT Authentication in ASP.NET Core 7 Web API Tutorial",
+        "text": "Aur seekhna hai? Channel ki sabse popular video yahan dekho: JWT Authentication in ASP.NET Core 7 Web API Tutorial\nhttps://youtu.be/qvbUqjr747c\n\nAapse interview mein yeh question pucha gaya hai kabhi? Comment mein batao 👇",
+        "at": "2026-12-31T20:32:16Z"
       },
       "published_at": "2026-12-30T15:46:23Z",
       "crosspost": {
@@ -795,11 +832,23 @@
       "crossposted_at": "2026-12-30T15:46:24Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 34,
-        "likes": 5,
+        "views": 103,
+        "likes": 11,
         "comments": 0
       },
-      "stats_at": "2026-12-30T21:39:53Z"
+      "stats_at": "2026-12-31T20:32:16Z",
+      "review": {
+        "day1": {
+          "at": "2026-12-31T20:32:19Z",
+          "views": 103,
+          "likes": 11,
+          "comments": 0,
+          "baseline_views": 70,
+          "verdict": "higher",
+          "why": "The strong interest in GitHub Copilot paired with a bilingual title helped this reach 103 views, outperforming the channel baseline of 70 on day one. A late-evening release at 09:16 PM IST likely reached developers after work hours, driving a healthy 11 likes. However, with views barely over 100 and no watch-time metrics provided, the sample size is still small.",
+          "try_next": "Add a clear question prompt at the end asking viewers which AI coding tool they rely on to spark discussions in the comments."
+        }
+      }
     }
   ]
 }
