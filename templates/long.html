@@ -317,6 +317,8 @@ const DRAW = {
      the words beside it, warning tapes, and a secret. Always dark, whatever the theme. */
   hook(s, b, k, t) {
     const i = s.beats.indexOf(b), look = i % 4;
+    const cut = k;
+    if (!i) k += 0.3; // the very first frame already shows the picture and the first word
     const words = b.words || [], step = Math.max(b.step || 0.45, b.length * 0.38);
     const [deep, mid, ray] = [["#1a0208", "#8c0f2b", "255,77,100"], ["#030b26", "#10409c", "80,200,255"], ["#0b0b0f", "#2b2410", "255,210,63"], ["#10021f", "#4c1280", "214,120,255"]][look];
     let html = `<div class="abs" style="left:-80px;top:-80px;width:2080px;height:1240px;background:radial-gradient(circle at ${look === 1 ? 30 : 50}% 45%,${mid},${deep} 70%)"></div>
@@ -348,10 +350,10 @@ const DRAW = {
         html += `<div class="abs" style="left:${x}px;top:${y + Math.sin(t * 2 + n) * 30}px;font-size:${70 + rnd(n) * 90}px;font-weight:900;color:rgba(${ray},.45);transform:rotate(${Math.sin(t + n) * 20}deg)">?</div>`;
       }
       html += emoji(960, 300, 320, 0) + words.map((w, n) => slab(w, n, 960, 530 + n * 210, 1600)).join("");
-      html += `<div class="abs" style="left:0;top:${905}px;width:1920px;text-align:center;${rise(k, 0.5)}"><span style="display:inline-block;font-size:40px;font-weight:900;color:#fff;border:4px dashed rgba(255,255,255,.8);border-radius:50px;padding:6px 34px">🤫 Aage pata chalega</span></div>`;
+      html += `<div class="abs" style="left:0;top:44px;width:1920px;text-align:center;${rise(k, 0.5)}"><span style="display:inline-block;font-size:40px;font-weight:900;color:#fff;border:4px dashed rgba(255,255,255,.8);border-radius:50px;padding:6px 34px">🤫 Aage pata chalega</span></div>`;
     }
     // A white flash on every cut.
-    if (k < 0.2) html += `<div class="abs" style="left:-80px;top:-80px;width:2080px;height:1240px;background:#fff;opacity:${0.85 * (1 - k / 0.2)}"></div>`;
+    if (i && cut < 0.2) html += `<div class="abs" style="left:-80px;top:-80px;width:2080px;height:1240px;background:#fefefe;opacity:${0.85 * (1 - cut / 0.2)}"></div>`;
     return html;
   },
 
