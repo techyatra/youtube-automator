@@ -299,7 +299,7 @@ def scene_audio(*, scenes: list[dict], voice: dict, work_dir: Path) -> dict:
 
 
 LOUDNESS = -14.0     # LUFS, what YouTube plays everything at
-PEAK_LIMIT = 0.8     # about -2 dBFS, so peaks stay under -1 dBTP after AAC
+PEAK_LIMIT = 0.7     # about -3 dBFS: AAC adds up to 2 dB on sharp clicks (ffmpeg 8), and peaks must stay under -1 dBTP
 MUSIC_UNDER_VOICE = 0.30  # the music's level; it dips further while the voice speaks
 # The voice pushes the music down while it speaks, and lets it back up in the pauses.
 DUCK = "sidechaincompress=threshold=0.025:ratio=8:attack=20:release=450"
