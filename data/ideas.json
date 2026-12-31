@@ -102,16 +102,6 @@
       "id": "20261231-10"
     },
     {
-      "title": "MCP vs API Me Kya Farak Hai? AI Interview Question",
-      "area": "LLMs and agents",
-      "why": "Direct interview question gaining traction as agents move beyond traditional APIs.",
-      "best_as": "short",
-      "search_term": "mcp server and ai agents",
-      "source": "trending",
-      "heat": 4,
-      "id": "20261231-11"
-    },
-    {
       "title": "CI/CD Pipeline Kya Hota Hai? Software Deployment Explained",
       "area": "DevOps and core concepts",
       "why": "Foundational DevOps concept highly searched by junior devs and college students.",
@@ -178,6 +168,11 @@
       "id": "20261229-13",
       "title": "Solid principles interview questions in c#",
       "at": "2026-12-29T11:23:09Z"
+    },
+    {
+      "id": "20261231-11",
+      "title": "MCP vs API Me Kya Farak Hai? AI Interview Question",
+      "at": "2026-12-31T12:52:47Z"
     }
   ],
   "top_youtube": [
