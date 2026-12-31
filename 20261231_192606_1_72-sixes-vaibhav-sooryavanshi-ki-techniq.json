@@ -1,0 +1,118 @@
+{
+  "format": "story",
+  "layout": "cricket",
+  "brand": "Cricket Ka Science",
+  "title": "72 Sixes: Vaibhav Sooryavanshi Ki Technique",
+  "hook": "Ek IPL season mein 72 chhakke, aur umar sirf 15 saal!",
+  "hook_voice": "एक IPL season में बहत्तर छक्के, और उम्र सिर्फ़ पंद्रह साल!",
+  "steps": [
+    {
+      "scene": "record",
+      "tag": "RECORD SEASON",
+      "say": "776 runs, aur har saadhe chaar ball pe ek chhakka! Chris Gayle ko apne record season mein saat se zyada balls lagti thi.",
+      "voice": "सात सौ छिहत्तर runs, और हर साढ़े चार ball पे एक छक्का! Chris Gayle को अपने record season में सात से ज़्यादा balls लगती थीं।"
+    },
+    {
+      "scene": "reaction",
+      "tag": "REACTION TIME",
+      "say": "Ab socho. 140 ki ball aadhe second se bhi kam mein aap tak pahunchti hai. Toh ye hota kaise hai? Teen cheezein dekho.",
+      "voice": "अब सोचो। एक सौ चालीस की ball आधे second से भी कम में आप तक पहुँचती है। तो ये होता कैसे है? तीन चीज़ें देखो।"
+    },
+    {
+      "scene": "backlift",
+      "tag": "1 · UNCHI BACKLIFT",
+      "say": "Pehli cheez, unchi backlift. Bat upar se aata hai, toh speed pakadne ka zyada time milta hai.",
+      "voice": "पहली चीज़, ऊँची backlift. Bat ऊपर से आता है, तो speed पकड़ने का ज़्यादा time मिलता है।"
+    },
+    {
+      "scene": "head",
+      "tag": "2 · SAR STILL",
+      "say": "Doosri cheez, sar bilkul still. Aankhein nahi hilti, isliye ball ki length saaf dikhti hai.",
+      "voice": "दूसरी चीज़, सर बिल्कुल still. आँखें नहीं हिलतीं, इसलिए ball की length साफ़ दिखती है।"
+    },
+    {
+      "scene": "hips",
+      "tag": "3 · BODY CHAIN",
+      "say": "Teesri cheez, body chain. Pehle hips ghoomte hain, phir kandhe, aur aakhir mein bat. Har kadi speed badhati hai.",
+      "voice": "तीसरी चीज़, body chain. पहले hips घूमते हैं, फिर कंधे, और आख़िर में bat. हर कड़ी speed बढ़ाती है।"
+    },
+    {
+      "scene": "impact",
+      "tag": "SEEDHA BAT",
+      "say": "Aur contact ke waqt bat seedha, taaki timing na bigde.",
+      "voice": "और contact के वक़्त bat सीधा, ताकि timing ना बिगड़े।"
+    },
+    {
+      "scene": "launch",
+      "tag": "LAUNCH ANGLE",
+      "say": "Chhakke mein angle bhi zaroori hai. Bahut neecha, toh chauka. Bahut ooncha, toh catch. Lagbhag 35 degree, aur ball paar!",
+      "voice": "छक्के में angle भी ज़रूरी है। बहुत नीचा, तो चौका। बहुत ऊँचा, तो catch. लगभग पैंतीस degree, और ball पार!"
+    },
+    {
+      "scene": "flight",
+      "tag": "SEEDHA STAND MEIN",
+      "say": "Unke bahut se chhakke seedhe saamne jaate hain, long on aur long off ke upar.",
+      "voice": "उनके बहुत से छक्के सीधे सामने जाते हैं, long on और long off के ऊपर।"
+    },
+    {
+      "scene": "stat",
+      "tag": "ASLI FARAK",
+      "say": "Aur good length ball? Aam batter ka strike rate 134, inka 218.",
+      "voice": "और good length ball? आम batter का strike rate एक सौ चौंतीस, इनका दो सौ अठारह!"
+    },
+    {
+      "scene": "outro",
+      "tag": "AAPKI BAARI",
+      "say": "Batao, agla video kis shot par? Pull, helicopter, ya cover drive?",
+      "voice": "बताओ, अगला video किस shot पर? Pull, helicopter, या cover drive?"
+    }
+  ],
+  "seconds_per_step": 4,
+  "look": {
+    "name": "dark",
+    "label": "Dark",
+    "dark": true,
+    "bg": "radial-gradient(ellipse 70% 45% at 50% 47%, #1c202a 0%, #101217 55%, #08090b 100%)",
+    "surface": "#171a21",
+    "ink": "#ffffff",
+    "muted": "#aab2bf",
+    "accent": "#ffc83d",
+    "accent2": "#ff8a3d",
+    "success": "#4ade80",
+    "danger": "#ff7373",
+    "code": {
+      "bg": "#0d1117",
+      "bar": "#161b22",
+      "line": "#30363d",
+      "ink": "#e6edf3",
+      "num": "#848d97",
+      "kw": "#ff7b72",
+      "ty": "#79c0ff",
+      "st": "#a5d6ff",
+      "cm": "#8b949e",
+      "nu": "#ffa657"
+    },
+    "panel": "#171a21",
+    "panel_ink": "#ffffff",
+    "card": "#171a21",
+    "disc": "#1d212a",
+    "ground": "#1a1d24",
+    "rim": "#8fb4ff",
+    "backdrop": "grid",
+    "beam": false
+  },
+  "voice_used": {
+    "engine": "elevenlabs",
+    "name": "your voice clone",
+    "model": "eleven_multilingual_v2",
+    "characters": 917
+  },
+  "_voice": {
+    "status": "ok",
+    "name": "your voice clone",
+    "provider": "elevenlabs",
+    "speech_seconds": 44.3,
+    "seconds": 58.0,
+    "checked_at": "2026-12-31T19:30:36Z"
+  }
+}
