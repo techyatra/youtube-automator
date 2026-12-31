@@ -1,0 +1,24 @@
+{
+  "day": "2026-12-31",
+  "run": "52968614992",
+  "workflow": "Video ideas for the board (read-only)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 1,
+      "failed": 0,
+      "prompt_tokens": 4092,
+      "output_tokens": 5608,
+      "tokens": 9700,
+      "last": {
+        "at": "2026-12-31T12:58:03Z",
+        "ok": true
+      }
+    }
+  },
+  "youtube": {
+    "units": 2,
+    "uploads": 0,
+    "searches": 15,
+    "last_at": "2026-12-31T12:57:27Z"
+  }
+}

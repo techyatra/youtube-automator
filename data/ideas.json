@@ -1,70 +1,70 @@
 {
-  "updated_at": "2026-12-31T00:59:20Z",
+  "updated_at": "2026-12-31T12:58:03Z",
   "ideas": [
     {
-      "title": "UPI Payment Fail Kyun Hota Hai? Behind the Scenes",
+      "title": "Bina Internet 'Where Is My Train' App Kaise Kaam Karta Hai?",
       "area": "Tech explained",
-      "why": "Evergreen curiosity among millions of Indian UPI users experiencing sudden server timeouts and bank failures.",
+      "why": "Explains how the viral app tracks trains offline using cell towers and GPS, based on high viewer curiosity.",
       "best_as": "short",
-      "search_term": "how upi works in india",
-      "source": "evergreen",
-      "heat": 5,
+      "search_term": "how where is my train app works without internet",
+      "source": "trending",
+      "heat": 4,
       "id": "20261231-01"
     },
     {
-      "title": "Google Maps Traffic Jam Kaise Predict Karta Hai?",
+      "title": "How UPI Works in 60 Seconds: Behind the Payment",
       "area": "Tech explained",
-      "why": "Daily commute issue for Indians that works perfectly as an engaging under-60-second explainer.",
+      "why": "Breaks down NPCI, PSP apps, and bank switch routing that powers everyday Indian payments.",
       "best_as": "short",
-      "search_term": "how gps works explained",
-      "source": "evergreen",
-      "heat": 4,
+      "search_term": "how upi works in india",
+      "source": "youtube search",
+      "heat": 5,
       "id": "20261231-02"
     },
     {
-      "title": "Samundar Ke Neeche Internet Cables Kaise Kaam Karti Hain?",
+      "title": "Authenticator App Bina Internet ke OTP Kaise Deta Hai?",
       "area": "Tech explained",
-      "why": "High interest in physical internet infrastructure with recent viral videos on undersea internet cables.",
+      "why": "A simple 1-minute breakdown of TOTP math and shared secret keys that works completely offline.",
       "best_as": "short",
-      "search_term": "how internet works in hindi",
+      "search_term": "how authenticator app works without internet",
       "source": "trending",
       "heat": 4,
       "id": "20261231-03"
     },
     {
-      "title": "Phone Ka GPS Bina Internet Ke Location Kaise Dikhata Hai?",
+      "title": "Samundar Ke Niche Se Internet Kaise Aata Hai?",
       "area": "Tech explained",
-      "why": "Common tech myth that satellite GPS needs active mobile data, ideal for a quick breakdown.",
+      "why": "Visual explanation of undersea submarine cables and landing stations connecting India to the global web.",
       "best_as": "short",
-      "search_term": "how gps works in car",
+      "search_term": "how internet works in hindi",
       "source": "youtube search",
       "heat": 4,
       "id": "20261231-04"
     },
     {
-      "title": "WhatsApp Message Delivery: Ek Tick Se Blue Tick Tak",
+      "title": "How GPS Works in Your Car Without Internet?",
       "area": "Tech explained",
-      "why": "Huge everyday fascination with chat delivery mechanics and network queues explained simply.",
+      "why": "Answers a common myth by explaining satellite trilateration in simple non-expert Hindi.",
       "best_as": "short",
-      "search_term": "how whatsapp works system design",
+      "search_term": "how gps works in car",
       "source": "youtube search",
       "heat": 4,
       "id": "20261231-05"
     },
     {
-      "title": "IRCTC Tatkal Booking 10 baje crash kyun hoti hai?",
+      "title": "IRCTC Tatkal: 10 AM Rush Me Server Crash Kyu Nahi Hota?",
       "area": "Tech explained",
-      "why": "Universal Indian pain point regarding high concurrency web traffic and ticketing queues.",
+      "why": "An evergreen system design topic about how Indian Railways handles millions of concurrent requests during Tatkal booking.",
       "best_as": "short",
-      "search_term": "system design playlist",
+      "search_term": "how irctc tatkal works backend",
       "source": "evergreen",
       "heat": 5,
       "id": "20261231-06"
     },
     {
-      "title": "AI Jobs in India: Freshers Ko 2027 Me Kya Seekhna Chahiye?",
+      "title": "AI Engineer Roadmap 2027: What to Learn First",
       "area": "AI tools and careers",
-      "why": "Fears over software developer layoffs and 2027 job shifts are driving massive viewership.",
+      "why": "Addresses massive anxiety around tech hiring and provides a realistic roadmap beyond basic machine learning.",
       "best_as": "long",
       "search_term": "ai jobs in india",
       "source": "trending",
@@ -72,43 +72,53 @@
       "id": "20261231-07"
     },
     {
-      "title": "Cursor AI Free vs Claude Code: Best Coding Tool Kaun Sa Hai?",
+      "title": "Cursor AI Complete Setup and Productivity Tricks",
       "area": "AI tools and careers",
-      "why": "Developers are actively searching for Cursor AI setups to replace manual coding workflows.",
-      "best_as": "long",
+      "why": "Shows young developers how to leverage AI-first IDE shortcuts to speed up routine coding tasks.",
+      "best_as": "short",
       "search_term": "cursor ai tutorial",
       "source": "youtube search",
       "heat": 4,
       "id": "20261231-08"
     },
     {
-      "title": "ChatGPT Se Exam Questions Predict Karo (PYQ Trick)",
+      "title": "Stop ChatGPT From Saving Your Data: Change This Setting",
       "area": "AI for everyone",
-      "why": "Viral trend among students using AI prompts to analyze exam patterns quickly.",
+      "why": "A quick actionable privacy guide showing working professionals how to keep office and personal queries private.",
       "best_as": "short",
-      "search_term": "chatgpt tricks for students",
+      "search_term": "chatgpt privacy settings",
       "source": "trending",
-      "heat": 5,
+      "heat": 4,
       "id": "20261231-09"
     },
     {
-      "title": "ChatGPT Privacy Settings: Personal Data Save Hone Se Roko",
+      "title": "How to Predict Exam Questions Using ChatGPT PYQ Trick",
       "area": "AI for everyone",
-      "why": "Users are increasingly concerned about data leaks and AI saving sensitive chat inputs.",
+      "why": "Demonstrates a prompt pattern for students to extract high-yield question patterns from previous year papers.",
       "best_as": "short",
-      "search_term": "chatgpt tricks",
+      "search_term": "ai tools for students for exam",
       "source": "trending",
       "heat": 4,
       "id": "20261231-10"
     },
     {
-      "title": "CI/CD Pipeline Kya Hota Hai? Software Deployment Explained",
-      "area": "DevOps and core concepts",
-      "why": "Foundational DevOps concept highly searched by junior devs and college students.",
-      "best_as": "long",
-      "search_term": "ci cd pipeline tutorial",
+      "title": "What is an AI Agent? LLM vs Autonomous Agent",
+      "area": "LLMs and agents",
+      "why": "Clarifies the difference between static text prediction and autonomous reasoning loops in under a minute.",
+      "best_as": "short",
+      "search_term": "ai agents tutorial",
       "source": "youtube search",
       "heat": 4,
+      "id": "20261231-11"
+    },
+    {
+      "title": "System Design Core Concepts: How Caching Actually Works",
+      "area": "DevOps and core concepts",
+      "why": "Breaks down Redis and in-memory caching layers with real-world app examples for interview prep.",
+      "best_as": "long",
+      "search_term": "system design playlist",
+      "source": "trending",
+      "heat": 3,
       "id": "20261231-12"
     }
   ],
@@ -179,72 +189,72 @@
     {
       "title": "2027 Will Be Brutal. You Need To Be Ready!",
       "channel": "Dhruv Rathee",
-      "views_per_day": 4974955,
+      "views_per_day": 4609548,
       "area": "AI tools and careers",
       "id": "Lu9BDYBUQrk"
     },
     {
       "title": "AI Vs Human : AI Mujhe Baap Bola😆🤔#ai #aivshuman #gemini #chatgpt #tech",
       "channel": "TechAkshay 2.0",
-      "views_per_day": 953973,
+      "views_per_day": 720857,
       "area": "AI for everyone",
       "id": "sF15FrptdJM"
     },
     {
       "title": "This $100 Million AI School Rewarded Kids for Failing",
       "channel": "JustSaySteven",
-      "views_per_day": 619547,
+      "views_per_day": 562110,
       "area": "AI for everyone",
       "id": "x2mD_t-p74k"
     },
     {
       "title": "A caneta com IA que responde a PROVA 😱 #professora #escola #react #humor",
       "channel": "profkaren",
-      "views_per_day": 322180,
+      "views_per_day": 271543,
       "area": "AI for everyone",
       "id": "YU6XsZssXvA"
     },
     {
+      "title": "AI in 2027 May Lead to 300 Years Leap",
+      "channel": "New Horizons",
+      "views_per_day": 220282,
+      "area": "AI tools and careers",
+      "id": "BNeLyBbdevg"
+    },
+    {
       "title": "Google Antigravity Just Became a Whole New App Again (13 New Features You Need to See)",
       "channel": "Vaibhav Sisinty",
-      "views_per_day": 240458,
+      "views_per_day": 213995,
       "area": "LLMs and agents",
       "id": "t8ScbZtHnZ4"
     },
     {
-      "title": "How India&#39;s UPI Really Works: America Asks the Hard Questions ☕🇮🇳 #shorts",
-      "channel": "GeoBharat",
-      "views_per_day": 225664,
-      "area": "Tech explained",
-      "id": "0yOshJnY4dA"
-    },
-    {
       "title": "최태성도 놀라게할 고등학생들의 백지 답안지#최대성#AI",
       "channel": "짤짤튜브",
-      "views_per_day": 213731,
+      "views_per_day": 200907,
       "area": "AI for everyone",
       "id": "YaHdjbV3VtQ"
     },
     {
-      "title": "How To Fool AI in 10 Seconds 😆💀 #ai #gemini #aishorts #tech #yt",
-      "channel": "TechAkshay 2.0",
-      "views_per_day": 201138,
-      "area": "AI for everyone",
-      "id": "oEN6kKm-h_I"
+      "title": "AI reports from 2026 | 60 Minutes Full Episodes",
+      "channel": "60 Minutes",
+      "views_per_day": 183585,
+      "area": "AI tools and careers",
+      "id": "QHnCyfTEmV4"
+    },
+    {
+      "title": "How India&#39;s UPI Really Works: America Asks the Hard Questions ☕🇮🇳 #shorts",
+      "channel": "GeoBharat",
+      "views_per_day": 178036,
+      "area": "Tech explained",
+      "id": "0yOshJnY4dA"
     },
     {
       "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
       "channel": "CodeWithHarry",
-      "views_per_day": 173669,
+      "views_per_day": 160342,
       "area": "AI tools and careers",
       "id": "qi95XCEGgrA"
-    },
-    {
-      "title": "AI की शादी! वैज्ञानिकों को क्यों चौंकाया? | OpenAI EIM 1 Model | Is ChatGPT Dangerous?",
-      "channel": "MobiShiksha-Karan Sir ",
-      "views_per_day": 135457,
-      "area": "LLMs and agents",
-      "id": "aQ5hCjQ_txQ"
     }
   ],
   "sources_missing": [],
@@ -255,11 +265,11 @@
     },
     {
       "term": "events in c#",
-      "views": 68
+      "views": 66
     },
     {
       "term": "linq c#",
-      "views": 39
+      "views": 40
     },
     {
       "term": "linq in asp.net c#",
@@ -324,6 +334,12 @@
       "rank": 1
     },
     {
+      "term": "solid principles interview questions java",
+      "seed": "solid principles interview questions",
+      "area": "Tech explained",
+      "rank": 1
+    },
+    {
       "term": "ai agents full course",
       "seed": "ai agents",
       "area": "LLMs and agents",
@@ -366,6 +382,12 @@
       "rank": 2
     },
     {
+      "term": "claude llm model",
+      "seed": "how claude llm works",
+      "area": "LLMs and agents",
+      "rank": 2
+    },
+    {
       "term": "cursor ai tutorial",
       "seed": "cursor ai",
       "area": "AI tools and careers",
@@ -378,7 +400,7 @@
       "rank": 2
     },
     {
-      "term": "gemini ai photo editing",
+      "term": "gemini ai video kaise banaye",
       "seed": "gemini ai",
       "area": "AI for everyone",
       "rank": 2
@@ -408,12 +430,6 @@
       "rank": 2
     },
     {
-      "term": "how to use claude ai api",
-      "seed": "how claude llm works",
-      "area": "LLMs and agents",
-      "rank": 2
-    },
-    {
       "term": "how upi works in india",
       "seed": "how upi works",
       "area": "Tech explained",
@@ -423,12 +439,6 @@
       "term": "how whatsapp works system design",
       "seed": "how whatsapp works",
       "area": "Tech explained",
-      "rank": 2
-    },
-    {
-      "term": "mcp server and ai agents",
-      "seed": "mcp server",
-      "area": "LLMs and agents",
       "rank": 2
     }
   ],
