@@ -13,16 +13,9 @@ sys.path.insert(0, str(ROOT))
 from engine import elevenlabs_voice as el  # noqa: E402
 
 LINES = [
-    "AI ने code लिख दिया... और आपका app बंद! अब?",
-    "AI पूरे भरोसे से ग़लत जवाब देता है। क्यों? क्योंकि Model अगला शब्द guess करता है।",
-    "Solution? RAG. पहले उसे सही documents दो, फिर जवाब लो।",
-    "Chatbot सिर्फ़ बातें करता है। AI Agent काम करता है! Plan... tool... check... और दोबारा।",
-    "Code चल रहा है, पर app slow? सौ database calls की जगह... सिर्फ़ एक query.",
-    "\"मेरे laptop पर तो चलता था!\" Docker, app को उसके पूरे environment के साथ pack करता है।",
-    "और DevOps pipeline... test भी खुद, deploy भी खुद।",
-    "अचानक लाखों users? Cloud नए servers जोड़ता है, और load balancer traffic बाँट देता है।",
-    "हर problem की वजह, और उसका solution. अंदर से, animation के साथ, आसान Hinglish में।",
-    "मैं निशांत, और यह है टैक यात्रा। Subscribe कीजिए!",
+    "Code चल रहा है, पर app slow? Hundred database calls की जगह... सिर्फ़ एक query.",
+    "यही pipeline, AI का bug पकड़ लेती... app बंद होने से पहले!",
+    "अचानक लाखों users? Cloud और servers जोड़ देता है, और load balancer traffic बाँट देता है।",
 ]
 
 
