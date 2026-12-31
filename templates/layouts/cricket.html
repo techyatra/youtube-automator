@@ -2,8 +2,8 @@
 <html>
 <head>
 <meta charset="utf-8">
-<!-- Cricket technique explainer. Each step names a `scene`: question, backlift, head, hips,
-     impact, flight, stat, outro. A jointed 3D batter (not a likeness of any real person,
+<!-- Cricket technique explainer. Each step names a `scene`: question, record, reaction,
+     backlift, head, hips, impact, launch, flight, stat, outro. A jointed 3D batter (not a likeness of any real person,
      left-handed, seen from the off side) plays over painted backdrops. Everything is a pure
      function of t, so frames can be drawn one by one. -->
 <style>
@@ -371,6 +371,59 @@ function frame(t) {
     const n = lt / len > .68 ? 3 : 0;
     sub = n ? "3 SECRETS" : "";
     dust(t, 30, "130,180,255", 50);
+  } else if (kind === "record") {
+    // The season in numbers: three tiles, then balls per six against the old record.
+    background("pitch_far", 1.06 + .05 * u, 0, 0, .55);
+    const tile = (x, top, w, value, name, at) => {
+      const a = prog(lt, at, .3);
+      labels += `<div class="chip" style="left:${x}px;top:${top}px;width:${w}px;border-radius:36px;border-color:#ffc163;padding:18px 0;text-align:center;opacity:${a};scale:${back(a)}">` +
+        `<div style="font-size:110px;color:#ffc163;line-height:1.1">${value}</div><div style="font-size:36px">${name}</div></div>`;
+    };
+    const g = out(prog(lt, .15, 1.1));
+    tile(300, 660, 400, Math.round(776 * g), "RUNS", .1);
+    tile(780, 660, 400, Math.round(237 * g), "STRIKE RATE", .35);
+    tile(540, 920, 560, "97 <span style='font-size:54px'>(29)</span>", "ELIMINATOR · 12 SIXES", .6);
+    const bar = (top, name, val, at, color) => {
+      const g = out(prog(lt, len * at, .8));
+      return `<div class="bar" style="top:${top}px;opacity:${prog(lt, len * at, .2)}"><i style="width:${900 * (val / 7.7) * g}px;background:${color}"></i><b>${name}</b><em>${(val * g).toFixed(1)}</em></div>`;
+    };
+    labels += `<div class="t" style="top:1140px;font-size:46px;opacity:${prog(lt, len * .28, .3)}">Balls per six (kam = behtar)</div>`;
+    bars = bar(1230, "Vaibhav · 2026", 4.5, .3, "linear-gradient(90deg,#c2410c,#f59e0b)") + bar(1378, "Gayle · 2012", 7.7, .55, "rgba(90,120,170,.92)");
+    dust(t, 30, "255,190,90", 60);
+  } else if (kind === "reaction") {
+    // One ball in slow motion, with the clock it really has.
+    three = true;
+    background("studio", 1.08, 0, 0, .8);
+    const q = prog(lt, .5, len * .62);
+    setPose(q < .55 ? 0 : ease((q - .55) / .45));
+    view(9.2 - .5 * ease(u), .1, 1.5, V(-.55, 1.25, 0));
+    ball.visible = true;
+    ball.position.set(lerp(-3.1, CONTACT.x - .25, q), lerp(1.7, CONTACT.y + .1, q) - .35 * Math.sin(Math.PI * q), CONTACT.z);
+    ball.rotation.set(t * 9, t * 3, .5);
+    big = (.45 * q).toFixed(2) + "s"; bigScale = .5;
+    sub = lt > len * .5 ? "140 km/h" : "";
+    labels += `<div class="t" style="top:1810px;font-size:30px;opacity:.85">General physics: lagbhag 17.7 metre ka safar</div>`;
+  } else if (kind === "launch") {
+    // Three hits at three angles from the same spot: only one is a six.
+    background("pitch_far", 1.12, 0, 0, .45);
+    const X = 150, Y = 1560, ROPE = 860;
+    const path = (cx, cy, ex, ey, color, a, name, lx, ly) => {
+      if (a <= 0) return;
+      const at = (v) => ({ x: (1 - v) * (1 - v) * X + 2 * v * (1 - v) * cx + v * v * ex, y: (1 - v) * (1 - v) * Y + 2 * v * (1 - v) * cy + v * v * ey });
+      fx.strokeStyle = color; fx.lineWidth = 14; fx.lineCap = "round"; fx.beginPath(); fx.moveTo(X, Y);
+      for (let k = 1; k <= 40; k++) { const p = at(a * k / 40); fx.lineTo(p.x, p.y); }
+      fx.stroke();
+      const p = at(a); fx.fillStyle = "#c8222e"; fx.beginPath(); fx.arc(p.x, p.y, 24, 0, Math.PI * 2); fx.fill();
+      if (a >= 1) labels += `<div class="chip" style="left:${lx}px;top:${ly}px;border-color:${color}">${name}</div>`;
+    };
+    fx.strokeStyle = "#fff"; fx.lineWidth = 8; fx.beginPath(); fx.moveTo(40, Y + 30); fx.lineTo(1040, Y + 30); fx.stroke();
+    fx.fillStyle = "#ffc163"; fx.fillRect(ROPE - 8, Y - 30, 16, 60);
+    labels += `<div class="t" style="left:${ROPE - 540}px;top:${Y + 55}px;font-size:36px">BOUNDARY</div>`;
+    path(420, 1330, 1000, Y + 20, "#93c5fd", prog(lt, len * .28, .7), "~10° · CHAUKA", 700, 1420);
+    path(250, 120, 660, Y + 10, "#fca5a5", prog(lt, len * .5, .8), "~60° · CATCH", 300, 720);
+    path(520, 640, 1030, 1210, "#fde047", prog(lt, len * .72, .8), "~35° · SIX!", 800, 940);
+    labels += `<div class="t" style="top:1810px;font-size:30px;opacity:.85">General physics, Vaibhav ke measured numbers nahi</div>`;
+    sparks(985, 1225, lt - len * .72 - .8, 30);
   } else if (kind === "backlift" || kind === "head" || kind === "hips" || kind === "impact" || kind === "outro") {
     three = true;
     background("studio", 1.06 + .06 * u, Math.sin(t * .3) * 14, 0, kind === "impact" ? .75 : .9);
@@ -484,7 +537,7 @@ function frame(t) {
   $("labels").innerHTML = labels;
   $("bars").innerHTML = bars;
   $("big").textContent = big; $("big").style.transform = `scale(${bigScale})`;
-  $("sub").textContent = sub; $("sub").style.top = kind === "outro" ? "420px" : kind === "flight" ? "1400px" : kind === "hook" ? "1215px" : "940px";
+  $("sub").textContent = sub; $("sub").style.top = kind === "reaction" ? "790px" : kind === "outro" ? "420px" : kind === "flight" ? "1400px" : kind === "hook" ? "1215px" : "940px";
   $("big").style.top = kind === "hook" ? "740px" : kind === "flight" ? "900px" : "430px";
   $("scrim").style.display = three ? "" : "none";
   $("tag").textContent = step ? step.tag || "" : "";
