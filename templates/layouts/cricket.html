@@ -2,549 +2,357 @@
 <html>
 <head>
 <meta charset="utf-8">
-<!-- Cricket technique explainer. Each step names a `scene`: question, record, reaction,
-     backlift, head, hips, impact, launch, flight, stat, outro. A jointed 3D batter (not a likeness of any real person,
-     left-handed, seen from the off side) plays over painted backdrops. Everything is a pure
-     function of t, so frames can be drawn one by one. -->
+<!-- Cricket technique explainer over photo-style pictures. Each step names a `scene`: record,
+     reaction, backlift, head, hips, impact, launch, flight, stat, outro. The pictures
+     (assets/cricket/photo_*.webp) show an original adult batter, not a likeness of any real
+     person. Everything is drawn on one canvas as a pure function of t. The times of the
+     pop-ups match the sound cues in engine/sfx.py. -->
 <style>
-  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #050a16; color: #fff;
-    font-family: "Noto Sans", "Segoe UI", sans-serif; }
-  .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
-  #root { position: absolute; inset: 0; overflow: hidden; }
-  .bg { object-fit: cover; }
-  #scrim { height: 520px; background: linear-gradient(180deg, rgba(3,7,18,.92) 40%, rgba(3,7,18,0)); }
-  #shade { background: linear-gradient(180deg, rgba(3,7,18,.82) 0%, rgba(3,7,18,.15) 30%, rgba(3,7,18,0) 70%, rgba(3,7,18,.75) 100%); }
-  .t { position: absolute; left: 0; width: 1080px; text-align: center; font-weight: 900; text-shadow: 0 6px 30px rgba(0,0,0,.85); }
-  #tag { top: 150px; font-size: 68px; color: #ffc163; letter-spacing: 1px; }
-  #cap { top: 262px; left: 60px; width: 960px; font-size: 58px; line-height: 1.3; }
-  #cap span { display: inline-block; margin: 0 8px; }
-  #cap .now { color: #ffe27a; transform: scale(1.1); }
-  #big { top: 430px; font-size: 440px; line-height: 1; color: #ffc163; text-shadow: 0 0 80px rgba(255,140,30,.8), 0 14px 40px #000; }
-  #sub { top: 880px; font-size: 96px; }
-  #hooktext { top: 1440px; left: 50px; width: 980px; font-size: 76px; line-height: 1.22; }
-  #note { top: 1850px; font-size: 26px; font-weight: 600; opacity: .7; }
-  .bar { position: absolute; left: 90px; width: 900px; height: 118px; }
-  .bar i { position: absolute; left: 0; top: 0; height: 118px; border-radius: 20px; }
-  .bar b { position: absolute; left: 28px; top: 26px; font-size: 48px; text-shadow: 0 3px 10px #000; white-space: nowrap; }
-  .bar em { position: absolute; right: 26px; top: 10px; font-size: 78px; font-style: normal; font-weight: 900; text-shadow: 0 3px 10px #000; }
-  .chip { position: absolute; padding: 10px 30px; border-radius: 60px; border: 4px solid #67e8f9; background: rgba(4,16,36,.86);
-    font-size: 46px; font-weight: 900; white-space: nowrap; transform: translate(-50%, -50%); }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #3f97f0; }
+  canvas { display: block; }
 </style>
 </head>
 <body>
-<div id="root">
-  <img class="full bg" id="bg-pitch_near" src="../assets/cricket/pitch_near.webp">
-  <img class="full bg" id="bg-pitch_far" src="../assets/cricket/pitch_far.webp">
-  <img class="full bg" id="bg-studio" src="../assets/cricket/studio.webp">
-  <img class="full bg" id="bg-batter" src="../assets/cricket/batter.webp">
-  <img class="full bg" id="bg-sky" src="../assets/cricket/sky.webp">
-  <div class="full" id="shade"></div>
-  <canvas class="full" id="gl" width="1080" height="1920"></canvas>
-  <canvas class="full" id="fx" width="1080" height="1920"></canvas>
-  <div class="full" id="scrim"></div>
-  <div id="labels"></div>
-  <div class="t" id="big"></div>
-  <div class="t" id="sub"></div>
-  <div id="bars"></div>
-  <div class="t" id="tag"></div>
-  <div class="t" id="cap"></div>
-  <div class="t" id="hooktext"></div>
-  <div class="t" id="note">Illustration, not match footage</div>
-</div>
-<canvas class="full" id="flash" width="1080" height="1920"></canvas>
-<script type="module">
-import * as THREE from "../vendor/three.module.min.js";
-
-const $ = (id) => document.getElementById(id);
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const W = 1080, H = 1920, TAU = Math.PI * 2;
+const FONT = '"Noto Sans", "Segoe UI", sans-serif';
+const NAVY = "#10245c", ORANGE = "#ff6a13", YELLOW = "#ffd60a";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, u) => a + (b - a) * u;
 const ease = (u) => { u = clamp(u); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
 const out = (u) => 1 - Math.pow(1 - clamp(u), 3);
 const back = (u) => { u = clamp(u); return 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2); };
 const prog = (t, a, d) => clamp((t - a) / d);
-// Repeatable "random" numbers, so every browser draws the same sparks.
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-// ---------------------------------------------------------------- the batter
-const renderer = new THREE.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, preserveDrawingBuffer: true });
-renderer.setSize(1080, 1920, false);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(30, 1080 / 1920, .1, 60);
-scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x1a1020, 1.1));
-const key = new THREE.DirectionalLight(0xfff0dc, 2.2);
-key.position.set(2.5, 5, 4);
-key.castShadow = true;
-key.shadow.mapSize.set(1024, 1024);
-Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -1, near: 1, far: 14 });
-scene.add(key);
-const orange = new THREE.DirectionalLight(0xff9030, 3.2); orange.position.set(4, 2, -2.5); scene.add(orange);
-const blue = new THREE.DirectionalLight(0x3b82ff, 3.0); blue.position.set(-4, 2.5, -2); scene.add(blue);
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: .55 }));
-floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-
-const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .5, metalness: .05, ...extra });
-const M = { kit: mat(0x0e7490), trousers: mat(0xe6ebf5), trim: mat(0xf59e0b, { roughness: .35 }), pad: mat(0xf4f6fa, { roughness: .38 }),
-  skin: mat(0xb9784f, { roughness: .6 }), helmet: mat(0x0b4a63, { roughness: .22, metalness: .3 }), grill: mat(0xcbd5e1, { roughness: .25, metalness: .7 }),
-  dark: mat(0x27324a), wood: mat(0xd9a45c, { roughness: .35 }), grip: mat(0x1f2a44),
-  ball: mat(0xc3202b, { roughness: .25 }), seam: mat(0xf5ecd8) };
-const batter = new THREE.Group(); scene.add(batter);
-const mesh = (geo, m, parent = batter) => { const x = new THREE.Mesh(geo, m); x.castShadow = true; parent.add(x); return x; };
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const UP = V(0, 1, 0);
-
-// A tapered limb between two points, with round joints.
-function limb(r1, r2, m) {
-  const g = new THREE.Group(); batter.add(g);
-  const body = mesh(new THREE.CylinderGeometry(r2, r1, 1, 24, 1, true), m, g);
-  const a = mesh(new THREE.SphereGeometry(r1, 24, 16), m, g), b = mesh(new THREE.SphereGeometry(r2, 24, 16), m, g);
-  return (p, q) => {
-    const d = q.clone().sub(p), len = d.length();
-    body.position.copy(p).addScaledVector(d, .5);
-    body.scale.set(1, len, 1);
-    body.quaternion.setFromUnitVectors(UP, d.normalize());
-    a.position.copy(p); b.position.copy(q);
-  };
+const images = {};
+for (const name of ["backlift", "contact", "follow", "sky", "stands"]) {
+  images[name] = new Image();
+  images[name].src = `../assets/cricket/photo_${name}.webp`;
 }
-const upperArm = [limb(.072, .055, M.kit), limb(.072, .055, M.kit)];
-const foreArm = [limb(.052, .04, M.skin), limb(.052, .04, M.skin)];
-const thigh = [limb(.115, .078, M.trousers), limb(.115, .078, M.trousers)];
-const shin = [limb(.078, .055, M.trousers), limb(.078, .055, M.trousers)];
-const spine = limb(.135, .15, M.kit);
-const neck = limb(.055, .052, M.skin);
-const hipsG = new THREE.Group(); batter.add(hipsG);
-const pelvis = mesh(new THREE.SphereGeometry(.15, 32, 20), M.trousers, hipsG); pelvis.scale.set(1.15, .8, .9);
-const belt = mesh(new THREE.TorusGeometry(.148, .022, 10, 40), M.trim, hipsG); belt.rotation.x = Math.PI / 2; belt.position.y = .07; belt.scale.set(1.1, .86, 1);
-const chestG = new THREE.Group(); batter.add(chestG);
-const profile = [[.001,-.25],[.13,-.24],[.145,-.12],[.19,.02],[.225,.11],[.2,.17],[.11,.22],[.001,.23]].map(([x, y]) => new THREE.Vector2(x, y));
-const chest = mesh(new THREE.LatheGeometry(profile, 40), M.kit, chestG); chest.scale.z = .68;
-const collar = mesh(new THREE.TorusGeometry(.075, .018, 10, 30), M.trim, chestG); collar.rotation.x = Math.PI / 2; collar.position.y = .2;
 
-const headG = new THREE.Group(); batter.add(headG);
-mesh(new THREE.SphereGeometry(.105, 32, 24), M.skin, headG);
-const dome = mesh(new THREE.SphereGeometry(.132, 36, 20, 0, Math.PI * 2, 0, Math.PI * .56), M.helmet, headG); dome.position.y = .02;
-const brim = mesh(new THREE.BoxGeometry(.17, .022, .09), M.helmet, headG); brim.position.set(0, .035, .14);
-for (const [y, r] of [[-.02, .128], [-.06, .122], [-.1, .11]]) {
-  const bar = mesh(new THREE.TorusGeometry(r, .0075, 8, 40, Math.PI * .8), M.grill, headG);
-  bar.rotation.set(Math.PI / 2, 0, Math.PI * .1); bar.position.y = y;
-}
-for (const s of [-1, 1]) { const g = mesh(new THREE.SphereGeometry(.05, 16, 12), M.helmet, headG); g.position.set(.115 * s, -.02, 0); g.scale.set(.55, 1, 1); }
+// Points are read off the original 941x1672 pictures. The three batter pictures were
+// mirrored (the batter is left-handed), so their x is flipped here too.
+const P = (x, y) => [(941 - x) * 1080 / 941, y * 1920 / 1672];
+const BODY = {
+  backlift: { head: P(412, 690), eye: P(440, 700), hips: P(455, 1035), shoulders: P(395, 815), bat: P(430, 440), tip: P(462, 400), hands: P(255, 670) },
+  contact: { head: P(285, 750), ball: P(795, 572), bat: P(690, 635) },
+  follow: { head: P(370, 640) },
+};
 
-function glove() {
-  const g = new THREE.Group(); batter.add(g);
-  const palm = mesh(new THREE.SphereGeometry(.062, 24, 16), M.pad, g); palm.scale.set(1, 1.15, 1);
-  for (let i = 0; i < 4; i++) { const f = mesh(new THREE.CapsuleGeometry(.018, .06, 4, 10), M.pad, g); f.rotation.z = Math.PI / 2; f.position.set(0, .048 - i * .032, .052); }
-  return g;
+// ---------------------------------------------------------------- drawing helpers
+// The camera: zoom about a focus point. The returned function maps a picture point to the screen.
+function photo(name, zoom, focus = [540, 960]) {
+  const [fx, fy] = focus;
+  g.drawImage(images[name], fx - fx * zoom, fy - fy * zoom, W * zoom, H * zoom);
+  return (p) => [fx + (p[0] - fx) * zoom, fy + (p[1] - fy) * zoom];
 }
-const gloves = [glove(), glove()];
-function pad() {
-  const g = new THREE.Group(); batter.add(g);
-  for (let i = -2; i <= 2; i++) {
-    const r = mesh(new THREE.CapsuleGeometry(.028, .46, 4, 12), M.pad, g);
-    r.position.set(i * .037, -.03, .082 - Math.abs(i) * .012);
+const wash = (alpha, rgb = "255,255,255") => { g.fillStyle = `rgba(${rgb},${alpha})`; g.fillRect(0, 0, W, H); };
+function font(size, weight = 900) { g.font = `${weight} ${size}px ${FONT}`; }
+function words(text, x, y, size, { fill = "#fff", edge = NAVY, width = size * .22, scale = 1, alpha = 1, rot = 0, align = "center" } = {}) {
+  if (alpha <= 0 || scale <= 0) return;
+  g.save(); g.globalAlpha = alpha; g.translate(x, y); g.rotate(rot); g.scale(scale, scale);
+  font(size); g.textAlign = align; g.textBaseline = "middle"; g.lineJoin = "round";
+  if (width) { g.strokeStyle = edge; g.lineWidth = width; g.strokeText(text, 0, 0); }
+  g.fillStyle = fill; g.fillText(text, 0, 0); g.restore();
+}
+function panel(x, y, w, h, { fill = "#fff", edge = null, radius = 36, alpha = 1, scale = 1 } = {}) {
+  if (alpha <= 0 || scale <= 0) return;
+  g.save(); g.globalAlpha = alpha; g.translate(x + w / 2, y + h / 2); g.scale(scale, scale);
+  g.shadowColor = "rgba(10,30,90,.3)"; g.shadowBlur = 28; g.shadowOffsetY = 10;
+  g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, radius); g.fillStyle = fill; g.fill();
+  g.shadowColor = "transparent";
+  if (edge) { g.strokeStyle = edge; g.lineWidth = 7; g.stroke(); }
+  g.restore();
+}
+function chip(text, x, y, a, color = ORANGE, size = 48) {
+  if (a <= 0) return;
+  font(size); const w = g.measureText(text).width + 70, h = size * 1.75;
+  panel(x - w / 2, y - h / 2, w, h, { edge: color, radius: h / 2, alpha: clamp(a * 2), scale: back(a) });
+  words(text, x, y + 2, size, { fill: NAVY, width: 0, scale: back(a), alpha: clamp(a * 2) });
+}
+function dot(p, r, color) { g.beginPath(); g.arc(p[0], p[1], Math.max(0, r), 0, TAU); g.fillStyle = color; g.fill(); }
+// A label with a line to the spot it talks about.
+function pointer(text, spot, x, y, a, color = ORANGE) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = clamp(a * 2);
+  for (const [style, width] of [["#fff", 13], [color, 6]]) { g.strokeStyle = style; g.lineWidth = width; g.lineCap = "round"; g.beginPath(); g.moveTo(...spot); g.lineTo(x, y); g.stroke(); }
+  dot(spot, 17, "#fff"); dot(spot, 11, color); g.restore();
+  chip(text, x, y, a, color);
+}
+function ring(p, rx, ry, color, spin, a) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = clamp(a * 2); g.lineCap = "round";
+  for (const [style, width] of [["#fff", 20], [color, 11]]) {
+    g.strokeStyle = style; g.lineWidth = width;
+    g.beginPath(); g.ellipse(p[0], p[1], rx * back(a), ry * back(a), 0, spin, spin + TAU * .8); g.stroke();
   }
-  for (const y of [.09, .17]) { const k = mesh(new THREE.CapsuleGeometry(.036, .15, 4, 12), M.pad, g); k.rotation.z = Math.PI / 2; k.position.set(0, y, .095); }
-  const flap = mesh(new THREE.SphereGeometry(.09, 24, 16), M.pad, g); flap.scale.set(1.05, 1.1, .5); flap.position.set(0, .25, .075);
-  return g;
+  g.restore();
 }
-const pads = [pad(), pad()];
-function shoe() {
-  const g = new THREE.Group(); batter.add(g);
-  const s = mesh(new THREE.CapsuleGeometry(.058, .14, 6, 16), M.pad, g); s.rotation.x = Math.PI / 2; s.position.z = .06; s.scale.z = .8;
-  const sole = mesh(new THREE.BoxGeometry(.12, .025, .27), M.dark, g); sole.position.set(0, -.045, .06);
-  return g;
+function ball(x, y, r, spin) {
+  g.save(); g.translate(x, y); g.rotate(spin);
+  dot([0, 0], r + 4, "rgba(60,0,10,.55)"); dot([0, 0], r, "#c8102e"); dot([-r * .3, -r * .35], r * .22, "rgba(255,255,255,.55)");
+  g.strokeStyle = "#f6ecd9"; g.lineWidth = r * .14; g.beginPath(); g.ellipse(0, 0, r * .96, r * .3, 0, 0, TAU); g.stroke();
+  g.restore();
 }
-const shoes = [shoe(), shoe()];
-
-const bat = new THREE.Group(); batter.add(bat);
-const handle = mesh(new THREE.CylinderGeometry(.019, .019, .3, 16), M.grip, bat); handle.position.y = .07;
-const shape = new THREE.Shape();
-shape.moveTo(-.02, 0); shape.lineTo(.02, 0); shape.quadraticCurveTo(.056, .04, .056, .09); shape.lineTo(.056, .57);
-shape.quadraticCurveTo(.056, .6, .03, .6); shape.lineTo(-.03, .6); shape.quadraticCurveTo(-.056, .6, -.056, .57);
-shape.lineTo(-.056, .09); shape.quadraticCurveTo(-.056, .04, -.02, 0);
-const blade = mesh(new THREE.ExtrudeGeometry(shape, { depth: .032, bevelEnabled: true, bevelThickness: .008, bevelSize: .006, bevelSegments: 3 }), M.wood, bat);
-blade.position.set(0, .21, -.016);
-const BAT_TIP = .81, SWEET = .6;
-
-// Poses, keyed by swing phase p: 0 stance, 1 top of backlift, 2 downswing, 3 contact, 4 follow, 5 finish.
-// h = hands, d = bat direction, hy/cy = hip and chest turn (negative turns to the bowler).
-const POSES = [
-  { h: V(.12, .98, .3), d: V(.2, -1, .02), hy: 0, cy: 0, hip: V(.04, .9, 0), f: V(-.36, .07, .02), b: V(.36, .07, 0), lean: -.04 },
-  { h: V(.43, 1.55, .1), d: V(.42, .9, -.2), hy: .18, cy: .55, hip: V(.09, .9, 0), f: V(-.4, .07, .02), b: V(.37, .07, 0), lean: -.02 },
-  { h: V(.2, 1.14, .3), d: V(.95, .18, .1), hy: -.45, cy: .12, hip: V(-.01, .88, 0), f: V(-.52, .07, .04), b: V(.37, .07, 0), lean: -.05 },
-  { h: V(-.2, 1.02, .4), d: V(-.12, -1, .04), hy: -.75, cy: -.42, hip: V(-.07, .92, 0), f: V(-.52, .07, .04), b: V(.34, .09, 0), lean: -.03 },
-  { h: V(-.44, 1.52, .26), d: V(-.72, .7, .02), hy: -1.0, cy: -.95, hip: V(-.1, .95, 0), f: V(-.52, .07, .04), b: V(.26, .12, .03), lean: 0 },
-  { h: V(-.04, 1.76, .08), d: V(.74, .55, -.35), hy: -1.1, cy: -1.15, hip: V(-.11, .96, 0), f: V(-.52, .07, .04), b: V(.22, .14, .05), lean: .02 },
-];
-const HEAD = V(-.07, 1.63, .07); // it stays here through the whole swing
-
-function poseAt(p) {
-  p = clamp(p, 0, 5);
-  const i = Math.min(4, Math.floor(p)), u = p - i, a = POSES[i], b = POSES[i + 1];
-  // Catmull-Rom through the keys, so the swing flows instead of stopping at each pose.
-  const z = POSES[Math.max(0, i - 1)], c = POSES[Math.min(5, i + 2)];
-  const cr = (w, x, y, q) => .5 * (2 * x + (y - w) * u + (2 * w - 5 * x + 4 * y - q) * u * u + (3 * x - w - 3 * y + q) * u * u * u);
-  const vec = (k) => V(cr(z[k].x, a[k].x, b[k].x, c[k].x), cr(z[k].y, a[k].y, b[k].y, c[k].y), cr(z[k].z, a[k].z, b[k].z, c[k].z));
-  return { h: vec("h"), d: vec("d").normalize(), hy: cr(z.hy, a.hy, b.hy, c.hy), cy: cr(z.cy, a.cy, b.cy, c.cy),
-    hip: vec("hip"), f: vec("f"), b: vec("b"), lean: lerp(a.lean, b.lean, u) };
-}
-
-// The middle joint of a two-bone limb (elbow or knee), bent towards `pole`.
-function joint(a, c, l1, l2, pole) {
-  const d = c.clone().sub(a);
-  const len = clamp(d.length(), Math.abs(l1 - l2) + .01, l1 + l2 - .002);
-  d.normalize();
-  const x = (l1 * l1 - l2 * l2 + len * len) / (2 * len), h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
-  const side = pole.clone().addScaledVector(d, -pole.dot(d)).normalize();
-  return { mid: a.clone().addScaledVector(d, x).addScaledVector(side, h), end: a.clone().addScaledVector(d, len) };
-}
-
-const tipAt = (p, r = BAT_TIP) => { const s = poseAt(p); return s.h.clone().addScaledVector(s.d, r); };
-let now = {};
-function setPose(p) {
-  const s = poseAt(p);
-  const Y = (v, a) => v.clone().applyAxisAngle(UP, a);
-  hipsG.position.copy(s.hip); hipsG.rotation.y = s.hy;
-  const chestAt = s.hip.clone().add(V(s.lean, .42, .02));
-  chestG.position.copy(chestAt); chestG.rotation.y = s.cy;
-  spine(s.hip.clone().add(V(0, .06, 0)), chestAt);
-  const neckBase = chestAt.clone().add(V(0, .17, 0));
-  neck(neckBase, HEAD.clone().add(V(0, -.06, 0)));
-  headG.position.copy(HEAD); headG.rotation.set(.12, -.85, 0);
-  const shoulders = [], hands = [];
-  [-1, 1].forEach((side, i) => { // 0 is the front (right) arm, 1 the back (left) arm
-    const sh = chestAt.clone().add(Y(V(.205 * side, .09, 0), s.cy));
-    const hand = s.h.clone().addScaledVector(s.d, i ? .1 : 0);
-    const { mid, end } = joint(sh, hand, .31, .3, V(side * .55, -.8, .25));
-    upperArm[i](sh, mid); foreArm[i](mid, end);
-    gloves[i].position.copy(end); gloves[i].quaternion.setFromUnitVectors(UP, s.d);
-    shoulders.push(sh); hands.push(end);
-    const hip = s.hip.clone().add(Y(V(.11 * side, -.03, 0), s.hy));
-    const foot = i ? s.b : s.f;
-    const knee = joint(hip, foot, .45, .45, V(-.25 + side * .2, 0, 1));
-    thigh[i](hip, knee.mid); shin[i](knee.mid, knee.end);
-    const down = knee.end.clone().sub(knee.mid);
-    pads[i].position.copy(knee.mid).addScaledVector(down, .48);
-    pads[i].quaternion.setFromUnitVectors(V(0, -1, 0), down.normalize());
-    shoes[i].position.copy(knee.end); shoes[i].rotation.y = i ? s.hy * .5 : -.5;
-  });
-  bat.position.copy(s.h); bat.quaternion.setFromUnitVectors(UP, s.d);
-  now = { s, shoulders, hands, chestAt };
-}
-
-// ---------------------------------------------------------------- glowing extras in 3D
-const glow = (color, opacity = .9) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-const N = 30;
-const trailGeo = new THREE.BufferGeometry();
-trailGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(N * 6), 3));
-trailGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(N * 8), 4));
-const idx = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-trailGeo.setIndex(idx);
-const trail = new THREE.Mesh(trailGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
-trail.frustumCulled = false; scene.add(trail);
-function setTrail(from, to, strength) {
-  trail.visible = strength > 0 && to - from > .02;
-  if (!trail.visible) return;
-  const pos = trailGeo.attributes.position, col = trailGeo.attributes.color;
-  for (let i = 0; i < N; i++) {
-    const u = i / (N - 1), p = lerp(from, to, u), k = u * u * strength;
-    const a = tipAt(p, BAT_TIP), b = tipAt(p, .62);
-    pos.setXYZ(i * 2, a.x, a.y, a.z); pos.setXYZ(i * 2 + 1, b.x, b.y, b.z);
-    col.setXYZW(i * 2, 1, .62, .12, .6 * k); col.setXYZW(i * 2 + 1, 1, .4, .05, 0);
+// A fading streak along a curve, ending at `to`.
+function streak(from, bend, to, width, a) {
+  if (a <= 0) return;
+  g.save(); g.lineCap = "round";
+  const at = (u) => [(1 - u) * (1 - u) * from[0] + 2 * u * (1 - u) * bend[0] + u * u * to[0], (1 - u) * (1 - u) * from[1] + 2 * u * (1 - u) * bend[1] + u * u * to[1]];
+  for (let i = 0; i < 30; i++) {
+    const u = i / 30;
+    g.strokeStyle = `rgba(255,${160 + Math.round(70 * u)},30,${a * u * u})`; g.lineWidth = width * u;
+    g.beginPath(); g.moveTo(...at(u)); g.lineTo(...at(u + 1 / 30)); g.stroke();
   }
-  pos.needsUpdate = col.needsUpdate = true;
+  g.restore();
 }
-const headRing = new THREE.Group(); scene.add(headRing);
-headRing.add(new THREE.Mesh(new THREE.TorusGeometry(.2, .008, 8, 60), glow(0x67e8f9)));
-for (const [x, y, w, h] of [[.27, 0, .14, .008], [-.27, 0, .14, .008], [0, .27, .008, .14], [0, -.27, .008, .14]]) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .005), glow(0x67e8f9)); m.position.set(x, y, 0); headRing.add(m);
-}
-function turnRing(radius, color) {
-  const g = new THREE.Group(); scene.add(g);
-  const arc = new THREE.Mesh(new THREE.TorusGeometry(radius, .014, 10, 80, Math.PI * 1.6), glow(color)); arc.rotation.x = Math.PI / 2; g.add(arc);
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(.05, .12, 16), glow(color));
-  const a = Math.PI * 1.6; tip.position.set(Math.cos(a) * radius, 0, Math.sin(a) * radius); tip.rotation.set(Math.PI / 2, 0, -a); g.add(tip);
-  return g;
-}
-const hipRing = turnRing(.36, 0xffa030), chestRing = turnRing(.42, 0x67e8f9);
-const ball = new THREE.Group(); scene.add(ball);
-mesh(new THREE.SphereGeometry(.045, 32, 20), M.ball, ball);
-mesh(new THREE.TorusGeometry(.0455, .0035, 8, 48), M.seam, ball);
-const CONTACT = tipAt(3, SWEET).add(V(0, 0, .06));
-
-// ---------------------------------------------------------------- 2D effects
-const fx = $("fx").getContext("2d"), fl = $("flash").getContext("2d");
-function glowDot(c, x, y, r, rgb, a) {
-  const g = c.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
-  c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
-}
-function sparks(x, y, age, count = 46) {
+function burst(x, y, age) {
   if (age < 0 || age > .9) return;
-  fx.save(); fx.globalCompositeOperation = "lighter"; fx.lineCap = "round";
-  glowDot(fx, x, y, 90 + age * 500, "255,200,110", .9 * (1 - age / .5));
-  for (let i = 0; i < count; i++) {
-    const a = rnd(i) * Math.PI * 2, v = 250 + rnd(i + 99) * 900, d = v * age * (1 - age * .35), d0 = Math.max(0, d - 60);
-    fx.strokeStyle = `rgba(255,${170 + Math.floor(rnd(i + 7) * 80)},80,${1 - age / .9})`; fx.lineWidth = 3 + rnd(i + 3) * 6;
-    fx.beginPath(); fx.moveTo(x + Math.cos(a) * d0, y + Math.sin(a) * d0 + 300 * age * age); fx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d + 300 * age * age); fx.stroke();
+  g.save(); g.lineCap = "round";
+  for (let i = 0; i < 42; i++) {
+    const a = rnd(i) * TAU, v = 300 + rnd(i + 9) * 900, d = v * age * (1 - age * .35), d0 = Math.max(0, d - 70);
+    g.strokeStyle = `rgba(255,${i % 3 ? 200 : 110},0,${1 - age / .9})`; g.lineWidth = 5 + rnd(i + 3) * 9;
+    g.beginPath(); g.moveTo(x + Math.cos(a) * d0, y + Math.sin(a) * d0); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); g.stroke();
   }
-  fx.strokeStyle = `rgba(255,255,255,${.8 * (1 - age / .45)})`; fx.lineWidth = 8;
-  if (age < .45) { fx.beginPath(); fx.arc(x, y, 40 + age * 900, 0, Math.PI * 2); fx.stroke(); }
-  fx.restore();
+  if (age < .45) { g.strokeStyle = `rgba(255,255,255,${1 - age / .45})`; g.lineWidth = 16; g.beginPath(); g.arc(x, y, 50 + age * 900, 0, TAU); g.stroke(); }
+  g.restore();
 }
-function dust(t, n, rgb, speed) {
-  fx.save(); fx.globalCompositeOperation = "lighter";
-  for (let i = 0; i < n; i++) {
-    const x = (rnd(i) * 1080 + Math.sin(t * .6 + i) * 40), y = ((rnd(i + 50) * 1920 - t * speed * (.4 + rnd(i + 9))) % 1920 + 1920) % 1920;
-    glowDot(fx, x, y, 4 + rnd(i + 2) * 12, rgb, .18 + .3 * rnd(i + 4));
+function confetti(t, a) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = a;
+  for (let i = 0; i < 90; i++) {
+    const y = (rnd(i) * H + t * (260 + rnd(i + 4) * 300)) % H, x = rnd(i + 8) * W + Math.sin(t * 3 + i) * 40;
+    g.save(); g.translate(x, y); g.rotate(t * 5 + i);
+    g.fillStyle = ["#ff6a13", "#ffffff", "#138808", "#ffd60a", "#1565ff"][i % 5]; g.fillRect(-11, -6, 22, 12); g.restore();
   }
-  fx.restore();
-}
-const bgs = ["pitch_near", "pitch_far", "studio", "batter", "sky"];
-function background(name, scale, x = 0, y = 0, dim = 1) {
-  for (const k of bgs) {
-    const el = $("bg-" + k);
-    el.style.display = k === name ? "" : "none";
-    if (k === name) { el.style.transform = `translate(${x}px, ${y}px) scale(${scale})`; el.style.filter = `brightness(${dim})`; }
-  }
-}
-const screenOf = (v) => { const p = v.clone().project(camera); return { x: (p.x + 1) * 540, y: (1 - p.y) * 960 }; };
-function view(dist, yaw, height, target) {
-  camera.position.set(target.x + Math.sin(yaw) * dist, height, target.z + Math.cos(yaw) * dist);
-  camera.lookAt(target); camera.updateMatrixWorld();
-}
-function chip(text, v, dx, dy, a) {
-  if (a <= 0) return "";
-  const p = screenOf(v), x = clamp(p.x + dx, 210, 870), y = clamp(p.y + dy, 500, 1720);
-  fx.strokeStyle = `rgba(103,232,249,${.9 * a})`; fx.lineWidth = 5;
-  fx.beginPath(); fx.moveTo(p.x, p.y); fx.lineTo(x, y); fx.stroke();
-  glowDot(fx, p.x, p.y, 22, "103,232,249", a);
-  return `<div class="chip" style="left:${x}px;top:${y}px;opacity:${a};scale:${back(a)}">${text}</div>`;
+  g.restore();
 }
 
 // ---------------------------------------------------------------- the timeline
 let spec, plan, said, cuts = [];
-const norm = (w) => w.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
 
+// Centred lines of words; a word marked true is highlighted.
+function wrapped(items, y, size) {
+  font(size); const gap = size * .32, lines = [[]]; let width = 0;
+  for (const item of items) {
+    const w = g.measureText(item[0]).width;
+    if (width + w > 960 && lines[lines.length - 1].length) { lines.push([]); width = 0; }
+    lines[lines.length - 1].push([...item, w]); width += w + gap;
+  }
+  lines.forEach((line, row) => {
+    let x = 540 - (line.reduce((n, i) => n + i[2], 0) + gap * (line.length - 1)) / 2;
+    for (const [text, hot, w] of line) { words(text, x + w / 2, y + row * size * 1.3, size, { fill: hot ? YELLOW : "#fff", width: 16, scale: hot ? 1.08 : 1 }); x += w + gap; }
+  });
+}
 function caption(t) {
   const i = plan.steps.findIndex((s) => t >= s.start && t < s.end);
-  if (i < 0) return "";
-  const words = String(spec.steps[i].say || "").split(/\s+/).filter(Boolean), s = plan.steps[i];
+  if (i < 0) return;
+  const list = String(spec.steps[i].say || "").split(/\s+/).filter(Boolean), s = plan.steps[i];
   let starts = (said[i] || {}).words || [];
-  if (starts.length !== words.length) {
+  if (starts.length !== list.length) {
     const len = (said[i] || {}).end || (s.end - s.start);
-    starts = words.map((_, k) => (k / words.length) * len * .95);
+    starts = list.map((_, k) => (k / list.length) * len * .95);
   }
-  let k = 0; while (k + 1 < words.length && s.start + starts[k + 1] <= t) k++;
-  // Short pages of words, broken after punctuation.
+  let k = 0; while (k + 1 < list.length && s.start + starts[k + 1] <= t) k++;
   const pages = [[]];
-  words.forEach((w, j) => { const p = pages[pages.length - 1]; p.push(j); if (j + 1 < words.length && (p.length >= 5 || (p.length >= 3 && /[.?!,]$/.test(w)))) pages.push([]); });
-  const page = pages.find((p) => p.includes(k));
-  return page.map((j) => `<span class="${j === k ? "now" : ""}">${words[j]}</span>`).join(" ");
+  list.forEach((w, j) => { const p = pages[pages.length - 1]; p.push(j); if (j + 1 < list.length && (p.length >= 5 || (p.length >= 3 && /[.?!,]$/.test(w)))) pages.push([]); });
+  wrapped(pages.find((p) => p.includes(k)).map((j) => [list[j], j === k]), 300, 60);
 }
 
+function tile(x, y, w, value, name, a) {
+  panel(x, y, w, 210, { edge: ORANGE, alpha: clamp(a * 2), scale: back(a) });
+  words(value, x + w / 2, y + 85, 108, { fill: ORANGE, width: 0, scale: back(a), alpha: clamp(a * 2) });
+  words(name, x + w / 2, y + 168, 36, { fill: NAVY, width: 0, scale: back(a), alpha: clamp(a * 2) });
+}
+function bar(y, name, value, max, color, a, decimals = 0) {
+  if (a <= 0) return;
+  const grow = out(a), alpha = clamp(a * 3);
+  panel(70, y, 940, 140, { alpha, radius: 30 });
+  g.save(); g.globalAlpha = alpha; g.fillStyle = color; g.beginPath(); g.roundRect(84, y + 14, 912 * (value / max) * grow, 112, 22); g.fill(); g.restore();
+  words(name, 110, y + 72, 46, { align: "left", width: 9, alpha });
+  words((value * grow).toFixed(decimals), 970, y + 72, 76, { align: "right", fill: NAVY, edge: "#fff", width: 14, alpha });
+}
+const note = (text) => words(text, 540, 1800, 32, { width: 8 });
+
+const SCENES = {
+  hook(t) {
+    const at = photo("contact", 1.16 - .14 * out(t / .5) + .01 * t, BODY.contact.head);
+    burst(...at(BODY.contact.ball), t - 1.3);
+    words(String(Math.round(72 * out(prog(t, .1, 1.2)))), 540, 330, 360, { fill: YELLOW, width: 46, scale: lerp(1.7, 1, out(prog(t, 0, .35))) });
+    words("SIXES · IPL 2026", 540, 560, 86, { alpha: prog(t, .5, .2) });
+    const list = String(spec.hook || "").split(" ").filter((_, k) => t > .35 + k * .12);
+    wrapped(list.map((w) => [w, false]), 1610, 72);
+  },
+  record(lt, len) {
+    photo("sky", 1.05 + .08 * lt / len, [540, 1600]);
+    const n = out(prog(lt, .15, 1.1));
+    tile(70, 520, 450, String(Math.round(776 * n)), "RUNS", prog(lt, .1, .35));
+    tile(560, 520, 450, String(Math.round(237 * n)), "STRIKE RATE", prog(lt, .35, .35));
+    tile(200, 770, 680, "97 (29)", "ELIMINATOR · 12 SIXES", prog(lt, .6, .35));
+    words("Balls per six (kam = behtar)", 540, 1075, 52, { alpha: prog(lt, len * .28, .3) });
+    bar(1140, "Vaibhav · 2026", 4.5, 7.7, ORANGE, prog(lt, len * .3, .8), 1);
+    bar(1305, "Gayle · 2012", 7.7, 7.7, "#5b7bd5", prog(lt, len * .55, .8), 1);
+  },
+  reaction(lt, len) {
+    const at = photo("backlift", 1.04 + .05 * ease(lt / len), BODY.backlift.head);
+    const q = prog(lt, .5, len * .62), end = at([330, 1150]);
+    const x = lerp(-60, end[0], q), y = lerp(880, end[1], q) - 130 * Math.sin(Math.PI * q);
+    streak([-60, 880], [(x - 60) / 2, y - 120], [x, y], 40, .8);
+    ball(x, y, lerp(22, 34, q), lt * 14);
+    words((.45 * q).toFixed(2) + "s", 260, 570, 150, { fill: YELLOW, width: 28 });
+    chip("140 km/h", 260, 710, prog(lt, len * .5, .35), "#e5173f", 56);
+    note("General physics: lagbhag 17.7 metre ka safar");
+  },
+  backlift(lt, len) {
+    const b = BODY.backlift, at = photo("backlift", 1.0 + .16 * ease(lt / len), b.hands);
+    const draw = ease(prog(lt, .7, Math.min(2, len * .4)));
+    streak(at([760, 1250]), at([960, 420]), at([lerp(760, b.tip[0], draw), lerp(1250, b.tip[1], draw)]), 70, draw);
+    pointer("BAT UPAR", at(b.bat), 250, 640, prog(lt, len * .4, .35));
+    pointer("ZYADA SPEED", at(b.hands), 790, 560, prog(lt, len * .66, .35));
+  },
+  head(lt, len) {
+    const b = BODY.backlift, at = photo("backlift", 1.05 + .65 * ease(lt / (len * .7)), b.head);
+    const [x, y] = at(b.head), a = prog(lt, .2, .4), r = lerp(330, 175, out(a));
+    g.save(); g.globalAlpha = a;
+    for (const [style, width] of [["#fff", 18], [ORANGE, 9]]) {
+      g.strokeStyle = style; g.lineWidth = width; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.beginPath(); g.moveTo(x + dx * (r - 30), y + dy * (r - 30)); g.lineTo(x + dx * (r + 55), y + dy * (r + 55)); g.stroke(); }
+    }
+    g.restore();
+    pointer("SAR STILL", [x + r * .7, y - r * .7], 790, 580, prog(lt, .9, .35));
+    pointer("NAZAR BALL PE", at(b.eye), 340, 1500, prog(lt, len * .55, .35), "#1565ff");
+  },
+  hips(lt, len) {
+    const b = BODY.backlift, at = photo("backlift", 1.04 + .05 * lt / len, b.hips);
+    wash(.18);
+    const a1 = prog(lt, len * .4, .3), a2 = prog(lt, len * .62, .3), a3 = prog(lt, len * .82, .3);
+    ring(at(b.hips), 210, 62, "#06b6a4", lt * 7, a1);
+    ring(at(b.shoulders), 230, 68, "#1565ff", lt * 7 + 2, a2);
+    streak(at([760, 1150]), at([900, 420]), at(b.tip), 60, a3);
+    pointer("① HIPS", at([b.hips[0] + 190, b.hips[1]]), 890, 1370, a1, "#06b6a4");
+    pointer("② KANDHE", at([b.shoulders[0] + 200, b.shoulders[1] - 30]), 860, 620, a2, "#1565ff");
+    pointer("③ BAT", at(b.bat), 190, 600, a3);
+  },
+  impact(lt, len) {
+    const hit = Math.min(1.5, len * .34), after = hit + .9;
+    if (lt < hit) {
+      const at = photo("backlift", 1.0 + .08 * ease(lt / hit), BODY.backlift.hands);
+      const q = prog(lt, 0, hit), end = at([300, 1250]);
+      const x = lerp(-60, end[0], q), y = lerp(1000, end[1], q) - 160 * Math.sin(Math.PI * q);
+      streak([-60, 1000], [(x - 60) / 2, y - 150], [x, y], 46, .85);
+      ball(x, y, 34, lt * 14);
+    } else if (lt < after) {
+      const c = BODY.contact, at = photo("contact", 1.22 - .08 * out(prog(lt, hit, .9)), c.ball);
+      const s = lt - hit;
+      streak(at([760, 1500]), at([760, 560]), at(c.ball), 90, 1 - prog(lt, hit + .4, .5));
+      burst(...at(c.ball), s);
+      words("THWACK!", 690, 560, 150, { fill: ORANGE, edge: "#fff", width: 36, rot: -.13, scale: back(prog(s, .02, .25)) });
+      pointer("SEEDHA BAT", at(c.bat), 790, 1010, prog(lt, hit + .2, .25));
+      if (s < .09) wash(.8, "255,250,230");
+    } else {
+      photo("follow", 1.1 - .06 * out(prog(lt, after, len - after)), BODY.follow.head);
+      const q = out(prog(lt, after, len - after));
+      const x = lerp(230, 70, q), y = lerp(700, 180, q);
+      streak([520, 900], [330, 600], [x, y], 40, 1);
+      ball(x, y, lerp(36, 20, q), lt * 14);
+    }
+  },
+  launch(lt, len) {
+    photo("sky", 1.04, [540, 1920]);
+    const X = 90, Y = 1530, ROPE = 850;
+    const path = (cx, cy, ex, ey, color, a, name, lx, ly) => {
+      if (a <= 0) return;
+      const at = (v) => [(1 - v) * (1 - v) * X + 2 * v * (1 - v) * cx + v * v * ex, (1 - v) * (1 - v) * Y + 2 * v * (1 - v) * cy + v * v * ey];
+      for (const [style, width] of [["#fff", 26], [color, 15]]) {
+        g.strokeStyle = style; g.lineWidth = width; g.lineCap = "round"; g.beginPath(); g.moveTo(X, Y);
+        for (let k = 1; k <= 40; k++) g.lineTo(...at(a * k / 40));
+        g.stroke();
+      }
+      ball(...at(a), 27, a * 20);
+      chip(name, lx, ly, prog(a, .85, .15), color, 42);
+    };
+    panel(30, Y + 8, 1020, 22, { radius: 11 });
+    panel(ROPE - 11, Y - 60, 22, 90, { fill: ORANGE, radius: 11 });
+    chip("BOUNDARY", ROPE, Y + 100, 1, ORANGE, 34);
+    path(420, 1300, 990, Y - 8, "#1565ff", prog(lt, len * .28, .6), "~10° · CHAUKA", 640, 1340);
+    path(220, 80, 650, Y - 8, "#e5173f", prog(lt, len * .5, .6), "~60° · CATCH", 260, 700);
+    path(500, 560, 1010, 1000, "#f59e0b", prog(lt, len * .72 - .2, 1), "~35° · SIX!", 820, 850);
+    burst(1010, 1000, lt - len * .72 - .8);
+    note("General physics, Vaibhav ke measured numbers nahi");
+  },
+  flight(lt, len) {
+    const cut = len * .45, land = Math.max(.6, len * .25);
+    if (lt < cut) {
+      // up into the sky, the camera tipping up after the ball
+      const q = lt / cut;
+      photo("sky", 1.3 - .2 * ease(q), [540, lerp(1900, 300, ease(q))]);
+      const x = lerp(230, 600, q), y = lerp(1650, 560, out(q));
+      streak([120, 1980], [200, 1000], [x, y], 90, 1);
+      ball(x, y, lerp(80, 34, out(q)), lt * 12);
+    } else {
+      // and down into the crowd
+      const q = prog(lt, cut, land), hands = [480 * 1080 / 941, 1010 * 1920 / 1672];
+      const at = photo("stands", 1.02 + .12 * ease((lt - cut) / (len - cut)), hands);
+      const [tx, ty] = at(hands);
+      const x = lerp(160, tx, q), y = lerp(-40, ty, q * q);
+      if (q < 1) streak([60, -200], [x - 90, y - 300], [x, y], 60, 1);
+      ball(x, y, lerp(46, 30, q), lt * 12);
+      burst(tx, ty, lt - cut - land);
+      words("SIX!", 540, 560, 300, { fill: YELLOW, width: 48, scale: back(prog(lt, cut + .15, .4)), rot: -.06 });
+      confetti(lt, prog(lt, cut + .2, .3));
+      chip("LONG ON · LONG OFF", 540, 1700, prog(lt, len * .68, .35));
+    }
+  },
+  stat(lt, len) {
+    photo("stands", 1.06 + .05 * lt / len, [540, 700]);
+    wash(.35);
+    chip("GOOD LENGTH BALL", 540, 620, prog(lt, .4, .35), ORANGE, 58);
+    words("Strike rate · IPL 2026", 540, 760, 50, { alpha: prog(lt, len * .35, .3) });
+    bar(850, "Aam batter", 134, 218, "#5b7bd5", prog(lt, len * .38, .8));
+    bar(1020, "Vaibhav", 218, 218, ORANGE, prog(lt, len * .68, .8));
+    words("ESPNcricinfo analysis", 540, 1220, 34, { alpha: prog(lt, len * .4, .3), width: 8 });
+    burst(930, 1090, lt - len * .68 - .7);
+  },
+  outro(lt, len) {
+    photo("follow", 1.0 + .1 * ease(lt / len), BODY.follow.head);
+    words("COMMENT KARO 👇", 540, 560, 90, { scale: back(prog(lt, .8, .4)) });
+    ["PULL", "HELICOPTER", "COVER DRIVE"].forEach((name, k) => chip(name, [200, 505, 850][k], 1700, prog(lt, len * (.4 + .15 * k), .35), ORANGE, 40));
+    confetti(lt, .7 * prog(lt, .5, .5));
+  },
+};
+
 function frame(t) {
-  fx.clearRect(0, 0, 1080, 1920); fl.clearRect(0, 0, 1080, 1920);
+  g.setTransform(1, 0, 0, 1, 0, 0);
   let i = -1; plan.steps.forEach((s, k) => { if (t >= s.start) i = k; });
   const step = i >= 0 ? spec.steps[i] : null, kind = step ? step.scene : "hook";
   const start = i >= 0 ? plan.steps[i].start : 0, end = i >= 0 ? plan.steps[i].end : plan.hook_end;
-  const len = Math.max(.5, end - start), lt = t - start, u = clamp(lt / len);
+  const len = Math.max(.5, end - start), lt = t - start;
 
-  let labels = "", bars = "", big = "", sub = "", bigScale = 1;
-  let three = false, shake = 0;
-  batter.visible = true; headRing.visible = hipRing.visible = chestRing.visible = ball.visible = trail.visible = false;
-  const centre = V(0, 1.22, 0);
+  (SCENES[kind] || SCENES.outro)(lt, len);
 
-  if (kind === "hook") {
-    // Painted batter, punching in, with the number counting up.
-    background("batter", 1.22 - .2 * out(lt / .5) + .06 * u, 0, 120);
-    const n = Math.round(72 * out(prog(t, .1, 1.2)));
-    big = String(n); bigScale = lerp(1.8, 1, out(prog(t, .0, .35))) + .08 * Math.sin(Math.PI * prog(t, 1.3, .3));
-    sub = t > .5 ? "SIXES · IPL 2026" : "";
-    sparks(540, 660, t - 1.3, 60);
-    dust(t, 40, "255,170,80", 90);
-  } else if (kind === "question") {
-    background("pitch_near", 1.02 + .16 * ease(u), 0, -40 * u, .8);
-    big = "?"; bigScale = back(prog(lt, .1, .5)) * (1 + .04 * Math.sin(lt * 5));
-    const n = lt / len > .68 ? 3 : 0;
-    sub = n ? "3 SECRETS" : "";
-    dust(t, 30, "130,180,255", 50);
-  } else if (kind === "record") {
-    // The season in numbers: three tiles, then balls per six against the old record.
-    background("pitch_far", 1.06 + .05 * u, 0, 0, .55);
-    const tile = (x, top, w, value, name, at) => {
-      const a = prog(lt, at, .3);
-      labels += `<div class="chip" style="left:${x}px;top:${top}px;width:${w}px;border-radius:36px;border-color:#ffc163;padding:18px 0;text-align:center;opacity:${a};scale:${back(a)}">` +
-        `<div style="font-size:110px;color:#ffc163;line-height:1.1">${value}</div><div style="font-size:36px">${name}</div></div>`;
-    };
-    const g = out(prog(lt, .15, 1.1));
-    tile(300, 660, 400, Math.round(776 * g), "RUNS", .1);
-    tile(780, 660, 400, Math.round(237 * g), "STRIKE RATE", .35);
-    tile(540, 920, 560, "97 <span style='font-size:54px'>(29)</span>", "ELIMINATOR · 12 SIXES", .6);
-    const bar = (top, name, val, at, color) => {
-      const g = out(prog(lt, len * at, .8));
-      return `<div class="bar" style="top:${top}px;opacity:${prog(lt, len * at, .2)}"><i style="width:${900 * (val / 7.7) * g}px;background:${color}"></i><b>${name}</b><em>${(val * g).toFixed(1)}</em></div>`;
-    };
-    labels += `<div class="t" style="top:1140px;font-size:46px;opacity:${prog(lt, len * .28, .3)}">Balls per six (kam = behtar)</div>`;
-    bars = bar(1230, "Vaibhav · 2026", 4.5, .3, "linear-gradient(90deg,#c2410c,#f59e0b)") + bar(1378, "Gayle · 2012", 7.7, .55, "rgba(90,120,170,.92)");
-    dust(t, 30, "255,190,90", 60);
-  } else if (kind === "reaction") {
-    // One ball in slow motion, with the clock it really has.
-    three = true;
-    background("studio", 1.08, 0, 0, .8);
-    const q = prog(lt, .5, len * .62);
-    setPose(q < .55 ? 0 : ease((q - .55) / .45));
-    view(9.2 - .5 * ease(u), .1, 1.5, V(-.55, 1.25, 0));
-    ball.visible = true;
-    ball.position.set(lerp(-3.1, CONTACT.x - .25, q), lerp(1.7, CONTACT.y + .1, q) - .35 * Math.sin(Math.PI * q), CONTACT.z);
-    ball.rotation.set(t * 9, t * 3, .5);
-    big = (.45 * q).toFixed(2) + "s"; bigScale = .5;
-    sub = lt > len * .5 ? "140 km/h" : "";
-    labels += `<div class="t" style="top:1810px;font-size:30px;opacity:.85">General physics: lagbhag 17.7 metre ka safar</div>`;
-  } else if (kind === "launch") {
-    // Three hits at three angles from the same spot: only one is a six.
-    background("pitch_far", 1.12, 0, 0, .45);
-    const X = 150, Y = 1560, ROPE = 860;
-    const path = (cx, cy, ex, ey, color, a, name, lx, ly) => {
-      if (a <= 0) return;
-      const at = (v) => ({ x: (1 - v) * (1 - v) * X + 2 * v * (1 - v) * cx + v * v * ex, y: (1 - v) * (1 - v) * Y + 2 * v * (1 - v) * cy + v * v * ey });
-      fx.strokeStyle = color; fx.lineWidth = 14; fx.lineCap = "round"; fx.beginPath(); fx.moveTo(X, Y);
-      for (let k = 1; k <= 40; k++) { const p = at(a * k / 40); fx.lineTo(p.x, p.y); }
-      fx.stroke();
-      const p = at(a); fx.fillStyle = "#c8222e"; fx.beginPath(); fx.arc(p.x, p.y, 24, 0, Math.PI * 2); fx.fill();
-      if (a >= 1) labels += `<div class="chip" style="left:${lx}px;top:${ly}px;border-color:${color}">${name}</div>`;
-    };
-    fx.strokeStyle = "#fff"; fx.lineWidth = 8; fx.beginPath(); fx.moveTo(40, Y + 30); fx.lineTo(1040, Y + 30); fx.stroke();
-    fx.fillStyle = "#ffc163"; fx.fillRect(ROPE - 8, Y - 30, 16, 60);
-    labels += `<div class="t" style="left:${ROPE - 540}px;top:${Y + 55}px;font-size:36px">BOUNDARY</div>`;
-    path(420, 1330, 1000, Y + 20, "#93c5fd", prog(lt, len * .28, .7), "~10° · CHAUKA", 700, 1420);
-    path(250, 120, 660, Y + 10, "#fca5a5", prog(lt, len * .5, .8), "~60° · CATCH", 300, 720);
-    path(520, 640, 1030, 1210, "#fde047", prog(lt, len * .72, .8), "~35° · SIX!", 800, 940);
-    labels += `<div class="t" style="top:1810px;font-size:30px;opacity:.85">General physics, Vaibhav ke measured numbers nahi</div>`;
-    sparks(985, 1225, lt - len * .72 - .8, 30);
-  } else if (kind === "backlift" || kind === "head" || kind === "hips" || kind === "impact" || kind === "outro") {
-    three = true;
-    background("studio", 1.06 + .06 * u, Math.sin(t * .3) * 14, 0, kind === "impact" ? .75 : .9);
-    if (kind === "backlift") {
-      const p = ease(prog(lt, .7, Math.min(2.6, len * .55)));
-      setPose(p); setTrail(0, p, 1 - .5 * prog(lt, len * .75, .6));
-      view(6.7 - .6 * ease(u), lerp(.42, -.05, ease(u)), 1.35, centre);
-      const tip = tipAt(p);
-      labels += chip("BAT UPAR", tip, -240, -70, prog(lt, len * .4, .35));
-      labels += chip("ZYADA SPEED", now.s.h, -300, 200, prog(lt, len * .66, .35));
-    } else if (kind === "head") {
-      // The swing plays twice in slow motion while the head stays in the ring.
-      const c = (lt / (len / 2)) % 1;
-      const p = c < .35 ? ease(c / .35) : lerp(1, 4.2, ease((c - .35) / .55));
-      setPose(p); setTrail(Math.max(0, p - 1.2), p, p > 1 ? .8 : 0);
-      view(lerp(4.9, 5.4, ease(u)), lerp(-.12, .14, u), 1.75, V(0, 1.42, 0));
-      headRing.visible = true; headRing.position.copy(HEAD).add(V(0, 0, .16)); headRing.quaternion.copy(camera.quaternion);
-      headRing.scale.setScalar(lerp(2.4, 1, out(lt / .5)));
-      labels += chip("SAR STILL", HEAD.clone().add(V(-.14, .14, .16)), -200, -150, prog(lt, .9, .35));
-      labels += chip("NAZAR BALL PE", HEAD.clone().add(V(-.2, -.02, .16)), -220, 190, prog(lt, len * .55, .35));
-    } else if (kind === "hips") {
-      // hips, then shoulders, then the bat: the swing waits for each word.
-      const p = lt < len * .42 ? 1 : lt < len * .7 ? lerp(1, 2.05, ease(prog(lt, len * .42, len * .28))) : lerp(2.05, 3, ease(prog(lt, len * .72, len * .2)));
-      setPose(p); setTrail(1, p, p > 2 ? 1 : 0);
-      view(6.6, lerp(-.35, .3, ease(u)), 2.6, V(0, 1.12, 0));
-      const a1 = prog(lt, len * .4, .3), a2 = prog(lt, len * .62, .3), a3 = prog(lt, len * .82, .3);
-      hipRing.visible = a1 > 0; hipRing.position.copy(now.s.hip); hipRing.rotation.y = -lt * 5; hipRing.scale.setScalar(back(a1));
-      chestRing.visible = a2 > 0; chestRing.position.copy(now.chestAt); chestRing.rotation.y = -lt * 5 + 1; chestRing.scale.setScalar(back(a2));
-      labels += chip("① HIPS", now.s.hip.clone().add(V(.3, 0, 0)), 190, 90, a1);
-      labels += chip("② KANDHE", now.chestAt.clone().add(V(.34, 0, 0)), 200, -40, a2);
-      labels += chip("③ BAT", tipAt(p), -190, 90, a3);
-    } else if (kind === "impact") {
-      const hit = Math.min(1.5, len * .34);
-      // Fast down, a freeze on contact, then the follow through.
-      const p = lt < hit ? lerp(1, 3, Math.pow(prog(lt, .15, hit - .15), 1.7))
-        : lt < hit + .9 ? 3 + .04 * prog(lt, hit, .9) : lerp(3.04, 5, out(prog(lt, hit + .9, len - hit - 1.1)));
-      setPose(p); setTrail(Math.max(1, p - 1.4), p, 1);
-      const z = ease(prog(lt, hit - .3, .5)) - ease(prog(lt, hit + .9, .6));
-      view(lerp(6.5, 5.3, z), lerp(.1, -.28, u), lerp(1.4, 1.15, z), V(lerp(0, CONTACT.x, z), lerp(1.3, 1.08, z), 0));
-      ball.visible = true;
-      if (lt < hit) ball.position.set(lerp(-2.6, CONTACT.x, prog(lt, 0, hit)), lerp(1.25, CONTACT.y, prog(lt, 0, hit)) - .25 * Math.sin(Math.PI * prog(lt, 0, hit)), CONTACT.z);
-      else { const q = prog(lt, hit + .9, .5); ball.position.copy(CONTACT).add(V(-2.2 * q, 2.6 * q, 1.2 * q)); }
-      ball.rotation.set(t * 9, t * 3, .5);
-      const c = screenOf(CONTACT);
-      sparks(c.x, c.y, lt - hit);
-      if (lt >= hit) shake = 26 * Math.exp(-(lt - hit) * 6);
-      labels += chip("SEEDHA BAT", now.s.h.clone().lerp(tipAt(p), .5), 260, -40, prog(lt, hit + .2, .25) - prog(lt, hit + .9, .2));
-      if (lt >= hit && lt < hit + .08) { fl.fillStyle = "rgba(255,240,210,.75)"; fl.fillRect(0, 0, 1080, 1920); }
-    } else {
-      const p = lerp(3, 5, ease(prog(lt, 0, 1.1)));
-      setPose(p); setTrail(3, p, 1 - prog(lt, 1, .8));
-      view(6.6, lerp(-.3, .45, ease(u)), 1.35, centre);
-      sub = lt > 1.1 ? "COMMENT KARO 👇" : "";
-      dust(t, 30, "255,190,90", 70);
-    }
-  } else if (kind === "flight") {
-    // Follow the ball up into the night.
-    const q = ease(u * 1.05);
-    background("sky", 1.3, 0, lerp(-250, 170, q));
-    fx.save(); fx.globalCompositeOperation = "lighter";
-    const at = (v) => ({ x: 540 + Math.sin(v * 2.4) * 60, y: 1720 - 1150 * out(v) });
-    const v = prog(lt, .1, len * .8);
-    for (let k = 60; k >= 0; k--) { const p = at(Math.max(0, v - k * .006)); glowDot(fx, p.x, p.y, lerp(60, 6, k / 60), "255,150,60", .22 * (1 - k / 60)); }
-    fx.restore();
-    const p = at(v), r = lerp(70, 22, out(v));
-    fx.fillStyle = "#c8222e"; fx.beginPath(); fx.arc(p.x, p.y, r, 0, Math.PI * 2); fx.fill();
-    fx.strokeStyle = "#f5ecd8"; fx.lineWidth = r * .1; fx.beginPath(); fx.ellipse(p.x, p.y, r * .96, r * .3, t * 11, 0, Math.PI * 2); fx.stroke();
-    // camera flashes in the stands
-    for (let k = 0; k < 26; k++) { const on = Math.sin(t * 9 + rnd(k) * 40); if (on > .93) glowDot(fx, rnd(k + 1) * 1080, 1760 + rnd(k + 2) * 140 + lerp(-250, 170, q) * .5, 40, "255,255,255", .9); }
-    if (lt > len * .45) { big = "SIX!"; bigScale = .62 * back(prog(lt, len * .45, .4)); }
-    sub = lt > len * .68 ? "LONG ON · LONG OFF" : "";
-  } else if (kind === "stat") {
-    background("pitch_far", 1.04 + .03 * u, 0, 0, .7);
-    const a = prog(lt, .5, .4) * (.75 + .25 * Math.sin(lt * 6));
-    fx.save(); fx.globalCompositeOperation = "lighter";
-    fx.fillStyle = `rgba(255,170,40,${.55 * a})`; fx.strokeStyle = `rgba(255,220,120,${a})`; fx.lineWidth = 6;
-    fx.beginPath(); fx.moveTo(300, 1100); fx.lineTo(782, 1100); fx.lineTo(838, 1175); fx.lineTo(243, 1175); fx.closePath(); fx.fill(); fx.stroke();
-    fx.restore();
-    if (a > 0) labels += `<div class="chip" style="left:540px;top:1240px;border-color:#ffc163;opacity:${prog(lt, .5, .3)}">GOOD LENGTH</div>`;
-    const bar = (top, name, val, at, color) => {
-      const g = out(prog(lt, len * at, .8));
-      return `<div class="bar" style="top:${top}px;opacity:${prog(lt, len * at, .2)}"><i style="width:${900 * (val / 218) * g}px;background:${color}"></i><b>${name}</b><em>${Math.round(val * g)}</em></div>`;
-    };
-    bars = bar(520, "Aam batter", 134, .38, "rgba(90,120,170,.92)") + bar(668, "Vaibhav", 218, .68, "linear-gradient(90deg,#c2410c,#f59e0b)");
-    if (lt > len * .38) sub = "";
-    labels += `<div class="t" style="top:820px;font-size:34px;opacity:${prog(lt, len * .4, .3)}">Strike rate · IPL 2026 · ESPNcricinfo analysis</div>`;
-    sparks(900, 727, lt - len * .68 - .7, 30);
+  if (step) {
+    const pop = lerp(1.5, 1, out(prog(lt, .05, .3)));
+    font(58); const w = g.measureText(step.tag || "").width + 80;
+    panel(540 - w / 2, 112, w, 104, { radius: 52, scale: pop, edge: ORANGE });
+    words(step.tag || "", 540, 166, 58, { fill: NAVY, width: 0, scale: pop });
+    caption(t);
   }
+  words("Illustration (AI image), not match footage", 540, 1875, 25, { width: 6, alpha: .9 });
 
-  if (three) renderer.render(scene, camera);
-  $("gl").style.display = three ? "" : "none";
-
-  // Transitions: the picture rushes in at every cut, with a streak of light across it.
-  let tx = 0, ty = 0, sc = 1, blur = 0;
-  const since = i >= 0 ? t - start : 99;
-  const next = cuts.find((c) => c > t);
-  const coming = next === undefined ? 0 : prog(t, next - .18, .18);
-  if (coming > 0) { sc = 1 + .22 * coming * coming; blur = 22 * coming * coming; tx = -90 * coming * coming; }
-  if (since < .28) { const k = 1 - out(since / .28); sc = 1 + .2 * k; blur = 20 * k; tx = 90 * k; }
-  const edge = Math.min(since < .25 ? since / .25 : 1, next === undefined ? 1 : (next - t) / .2);
-  if (edge < 1 && t > .3) {
-    const x = next !== undefined && next - t < .2 ? lerp(-500, 540, coming) : lerp(540, 1580, since / .25);
-    const g = fl.createLinearGradient(x - 420, 0, x + 420, 260);
-    g.addColorStop(0, "rgba(255,160,60,0)"); g.addColorStop(.5, `rgba(255,205,140,${.85 * (1 - edge)})`); g.addColorStop(1, "rgba(60,130,255,0)");
-    fl.fillStyle = g; fl.fillRect(0, 0, 1080, 1920);
-  }
-  tx += shake * Math.sin(t * 91); ty += shake * Math.cos(t * 77);
-  $("root").style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
-  $("root").style.filter = blur > .5 ? `blur(${blur}px)` : "none";
-
-  $("labels").innerHTML = labels;
-  $("bars").innerHTML = bars;
-  $("big").textContent = big; $("big").style.transform = `scale(${bigScale})`;
-  $("sub").textContent = sub; $("sub").style.top = kind === "reaction" ? "790px" : kind === "outro" ? "420px" : kind === "flight" ? "1400px" : kind === "hook" ? "1215px" : "940px";
-  $("big").style.top = kind === "hook" ? "740px" : kind === "flight" ? "900px" : "430px";
-  $("scrim").style.display = three ? "" : "none";
-  $("tag").textContent = step ? step.tag || "" : "";
-  $("tag").style.transform = `scale(${step ? lerp(1.6, 1, out(prog(lt, .05, .3))) : 1})`;
-  $("cap").innerHTML = step ? caption(t) : "";
-  const words = String(spec.hook || "").split(" ");
-  $("hooktext").innerHTML = kind === "hook" ? words.map((w, k) => `<span style="display:inline-block;margin:0 10px;opacity:${prog(t, .35 + k * .12, .15)}">${w}</span>`).join("") : "";
+  // Transitions: the picture rushes in at every cut, with a flash; the hit shakes it.
+  let tx = 0, ty = 0, sc = 1, blur = 0, flash = 0;
+  const since = i >= 0 ? lt : 99, next = cuts.find((c) => c > t);
+  const coming = next === undefined ? 0 : prog(t, next - .16, .16);
+  if (coming > 0) { sc = 1 + .2 * coming * coming; blur = 20 * coming * coming; tx = -90 * coming * coming; flash = .5 * coming * coming; }
+  if (since < .26) { const k = 1 - out(since / .26); sc = 1 + .18 * k; blur = 18 * k; tx = 80 * k; flash = .5 * k; }
+  const hit = Math.min(1.5, len * .34);
+  if (kind === "impact" && lt >= hit) { const shake = 30 * Math.exp(-(lt - hit) * 6); tx += shake * Math.sin(t * 91); ty += shake * Math.cos(t * 77); sc += shake / 900; }
+  if (flash > .01) wash(flash);
+  cv.style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
+  cv.style.filter = blur > .5 ? `blur(${blur}px)` : "none";
 }
 
 window.setSpec = (s) => {
@@ -555,7 +363,7 @@ window.setSpec = (s) => {
   cuts = plan.steps.map((x) => x.start);
 };
 window.renderFrame = frame;
-Promise.all([...document.images].map((im) => im.decode())).then(() => { window.__ready = true; }, (e) => { window.__failed = true; throw e; });
+Promise.all(Object.values(images).map((im) => im.decode())).then(() => { window.__ready = true; }, (e) => { window.__failed = true; throw e; });
 </script>
 </body>
 </html>
