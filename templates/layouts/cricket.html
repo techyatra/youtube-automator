@@ -28,18 +28,18 @@ const prog = (t, a, d) => clamp((t - a) / d);
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 const images = {};
-for (const name of ["backlift", "contact", "follow", "sky", "stands", "roof", "city"]) {
+for (const name of ["backlift", "downswing", "contact", "follow", "sky", "stands", "roof", "city"]) {
   images[name] = new Image();
   images[name].src = `../assets/cricket/photo_${name}.webp`;
 }
 
-// Points are read off the original 941x1672 pictures. The three batter pictures were
-// mirrored (the batter is left-handed), so their x is flipped here too.
-const P = (x, y) => [(941 - x) * 1080 / 941, y * 1920 / 1672];
+// Points are read off the original 941x1672 pictures. The batter is left-handed and the
+// bowler is to the left of the picture.
+const P = (x, y) => [x * 1080 / 941, y * 1920 / 1672];
 const BODY = {
-  backlift: { head: P(412, 690), eye: P(440, 700), hips: P(455, 1035), shoulders: P(395, 815), bat: P(430, 440), tip: P(462, 400), hands: P(255, 670) },
-  contact: { head: P(285, 750), ball: P(795, 572), bat: P(690, 635) },
-  follow: { head: P(370, 640) },
+  backlift: { head: P(460, 660), eye: P(437, 660), hips: P(455, 975), shoulders: P(465, 790), bat: P(525, 490), tip: P(462, 392), hands: P(645, 650) },
+  contact: { head: P(625, 660), ball: P(118, 878), bat: P(190, 862) },
+  follow: { head: P(615, 690) },
 };
 
 // ---------------------------------------------------------------- drawing helpers
@@ -209,9 +209,9 @@ const SCENES = {
   backlift(lt, len) {
     const b = BODY.backlift, at = photo("backlift", 1.0 + .16 * ease(lt / len), b.hands);
     const draw = ease(prog(lt, .7, Math.min(2, len * .4)));
-    streak(at([760, 1250]), at([960, 420]), at([lerp(760, b.tip[0], draw), lerp(1250, b.tip[1], draw)]), 70, draw);
-    pointer("BAT UPAR", at(b.bat), 250, 640, prog(lt, len * .4, .35));
-    pointer("ZYADA SPEED", at(b.hands), 790, 560, prog(lt, len * .66, .35));
+    streak(at([930, 1150]), at([1010, 420]), at([lerp(930, b.tip[0], draw), lerp(1150, b.tip[1], draw)]), 70, draw);
+    pointer("BAT UPAR", at(b.bat), 240, 600, prog(lt, len * .4, .35));
+    pointer("ZYADA SPEED", at(b.hands), 830, 1000, prog(lt, len * .66, .35));
   },
   head(lt, len) {
     const b = BODY.backlift, at = photo("backlift", 1.05 + .65 * ease(lt / (len * .7)), b.head);
@@ -222,7 +222,7 @@ const SCENES = {
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.beginPath(); g.moveTo(x + dx * (r - 30), y + dy * (r - 30)); g.lineTo(x + dx * (r + 55), y + dy * (r + 55)); g.stroke(); }
     }
     g.restore();
-    pointer("SAR STILL", [x + r * .7, y - r * .7], 790, 580, prog(lt, .9, .35));
+    pointer("SAR STILL", [x - r * .7, y - r * .7], 250, 520, prog(lt, .9, .35));
     pointer("NAZAR BALL PE", at(b.eye), 340, 1500, prog(lt, len * .55, .35), "#1565ff");
   },
   hips(lt, len) {
@@ -231,32 +231,34 @@ const SCENES = {
     const a1 = prog(lt, len * .4, .3), a2 = prog(lt, len * .62, .3), a3 = prog(lt, len * .82, .3);
     ring(at(b.hips), 210, 62, "#06b6a4", lt * 7, a1);
     ring(at(b.shoulders), 230, 68, "#1565ff", lt * 7 + 2, a2);
-    streak(at([760, 1150]), at([900, 420]), at(b.tip), 60, a3);
-    pointer("① HIPS", at([b.hips[0] + 190, b.hips[1]]), 890, 1370, a1, "#06b6a4");
-    pointer("② KANDHE", at([b.shoulders[0] + 200, b.shoulders[1] - 30]), 860, 620, a2, "#1565ff");
-    pointer("③ BAT", at(b.bat), 190, 600, a3);
+    streak(at([930, 1100]), at([1010, 420]), at(b.tip), 60, a3);
+    pointer("① HIPS", at([b.hips[0] + 190, b.hips[1]]), 890, 1420, a1, "#06b6a4");
+    pointer("② KANDHE", at([b.shoulders[0] + 200, b.shoulders[1] - 30]), 850, 1010, a2, "#1565ff");
+    pointer("③ BAT", at(b.bat), 220, 600, a3);
   },
   impact(lt, len) {
-    const hit = Math.min(1.5, len * .34), after = hit + .9;
+    const hit = Math.min(1.5, len * .34), down = hit - .4, after = hit + .8;
+    const c = BODY.contact;
     if (lt < hit) {
-      const at = photo("backlift", 1.0 + .08 * ease(lt / hit), BODY.backlift.hands);
-      const q = prog(lt, 0, hit), end = at([300, 1250]);
-      const x = lerp(-60, end[0], q), y = lerp(1000, end[1], q) - 160 * Math.sin(Math.PI * q);
-      streak([-60, 1000], [(x - 60) / 2, y - 150], [x, y], 46, .85);
+      // the backlift, then the bat on its way down as the ball arrives
+      const at = photo(lt < down ? "backlift" : "downswing", 1.0 + .08 * ease(lt / hit), BODY.backlift.hips);
+      const q = prog(lt, 0, hit);
+      const x = lerp(-60, c.ball[0], q), y = lerp(1000, c.ball[1], q) - 150 * Math.sin(Math.PI * q);
+      streak([-60, 1000], [(x - 60) / 2, y - 130], [x, y], 46, .85);
       ball(x, y, 34, lt * 14);
     } else if (lt < after) {
-      const c = BODY.contact, at = photo("contact", 1.22 - .08 * out(prog(lt, hit, .9)), c.ball);
+      const at = photo("contact", 1.18 - .08 * out(prog(lt, hit, .8)), c.ball);
       const s = lt - hit;
-      streak(at([760, 1500]), at([760, 560]), at(c.ball), 90, 1 - prog(lt, hit + .4, .5));
+      streak(at([880, 520]), at([720, 1240]), at(c.ball), 90, 1 - prog(lt, hit + .35, .45));
       burst(...at(c.ball), s);
-      words("THWACK!", 690, 560, 150, { fill: ORANGE, edge: "#fff", width: 36, rot: -.13, scale: back(prog(s, .02, .25)) });
-      pointer("SEEDHA BAT", at(c.bat), 790, 1010, prog(lt, hit + .2, .25));
+      words("THWACK!", 640, 560, 160, { fill: ORANGE, edge: "#fff", width: 36, rot: -.13, scale: back(prog(s, .02, .25)) });
+      pointer("SEEDHA BAT", at(c.bat), 320, 760, prog(lt, hit + .2, .25));
       if (s < .09) wash(.8, "255,250,230");
     } else {
       photo("follow", 1.1 - .06 * out(prog(lt, after, len - after)), BODY.follow.head);
       const q = out(prog(lt, after, len - after));
-      const x = lerp(230, 70, q), y = lerp(700, 180, q);
-      streak([520, 900], [330, 600], [x, y], 40, 1);
+      const x = lerp(280, 70, q), y = lerp(620, 180, q);
+      streak([430, 900], [300, 560], [x, y], 40, 1);
       ball(x, y, lerp(36, 20, q), lt * 14);
     }
   },
