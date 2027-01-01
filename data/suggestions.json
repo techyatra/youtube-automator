@@ -420,11 +420,12 @@
       "at": "2027-01-01T17:05:42Z",
       "source": "After \"Azure for .NET developers? Architecture samajhna hai toh dekho\" (day3)",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Test a broader, more action-oriented hook in the title that appeals to all cloud beginners rather than narrowing the audience exclusively to .NET developers.",
       "kind": "note",
       "title": "Use broad action-oriented hooks for cloud beginners",
-      "text": "Write titles with broader action-oriented hooks that appeal to all cloud beginners instead of focusing only on .NET developers."
+      "text": "Write titles with broader action-oriented hooks that appeal to all cloud beginners instead of focusing only on .NET developers.",
+      "decided_at": "2027-01-01T17:22:44Z"
     }
   ]
 }
