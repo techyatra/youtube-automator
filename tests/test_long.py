@@ -33,7 +33,7 @@ class LongWriter(unittest.TestCase):
         # A word where an emoji belongs is replaced, so it is never drawn as huge text.
         self.assertEqual([x["icon"] for x in script["scenes"][1]["stops"]], ["📱", "💡", "💡"])
         self.assertEqual(script["scenes"][1]["carrier"], "●")
-        self.assertEqual(script["thumbnail_icons"], ["📡", "💡"])
+        self.assertEqual(script["thumbnail_icons"], ["📡"])
         self.assertEqual(script["scenes"][-2]["cards"][0]["icon"], "💡")
 
     def test_a_scene_that_cannot_be_written_becomes_a_flow(self):

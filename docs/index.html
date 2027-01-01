@@ -373,6 +373,9 @@ header .right { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 .heldRow .actions { margin-top: 0; }
 .clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .warn { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; font-size: 14px; background: #fdecec; color: #8f1d1d; border: 1px solid #f3c2c2; }
+#dlgText { white-space: pre-line; }
+.warn.facts { background: #fff6dc; color: #7a5200; border-color: #f1dca0; }
+.warn.facts ul { margin: 4px 0 0 18px; padding: 0; }
 .hints { margin: 0 0 8px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--panel2); }
 .hints summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 12px 0; }
 .hints dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 12px; font-size: 14px; }
@@ -1301,6 +1304,7 @@ function renderQueue(raw) {
         <h3>${esc(m.title)}</h3>
         <div class="meta"><span class="tag ${esc(m.format)}">${esc(m.format || "")}</span><span class="tag">${esc(m.language || "english")}</span>${voiceTag(m)}${esc(m.topic || "")}</div>
         ${usedFreeVoice(m) ? `<div class="warn"><b>⚠ Free voice, not yours.</b> It won't be posted. Press Remake to get your voice.</div>` : ""}
+        ${factBox(m, "Fact check passed with notes. Watch these parts before it goes public:")}
         ${m.hold && !(usedFreeVoice(m) && voiceProblem(m)) ? `<div class="warn"><b>Held:</b> ${esc(m.hold)}. The daily run skips it. ${m.hold.startsWith("same topic") ? "Remove it, or press Upload now if you want it anyway." : "Press Remake."}</div>` : ""}
         ${isOldStyle(m) ? `<div class="meta"><b>Older style:</b> made ${esc(ago(m.updated_at || m.created_at))}. Remake gives it Hinglish captions and the new layouts.</div>` : ""}
         ${!m.hold && DAILY_ON ? `<div class="meta">Goes public at about <b>${publicTime(i)}</b> on that day.</div>` : ""}
@@ -1325,6 +1329,12 @@ function renderQueue(raw) {
 // An upload is held when the safety check flagged it: it stays private until you act.
 const isHeldUpload = (v) => v.publish_mode === "held" && v.privacy_status !== "public" && !v.rejected && !v.dry_run && !!v.video_id;
 const heldWhy = (v) => ((v.safety && v.safety.concerns) || []).join(" ") || "The safety check flagged it.";
+// Open fact-check notes: what the check still found on a video that is going (or went) public
+// anyway, because it passed or because you approved it. A queued video keeps them in "check".
+const factNotes = (x) => ((x.check && x.check.concerns) || (x.safety && x.safety.concerns) || []).filter(Boolean);
+const factBox = (x, lead) => factNotes(x).length
+  ? `<div class="warn facts"><b>⚠ ${esc(lead)}</b><ul>${factNotes(x).slice(0, 4).map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : "";
+const factLine = (x) => factNotes(x).length ? `\n\nOpen fact-check notes:\n- ${factNotes(x).slice(0, 4).join("\n- ")}` : "";
 let HELD_ALL = false;
 // A remake takes about 10 minutes. Until it lands, its held row says so and its button is off,
 // so a second press can't start a duplicate (ElevenLabs credits) while the first still runs.
@@ -1397,7 +1407,7 @@ async function queueAction(act, m) {
       <p class="meta" style="margin-top:8px">It uploads as private first and goes public at this time. A time that has already passed makes it public as soon as it's up.</p>`;
     if (voiceProblem(m)) return toast(`Not uploaded: ${voiceProblem(m)}. Remake it first.`);
     const held = m.hold ? ` It is held: ${m.hold}. Watch it first.` : "";
-    const v = await ask(`Upload "${m.title}" now?`, "This posts it publicly on your YouTube channel at the time you pick." + held, html, false, "Upload");
+    const v = await ask(`Upload "${m.title}" now?`, "This posts it publicly on your YouTube channel at the time you pick." + held + factLine(m), html, false, "Upload");
     if (v === null) return;
     try {
       await gh(`/repos/{repo}/actions/workflows/daily-short.yml/dispatches`, { method: "POST", body: { ref: "main", inputs: { queue_id: m.id, go_public_at: v || "" } } });
@@ -1548,6 +1558,7 @@ function renderUploaded(videos) {
     return `<div class="item"><div class="date"><b>${esc(fmtDay(day).big)}</b><span>${esc(fmtDay(day).small)}</span></div><div>
       <h3>${esc(v.title)}</h3><div class="meta"><span class="tag ${esc(v.format)}">${esc(v.format || "")}</span>${v.opening ? `<span class="tag op-${esc(v.opening)}">${esc(OPENING_NAME[v.opening] || v.opening)}</span>` : ""}${esc(status)}${v.language ? " · " + esc(v.language === "hinglish" ? "Hinglish" : "English") : ""}</div>
       ${isHeldUpload(v) ? `<div class="warn"><b>Held by the safety check:</b> ${esc(heldWhy(v))}</div>` : ""}
+      ${!isHeldUpload(v) && !v.rejected && v.video_id && !v.dry_run ? factBox(v, v.privacy_status === "public" ? "Went public with open fact-check notes. A pinned comment can correct them:" : "Goes public with open fact-check notes. Check these first:") : ""}
       ${nums ? `<div class="nums">${nums}</div>` : ""}
       ${reviewHtml(v.review)}${nextChecks(v)}
       <div class="actions">
@@ -1595,7 +1606,7 @@ function reviewHtml(r) {
 }
 async function uploadedAction(act, v) {
   let cmd, note = "", extra = {};
-  if (act === "approve") { if ((await ask("Publish now?", `"${v.title}" goes public on YouTube right away and is cross-posted.`, "")) === null) return; cmd = "approve"; }
+  if (act === "approve") { if ((await ask("Publish now?", `"${v.title}" goes public on YouTube right away and is cross-posted.` + factLine(v), "")) === null) return; cmd = "approve"; }
   else if (act === "reject") { if ((await ask("Keep it private?", `"${v.title}" won't be published.`, "")) === null) return; cmd = "reject"; }
   else if (act === "redo") { const r = await remakeDialog(v, "This upload stays private. The new video goes into the queue, dated today, for you to watch first.", isHeldUpload(v) ? "Fix these: " + heldWhy(v) : ""); if (!r) return; cmd = "redo"; note = r.note; extra = r.extra; }
   else { const t = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn"></textarea>`); if (!t) return; try { await addFeedback(t, v.title); toast("Saved. Every new video follows it."); } catch (e) { toast(e.message, true); } return; }
@@ -2742,7 +2753,7 @@ function demoApi(path, opts) {
   if (/\/releases/.test(path)) return Promise.resolve([
     { id: 9, draft: true, tag_name: "long-video-1", html_url: "#", created_at: new Date(Date.now() - 2 * 36e5).toISOString(), assets: [], body: "Topic: How UPI works\nTitle: UPI Kaise Kaam Karta Hai\n\nChecks found nothing.\n" },
     rel(1, { id: "a1", title: "How async and await work in C#", topic: "async/await in C#", format: "story", length: "long", language: "english", date: null, issue: 12, created_at: "2026-12-19T20:00:00Z", voice: { status: "ok", name: "en-IN-PrabhatNeural", provider: "edge-tts", fallback: "low_credits", speech_seconds: 40.5 } }),
-    rel(2, { id: "b2", title: "Docker image vs container", topic: "Docker image vs container", format: "story", length: "short", language: "english", date: day(3), issue: 13, created_at: "2026-12-19T20:05:00Z", voice: { status: "ok", name: "your voice clone", provider: "elevenlabs", seconds: 55, speech_seconds: 50 } }),
+    rel(2, { id: "b2", title: "Docker image vs container", check: { safe: true, concerns: ["The docker push line leaves out logging in to the registry first.", "It says a container always starts in under a second; that depends on the image."] }, topic: "Docker image vs container", format: "story", length: "short", language: "english", date: day(3), issue: 13, created_at: "2026-12-19T20:05:00Z", voice: { status: "ok", name: "your voice clone", provider: "elevenlabs", seconds: 55, speech_seconds: 50 } }),
     rel(3, { id: "c3", title: "What is RAG in AI?", topic: "RAG", format: "story", length: "medium", language: "english", date: day(4), issue: 14, created_at: "2026-12-19T20:06:00Z", redo_note: "add a real example", voice: { status: "missing", reason: "the script had no spoken lines", provider: "edge-tts" }, hold: "no voice, the script had no spoken lines" }),
   ]);
   if (/\/actions\/runs/.test(path)) return Promise.resolve({ workflow_runs: [
@@ -2765,6 +2776,7 @@ function demoApi(path, opts) {
   if (/state\.json/.test(path)) return Promise.resolve({ sha: "s", content: b64encode(JSON.stringify({ videos: [
     { title: "Stack vs Heap in C#", format: "story", opening: "card", video_id: "abc", privacy_status: "public", created_at: day(-4) + "T00:30:00Z", stats: { views: 1840, likes: 96 }, issue: 9, review: { day3: { verdict: "higher", views: 1840, avg_pct: 71.2, subs: 6, why: "It answered a common interview question and 62% of views came from search, so people kept finding it after the first day.", try_next: "Pick another interview question people search for, like abstract class vs interface." } } },
     { title: "How Claude and LLMs Work Under the Hood", format: "story", opening: "big", language: "english", video_id: "Uxv7hAWi7hg", privacy_status: "public", created_at: new Date(Date.now() - 7 * 36e5).toISOString(), published_at: new Date(Date.now() - 7 * 36e5).toISOString() },
+    { title: "Claude Code MCP Setup: Connect external tools", format: "story", video_id: "mcp1", privacy_status: "public", publish_mode: "held", approved: true, created_at: day(-3) + "T00:30:00Z", published_at: day(-3) + "T13:00:00Z", stats: { views: 516, likes: 22 }, safety: { safe: false, concerns: ["The GitHub MCP config on screen leaves out the token header."] } },
     { title: "SQL execution order", format: "spotlight", video_id: "def", privacy_status: "private", publish_at: day(0) + "T12:30:00Z", created_at: day(0) + "T00:30:00Z", issue: 11 },
     { title: "Build AI agents with Gemini", topic: "Autonomous AI agents", format: "story", video_id: "ghi", privacy_status: "private", publish_mode: "held", publish_at: null, created_at: day(0) + "T01:00:00Z", safety: { safe: false, concerns: ["The code uses chat and tool_res without defining them.", "It overstates how autonomous the agent is."] } },
   ] })) });

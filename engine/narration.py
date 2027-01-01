@@ -5,9 +5,11 @@ The spec can carry spoken lines:
   rows[].say (spotlight) - said while that row is lit
   steps[].say (story)    - said while that step plays
   narration (grid)       - one short paragraph over the grid
-  cta    - the fixed closing call-out (CTA_LINES), said under the end banner:
-           like, share and subscribe. The script's "outro" is the comment
-           question shown on that banner; it is not read.
+  cta    - the closing call-out, said under the end banner: the script's A-or-B
+           "outro" question (also shown on the banner and asked in the first
+           comment) plus a short comment and subscribe ask (cta_lines). If that
+           makes the Short longer than MAX_SECONDS, a shorter ask is tried, then
+           the old fixed line (CTA_LINES).
 
 plan() turns those into audio clips and a timeline. The timeline goes into
 spec["_timing"]; the template uses it to light each row exactly while its
@@ -49,9 +51,40 @@ CTA_LINES = {
 }
 
 
+# Said right after the video's own question. Longest first; the next is tried when a Short runs long.
+ASKS = {
+    "hinglish": ["कमेंट में बताओ, और टैक यात्रा को subscribe करो!", "कमेंट में बताओ!"],
+    "english": ["Tell me in the comments, and subscribe to Tech Yatra!", "Tell me in the comments!"],
+}
+SUBSCRIBE = {"hinglish": "और टैक यात्रा को subscribe करो!", "english": "And subscribe to Tech Yatra!"}
+
+
+def cta_lines(spec: dict) -> list[str]:
+    """Closing lines to try, best first: question + comment and subscribe ask, question +
+    comment ask, then the old fixed like/share/subscribe line."""
+    lang = str(spec.get("language") or "hinglish").lower()
+    own = channel.INFO.get("cta_lines")  # channels/index.json; the default channel has none
+    lines = own or CTA_LINES
+    fixed = spec.get("cta_voice") or lines.get(lang, lines["hinglish"])
+    q = " ".join(str((spec.get("outro_voice") if lang == "hinglish" else None) or spec.get("outro") or "").split())
+    if not q or spec.get("cta_voice"):
+        return [fixed]
+    if not q.endswith(("?", "।", "!", ".")):
+        q += "?"
+    asks = ASKS.get(lang, ASKS["hinglish"])
+    if "comment" in q.lower() or "कमेंट" in q:  # the question already asks for a comment
+        asks = [SUBSCRIBE.get(lang, SUBSCRIBE["hinglish"]), ""]
+    if own:  # ASKS and SUBSCRIBE name Tech Yatra, so another channel only asks for a comment
+        asks = [""] if "comment" in q.lower() or "कमेंट" in q else [ASKS.get(lang, ASKS["hinglish"])[-1]]
+    return [f"{q} {ask}".strip() for ask in asks] + [fixed]
+
+
 def cta_line(spec: dict) -> str:
-    lines = channel.INFO.get("cta_lines") or CTA_LINES  # channels/index.json; the default channel's are above
-    return spec.get("cta_voice") or lines.get(str(spec.get("language") or "hinglish").lower(), lines["hinglish"])
+    return cta_lines(spec)[0]
+
+
+def timing_note(closing: str) -> str:
+    return f"the closing line ({len(closing.split())} words)"
 TAIL = 0.8          # after the last word
 
 # Why the last plan() returned None, so the voice check can say what went wrong.
@@ -268,9 +301,24 @@ def _plan(spec: dict, voice: dict, work_dir: Path, synth=None, strict: bool = Fa
             d = _say(spec.get("narration_voice") or spec["narration"], voice, audio / "narration.mp3", synth)
             lines["narration"] = (audio / "narration.mp3", d)
         if lines:
-            d = _say(cta_line(spec), voice, audio / "cta.mp3", synth)
-            lines["cta"] = (audio / "cta.mp3", d)
-        timing, clips = _fit_length(spec, lines) if strict else _timeline(spec, lines, GAP)
+            closings = cta_lines(spec)
+            for n, closing in enumerate(closings):
+                out = audio / f"cta{'' if n == 0 else n}.mp3"
+                d = _say(closing, voice, out, synth)
+                lines["cta"] = (out, d)
+                if not strict:
+                    timing, clips = _timeline(spec, lines, GAP)
+                    break
+                try:
+                    timing, clips = _fit_length(spec, lines)
+                    break
+                except WrongLength:
+                    if n == len(closings) - 1:
+                        raise
+                    print(f"[voice] {timing_note(closing)} made the Short too long; trying a shorter closing line")
+            spec["_cta_said"] = closing
+        else:
+            timing, clips = _fit_length(spec, lines) if strict else _timeline(spec, lines, GAP)
     except Exception as exc:  # network, voice name, empty audio...
         if strict:
             raise

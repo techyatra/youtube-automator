@@ -153,7 +153,7 @@ def tidy_line(text: str) -> str:
     return " ".join(finish(s) for s in sentences(dedupe(text)))
 
 
-SPOKEN_KEYS = ("hook", "hook_voice", "narration", "narration_voice")
+SPOKEN_KEYS = ("hook", "hook_voice", "narration", "narration_voice", "outro", "outro_voice")  # the outro is spoken too
 
 
 def tidy_spec(spec: dict) -> dict:

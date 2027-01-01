@@ -53,7 +53,7 @@ from engine import channel_insights, channel_report, channel_snapshot, video_que
 from engine.cheatsheet_renderer import probe_seconds, render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_check, voice_generator  # noqa: E402
 from engine import youtube_uploader as yt  # noqa: E402
-from engine import brand_logo, first_comment, hook_test, long_videos, playlists, search_topics, series  # noqa: E402
+from engine import brand_logo, comment_replies, first_comment, gemini_client, hook_test, long_videos, playlists, search_topics, series  # noqa: E402
 from engine.scene_renderer import render_video  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
@@ -557,6 +557,32 @@ def cmd_sweep(state: dict, settings: dict) -> None:
         review_videos(state, settings, details)
     except Exception as exc:  # noqa: BLE001
         print(f"[sweep] video reviews skipped: {exc}")
+    try:
+        refresh_comments(state)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[sweep] comment list skipped: {exc}")
+
+
+def refresh_comments(state: dict) -> None:
+    """data/comments.json: viewer comments you haven't answered, each with a drafted reply."""
+    channel = json.loads((DATA_DIR / "channel.json").read_text(encoding="utf-8")).get("channel") or {}
+    if not channel.get("id"):
+        print("[comments] no channel id yet; skipped")
+        return
+    titles = {v["id"]: v.get("title", "") for v in (channel_recent() or [])}
+    if LONG_VIDEOS_PATH.exists():
+        titles.update({v["id"]: v.get("title", "") for v in json.loads(LONG_VIDEOS_PATH.read_text(encoding="utf-8")).get("videos", [])})
+    titles.update({r["video_id"]: r.get("title", "") for r in state["videos"] if r.get("video_id")})
+    out = comment_replies.refresh(yt.youtube_client(), channel["id"], titles, gemini_client.generate_json,
+                                  DATA_DIR / "comments.json")
+    print(f"[comments] {len(out['items'])} without your reply")
+
+
+def channel_recent() -> list[dict]:
+    try:
+        return json.loads((DATA_DIR / "channel.json").read_text(encoding="utf-8")).get("recent") or []
+    except (OSError, ValueError):
+        return []
 
 
 def review_videos(state: dict, settings: dict, details: dict) -> None:
@@ -817,6 +843,12 @@ def cmd_create(
         else:
             privacy, publish_at = "private", iso(when)
         print(f"[6/8] Go-public time chosen on the board: {go_public_at} IST")
+    from engine import titles  # imported here to keep this change apart from the imports above
+
+    cleaned = titles.clean(script["title"], search_term=topic.get("search_term"))
+    if cleaned != script["title"]:
+        print(f"[6/8] Title rules: {titles.changes(script['title'], cleaned)}")
+        script["title"] = cleaned
     episode = None
     if safety["safe"]:
         episode = series.next_episode(settings, state["videos"],
@@ -824,6 +856,9 @@ def cmd_create(
     if episode:
         script["title"] = series.title(script["title"], episode)
         print(f"[6/8] Series: episode {episode['episode']} of {episode['name']!r}")
+        if not dry_run:
+            print(f"[6/8] Opening line {series.opening_text(episode)!r}: "
+                  + ("added" if series.stamp_opening(final_mp4, episode) else "skipped"))
     video_id = yt.upload_video(
         video_path=final_mp4,
         thumbnail_path=thumbnail,
@@ -847,6 +882,8 @@ def cmd_create(
         "format": fmt,
         "look": ((spec if fmt in cheatsheet_writer.FORMATS or queued else {}) or {}).get("look", {}).get("name"),
         "opening": ((spec if fmt in cheatsheet_writer.FORMATS or queued else {}) or {}).get("opening"),
+        # The script's A-or-B outro: said at the end and asked again in the first comment.
+        "comment_question": ((spec if fmt in cheatsheet_writer.FORMATS or queued else {}) or {}).get("outro"),
         "title": script["title"],
         "video_id": video_id,
         "publish_mode": mode if safety["safe"] else "held",

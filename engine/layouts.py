@@ -41,7 +41,7 @@ Language for captions and voice: {{lang_name}}
   Hinglish word order, and "<topic> kaise kaam karta hai" when it fits.
 - hook: first spoken line, <= 10 words, a question that makes a developer keep
   watching (e.g. {{hook_ex}}). Shown big on screen for the first two seconds.
-- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+- outro: <= 10 words, an A-or-B question about this topic with two short options a viewer can answer in one word in the comments (e.g. "UPI ya card, aap kya use karte ho?"); it is spoken at the end and asked again in the first comment
   (shown on the end banner; the video's spoken ending is added for you).
 - Every statement and every line of code must be technically correct.
 

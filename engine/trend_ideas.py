@@ -163,7 +163,7 @@ this got over 50K views a day this week"), or say it is an evergreen question pe
 
 Respond with ONLY JSON, no markdown:
 {{"ideas": [{{
-  "title": "video title, under 70 characters",
+  "title": "video title, under 70 characters: the search words first, then a short Hinglish hook; no emoji, no filler like guide",
   "area": "one of: Tech explained, AI tools and careers, AI for everyone, LLMs and agents, DevOps and core concepts",
   "why": "one sentence: why it may get views, with the evidence",
   "best_as": "short or long",
@@ -227,6 +227,10 @@ def build(signals: dict, root: Path) -> list[dict]:
             else:
                 kept.append(i)
         if kept:
+            from engine import titles
+
+            for i in kept:  # title rules: no emoji or filler, typos fixed (reach review, Jan 2027)
+                i["title"] = titles.clean(str(i["title"]), search_term=i.get("search_term"))
             return add_missing_search(kept, search_extra)[:15]
     except Exception as e:  # noqa: BLE001 - fall back to the raw signals
         print(f"Gemini didn't answer ({e}); using the search lists and top YouTube videos as ideas.")

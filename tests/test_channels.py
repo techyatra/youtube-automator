@@ -35,6 +35,16 @@ class PathsTest(unittest.TestCase):
         self.assertIn("Unknown channel", out.stderr)
 
 
+class ClosingLineTest(unittest.TestCase):
+    def test_another_channel_never_says_tech_yatra(self):
+        out = run("from engine import narration\n"
+                  "for spec in ({'outro': 'Who hits it further?'}, {'outro': 'Comment your pick'}, {}):\n"
+                  "    print(ascii(narration.cta_lines({**spec, 'language': 'english'})))", "cricket")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertNotIn("Tech Yatra", out.stdout)
+        self.assertNotIn(ascii("टैक यात्रा")[1:-1], out.stdout)
+
+
 class QueueTest(unittest.TestCase):
     def releases(self, *channels):
         body = lambda c: '<!-- conceptreel-queue\n{"id": "%s"%s}\n-->' % (c or "old", f', "channel": "{c}"' if c else "")

@@ -2,60 +2,68 @@
 <html>
 <head>
 <meta charset="utf-8">
+<!-- Long-video thumbnail, 1280x720 (reach review, Jan 2027): one clear picture, 2 to 3 big
+     words and the TY monogram, on a light background. -->
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { width: 1280px; height: 720px; overflow: hidden; position: relative; color: #fff;
+  :root { --ink: #152b4b; --accent: #e06a12; --blob1: #cfe0ff; --blob2: #ffe2c7; --ring: #1769d2; }
+  body { width: 1280px; height: 720px; overflow: hidden; position: relative; color: var(--ink);
     font-family: "Inter", "Noto Sans", "Segoe UI", Arial, sans-serif;
-    background: radial-gradient(circle at 80% 20%, #3b2a8c 0%, transparent 55%), radial-gradient(circle at 10% 90%, #0a5fa8 0%, transparent 55%), #070d22; }
-  #badge { position: absolute; left: 56px; top: 40px; font-size: 34px; font-weight: 900; letter-spacing: 3px; color: #6fe8ff; }
-  #text { position: absolute; left: 56px; top: 110px; width: 640px; height: 560px; display: flex; flex-direction: column; justify-content: center;
-    font-weight: 900; text-transform: uppercase; line-height: 1.04; text-shadow: 0 10px 30px rgba(0,0,0,.6); }
-  #text span:nth-child(even) { color: #ffd23f; }
-  .card { position: absolute; right: 40px; width: 540px; border-radius: 26px; border: 8px solid; background: #101a38; padding: 26px 24px;
-    font-family: "Cascadia Mono", "Noto Sans Mono", Consolas, monospace; white-space: pre; font-variant-ligatures: none;
-    box-shadow: 0 30px 60px rgba(0,0,0,.55); transform: rotate(-3deg); }
-  .mark { position: absolute; right: -14px; top: -44px; width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center;
-    justify-content: center; font-size: 62px; font-weight: 900; font-family: "Noto Sans", "Segoe UI Symbol", sans-serif; }
-  .pic { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50px; background: #fff; box-shadow: 0 30px 60px rgba(0,0,0,.55);
-    font-family: "Noto Color Emoji", "Segoe UI Emoji", sans-serif; line-height: 1; }
+    background: radial-gradient(circle at 86% 30%, var(--blob1) 0%, transparent 46%),
+                radial-gradient(circle at 8% 100%, var(--blob2) 0%, transparent 50%), #faf8f3; }
+  #brand { position: absolute; left: 52px; top: 40px; display: flex; align-items: center; gap: 16px; }
+  #brand img { width: 86px; height: 86px; border-radius: 22px; background: #fff; box-shadow: 0 8px 22px rgba(21,43,75,.16); }
+  #brand span { font-size: 30px; font-weight: 900; letter-spacing: 3px; }
+  #text { position: absolute; left: 56px; top: 150px; width: 640px; height: 520px; display: flex; flex-direction: column;
+    justify-content: center; font-weight: 900; text-transform: uppercase; line-height: 1.0; letter-spacing: -1px; }
+  #text span { display: block; white-space: nowrap; }
+  #text span:nth-child(2) { color: var(--accent); }
+  #pic { position: absolute; right: 70px; top: 112px; width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 58%, transparent 59%), conic-gradient(var(--ring), var(--accent), var(--ring));
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 30px 60px rgba(21,43,75,.18);
+    font-family: "Noto Color Emoji", "Segoe UI Emoji", sans-serif; font-size: 260px; line-height: 1; }
+  .card { position: absolute; right: 48px; top: 150px; width: 560px; border-radius: 28px; border: 8px solid #2fbf71;
+    background: #0f1a33; color: #e8eefc; padding: 30px 28px; font-family: "Cascadia Mono", "Noto Sans Mono", Consolas, monospace;
+    white-space: pre; font-variant-ligatures: none; box-shadow: 0 30px 60px rgba(21,43,75,.28); transform: rotate(-2deg); }
+  .mark { position: absolute; right: -18px; top: -46px; width: 96px; height: 96px; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; font-size: 60px; font-weight: 900; background: #2fbf71; color: #fff;
+    font-family: "Noto Sans", "Segoe UI Symbol", sans-serif; }
 </style>
 </head>
 <body>
-<div id="badge">TECH YATRA</div>
+<div id="brand"><img src="../assets/brand/logo-symbol.png" alt=""><span>TECH YATRA</span></div>
 <div id="text"></div>
-<div id="cards"></div>
 <div id="pics"></div>
 <script>
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+// Little words that don't need a line of their own on a thumbnail.
+const SMALL = new Set(["the", "a", "an", "of", "in", "on", "to", "for", "and", "ka", "ki", "ke", "se", "mein", "me", "hai", "is"]);
 window.draw = function ({ text, cards, icons, theme }) {
-  icons = icons && icons.length ? icons : ["💻"];
-  const looks = { cream: ["#8a2f12", "#7a3b5c", "#1f0f08", "#ffcf8a"], mint: ["#0c6b52", "#0d4f66", "#04181a", "#7ff0cd"], neon: ["#b0127f", "#0a7bb8", "#05041a", "#36e6ff"] };
+  const looks = { cream: ["#ffe0bf", "#ffd6e0", "#c2410c", "#e06a12"], mint: ["#c8f1e3", "#d6ecff", "#0f8a6a", "#0f8a6a"], neon: ["#e5d9ff", "#d2f1ff", "#7c3aed", "#c0267a"] };
   if (looks[theme]) {
-    const [a, b, base, ink] = looks[theme];
-    document.body.style.background = `radial-gradient(circle at 80% 20%, ${a} 0%, transparent 55%), radial-gradient(circle at 10% 90%, ${b} 0%, transparent 55%), ${base}`;
-    document.getElementById("badge").style.color = ink;
+    const [b1, b2, ring, accent] = looks[theme], r = document.documentElement.style;
+    r.setProperty("--blob1", b1); r.setProperty("--blob2", b2); r.setProperty("--ring", ring); r.setProperty("--accent", accent);
   }
-  const words = String(text).split(/\s+/).slice(0, 5), box = document.getElementById("text");
+  // 2 to 3 big words (the writer is asked for that): past three, small words drop out first.
+  // Four are kept rather than cut mid-phrase; more than four never show.
+  let words = String(text).split(/\s+/).filter(Boolean);
+  if (words.length > 3) words = words.filter((w) => !SMALL.has(w.toLowerCase()));
+  words = words.slice(0, 4);
+  const box = document.getElementById("text");
   box.innerHTML = words.map((w) => `<span>${esc(w)}</span>`).join("");
-  let size = 150;
+  let size = 170;
   box.style.fontSize = size + "px";
-  while (size > 60 && [...box.children].some((s) => s.offsetWidth < s.scrollWidth || s.scrollWidth > 640 || box.scrollHeight > 560)) box.style.fontSize = (size -= 6) + "px";
-  // Long code lines become unreadably small on a thumbnail: show the topic's pictures instead.
-  if (cards.some((c) => c.lines.some((l) => l.length > 34))) cards = [];
-  document.getElementById("cards").innerHTML = cards.map((c, i) => {
-    const bad = c.tone === "left", colour = bad ? "#ff4d5e" : "#3ee58a";
-    const longest = Math.max(20, ...c.lines.map((l) => l.length));
-    const font = Math.min(30, 470 / (longest * 0.6), (cards.length > 1 ? 200 : 480) / (c.lines.length * 1.45));
-    const top = cards.length > 1 ? (bad ? 70 : 400) : 110;
-    return `<div class="card" style="top:${top}px;border-color:${colour};font-size:${font}px;line-height:1.45">${c.lines.map(esc).join("\n")}<div class="mark" style="background:${colour}">${bad ? "✕" : "✓"}</div></div>`;
-  }).join("");
-  // Where 1, 2 or 3 pictures sit: [right, top, size, tilt].
-  const places = [[[90, 150, 420, -5]], [[230, 70, 320, -6], [70, 350, 300, 6]], [[300, 60, 280, -7], [50, 210, 260, 7], [260, 390, 270, -3]]];
-  const pics = cards.length ? [] : icons.slice(0, 3);
-  document.getElementById("pics").innerHTML = pics.map((e, i) => {
-    const [right, top, size, tilt] = places[pics.length - 1][i];
-    return `<div class="pic" style="right:${right}px;top:${top}px;width:${size}px;height:${size}px;font-size:${size * 0.62}px;transform:rotate(${tilt}deg)">${esc(e)}</div>`;
-  }).join("");
+  while (size > 70 && ([...box.children].some((s) => s.scrollWidth > 640) || box.scrollHeight > 520)) box.style.fontSize = (size -= 6) + "px";
+  // One picture: the code card of a coding video when its lines stay readable, else the topic's emoji.
+  const card = (cards || []).find((c) => c.lines.every((l) => l.length <= 34));
+  if (card) {
+    const longest = Math.max(18, ...card.lines.map((l) => l.length));
+    const font = Math.min(34, 480 / (longest * 0.6), 400 / (card.lines.length * 1.45));
+    document.getElementById("pics").innerHTML = `<div class="card" style="font-size:${font}px;line-height:1.45">${card.lines.map(esc).join("\n")}<div class="mark">✓</div></div>`;
+  } else {
+    const icon = (icons && icons[0]) || "💻";
+    document.getElementById("pics").innerHTML = `<div id="pic">${esc(icon)}</div>`;
+  }
 };
 </script>
 </body>
