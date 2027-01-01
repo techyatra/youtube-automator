@@ -1,5 +1,5 @@
 // The end banner: the last moments of every Short, where the hook was at the start, while the
-// voice says the closing call-out (like, share, subscribe; engine/narration.py CTA_LINES).
+// voice asks the comment question and for a comment and subscribe (engine/narration.py cta_lines).
 // It shows the script's comment question ("outro") above Like, Share and Subscribe buttons.
 (() => {
   const css = `#banner { position: absolute; left: 40px; top: 192px; width: 1000px; min-height: 260px; box-sizing: border-box; z-index: 50; opacity: 0; pointer-events: none;

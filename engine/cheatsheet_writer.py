@@ -16,8 +16,8 @@ from engine.layouts import _text as _fit
 ROOT = Path(__file__).resolve().parent.parent
 
 # The spoken budget of a 50 to 60 second Short (hook and every line; about 2.5 words a second).
-# The closing call-out (narration.CTA_LINES, about 12 words) comes on top of these.
-MIN_WORDS, MAX_WORDS = 140, 155  # fewer words would stretch the pauses between lines
+# The closing line (the A-or-B outro plus a comment ask, about 14 words; engine/narration.py) comes on top of these.
+MIN_WORDS, MAX_WORDS = 140, 152  # fewer words would stretch the pauses between lines
 ATTEMPTS = 4  # how often a script outside the budget is written again
 
 
@@ -131,7 +131,7 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
 - hook: the first spoken line, <= 12 words, a question or a surprising fact that
   makes a student keep watching (e.g. {hook_ex}).
 - narration: 10 or 11 short spoken sentences that walk through the grid, 140 to 150 words.
-- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+- outro: <= 10 words, an A-or-B question about this topic with two short options a viewer can answer in one word in the comments (e.g. "UPI ya card, aap kya use karte ho?"); it is spoken at the end and asked again in the first comment
   (shown on the end banner; the video's spoken ending is added for you).
 
 {voice_rule}{owner_notes}
@@ -174,7 +174,7 @@ Voice-over (read aloud by a narrator, in {lang_name}, plain words, no symbols or
   makes a student keep watching (e.g. {hook_ex}).
 - say (in every row): what the narrator says while that row is lit, 2 short
   sentences, 18 to 20 words. Explain the idea simply; don't just repeat the label.
-- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+- outro: <= 10 words, an A-or-B question about this topic with two short options a viewer can answer in one word in the comments (e.g. "UPI ya card, aap kya use karte ho?"); it is spoken at the end and asked again in the first comment
   (shown on the end banner; the video's spoken ending is added for you).
 
 {voice_rule}{owner_notes}
@@ -241,7 +241,7 @@ Rules:
   plain words, no symbols), actions (1 to 5).
 - hook: first spoken line, <= 10 words, a question that makes a student keep
   watching (e.g. {hook_ex}).
-- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+- outro: <= 10 words, an A-or-B question about this topic with two short options a viewer can answer in one word in the comments (e.g. "UPI ya card, aap kya use karte ho?"); it is spoken at the end and asked again in the first comment
   (shown on the end banner; the video's spoken ending is added for you).
 - title_top: 1-3 words, the concept (e.g. "UPI PAYMENT"); title_bottom: 1-3 words
   (e.g. "IN HINDI", "EXPLAINED", "IN 1 MINUTE").
@@ -453,7 +453,7 @@ Language for captions and voice: {lang_name}
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
   watches again hears the question right after its answer and the Short loops smoothly.
-- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+- outro: <= 10 words, an A-or-B question about this topic with two short options a viewer can answer in one word in the comments (e.g. "UPI ya card, aap kya use karte ho?"); it is spoken at the end and asked again in the first comment
   (shown on the end banner; the video's spoken ending is added for you).
 - Each step's "say": what the narrator says, 2 short, complete sentences, 17 to 19 words (end each sentence properly, e.g. with hai; never drop words to hit the count), {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
@@ -496,7 +496,7 @@ Language for captions and voice: {lang_name}
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
   watches again hears the question right after its answer and the Short loops smoothly.
-- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+- outro: <= 10 words, an A-or-B question about this topic with two short options a viewer can answer in one word in the comments (e.g. "UPI ya card, aap kya use karte ho?"); it is spoken at the end and asked again in the first comment
   (shown on the end banner; the video's spoken ending is added for you).
 - Each step's "say": what the narrator says, 2 short, complete sentences, 17 to 19 words (end each sentence properly, e.g. with hai; never drop words to hit the count), {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
@@ -549,7 +549,7 @@ Language for captions and voice: {lang_name}
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
   watches again hears the question right after its answer and the Short loops smoothly.
-- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+- outro: <= 10 words, an A-or-B question about this topic with two short options a viewer can answer in one word in the comments (e.g. "UPI ya card, aap kya use karte ho?"); it is spoken at the end and asked again in the first comment
   (shown on the end banner; the video's spoken ending is added for you).
 - Each step's "say": what the narrator says, 2 short, complete sentences, 17 to 19 words (end each sentence properly, e.g. with hai; never drop words to hit the count), {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
@@ -598,7 +598,7 @@ Language for captions and voice: {lang_name}
   watching (e.g. {hook_ex}). Shown big on screen for the first two seconds.
 - The last step's line ends by answering the hook's question in a few words, so a viewer who
   watches again hears the question right after its answer and the Short loops smoothly.
-- outro: <= 10 words, one specific question about this topic that viewers can answer in the comments
+- outro: <= 10 words, an A-or-B question about this topic with two short options a viewer can answer in one word in the comments (e.g. "UPI ya card, aap kya use karte ho?"); it is spoken at the end and asked again in the first comment
   (shown on the end banner; the video's spoken ending is added for you).
 - Each step's "say": what the narrator says, 2 short, complete sentences, 17 to 19 words (end each sentence properly, e.g. with hai; never drop words to hit the count), {lang_name},
   plain spoken words, no symbols. "caption": <= 30 characters, {lang_name}.
