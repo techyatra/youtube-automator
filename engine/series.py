@@ -93,12 +93,13 @@ def arms(settings: dict, videos: list[dict]) -> dict[str, list[str]]:
 OPENING_SECONDS = 3.5
 PILL_HTML = """<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;background:transparent}
+#w{display:inline-block;padding:24px}
 #p{display:inline-flex;align-items:center;gap:14px;padding:14px 30px 14px 24px;border-radius:999px;
 background:#1769d2;color:#fff;font:800 40px "Noto Sans","Inter","Segoe UI",Arial,sans-serif;letter-spacing:.5px;
 box-shadow:0 8px 22px rgba(10,20,50,.28);white-space:nowrap}
 #p b{font-weight:800;color:#ffd23f}
 #d{width:12px;height:12px;border-radius:50%;background:#f28c28}
-</style></head><body><div id="p"></div><script>
+</style></head><body><div id="w"><div id="p"></div></div><script>
 window.setPill=(name,part)=>{const e=document.getElementById("p");
 e.innerHTML="";e.append(document.createTextNode(name));const d=document.createElement("span");d.id="d";e.append(d);
 const b=document.createElement("b");b.textContent="Part "+part;e.append(b);};
@@ -121,12 +122,12 @@ def pill_png(episode: dict, out: Path) -> Path:
         page = browser.new_page(viewport={"width": 1000, "height": 200})
         page.set_content(PILL_HTML)
         page.evaluate("([n, p]) => setPill(n, p)", [episode["name"], episode["episode"]])
-        page.locator("#p").screenshot(path=str(out), omit_background=True)
+        page.locator("#w").screenshot(path=str(out), omit_background=True)  # room for the soft shadow
         browser.close()
     return out
 
 
-def stamp_opening(mp4: Path, episode: dict, *, x: int = 150, y: int = 44) -> bool:
+def stamp_opening(mp4: Path, episode: dict, *, x: int = 126, y: int = 20) -> bool:
     """Lays the opening line over the first OPENING_SECONDS of a finished 1080x1920 Short, in
     place; the sound is copied untouched. False, and the file left as it was, if it fails."""
     pill = mp4.with_name("series_pill.png")
