@@ -409,11 +409,12 @@
       "at": "2026-12-31T20:33:31Z",
       "source": "After \"How Copilot Works? AI code kaise samajhta hai\" (day1)",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Add a clear question prompt at the end asking viewers which AI coding tool they rely on to spark discussions in the comments.",
       "kind": "note",
       "title": "Ask viewers which AI coding tool they use at the end",
-      "text": "End videos with a clear question asking viewers which AI coding tool they rely on to drive comments."
+      "text": "End videos with a clear question asking viewers which AI coding tool they rely on to drive comments.",
+      "decided_at": "2027-01-01T17:22:52Z"
     },
     {
       "id": "17faea1f9a",
