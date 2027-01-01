@@ -1,0 +1,19 @@
+[search] channel search terms from Analytics skipped: <HttpError 500 when requesting https://youtubeanalytics.googleapis.com/v2/reports?ids=channel%3D%3DMINE&startDate=2026-1
+[gemini] 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}} - retrying in 6s (1/2)
+[gemini] gemini-3.8-flash unavailable; trying gemini-3.6-flash
+[gemini] gemini-3.6-flash failed too: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+[gemini] gemini-3.8-flash unavailable; trying gemini-3.5-flash-lite
+[ideas] dropped 'Can AI Think Like Humans? AGI Ka Sach Kya Hai?': no evidence from the signals
+## Video ideas (2027-01-01)
+
+- **Stack vs Heap Memory: Code Me Variables Kahan Jaate Hain?** (Coding concepts, best as short, heat 5/5): It explains a core programming concept cleanly in under a minute without tying it to any specific language, perfect for students and developers.
+- **Compiler vs Interpreter: Code Run Kaise Hota Hai?** (Coding concepts, best as short, heat 4/5): It answers a fundamental programming question that every beginner searches when starting their tech journey.
+- **A Request's Journey: DNS se Database Tak Kya Hota Hai?** (Workflow and architecture, best as long, heat 5/5): System design concepts are heavily searched by Indian developers preparing for interviews, matching high-interest topics like system design.
+- **Monolith vs Microservices: Badi Apps Kaise Banti Hain?** (Workflow and architecture, best as short, heat 4/5): Architecture choices are crucial for young working people and developers scaling applications.
+- **Why AI Hallucinates: Jhoot Kyun Bolti Hai LLM?** (LLMs and agents, best as short, heat 5/5): Understanding why AI fails is a massive topic right now as millions experiment with generative tools.
+- **Cursor vs Claude Code vs Copilot: Best AI Dev Tool?** (AI tools and careers, best as long, heat 5/5): Developer productivity tools are trending massively among software professionals looking to speed up coding.
+- **AI Jobs in India 2027: Kinki Naukri Khatre Me Hai?** (AI's future and impact, best as long, heat 5/5): Job security concerns regarding AI automation are top of mind for students and tech workers in India.
+- **Renting Someone Else's Computer: Cloud Computing Kya Hai?** (Cloud, AWS and Azure, best as short, heat 4/5): Cloud fundamentals are essential for every developer stepping into modern infrastructure deployment.
+- **Why Cloud Bills Surprise People: Hidden Cost Kahan Se Aata Hai?** (Cloud, AWS and Azure, best as short, heat 4/5): Cost optimization in cloud platforms is a practical pain point for growing startups and engineers.
+- **Docker Kya Hai? Containerization Simple Words Me Samjho** (DevOps and core concepts, best as short, heat 5/5): Docker and containers are mandatory DevOps knowledge for deployment and environment consistency.
+- **DNS Kaise Kaam Karta Hai? URL Type Karne Par Kya Hota Hai?** (DevOps and core concepts, best as short, heat 4/5): Core networking concepts explain the backbone of the internet in a beginner-friendly format.
