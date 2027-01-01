@@ -389,9 +389,9 @@ The owner's notes on earlier videos:
 
 Reply with ONLY this JSON:
 {{"style": "explain or coding",
-  "title": "searchable YouTube title, at most 60 characters",
-  "thumbnail_text": "at most 4 punchy words",
-  "thumbnail_icons": ["1 to 3 emoji that picture the topic"],
+  "title": "searchable YouTube title, at most 60 characters: the words people search first, then a short Hinglish hook; no emoji, no filler like guide",
+  "thumbnail_text": "2 or 3 big words (Hinglish or English), not the title again",
+  "thumbnail_icons": ["the 1 emoji that best pictures the topic"],
   "description": "3 short lines for YouTube, promising only what the chapters teach",
   "tags": ["..."],
   "chapters": [{{"title": "at most 24 characters", "type": "...", "goal": "what this chapter teaches"}}],
@@ -572,8 +572,11 @@ def write(topic: str, minutes: int = 6, style: str = "auto") -> tuple[dict, list
     for scene in scenes:
         scene.pop("number", None)
     script = {k: plan[k] for k in ("title", "thumbnail_text", "description", "tags")}
+    from engine import titles
+
+    script["title"] = titles.clean(str(script["title"]), limit=TITLE_LIMIT)
     icons = plan.get("thumbnail_icons") if isinstance(plan.get("thumbnail_icons"), list) else []
-    script.update(thumbnail_icons=[_emoji(x) for x in icons[:3]] or [ICON], poster_at=3.0, intro=True, scenes=scenes)
+    script.update(thumbnail_icons=[_emoji(x) for x in icons[:1]] or [ICON], poster_at=3.0, intro=True, scenes=scenes)
     print(f"[write] {sum(map(spoken_chars, scenes))} spoken characters; "
           f"about {minutes * 60 * CHARS_PER_SECOND} fill {minutes} minutes")
     return script, concerns

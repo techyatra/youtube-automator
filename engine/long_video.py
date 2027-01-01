@@ -195,13 +195,14 @@ def _free_speech(text: str, voice: dict, mp3: Path) -> dict:
 
 
 def thumbnail(script: dict, out: Path) -> Path:
-    """1280x720: the big words, with the code from a coding video or else the topic's pictures."""
+    """1280x720: 2 to 3 big words, the TY monogram and one picture: the working code of a coding
+    video, or else the topic's emoji (reach review, Jan 2027)."""
     from playwright.sync_api import sync_playwright
 
     compare = next((s for s in script["scenes"] if s["type"] == "compare"), None)
     code = next((s for s in script["scenes"] if s["type"] == "code"), None)
-    cards = [{"lines": compare[k]["lines"][:5], "tone": k} for k in ("left", "right")] if compare else \
-        [{"lines": code["lines"][:8], "tone": "right"}] if code else []
+    cards = [{"lines": compare["right"]["lines"][:6], "tone": "right"}] if compare else \
+        [{"lines": code["lines"][:7], "tone": "right"}] if code else []
     launch: dict[str, Any] = {}
     if os.environ.get("PLAYWRIGHT_CHROMIUM_PATH"):
         launch["executable_path"] = os.environ["PLAYWRIGHT_CHROMIUM_PATH"]
@@ -211,6 +212,8 @@ def thumbnail(script: dict, out: Path) -> Path:
         page.goto(THUMBNAIL.as_uri())
         page.wait_for_function("window.draw !== undefined")
         page.evaluate("draw", {"text": script["thumbnail_text"], "cards": cards, "icons": script.get("thumbnail_icons") or [], "theme": script.get("theme")})
+        page.evaluate("document.fonts.ready")
+        page.wait_for_function("[...document.images].every((i) => i.complete)")
         page.screenshot(path=str(out))
         browser.close()
     return out

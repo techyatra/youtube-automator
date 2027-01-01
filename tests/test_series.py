@@ -41,10 +41,10 @@ class SeriesTest(unittest.TestCase):
 
     def test_title_keeps_the_tag_within_youtubes_limit(self):
         ep = {"name": "Tech Samjho", "episode": 12}
-        self.assertEqual(series.title("UPI kaise kaam karta hai?", ep), "UPI kaise kaam karta hai? | Tech Samjho #12")
+        self.assertEqual(series.title("UPI kaise kaam karta hai?", ep), "UPI kaise kaam karta hai? | Tech Samjho Part 12")
         long = series.title("word " * 40, ep)
         self.assertLessEqual(len(long), 100)
-        self.assertTrue(long.endswith(" | Tech Samjho #12"))
+        self.assertTrue(long.endswith(" | Tech Samjho Part 12"))
 
     def test_episode_goes_to_its_own_playlist_not_a_similar_one(self):
         others = [{"id": "x", "title": "Tech Explained in Hindi (Shorts)"}]

@@ -834,6 +834,12 @@ def cmd_create(
         else:
             privacy, publish_at = "private", iso(when)
         print(f"[6/8] Go-public time chosen on the board: {go_public_at} IST")
+    from engine import titles  # imported here to keep this change apart from the imports above
+
+    cleaned = titles.clean(script["title"], search_term=topic.get("search_term"))
+    if cleaned != script["title"]:
+        print(f"[6/8] Title rules: {titles.changes(script['title'], cleaned)}")
+        script["title"] = cleaned
     episode = None
     if safety["safe"]:
         episode = series.next_episode(settings, state["videos"],
@@ -841,6 +847,9 @@ def cmd_create(
     if episode:
         script["title"] = series.title(script["title"], episode)
         print(f"[6/8] Series: episode {episode['episode']} of {episode['name']!r}")
+        if not dry_run:
+            print(f"[6/8] Opening line {series.opening_text(episode)!r}: "
+                  + ("added" if series.stamp_opening(final_mp4, episode) else "skipped"))
     video_id = yt.upload_video(
         video_path=final_mp4,
         thumbnail_path=thumbnail,

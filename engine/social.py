@@ -14,6 +14,7 @@ views counting on YouTube.
 from __future__ import annotations
 
 import os
+import re
 import time
 from datetime import date
 from pathlib import Path
@@ -56,7 +57,8 @@ What it says (narration, in order):
 {narration}
 
 Write one post for each platform. Keep every technical claim exactly as in the
-video; do not add new claims.
+video; do not add new claims. Never write a link, web address or handle: the real
+link to the Short is added after your text.
 
 - linkedin: 3-5 short lines in simple English (a few Hindi words are fine),
   starting with a one-line hook about the problem, then what the viewer will
@@ -72,9 +74,60 @@ Respond with ONLY a JSON object, no markdown fences:
 """
 
 
+# Made-up links (reach review, Jan 2027): captions once carried links the AI invented. The
+# pipeline adds the one real link itself, so every link in a caption goes.
+_URL = re.compile(r"(?:https?://|www\.)[^\s)\]>\"']+", re.I)
+_LINK_TLDS = ("com", "in", "io", "dev", "ai", "app", "co", "org", "net", "me", "ly", "gl", "link", "xyz", "site",
+              "tech", "info", "page", "gg", "to", "be", "cc")
+# Bare domains like techyatra.dev/course or lnkd.in/abc; lower case only, so ASP.NET stays.
+_BARE = re.compile(r"(?<![\w@.])(?:[a-z0-9-]+\.)+(?:" + "|".join(_LINK_TLDS) + r")(?:/[^\s)\]>\"']*)?(?![\w.])")
+_SAFE_WORDS = {"asp.net", "ado.net", "vb.net", "node.js", "next.js", "vue.js", "react.js"}
+
+
+def strip_links(text: str) -> tuple[str, list[str]]:
+    """(text without any link, the links taken out). A line that holds a link goes whole;
+    a link in brackets takes only its brackets with it."""
+    removed: list[str] = []
+
+    def cut(m: re.Match) -> str:
+        if m.group(0).lower() in _SAFE_WORDS:
+            return m.group(0)
+        removed.append(m.group(0).rstrip(".,;:!?"))
+        tail = m.group(0)[len(m.group(0).rstrip(".,;:!?")):]
+        return tail
+
+    def cut_all(part: str) -> str:
+        _BARE.sub(cut, _URL.sub(cut, part))  # records the links
+        return ""
+
+    def has_link(part: str) -> bool:
+        return any(m.group(0).lower() not in _SAFE_WORDS for m in _BARE.finditer(part)) or bool(_URL.search(part))
+
+    out = []
+    for line in (text or "").splitlines():
+        # A bracket that holds a link goes whole: "(details at www.x.com)".
+        new = re.sub(r"\s*[(\[][^()\[\]]*[)\]]", lambda m: cut_all(m.group(0)) if has_link(m.group(0)) else m.group(0), line)
+        if has_link(new):
+            cut_all(new)
+            continue  # a line built around a link reads wrong without it, so it goes whole
+        if new != line:
+            new = re.sub(r"\s+([.,!?])", r"\1", re.sub(r"[ \t]{2,}", " ", new)).rstrip()
+        out.append(new)
+    return "\n".join(out).strip(), removed
+
+
+def no_made_up_links(captions: dict[str, str]) -> dict[str, str]:
+    clean = {}
+    for name, text in (captions or {}).items():
+        clean[name], gone = strip_links(str(text))
+        if gone:
+            print(f"[captions] {name}: took out made-up link(s) {gone}")
+    return clean
+
+
 def write_captions(*, script: dict, channel_name: str, api_key: str | None = None) -> dict[str, str]:
     narration = "\n".join(f"- {s['narration']}" for s in script["scenes"])
-    return gemini_client.generate_json(
+    return no_made_up_links(gemini_client.generate_json(
         CAPTION_PROMPT.format(
             channel=channel_name,
             title=script["title"],
@@ -83,7 +136,7 @@ def write_captions(*, script: dict, channel_name: str, api_key: str | None = Non
         ),
         required_fields=("linkedin", "instagram", "facebook"),
         api_key=api_key,
-    )
+    ))
 
 
 # --------------------------------------------------------------------------- LinkedIn
@@ -237,6 +290,7 @@ def crosspost(
 ) -> dict[str, dict[str, Any]]:
     """Returns {platform: {"status": posted|skipped|failed, "id"|"reason"|"error": ...}}."""
     results: dict[str, dict[str, Any]] = {}
+    captions = no_made_up_links(captions)  # saved captions from before the check get it too
 
     def attempt(name: str, configured: bool, needs_file: bool, fn) -> None:
         if not enabled.get(name, True):

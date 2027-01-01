@@ -1,0 +1,96 @@
+{
+  "cables": {
+    "_from": "draft long video release 503518161 (How Internet Reaches India: Submarine Cables Explained)",
+    "thumbnail_text": "Internet Under The Sea",
+    "thumbnail_icons": [
+      "🌊"
+    ],
+    "theme": "mint",
+    "scenes": []
+  },
+  "python_async": {
+    "_from": "draft long video release 503529281 (Python Async Await Tutorial: Fetch Multiple APIs Concurrently)",
+    "thumbnail_text": "Fetch APIs 10x Faster",
+    "thumbnail_icons": [
+      "🐍"
+    ],
+    "theme": "sky",
+    "scenes": [
+      {
+        "type": "compare",
+        "left": {
+          "lines": [
+            "import requests",
+            "async def main():",
+            "    r = requests.get(url)",
+            "    print(r.json())"
+          ]
+        },
+        "right": {
+          "lines": [
+            "import aiohttp",
+            "async def main():",
+            "    async with aiohttp.ClientSession() as s:",
+            "        async with s.get(url) as r:",
+            "            print(await r.json())"
+          ]
+        }
+      },
+      {
+        "type": "code",
+        "lines": [
+          "import asyncio",
+          "async def fetch(item):",
+          "    await asyncio.sleep(1)",
+          "    return f\"Item {item} done\"",
+          "async def main():",
+          "    res = await asyncio.gather(",
+          "        fetch(1), fetch(2), fetch(3)"
+        ]
+      }
+    ]
+  },
+  "dotnet_di": {
+    "_from": "draft long video release 501519817 (ASP.NET Core Dependency Injection Explained in Hindi)",
+    "thumbnail_text": "Stop New Keyword",
+    "thumbnail_icons": [],
+    "theme": null,
+    "scenes": [
+      {
+        "type": "compare",
+        "left": {
+          "lines": [
+            "builder.Services",
+            "  .AddTransient<",
+            "    ITimeService,",
+            "    TimeService>();",
+            "// New instance",
+            "// per request"
+          ]
+        },
+        "right": {
+          "lines": [
+            "builder.Services",
+            "  .AddScoped<",
+            "    ITimeService,",
+            "    TimeService>();",
+            "// One per HTTP",
+            "// request"
+          ]
+        }
+      },
+      {
+        "type": "code",
+        "lines": [
+          "using Microsoft.Extensions.DependencyInjection;",
+          "var services = new ServiceCollection();",
+          "services.AddTransient<IPayment, StripePay>();",
+          "var provider = services.BuildServiceProvider();",
+          "var pay = provider.GetRequiredService<IPayment>();",
+          "await pay.ProcessAsync(500);",
+          "interface IPayment { Task ProcessAsync(int amt); }"
+        ]
+      }
+    ]
+  }
+}
