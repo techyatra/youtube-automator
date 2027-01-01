@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T16:36:28+00:00",
+  "generated_at": "2027-01-01T18:16:30+00:00",
   "end": "2026-12-29",
   "notes": [],
   "by_month": [
@@ -887,7 +887,7 @@
   ],
   "channel_stats": {
     "viewCount": "291271",
-    "subscriberCount": "3980",
+    "subscriberCount": "4000",
     "hiddenSubscriberCount": false,
     "videoCount": "242"
   },
@@ -1588,7 +1588,7 @@
       "published": "2027-01-01",
       "seconds": 51,
       "privacy": "public",
-      "views": 12,
+      "views": 20,
       "lang": "hi",
       "id": "1O4Unxqhun0"
     },
@@ -1597,7 +1597,7 @@
       "published": "2026-12-31",
       "seconds": 45,
       "privacy": "public",
-      "views": 729,
+      "views": 755,
       "lang": "hi",
       "id": "I1L5fjs4P_U"
     },
@@ -1606,7 +1606,7 @@
       "published": "2026-12-30",
       "seconds": 52,
       "privacy": "public",
-      "views": 129,
+      "views": 130,
       "lang": "hi",
       "id": "4CkXGknzuww"
     },
@@ -1615,7 +1615,7 @@
       "published": "2026-12-29",
       "seconds": 52,
       "privacy": "public",
-      "views": 147,
+      "views": 148,
       "lang": "hi",
       "id": "BECkYLnypTw"
     },
@@ -1624,7 +1624,7 @@
       "published": "2026-12-28",
       "seconds": 51,
       "privacy": "public",
-      "views": 519,
+      "views": 522,
       "lang": "hi",
       "id": "vb0pRGQceNg"
     },
