@@ -423,6 +423,7 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
   .aitable td[data-l]::before { content: attr(data-l); color: var(--muted); font-size: 13px; }
   .aitable tbody tr:not(.aigrp):not(.aimore):hover td { background: none; }
 }
+  [hidden].grid2 { display: none; }
 </style>
 
 </head>
@@ -1304,9 +1305,9 @@ function renderQueue(raw) {
   const when = (m) => new Date(m.expected + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
   $("#nextUp").innerHTML = due
     ? `<h3 style="margin:6px 0 2px">${esc(due.title)}</h3><div class="meta">${DAILY_ON ? "Uploads " + esc(when(due)) + " at about 1:55 AM, public at " + publicTime(0) : "Posts at the first daily run, once the daily upload is on"} · ${esc(due.format || "")}</div>`
-    : `<div class="meta">${items.length ? "Every queued video is held" : "The queue is empty"}${CHANNEL.canMake ? ", so the daily run will make a fresh video." : "."}</div>`;
+    : `<div class="meta">${items.length ? "Every queued video is held" : "The queue is empty"}${CHANNEL.canMake && !CHANNEL.readyScripts ? ", so the daily run will make a fresh video." : "."}</div>`;
   renderHeld();
-  if (!items.length) { $("#queueList").innerHTML = `<div class="empty">${CHANNEL.canMake ? `The queue is empty. Make videos with "Add to the upload queue" ticked.` : "The queue is empty. Videos cannot be made for this channel yet."}</div>`; return; }
+  if (!items.length) { $("#queueList").innerHTML = `<div class="empty">${CHANNEL.canMake ? CHANNEL.readyScripts ? "The queue is empty. Make a video on the Create Short Videos tab." : `The queue is empty. Make videos with "Add to the upload queue" ticked.` : "The queue is empty. Videos cannot be made for this channel yet."}</div>`; return; }
   const note = DAILY_ON ? "" : `<p class="meta" style="margin:0 0 6px">The daily upload is off, so these dates are when each video would go out once it's on.</p>`;
   $("#queueList").innerHTML = hintsHtml() + note + items.map((m, i) => {
     const d = m.hold ? { big: "Held", small: "won't post" } : fmtDay(m.expected);
