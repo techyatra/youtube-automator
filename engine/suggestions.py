@@ -23,9 +23,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from engine import channel
+
 ROOT = Path(__file__).resolve().parent.parent
-PATH = ROOT / "data" / "suggestions.json"
-OVERRIDES = ROOT / "data" / "overrides.json"
+PATH = channel.DATA_DIR / "suggestions.json"
+OVERRIDES = channel.DATA_DIR / "overrides.json"
 
 # Settings a suggestion may change, with a check for the new value.
 ALLOWED: dict[str, Any] = {

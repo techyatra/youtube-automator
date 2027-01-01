@@ -29,7 +29,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from engine import usage, voice_generator
+from engine import channel, usage, voice_generator
 
 # Free Microsoft Edge voices. Override in settings.json -> "cheatsheet_voice".
 DEFAULT_VOICES = {
@@ -63,7 +63,9 @@ def cta_lines(spec: dict) -> list[str]:
     """Closing lines to try, best first: question + comment and subscribe ask, question +
     comment ask, then the old fixed like/share/subscribe line."""
     lang = str(spec.get("language") or "hinglish").lower()
-    fixed = spec.get("cta_voice") or CTA_LINES.get(lang, CTA_LINES["hinglish"])
+    own = channel.INFO.get("cta_lines")  # channels/index.json; the default channel has none
+    lines = own or CTA_LINES
+    fixed = spec.get("cta_voice") or lines.get(lang, lines["hinglish"])
     q = " ".join(str((spec.get("outro_voice") if lang == "hinglish" else None) or spec.get("outro") or "").split())
     if not q or spec.get("cta_voice"):
         return [fixed]
@@ -72,6 +74,8 @@ def cta_lines(spec: dict) -> list[str]:
     asks = ASKS.get(lang, ASKS["hinglish"])
     if "comment" in q.lower() or "कमेंट" in q:  # the question already asks for a comment
         asks = [SUBSCRIBE.get(lang, SUBSCRIBE["hinglish"]), ""]
+    if own:  # ASKS and SUBSCRIBE name Tech Yatra, so another channel only asks for a comment
+        asks = [""] if "comment" in q.lower() or "कमेंट" in q else [ASKS.get(lang, ASKS["hinglish"])[-1]]
     return [f"{q} {ask}".strip() for ask in asks] + [fixed]
 
 

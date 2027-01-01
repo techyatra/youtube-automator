@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from engine import accuracy, gemini_client, packaging, screen_text, voice_text, own_facts
+from engine import accuracy, channel, gemini_client, packaging, screen_text, voice_text, own_facts
 from engine.layouts import LAYOUTS, MAX_STEPS, MIN_STEPS, SCREEN_KEYS
 from engine.layouts import _text as _fit
 
@@ -900,7 +900,7 @@ def write_cheatsheet(
     spec["language"] = language
     spec["subject"] = subject or "programming"
     spec["brand"] = channel_name
-    packaging.apply(spec, search_term=search_term, topic=topic, root=ROOT,
+    packaging.apply(spec, search_term=search_term, topic=topic, root=channel.ROOT,
                     subject_tags=subj.get("hashtags"), language=language, brand=niche_config.get("brand_hashtag", "#TechYatra"))
     print(f"[script] {len(spec.get('steps') or spec.get('rows') or [])} steps, {word_count(spec)} spoken words")
     return spec

@@ -16,6 +16,8 @@ import json
 import subprocess
 from pathlib import Path
 
+from engine import channel
+
 ROOT = Path(__file__).resolve().parent.parent
 LOGO = ROOT / "assets" / "brand" / "logo-watermark.png"
 
@@ -29,7 +31,9 @@ PLACES = {
 def enabled() -> bool:
     if not LOGO.is_file():
         return False
-    settings = ROOT / "config" / "settings.json"
+    settings = channel.CONFIG_DIR / "settings.json"
+    if not channel.IS_DEFAULT and not settings.is_file():
+        settings = channel.CONFIG_DIR / "settings.example.json"
     try:
         return json.loads(settings.read_text(encoding="utf-8")).get("brand_logo", True) is not False
     except (OSError, ValueError):

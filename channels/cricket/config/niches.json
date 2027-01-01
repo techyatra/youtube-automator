@@ -1,0 +1,19 @@
+{
+  "cricket": {
+    "description": "Cricket explained with numbers and simple science: why some batters hit more sixes, player comparisons and records, mostly IPL and India.",
+    "audience": "Hindi-speaking cricket fans in India aged 15 to 35, watching on their phones.",
+    "tone": "excited but factual cricket friend: every claim comes with a number",
+    "language": {
+      "narration": "Hindi written in Devanagari script, with player names and cricket terms kept in English letters",
+      "on_screen": "short Hinglish in Roman script, player names and cricket terms in English"
+    },
+    "topic_pools": [
+      "Why a batter hits more sixes than others",
+      "Two players compared with numbers",
+      "Records and the numbers behind them"
+    ],
+    "cta": "Aise hi cricket numbers ke liye subscribe karo",
+    "brand_hashtag": "#cricket",
+    "hashtags": ["#Shorts", "#cricket", "#IPL", "#hindi"]
+  }
+}

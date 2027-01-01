@@ -14,6 +14,12 @@ on:
   # The board's buttons start it directly, so no issue comment (and no email) is needed.
   workflow_dispatch:
     inputs:
+      channel:
+        description: 'YouTube channel'
+        type: choice
+        required: false
+        default: tech-yatra
+        options: [tech-yatra, cricket]
       command:
         type: choice
         options: [approve, reject, date, remove, redo, feedback, priority]
@@ -32,6 +38,10 @@ on:
         required: false
         default: ''
 
+env:
+  CHANNEL: ${{ inputs.channel || (contains(github.event.issue.labels.*.name, 'channel-cricket') && 'cricket') || 'tech-yatra' }}
+  CHANNEL_DATA: ${{ (inputs.channel == 'cricket' || contains(github.event.issue.labels.*.name, 'channel-cricket')) && 'channels/cricket/data' || 'data' }}
+
 jobs:
   act:
     # Everything except /redo is quick and needs no browser.
@@ -45,8 +55,9 @@ jobs:
        startsWith(github.event.comment.body, '/feedback') || startsWith(github.event.comment.body, '/date') ||
        startsWith(github.event.comment.body, '/remove')))
     concurrency:
-      group: shorts-state
+      group: shorts-state${{ (inputs.channel == 'cricket' || contains(github.event.issue.labels.*.name, 'channel-cricket')) && '-cricket' || '' }}
       cancel-in-progress: false
+    environment: ${{ inputs.channel || (contains(github.event.issue.labels.*.name, 'channel-cricket') && 'cricket') || 'tech-yatra' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -95,9 +106,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/state.json; git add data/usage 2>/dev/null || true; git add data/long_videos.json 2>/dev/null || true
-          git add data/voice_status.json 2>/dev/null || true
-          if [ -f data/feedback.json ]; then git add data/feedback.json; fi
+          git add "$CHANNEL_DATA/state.json"; git add data/usage 2>/dev/null || true; git add "$CHANNEL_DATA/long_videos.json" 2>/dev/null || true
+          git add "$CHANNEL_DATA/voice_status.json" 2>/dev/null || true
+          if [ -f "$CHANNEL_DATA/feedback.json" ]; then git add "$CHANNEL_DATA/feedback.json"; fi
           git diff --staged --quiet && exit 0
           git commit -m "chore: video command ${ISSUE:+on issue #$ISSUE}"
           bash scripts/push_data.sh
@@ -115,6 +126,7 @@ jobs:
     concurrency:
       group: video-redo-${{ github.event.issue.number || inputs.target }}
       cancel-in-progress: false
+    environment: ${{ inputs.channel || (contains(github.event.issue.labels.*.name, 'channel-cricket') && 'cricket') || 'tech-yatra' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -179,9 +191,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/state.json; git add data/usage 2>/dev/null || true; git add data/long_videos.json 2>/dev/null || true
-          git add data/voice_status.json 2>/dev/null || true
-          if [ -f data/feedback.json ]; then git add data/feedback.json; fi
+          git add "$CHANNEL_DATA/state.json"; git add data/usage 2>/dev/null || true; git add "$CHANNEL_DATA/long_videos.json" 2>/dev/null || true
+          git add "$CHANNEL_DATA/voice_status.json" 2>/dev/null || true
+          if [ -f "$CHANNEL_DATA/feedback.json" ]; then git add "$CHANNEL_DATA/feedback.json"; fi
           git diff --staged --quiet && exit 0
           git commit -m "chore: remake ${ISSUE:+on issue #$ISSUE}"
           bash scripts/push_data.sh

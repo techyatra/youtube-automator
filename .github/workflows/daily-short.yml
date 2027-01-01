@@ -13,6 +13,12 @@ on:
     - cron: '53 2 * * *'    # about 8:23 AM IST, backup
   workflow_dispatch:
     inputs:
+      channel:
+        description: 'YouTube channel'
+        type: choice
+        required: false
+        default: tech-yatra
+        options: [tech-yatra, cricket]
       topic:
         description: 'Optional topic (empty = next video from the upload queue, else the pipeline picks)'
         required: false
@@ -49,8 +55,12 @@ on:
         required: false
         default: false
 
+env:
+  CHANNEL: ${{ inputs.channel || 'tech-yatra' }}
+  CHANNEL_DATA: ${{ inputs.channel && inputs.channel != 'tech-yatra' && format('channels/{0}/data', inputs.channel) || 'data' }}
+
 concurrency:
-  group: shorts-state
+  group: shorts-state${{ inputs.channel && inputs.channel != 'tech-yatra' && format('-{0}', inputs.channel) || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -65,12 +75,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: data/schedule.json
+          sparse-checkout: ${{ inputs.channel && inputs.channel != 'tech-yatra' && format('channels/{0}/data', inputs.channel) || 'data' }}/schedule.json
           sparse-checkout-cone-mode: false
       - id: read
         run: |
           if [ "$GITHUB_EVENT_NAME" != "schedule" ]; then echo "on=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          on=$(python3 -c "import json;print(str(json.load(open('data/schedule.json')).get('daily_upload', False)).lower())" 2>/dev/null || echo false)
+          on=$(python3 -c "import json;print(str(json.load(open('$CHANNEL_DATA/schedule.json')).get('daily_upload', False)).lower())" 2>/dev/null || echo false)
           echo "Daily upload switch: $on"
           if [ "$on" = "true" ]; then
             # Backup run: skip when a scheduled run already started earlier this IST day
@@ -90,6 +100,7 @@ jobs:
 
   create:
     needs: switch
+    environment: ${{ inputs.channel || 'tech-yatra' }}
     if: needs.switch.outputs.on == 'true'
     runs-on: ubuntu-latest
     env:
@@ -185,7 +196,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           # The run also refreshes the board's numbers (channel.json, suggestions), so save all of data/.
-          git add -A data
+          git add -A "$CHANNEL_DATA"
+          git add -A data/usage 2>/dev/null || true
           git diff --staged --quiet && exit 0
           git commit -m "chore: record Short run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           bash scripts/push_data.sh

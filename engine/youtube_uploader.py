@@ -19,7 +19,7 @@ import os
 from pathlib import Path
 from typing import Any, Iterable
 
-from engine import usage
+from engine import channel, usage
 
 SCOPES: tuple[str, ...] = (
     "https://www.googleapis.com/auth/youtube.upload",
@@ -50,11 +50,43 @@ def _build_credentials(*, client_id: str, client_secret: str, refresh_token: str
 
 def credentials_from_env() -> Any:
     """Refreshed credentials from the YOUTUBE_* environment variables."""
-    return _build_credentials(
+    creds = _build_credentials(
         client_id=os.environ["YOUTUBE_CLIENT_ID"],
         client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],
         refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],
     )
+    check_login(creds)
+    return creds
+
+
+class WrongChannel(RuntimeError):
+    """The YouTube login does not belong to the channel this run works for."""
+
+
+_checked: set[str] = set()
+
+
+def _login_channel_id(creds: Any) -> str:
+    from googleapiclient.discovery import build
+
+    youtube = build("youtube", "v3", credentials=creds, cache_discovery=False, requestBuilder=_counting_request())
+    items = youtube.channels().list(part="id", mine=True).execute().get("items") or []
+    return items[0]["id"] if items else ""
+
+
+def check_login(creds: Any) -> None:
+    """Stops a run from reading or uploading to another channel's YouTube account."""
+    wanted = channel.INFO.get("youtube_channel_id")
+    if not wanted:
+        raise WrongChannel(f"{channel.INFO['name']} has no youtube_channel_id in channels/index.json, "
+                           "so nothing is read from or sent to YouTube for it.")
+    if wanted in _checked:
+        return
+    found = _login_channel_id(creds)
+    if found != wanted:
+        raise WrongChannel(f"The YouTube login is for channel {found or '(none)'}, not {channel.INFO['name']} "
+                           f"({wanted}). Nothing was sent.")
+    _checked.add(wanted)
 
 
 def youtube_client() -> Any:
