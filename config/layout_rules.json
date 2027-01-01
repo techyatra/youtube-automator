@@ -144,6 +144,10 @@
   },
   "subjects": [
     {
+      "subject": "ai_future",
+      "match": "\\b(agi|future of ai|ai (?:impact|regulation|rules|laws?)|can ai think|deepfakes?|healthcare|farming|agriculture|banking|education|law|jobs? (?:ai|replace)|replace (?:jobs?|humans?)|energy|water use)\\b"
+    },
+    {
       "subject": "ai_everyday",
       "match": "\\b(excel|resume|cv|email|students?|exam|notes|daily life|office|trip|budget)\\b"
     },
@@ -152,16 +156,16 @@
       "match": "\\b(cursor|claude code|copilot|career|jobs?|skills? to learn|no-?code|vibe cod\\w*)\\b"
     },
     {
+      "subject": "cloud",
+      "match": "\\b(azure|aws|gcp|google cloud|cloud|serverless|lambda functions?|iaas|paas|saas|data ?cent(?:re|er)s?|autoscal\\w*|cdn|regions?)\\b"
+    },
+    {
       "subject": "ai",
       "match": "\\b(ai|llms?|gpt\\w*|chatgpt|claude|gemini|copilot|prompt\\w*|rag|agents?|mcp|machine learning|ml|hallucinat\\w*)\\b"
     },
     {
       "subject": "devops",
       "match": "\\b(devops|docker|kubernetes|k8s|kubectl|pods?|ci ?/ ?cd|cicd|pipelines?|github actions|terraform|linux|git|helm|jenkins)\\b"
-    },
-    {
-      "subject": "cloud",
-      "match": "\\b(azure|aws|gcp|google cloud|cloud|serverless|lambda functions?|blob storage|app service)\\b"
     },
     {
       "subject": "programming",
@@ -211,6 +215,12 @@
       "light",
       "indigo",
       "dark"
+    ],
+    "ai_future": [
+      "dark",
+      "indigo",
+      "orange",
+      "light"
     ]
   },
   "look_labels": {

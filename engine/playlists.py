@@ -20,11 +20,16 @@ from engine.long_videos import words
 # First match wins when a new playlist has to be made. Override in settings.json
 # under "playlists": {"rules": [...]}.
 DEFAULT_RULES: list[dict] = [
-    # The five topic areas (Dec 29 2026), first match wins.
+    # The topic areas (Dec 29 2026; cloud and AI future added Jan 1 2027), first match wins.
     {"name": "Tech Explained in Hindi (Shorts)", "keywords": [
         "upi", "atm", "card", "fraud", "payment", "payments", "whatsapp", "instagram", "maps", "youtube", "swiggy",
         "zomato", "uber", "ola", "netflix", "internet", "website", "cables", "5g", "wifi", "wi-fi", "phone", "phones",
         "charging", "gps", "aadhaar", "fastag", "irctc", "tatkal", "digilocker", "otp", "deepfake", "deepfakes"]},
+    {"name": "AI's Future and Impact (Shorts)", "keywords": ["agi", "future", "impact", "healthcare", "farming",
+                                                           "agriculture", "banking", "education", "law", "regulation",
+                                                           "replace", "energy"]},
+    {"name": "Cloud, AWS and Azure (Shorts)", "keywords": ["azure", "aws", "gcp", "cloud", "serverless", "iaas", "paas",
+                                                         "saas", "autoscaling", "cdn", "datacenter", "datacentre"]},
     {"name": "AI for Everyone (Shorts)", "keywords": ["excel", "resume", "students", "study", "email", "office", "notes"]},
     {"name": "AI Tools and Tech Careers (Shorts)", "keywords": ["cursor", "copilot", "career", "careers", "jobs", "job",
                                                                 "no-code", "nocode"]},
@@ -32,7 +37,7 @@ DEFAULT_RULES: list[dict] = [
                                                          "agent", "agents", "rag", "prompt", "workflow", "workflows",
                                                          "plugin", "plugins", "skills", "n8n"]},
     {"name": "DevOps and Core Concepts (Shorts)", "keywords": ["docker", "kubernetes", "devops", "git", "github", "actions",
-                                                               "azure", "aws", "cloud", "ci", "cd", "pipeline", "dns",
+                                                               "ci", "cd", "pipeline", "dns",
                                                                "server", "servers", "cache", "caching", "database"]},
     # Older areas, kept so older Shorts still find their playlists.
     {"name": "LINQ in C# (Shorts)", "keywords": ["linq", "groupby", "iqueryable", "ienumerable"]},

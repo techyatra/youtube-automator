@@ -36,15 +36,21 @@ SEEDS: dict[str, list[str]] = {
     "AI for everyone": ["chatgpt tricks", "gemini ai", "ai tools for students"],
     "LLMs and agents": ["how llm works", "ai agents", "mcp server"],
     "DevOps and core concepts": ["docker tutorial", "ci cd pipeline", "system design"],
+    "Cloud, AWS and Azure": ["aws vs azure", "cloud computing explained", "serverless explained"],
+    "AI's future and impact": ["future of ai", "ai impact on jobs", "can ai think"],
 }
 
 AREA_WORDS = {
+    "AI's future and impact": ["agi", "future of ai", "ai impact", "can ai think", "ai regulation", "replace jobs",
+                               "healthcare", "farming", "banking", "education"],
+    "Cloud, AWS and Azure": ["azure", "aws", "gcp", "google cloud", "cloud", "serverless", "iaas", "paas", "saas",
+                             "data center", "data centre"],
     "AI for everyone": ["excel", "resume", "students", "study", "email", "chatgpt tricks", "gemini tricks"],
     "AI tools and careers": ["cursor", "claude code", "copilot", "career", "jobs", "job", "no code"],
     "LLMs and agents": ["agent", "agents", "mcp", "llm", "rag", "n8n", "automation", "workflow", "plugin", "plugins",
                         "ai", "gpt", "chatgpt", "claude", "gemini", "prompt", "ollama", "model"],
     "DevOps and core concepts": ["docker", "kubernetes", "devops", "ci cd", "ci/cd", "github actions", "git", "jenkins",
-                                 "azure", "aws", "cloud", "serverless", "dns", "server", "system design"],
+                                 "dns", "server", "system design"],
 }
 
 
@@ -217,9 +223,9 @@ def for_prompt(root: Path, limit: int = 15) -> list[str]:
 
 HOW_PICKED = [
     "Your channel's search terms: what viewers typed into YouTube before watching your videos (last 90 days).",
-    "Most searched in your niche: YouTube's own search suggestions for the five topic areas: Tech explained, AI tools and careers, AI for everyone, LLMs and agents, and DevOps and core concepts.",
+    "Most searched in your niche: YouTube's own search suggestions for the seven topic areas: Tech explained, LLMs and agents, AI tools and careers, AI for everyone, Cloud, AWS and Azure, AI's future and impact, and DevOps and core concepts.",
     "Trending this week: YouTube videos with the most views per day, top Hacker News posts and fast-rising GitHub projects.",
     "One AI call ranks 12 ideas from all of these, skips topics you already made or hid, and drops dated versions and names it can't confirm.",
     "C#/.NET topics are left out, by your choice. Every idea shows its topic area.",
-    "The daily video picks its topic from the same five areas, Tech explained most often.",
+    "The daily video picks its topic from the same seven areas, Tech explained most often.",
 ]

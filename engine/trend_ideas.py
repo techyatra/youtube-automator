@@ -32,7 +32,11 @@ AREAS = {
     "AI for everyone": ["chatgpt tips and tricks", "gemini ai tricks", "ai tools for students"],
     "LLMs and agents": ["ai agents explained", "mcp server", "how llm works"],
     "DevOps and core concepts": ["devops explained", "ci cd pipeline explained", "system design basics"],
+    "Cloud, AWS and Azure": ["aws vs azure", "cloud computing explained", "serverless explained"],
+    "AI's future and impact": ["future of ai", "ai impact on jobs", "agi explained"],
 }
+# Areas whose ideas may be evergreen concepts with no trending signal behind them.
+EVERGREEN_AREAS = {"Tech explained", "LLMs and agents", "Cloud, AWS and Azure", "AI's future and impact"}
 AREA_NAMES = list(AREAS)
 # C#/.NET and other single-language topics are paused (owner's choice, 29 Dec 2026).
 PAUSED = re.compile(r"(^|\W)(c#|\.net|dotnet|asp\.net|linq|entity framework|ef core|blazor)(\W|$)")
@@ -115,7 +119,7 @@ def github_rising(limit: int = 20) -> list[dict]:
 
 PROMPT = """You plan videos for the YouTube channel "Tech Yatra" (Hinglish, for Indian viewers aged 18 to 34:
 students, young working people and developers, watching on phones). The owner has moved the
-channel away from C#, .NET and any single programming language. It now covers five areas:
+channel away from C#, .NET and any single programming language. It now covers seven areas:
 - Tech explained: how the technology of daily life works, with Indian examples. Groups:
   money and payments (UPI, cards, ATMs, online fraud), everyday apps (WhatsApp, Instagram feed,
   Google Maps traffic, YouTube recommendations, Swiggy, Uber prices), the internet (websites,
@@ -127,14 +131,35 @@ channel away from C#, .NET and any single programming language. It now covers fi
   agents), what to learn and which jobs change in the AI era.
 - AI for everyone: ChatGPT, Gemini and Claude tricks for office work, study and daily life.
 - LLMs and agents: how LLMs, agents, workflows, skills and plugins work.
-- DevOps and core concepts: CI/CD, Docker, Kubernetes, servers, cloud, DNS, caching.
+- DevOps and core concepts: CI/CD, Docker, Kubernetes, servers, DNS, caching.
+- Cloud, AWS and Azure: what the cloud is, IaaS/PaaS/SaaS, AWS vs Azure vs Google Cloud,
+  serverless, how apps survive huge traffic, cloud bills, GPUs and data centres for AI.
+- AI's future and impact: what AI can and can't do and why, where AI is going (AGI), and how
+  it changes healthcare, farming, banking, education, law and jobs, and why.
 
-Give 12 ideas: at least 5 "Tech explained", at least 1 from each other area. No idea about
+Concept bank the owner wants covered (use these, and find more like them; every idea should
+explain why, not only what):
+- How AI works: what an LLM is, tokens and context window, why AI hallucinates, training vs
+  inference, embeddings and vector databases, RAG, prompting vs fine-tuning, open vs closed
+  models, small vs big and reasoning models, AI on your phone, what benchmarks mean.
+- Agents: what an AI agent is, MCP in simple words, MCP server vs an API, skills vs plugins vs
+  tools, function calling, agent workflows, prompt injection.
+- AI tools: ChatGPT vs Claude vs Gemini, Cursor vs Claude Code vs Copilot, free AI on your own
+  laptop, AI for Excel, slides and email, free vs paid AI plans.
+- Cloud: renting someone else's computer, IaaS/PaaS/SaaS, AWS vs Azure vs Google Cloud,
+  serverless, a cricket final's traffic, why cloud bills surprise people, why AI needs data centres.
+- AI's limits and future: can AI think, why it fails at counting letters and maths, why it
+  can't know today's news, spotting deepfakes, AI myths, AGI, AI in each sector, which jobs
+  change first, AI's energy and water use, rules for AI.
+
+Give 12 ideas: at least 3 "Tech explained", at least 2 "LLMs and agents", at least 1 from
+each other area. No idea about
 C#, .NET, LINQ, ASP.NET, Java or any one programming language's syntax. At least 8 of the 12
 must work as a 45 to 60 second Short: one clear question a non-expert understands in under a
 minute. Skip rumours, names you can't confirm from the signals, and news that will be old in
-a week. A "Tech explained" idea may be evergreen (how UPI works) with no signal behind it:
-then set "source" to "evergreen" and "evidence" to "evergreen". Every other idea needs a signal.
+a week. An idea in Tech explained, LLMs and agents, Cloud, AWS and Azure, or AI's future and impact may
+be an evergreen concept (how UPI works, what MCP is) with no signal behind it: then set "source"
+to "evergreen" and "evidence" to "evergreen". Every other idea needs a signal.
 
 This week's signals:
 
@@ -157,14 +182,15 @@ Most searched in these areas: YouTube's own search suggestions, best first (sear
 Topics the channel already covered (do not repeat):
 {covered}
 
-Today is {today}. Never name a product or tool that does not appear in the signals above.
+Today is {today}. Never name a product or tool that appears neither in the signals above nor in
+the concept bank.
 For each idea give the evidence from the signals in plain words (for example "3 videos on
 this got over 50K views a day this week"), or say it is an evergreen question people ask.
 
 Respond with ONLY JSON, no markdown:
 {{"ideas": [{{
   "title": "video title, under 70 characters",
-  "area": "one of: Tech explained, AI tools and careers, AI for everyone, LLMs and agents, DevOps and core concepts",
+  "area": "one of: Tech explained, AI tools and careers, AI for everyone, LLMs and agents, DevOps and core concepts, Cloud, AWS and Azure, AI's future and impact",
   "why": "one sentence: why it may get views, with the evidence",
   "best_as": "short or long",
   "search_term": "what a viewer would type into YouTube",
@@ -282,7 +308,7 @@ def doubtful(idea: dict, text: str, today: date | None = None) -> str | None:
     if PAUSED.search(f" {words} "):
         return "C#/.NET topics are paused (owner's choice, 29 Dec 2026)"
     if str(idea.get("source", "")).lower() == "evergreen":
-        return None if idea.get("area") == "Tech explained" else "only Tech explained ideas may be evergreen"
+        return None if idea.get("area") in EVERGREEN_AREAS else f"{idea.get('area')} ideas need a signal, not evergreen"
     ev = [w for w in _words(idea.get("evidence", "")) if not w.isdigit() and w not in {"yes", "no", "k"}]
     if not ev:
         return "no evidence from the signals"

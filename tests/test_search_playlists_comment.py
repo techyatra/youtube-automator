@@ -107,11 +107,19 @@ class DoubtfulIdeasTest(unittest.TestCase):
         idea = {"title": "LINQ GroupBy?", "area": "Tech explained", "evidence": "linq group by | linq"}
         self.assertIn("paused", trend_ideas.doubtful(idea, "linq group by linq", self.TODAY))
 
-    def test_evergreen_only_for_tech_explained(self):
+    def test_evergreen_only_for_concept_areas(self):
         ok = {"title": "How UPI moves money", "area": "Tech explained", "source": "evergreen", "evidence": "evergreen"}
         self.assertIsNone(trend_ideas.doubtful(ok, "", self.TODAY))
-        self.assertIsNotNone(trend_ideas.doubtful({**ok, "area": "LLMs and agents"}, "", self.TODAY))
+        for area in ("LLMs and agents", "Cloud, AWS and Azure", "AI's future and impact"):
+            self.assertIsNone(trend_ideas.doubtful({**ok, "area": area}, "", self.TODAY))
+        self.assertIsNotNone(trend_ideas.doubtful({**ok, "area": "AI tools and careers"}, "", self.TODAY))
         self.assertIsNotNone(trend_ideas.doubtful({**ok, "area": "Programming"}, "", self.TODAY))
+
+    def test_new_areas_get_their_playlists(self):
+        p, new, _ = playlists.choose("AWS vs Azure: which cloud is best for beginners", [])
+        self.assertEqual((p, new), (None, "Cloud, AWS and Azure (Shorts)"))
+        p, new, _ = playlists.choose("How AI is changing healthcare in India", [])
+        self.assertEqual((p, new), (None, "AI's Future and Impact (Shorts)"))
 
     def test_missing_own_terms_are_added_only_when_asked(self):
         ideas = [{"title": "Docker vs VM", "search_term": "docker vs vm"}]
