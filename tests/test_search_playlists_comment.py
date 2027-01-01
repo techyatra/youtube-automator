@@ -222,16 +222,16 @@ class FirstCommentTest(unittest.TestCase):
 
     def test_posts_link_to_own_video_and_question(self):
         yt = FakeYouTube({"commentThreads.insert": {"id": "C1"}})
-        fc = first_comment.post_for(self.rec(), yt, LONG)
+        fc = first_comment.post_for(self.rec(topic="IEnumerable vs IQueryable LINQ interview"), yt, LONG)
         self.assertEqual((fc["status"], fc["linked"]), ("posted", "L1"))
         text = yt.calls("commentThreads.insert")[0]["body"]["snippet"]["topLevelComment"]["snippet"]["textOriginal"]
         self.assertIn("https://youtu.be/L1", text)
-        self.assertIn("?", text.splitlines()[-1])
+        self.assertIn("?", text.splitlines()[0])  # the question comes first
 
     def test_never_links_a_video_that_is_not_yours(self):
         yt = FakeYouTube({"commentThreads.insert": {"id": "C1"}})
         fc = first_comment.post_for(self.rec(long_video={"id": "SOMEONE_ELSE", "title": "x"}), yt, LONG)
-        self.assertIn(fc["linked"], {v["id"] for v in LONG})
+        self.assertIn(fc["linked"], {v["id"] for v in LONG} | {None})
 
     def test_missing_permission_is_reported_not_counted(self):
         yt = FakeYouTube({"commentThreads.insert": RuntimeError("Request had insufficient authentication scopes")})
@@ -247,12 +247,13 @@ class CommentWordingTest(unittest.TestCase):
         first_comment.post_for(rec, yt, LONG)
         text = yt.calls("commentThreads.insert")[0]["body"]["snippet"]["topLevelComment"]["snippet"]["textOriginal"]
         self.assertNotIn("Poori detail", text)
-        self.assertIn("sabse popular", text)
+        self.assertNotIn("sabse popular", text)  # an unrelated video is never linked
+        self.assertNotIn("youtu.be", text)
         self.assertNotIn("Poori", long_videos.description_with_link("d", LONG[0], related=False))
 
     def test_no_question_has_a_placeholder_left(self):
         for lang, qs in first_comment.QUESTIONS.items():
-            for q in qs:
+            for q in qs.values():
                 self.assertNotIn("{", q)
                 self.assertNotIn(" this kahan", q)
 
@@ -281,3 +282,33 @@ class NoAiFallbackTest(unittest.TestCase):
         sig = {"youtube": [{"title": "How India&#39;s UPI Works ☕ #upi #shorts", "area": "Tech explained",
                             "views_per_day": 10, "query": "upi", "short": True}]}
         self.assertEqual(trend_ideas.fallback(sig)[0]["title"], "How India's UPI Works ☕")
+
+
+class VideoQuestionCommentTest(unittest.TestCase):
+    def rec(self, **kw):
+        return {"video_id": "S2", "title": "How UPI Works in India?", "topic": "how upi works", "subject": "explained",
+                "privacy_status": "public", "first_comment": {"status": "pending"}, **kw}
+
+    def text_of(self, yt):
+        return yt.calls("commentThreads.insert")[0]["body"]["snippet"]["topLevelComment"]["snippet"]["textOriginal"]
+
+    def test_own_question_then_playlist(self):
+        yt = FakeYouTube({"commentThreads.insert": {"id": "C2"}})
+        rec = self.rec(comment_question="UPI ya card, aap kya use karte ho?",
+                       playlist={"status": "added", "playlist_id": "PLX", "playlist": "Tech Explained in Hindi (Shorts)"})
+        fc = first_comment.post_for(rec, yt, LONG)
+        lines = self.text_of(yt).splitlines()
+        self.assertEqual(lines[0], "UPI ya card, aap kya use karte ho? Comment mein batao 👇")
+        self.assertIn("Is topic ki aur videos: Tech Explained in Hindi", lines)
+        self.assertIn("https://www.youtube.com/playlist?list=PLX", lines)
+        self.assertEqual((fc["playlist_id"], fc["linked"]), ("PLX", None))
+        self.assertNotIn("interview", self.text_of(yt).lower())
+
+    def test_area_question_when_none_saved(self):
+        self.assertIn("pehle se jaana", first_comment.question(self.rec()))
+        self.assertNotIn("interview", first_comment.question({"subject": "zzz"}).lower())
+
+    def test_no_playlist_link_until_added(self):
+        yt = FakeYouTube({"commentThreads.insert": {"id": "C3"}})
+        first_comment.post_for(self.rec(playlist={"status": "pending"}), yt, LONG)
+        self.assertNotIn("playlist?list", self.text_of(yt))
