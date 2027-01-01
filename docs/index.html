@@ -606,7 +606,14 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
   </section>
 
   <section id="create">
-    <div class="grid2">
+    <div class="card" id="readyCard" hidden>
+      <h2>Make a Short from a ready script</h2>
+      <p class="hint">Starts right away on GitHub and takes about 15 minutes. The video waits in the queue; nothing is posted until you press Upload now.</p>
+      <label for="readyScript">Script</label>
+      <select id="readyScript"></select>
+      <div class="actions"><button class="btn" id="readyBtn">Make video</button></div>
+    </div>
+    <div class="grid2" id="makeGrid">
       <div>
       <div class="card">
         <h2>Make Shorts (9:16)</h2>
@@ -1104,7 +1111,7 @@ const API = "https://api.github.com";
 // files in data/ and config/; every other channel keeps them under channels/<id>/.
 const CHANNELS = [
   { id: "tech-yatra", name: "Tech Yatra", canMake: true },
-  { id: "cricket", name: "Cricket In Motion", canMake: false },
+  { id: "cricket", name: "Cricket In Motion", canMake: true, readyScripts: true },
 ];
 const CHANNEL = CHANNELS.find((c) => c.id === (new URLSearchParams(location.search).get("channel") || localStorage.getItem("cr_channel"))) || CHANNELS[0];
 const OTHER_CHANNEL = CHANNEL !== CHANNELS[0];
@@ -2702,6 +2709,27 @@ if (OTHER_CHANNEL) {
 if (!CHANNEL.canMake) { // its video engine is not built yet
   ["create", "createlong", "designs", "ideas", "suggestions"].forEach((t) => ($(`nav button[data-tab="${t}"]`).hidden = true));
 }
+if (CHANNEL.readyScripts) { // videos come from channels/<id>/scripts, nothing is written by AI
+  ["createlong", "designs", "ideas", "suggestions"].forEach((t) => ($(`nav button[data-tab="${t}"]`).hidden = true));
+  $("#makeGrid").hidden = true;
+  $("#readyCard").hidden = false;
+}
+async function loadReadyScripts() {
+  if (!CHANNEL.readyScripts) return;
+  const files = await gh(`/repos/{repo}/contents/channels/${CHANNEL.id}/scripts`).catch(() => null);
+  const list = (Array.isArray(files) ? files : []).filter((f) => f.name.endsWith(".json"));
+  $("#readyScript").innerHTML = list.map((f) => `<option value="${esc(f.path)}">${esc(f.name.replace(/\.json$/, "").replace(/_/g, " "))}</option>`).join("");
+  $("#readyBtn").disabled = !list.length;
+}
+$("#readyBtn").onclick = async () => {
+  const spec = $("#readyScript").value;
+  if (!spec) return;
+  try {
+    await gh(`/repos/{repo}/actions/workflows/make-videos.yml/dispatches`, { method: "POST", body: { ref: "main", inputs: { spec, count: "1", queue: "true" } } });
+    toast("Making the video now. Follow it in In progress.");
+    setTimeout(refreshRuns, 6000); show("activity");
+  } catch (e) { toast(e.message, true); }
+};
 $("#repo").value = store.repo;
 $("#dailyPill").onclick = toggleDaily;
 $("#themePick").value = THEME;
@@ -2744,6 +2772,7 @@ async function refreshAll() {
     loadUploaded().then(renderUploaded).catch((e) => ($("#upList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadNotes().then(renderNotes).catch((e) => ($("#noteList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),
     loadChannel().then(renderChannel).catch((e) => ($("#chMeta").textContent = e.message)),
+    loadReadyScripts(),
     loadGoal().catch(() => {}),
     loadIdeas().catch(() => {}),
     loadSugg().catch((e) => ($("#suggList").innerHTML = `<div class="empty">${esc(e.message)}</div>`)),

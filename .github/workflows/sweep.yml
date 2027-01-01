@@ -14,6 +14,16 @@ concurrency:
 jobs:
   sweep:
     runs-on: ubuntu-latest
+    # Every channel, one after the other: a Short that went public is cross-posted from here.
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        channel: [tech-yatra, cricket]
+    environment: ${{ matrix.channel }}
+    env:
+      CHANNEL: ${{ matrix.channel }}
+      CHANNEL_DATA: ${{ matrix.channel != 'tech-yatra' && format('channels/{0}/data', matrix.channel) || 'data' }}
     timeout-minutes: 20
     permissions:
       contents: write
@@ -21,6 +31,8 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}  # the second channel starts after the first has pushed
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
@@ -53,9 +65,8 @@ jobs:
           # Keep two weeks of AI usage files.
           cutoff=$(date -u -d '14 days ago' +%Y-%m-%d)
           for f in data/usage/*.json; do [ -e "$f" ] || continue; d=$(basename "$f" | cut -c1-10); [ "$d" \< "$cutoff" ] && git rm -q "$f"; done
-          git add data/state.json; git add -A data/usage 2>/dev/null || true
-          git add data/channel.json data/suggestions.json data/long_videos.json 2>/dev/null || true
-          git add data/comments.json 2>/dev/null || true
+          git add "$CHANNEL_DATA/state.json" 2>/dev/null || true; git add -A data/usage 2>/dev/null || true
+          for f in channel suggestions long_videos comments; do git add "$CHANNEL_DATA/$f.json" 2>/dev/null || true; done
           git diff --staged --quiet && exit 0
           git commit -m "chore: refresh Short stats $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           bash scripts/push_data.sh

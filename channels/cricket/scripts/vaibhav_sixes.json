@@ -1,0 +1,72 @@
+{
+  "format": "story",
+  "layout": "cricket",
+  "brand": "Cricket In Motion",
+  "description": "Vaibhav Sooryavanshi ke 72 sixes: ek IPL season, 776 runs, aur unki batting technique numbers ke saath. Aapko unka kaunsa shot sabse accha lagta hai? Comment karo.\n\n#Shorts #cricket #IPL #hindi",
+  "tags": ["Vaibhav Sooryavanshi", "sixes", "IPL", "cricket", "batting technique", "cricket hindi"],
+  "title": "72 Sixes: Vaibhav Sooryavanshi Ki Technique",
+  "hook": "Ek IPL season mein 72 chhakke, aur umar sirf 15 saal!",
+  "hook_voice": "एक IPL season में बहत्तर छक्के, और उम्र सिर्फ़ पंद्रह साल!",
+  "steps": [
+    {
+      "scene": "record",
+      "tag": "RECORD SEASON",
+      "say": "776 runs, aur har saadhe chaar ball pe ek chhakka! Chris Gayle ko apne record season mein saat se zyada balls lagti thi.",
+      "voice": "सात सौ छिहत्तर runs, और हर साढ़े चार ball पे एक छक्का! Chris Gayle को अपने record season में सात से ज़्यादा balls लगती थीं।"
+    },
+    {
+      "scene": "reaction",
+      "tag": "REACTION TIME",
+      "say": "Ab socho. 140 ki ball aadhe second se bhi kam mein aap tak pahunchti hai. Toh ye hota kaise hai? Teen cheezein dekho.",
+      "voice": "अब सोचो। एक सौ चालीस की ball आधे second से भी कम में आप तक पहुँचती है। तो ये होता कैसे है? तीन चीज़ें देखो।"
+    },
+    {
+      "scene": "backlift",
+      "tag": "1 · UNCHI BACKLIFT",
+      "say": "Pehli cheez, unchi backlift. Bat upar se aata hai, toh speed pakadne ka zyada time milta hai.",
+      "voice": "पहली चीज़, ऊँची backlift. Bat ऊपर से आता है, तो speed पकड़ने का ज़्यादा time मिलता है।"
+    },
+    {
+      "scene": "head",
+      "tag": "2 · SAR STILL",
+      "say": "Doosri cheez, sar bilkul still. Aankhein nahi hilti, isliye ball ki length saaf dikhti hai.",
+      "voice": "दूसरी चीज़, सर बिल्कुल still. आँखें नहीं हिलतीं, इसलिए ball की length साफ़ दिखती है।"
+    },
+    {
+      "scene": "hips",
+      "tag": "3 · BODY CHAIN",
+      "say": "Teesri cheez, body chain. Pehle hips ghoomte hain, phir kandhe, aur aakhir mein bat. Har kadi speed badhati hai.",
+      "voice": "तीसरी चीज़, body chain. पहले hips घूमते हैं, फिर कंधे, और आख़िर में bat. हर कड़ी speed बढ़ाती है।"
+    },
+    {
+      "scene": "impact",
+      "tag": "SEEDHA BAT",
+      "say": "Aur contact ke waqt bat seedha, taaki timing na bigde.",
+      "voice": "और contact के वक़्त bat सीधा, ताकि timing ना बिगड़े।"
+    },
+    {
+      "scene": "launch",
+      "tag": "LAUNCH ANGLE",
+      "say": "Chhakke mein angle bhi zaroori hai. Bahut neecha, toh chauka. Bahut ooncha, toh catch. Lagbhag 35 degree, aur ball paar!",
+      "voice": "छक्के में angle भी ज़रूरी है। बहुत नीचा, तो चौका। बहुत ऊँचा, तो catch. लगभग पैंतीस degree, और ball पार!"
+    },
+    {
+      "scene": "flight",
+      "tag": "SEEDHA STAND MEIN",
+      "say": "Unke bahut se chhakke seedhe saamne jaate hain, long on aur long off ke upar.",
+      "voice": "उनके बहुत से छक्के सीधे सामने जाते हैं, long on और long off के ऊपर।"
+    },
+    {
+      "scene": "stat",
+      "tag": "ASLI FARAK",
+      "say": "Aur good length ball? Aam batter ka strike rate 134, inka 218.",
+      "voice": "और good length ball? आम batter का strike rate एक सौ चौंतीस, इनका दो सौ अठारह!"
+    },
+    {
+      "scene": "outro",
+      "tag": "AAPKI BAARI",
+      "say": "Batao, agla video kis shot par? Pull, helicopter, ya cover drive?",
+      "voice": "बताओ, अगला video किस shot पर? Pull, helicopter, या cover drive?"
+    }
+  ]
+}
