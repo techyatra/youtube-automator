@@ -1,0 +1,574 @@
+{
+  "updated_at": "2027-01-01T14:41:03Z",
+  "channel": {
+    "id": "UCY_6bfZk7Dpg4dTX1ftSaMg",
+    "title": "Cricket In Motion",
+    "handle": "@thecricketinmotion",
+    "thumbnail": "https://yt3.ggpht.com/Qxqq8hzsao9ykgTbNEa72TpJk7__3VWZv1DVKzKxD3oG0ddKGxIgNdlYMtkLUr9NL9VWFpjIuQ=s240-c-k-c0x00ffffff-no-rj",
+    "subscribers": 11,
+    "views": 9,
+    "videos": 1
+  },
+  "recent": [
+    {
+      "id": "09V8gzOLGK0",
+      "title": "Virat Kohli 100 Centuries: Kya Sachin Ka Record Tootega? 🏏 #Shorts",
+      "published_at": "2027-01-01T07:18:19Z",
+      "thumbnail": "https://i.ytimg.com/vi/09V8gzOLGK0/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT55S",
+      "views": 14,
+      "likes": 5,
+      "comments": 4,
+      "avg_pct": null
+    },
+    {
+      "id": "btW0wYAgcYM",
+      "title": "Primary Constructors in C# 12 and .NET | Deep Dive #dotnet8  #primaryconstructor #csharp12 #coding",
+      "published_at": "2024-01-23T10:34:26Z",
+      "thumbnail": "https://i9.ytimg.com/vi/btW0wYAgcYM/mqdefault.jpg?sqp=CMD13tkG&rs=AOn4CLDYgqbXbQy0tKdjjALO5e5U4_mRtQ",
+      "privacy": "private",
+      "duration": "PT10M44S",
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_pct": null
+    },
+    {
+      "id": "NCSE1cPARzs",
+      "title": "New Zealand ने Pakistan को पहले warmup match में हराया #cricket #insider #update #worldcup2023",
+      "published_at": "2023-10-03T08:48:44Z",
+      "thumbnail": "https://i9.ytimg.com/vi/NCSE1cPARzs/mqdefault.jpg?sqp=CMD13tkG&rs=AOn4CLA5fONEixWgOtbiWPhw2gPsPCBhgQ",
+      "privacy": "private",
+      "duration": "PT32S",
+      "views": 27,
+      "likes": 4,
+      "comments": 0,
+      "avg_pct": 53.0
+    },
+    {
+      "id": "PMgwJTm_Bsk",
+      "title": "Ashwin Drafted in India's World Cup Squad at last moment #cricket #updates  #worldcup2023",
+      "published_at": "2023-09-29T06:47:52Z",
+      "thumbnail": "https://i9.ytimg.com/vi/PMgwJTm_Bsk/mqdefault.jpg?sqp=CMD13tkG&rs=AOn4CLC6Q0aNi6y9XqCn923EweYTN03vYA",
+      "privacy": "private",
+      "duration": "PT23S",
+      "views": 10,
+      "likes": 1,
+      "comments": 0,
+      "avg_pct": 198.3
+    }
+  ],
+  "subscribers_exact": {
+    "count": 11,
+    "analytics_net": 2,
+    "public_rounded": 11,
+    "step": 1
+  },
+  "last_28_days": {
+    "start": "2026-12-02",
+    "end": "2026-12-29",
+    "views": 0,
+    "watch_hours": 0.0,
+    "subscribers": 0
+  },
+  "analytics_note": null,
+  "periods": {
+    "7": {
+      "start": "2026-12-23",
+      "end": "2026-12-29",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subs_gained": 0,
+      "subs_lost": 0,
+      "avg_view_seconds": 0,
+      "avg_pct": 0.0,
+      "likes": 0,
+      "shares": 0,
+      "comments": 0
+    },
+    "28": {
+      "start": "2026-12-02",
+      "end": "2026-12-29",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subs_gained": 0,
+      "subs_lost": 0,
+      "avg_view_seconds": 0,
+      "avg_pct": 0.0,
+      "likes": 0,
+      "shares": 0,
+      "comments": 0
+    },
+    "90": {
+      "start": "2026-10-01",
+      "end": "2026-12-29",
+      "views": 0,
+      "watch_hours": 0.0,
+      "subs_gained": 0,
+      "subs_lost": 0,
+      "avg_view_seconds": 0,
+      "avg_pct": 0.0,
+      "likes": 0,
+      "shares": 0,
+      "comments": 0
+    }
+  },
+  "by_type_28": [],
+  "traffic_28": [],
+  "search_28": [],
+  "countries_28": [],
+  "audience_90": [],
+  "subs_daily_90": [
+    {
+      "day": "2026-10-01",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-02",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-03",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-04",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-05",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-06",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-07",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-08",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-09",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-10",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-11",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-12",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-13",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-14",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-15",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-16",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-17",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-18",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-19",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-20",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-21",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-22",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-23",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-24",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-25",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-26",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-27",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-28",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-29",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-30",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-10-31",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-01",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-02",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-03",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-04",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-05",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-06",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-07",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-08",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-09",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-10",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-11",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-12",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-13",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-14",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-15",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-16",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-17",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-18",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-19",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-20",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-21",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-22",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-23",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-24",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-25",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-26",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-27",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-28",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-29",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-11-30",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-01",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-02",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-03",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-04",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-05",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-06",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-07",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-08",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-09",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-10",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-11",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-12",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-13",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-14",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-15",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-16",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-17",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-18",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-19",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-20",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-21",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-22",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-23",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-24",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-25",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-26",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-27",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-28",
+      "net": 0,
+      "views": 0
+    },
+    {
+      "day": "2026-12-29",
+      "net": 0,
+      "views": 0
+    }
+  ]
+}
