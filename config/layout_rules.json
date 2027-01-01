@@ -144,6 +144,10 @@
   },
   "subjects": [
     {
+      "subject": "architecture",
+      "match": "\\b(system design|architecture|microservices?|monolith|load balanc\\w*|cach(?:e|ing)|message queues?|kafka|event[- ]driven|api gateway|rate limit\\w*|sharding|replicas?|workflows? of|request flow|how \\w+ is built|scal(?:e|ing) to)\\b"
+    },
+    {
       "subject": "ai_future",
       "match": "\\b(agi|future of ai|ai (?:impact|regulation|rules|laws?)|can ai think|deepfakes?|healthcare|farming|agriculture|banking|education|law|jobs? (?:ai|replace)|replace (?:jobs?|humans?)|energy|water use)\\b"
     },
@@ -162,6 +166,10 @@
     {
       "subject": "ai",
       "match": "\\b(ai|llms?|gpt\\w*|chatgpt|claude|gemini|copilot|prompt\\w*|rag|agents?|mcp|machine learning|ml|hallucinat\\w*)\\b"
+    },
+    {
+      "subject": "coding",
+      "match": "\\b(coding concepts?|apis?|rest|json|async|await|promises?|threads?|oop|objects?|classes|inheritance|polymorphism|recursion|data structures?|big[- ]o|algorithms?|design patterns?|solid|clean code|debug\\w*|unit tests?|testing|compiler|interpreter|stack|heap|pull requests?)\\b"
     },
     {
       "subject": "devops",
@@ -221,6 +229,18 @@
       "indigo",
       "orange",
       "light"
+    ],
+    "coding": [
+      "dark",
+      "light",
+      "indigo",
+      "orange"
+    ],
+    "architecture": [
+      "light",
+      "indigo",
+      "dark",
+      "orange"
     ]
   },
   "look_labels": {

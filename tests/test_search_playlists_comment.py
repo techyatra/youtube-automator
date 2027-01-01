@@ -120,6 +120,10 @@ class DoubtfulIdeasTest(unittest.TestCase):
         self.assertEqual((p, new), (None, "Cloud, AWS and Azure (Shorts)"))
         p, new, _ = playlists.choose("How AI is changing healthcare in India", [])
         self.assertEqual((p, new), (None, "AI's Future and Impact (Shorts)"))
+        p, new, _ = playlists.choose("REST API kya hai? Request se response tak", [])
+        self.assertEqual((p, new), (None, "Coding Concepts (Shorts)"))
+        p, new, _ = playlists.choose("Monolith vs microservices: kab kya chune", [])
+        self.assertEqual((p, new), (None, "Workflow and Architecture (Shorts)"))
 
     def test_missing_own_terms_are_added_only_when_asked(self):
         ideas = [{"title": "Docker vs VM", "search_term": "docker vs vm"}]
@@ -199,7 +203,9 @@ class PlaylistTest(unittest.TestCase):
         # A Docker Short once landed in a ".NET 8" playlist on the word "net".
         have = self.EXISTING + [{"id": "P3", "title": "Level Up Your Coding with .NET 8: Tips", "description": ""},
                                 {"id": "P4", "title": "Interview Questions (Shorts)", "description": ""}]
-        p, _, _ = playlists.choose("Docker vs Kubernetes for .NET Microservices", have)
+        p, new, _ = playlists.choose("Docker vs Kubernetes for .NET Microservices", have)
+        self.assertEqual((p, new), (None, "Workflow and Architecture (Shorts)"))
+        p, _, _ = playlists.choose("Docker vs Kubernetes on .NET 8", have)
         self.assertEqual(p["id"], "P2")
         p, new, _ = playlists.choose("Claude Code MCP Setup: Connect external tools interview", have)
         self.assertEqual((p, new), (None, "LLMs and AI Agents (Shorts)"))

@@ -33,13 +33,15 @@
     "explainer": 0
   },
   "subjects": {
-    "explained": 3,
+    "coding": 2,
+    "architecture": 2,
     "ai": 2,
-    "ai_tools": 2,
-    "ai_everyday": 1,
-    "cloud": 1,
-    "ai_future": 1,
-    "devops": 1,
+    "ai_future": 2,
+    "cloud": 2,
+    "devops": 2,
+    "ai_tools": 1,
+    "explained": 1,
+    "ai_everyday": 0,
     "programming": 0
   },
   "language": "hinglish",

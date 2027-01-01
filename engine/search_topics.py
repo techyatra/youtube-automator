@@ -38,9 +38,13 @@ SEEDS: dict[str, list[str]] = {
     "DevOps and core concepts": ["docker tutorial", "ci cd pipeline", "system design"],
     "Cloud, AWS and Azure": ["aws vs azure", "cloud computing explained", "serverless explained"],
     "AI's future and impact": ["future of ai", "ai impact on jobs", "can ai think"],
+    "Coding concepts": ["api explained", "oop concepts", "design patterns", "data structures"],
+    "Workflow and architecture": ["system design", "microservices", "software architecture"],
 }
 
 AREA_WORDS = {
+    "Workflow and architecture": ["system design", "architecture", "microservices", "monolith", "load balancer", "caching",
+                                  "message queue", "kafka", "sharding", "api gateway"],
     "AI's future and impact": ["agi", "future of ai", "ai impact", "can ai think", "ai regulation", "replace jobs",
                                "healthcare", "farming", "banking", "education"],
     "Cloud, AWS and Azure": ["azure", "aws", "gcp", "google cloud", "cloud", "serverless", "iaas", "paas", "saas",
@@ -49,8 +53,10 @@ AREA_WORDS = {
     "AI tools and careers": ["cursor", "claude code", "copilot", "career", "jobs", "job", "no code"],
     "LLMs and agents": ["agent", "agents", "mcp", "llm", "rag", "n8n", "automation", "workflow", "plugin", "plugins",
                         "ai", "gpt", "chatgpt", "claude", "gemini", "prompt", "ollama", "model"],
+    "Coding concepts": ["api", "rest", "oop", "recursion", "data structures", "algorithm", "algorithms", "big o",
+                        "design patterns", "solid", "clean code", "debugging", "async", "compiler", "interpreter"],
     "DevOps and core concepts": ["docker", "kubernetes", "devops", "ci cd", "ci/cd", "github actions", "git", "jenkins",
-                                 "dns", "server", "system design"],
+                                 "dns", "server"],
 }
 
 
@@ -223,9 +229,9 @@ def for_prompt(root: Path, limit: int = 15) -> list[str]:
 
 HOW_PICKED = [
     "Your channel's search terms: what viewers typed into YouTube before watching your videos (last 90 days).",
-    "Most searched in your niche: YouTube's own search suggestions for the seven topic areas: Tech explained, LLMs and agents, AI tools and careers, AI for everyone, Cloud, AWS and Azure, AI's future and impact, and DevOps and core concepts.",
+    "Most searched in your niche: YouTube's own search suggestions for the topic areas: coding concepts, workflow and architecture, AI, AI's future and impact, cloud and DevOps.",
     "Trending this week: YouTube videos with the most views per day, top Hacker News posts and fast-rising GitHub projects.",
     "One AI call ranks 12 ideas from all of these, skips topics you already made or hid, and drops dated versions and names it can't confirm.",
     "C#/.NET topics are left out, by your choice. Every idea shows its topic area.",
-    "The daily video picks its topic from the same seven areas, Tech explained most often.",
+    "The daily video picks its topic from the same areas, in about equal turns.",
 ]
