@@ -107,11 +107,23 @@ class DoubtfulIdeasTest(unittest.TestCase):
         idea = {"title": "LINQ GroupBy?", "area": "Tech explained", "evidence": "linq group by | linq"}
         self.assertIn("paused", trend_ideas.doubtful(idea, "linq group by linq", self.TODAY))
 
-    def test_evergreen_only_for_tech_explained(self):
+    def test_evergreen_only_for_concept_areas(self):
         ok = {"title": "How UPI moves money", "area": "Tech explained", "source": "evergreen", "evidence": "evergreen"}
         self.assertIsNone(trend_ideas.doubtful(ok, "", self.TODAY))
-        self.assertIsNotNone(trend_ideas.doubtful({**ok, "area": "LLMs and agents"}, "", self.TODAY))
+        for area in ("LLMs and agents", "Cloud, AWS and Azure", "AI's future and impact"):
+            self.assertIsNone(trend_ideas.doubtful({**ok, "area": area}, "", self.TODAY))
+        self.assertIsNotNone(trend_ideas.doubtful({**ok, "area": "AI tools and careers"}, "", self.TODAY))
         self.assertIsNotNone(trend_ideas.doubtful({**ok, "area": "Programming"}, "", self.TODAY))
+
+    def test_new_areas_get_their_playlists(self):
+        p, new, _ = playlists.choose("AWS vs Azure: which cloud is best for beginners", [])
+        self.assertEqual((p, new), (None, "Cloud, AWS and Azure (Shorts)"))
+        p, new, _ = playlists.choose("How AI is changing healthcare in India", [])
+        self.assertEqual((p, new), (None, "AI's Future and Impact (Shorts)"))
+        p, new, _ = playlists.choose("REST API kya hai? Request se response tak", [])
+        self.assertEqual((p, new), (None, "Coding Concepts (Shorts)"))
+        p, new, _ = playlists.choose("Monolith vs microservices: kab kya chune", [])
+        self.assertEqual((p, new), (None, "Workflow and Architecture (Shorts)"))
 
     def test_missing_own_terms_are_added_only_when_asked(self):
         ideas = [{"title": "Docker vs VM", "search_term": "docker vs vm"}]
@@ -191,7 +203,9 @@ class PlaylistTest(unittest.TestCase):
         # A Docker Short once landed in a ".NET 8" playlist on the word "net".
         have = self.EXISTING + [{"id": "P3", "title": "Level Up Your Coding with .NET 8: Tips", "description": ""},
                                 {"id": "P4", "title": "Interview Questions (Shorts)", "description": ""}]
-        p, _, _ = playlists.choose("Docker vs Kubernetes for .NET Microservices", have)
+        p, new, _ = playlists.choose("Docker vs Kubernetes for .NET Microservices", have)
+        self.assertEqual((p, new), (None, "Workflow and Architecture (Shorts)"))
+        p, _, _ = playlists.choose("Docker vs Kubernetes on .NET 8", have)
         self.assertEqual(p["id"], "P2")
         p, new, _ = playlists.choose("Claude Code MCP Setup: Connect external tools interview", have)
         self.assertEqual((p, new), (None, "LLMs and AI Agents (Shorts)"))

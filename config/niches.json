@@ -103,7 +103,14 @@
           "How AI agents use tools (MCP, function calling)",
           "AI workflows and automation (n8n, Zapier, Make)",
           "Skills, plugins and extensions for AI assistants",
-          "RAG and memory explained simply"
+          "RAG and memory explained simply",
+          "What an LLM really is, tokens and context window, why AI forgets a long chat",
+          "Why AI makes things up (hallucination), and training vs inference costs",
+          "Embeddings, vector databases and RAG: how AI reads your own files",
+          "Prompting vs fine-tuning, open vs closed models, small vs big and reasoning models",
+          "What an AI agent is, MCP in simple words, MCP server vs a normal API",
+          "Skills vs plugins vs tools, function calling, agent workflows step by step",
+          "Prompt injection: how AI agents get tricked, AI running on your phone, what benchmarks mean"
         ],
         "formats": [
           "flowchart",
@@ -176,27 +183,48 @@
         ]
       },
       "cloud": {
-        "label": "Azure for .NET developers (App Service, Functions, SQL, Blob Storage, Key Vault, deploying an ASP.NET Core API)",
+        "label": "Cloud, AWS and Azure explained simply: what the cloud really is, IaaS/PaaS/SaaS, AWS vs Azure vs Google Cloud, serverless, regions, how apps handle huge traffic, cloud bills, GPUs and data centres for AI, AI services on the cloud",
         "hashtags": [
-          "#cloud",
-          "#Azure",
-          "#AWS"
+          "#Cloud",
+          "#AWS",
+          "#Azure"
+        ],
+        "pools": [
+          "What the cloud really is: renting someone else's computer",
+          "IaaS, PaaS and SaaS with everyday examples",
+          "AWS vs Azure vs Google Cloud: what each is best at",
+          "Serverless: paying only when code runs",
+          "How a streaming app survives a cricket final's traffic (autoscaling, CDN, regions)",
+          "Why cloud bills surprise people and how to keep them low",
+          "Why AI needs giant data centres and GPUs, and AI services on AWS and Azure"
         ],
         "grid": [
-          "Cloud concepts every fresher should know (IaaS, PaaS, SaaS, region, autoscaling, load balancer, CDN, serverless)",
-          "Same service, different cloud: Azure vs AWS vs GCP names (VM, storage, database, functions)",
-          "Azure services a .NET developer should know, one screen",
-          "Cloud storage types (blob/object, file, disk, database, cache, archive)",
-          "Cloud security basics (IAM, roles, keys, encryption, firewall, VPC, MFA)",
-          "Serverless building blocks (functions, triggers, queues, events, API gateway)"
+          "Cloud words everyone should know (region, zone, VM, container, serverless, CDN, load balancer, autoscaling)",
+          "AWS, Azure and Google Cloud names for the same service (VM, storage, database, functions)",
+          "IaaS vs PaaS vs SaaS with examples"
         ],
         "spotlight": [
-          "IaaS vs PaaS vs SaaS: who manages what",
-          "Steps to deploy a .NET API to Azure App Service",
-          "How a request reaches your app in the cloud (DNS, CDN, load balancer, app, database)",
-          "How autoscaling works, step by step",
-          "5 ways to cut your cloud bill as a beginner",
-          "Steps to host a static website on the cloud for free"
+          "What happens when you open an app hosted on the cloud, step by step",
+          "How autoscaling handles a sudden traffic spike, step by step",
+          "5 ways to cut a cloud bill"
+        ],
+        "formats": [
+          "flowchart",
+          "archmap",
+          "cloudcity",
+          "versus",
+          "layers",
+          "packet",
+          "whiteboard",
+          "stats",
+          "mindmap",
+          "quiz",
+          "mythfact",
+          "countdown",
+          "timeline",
+          "spotlight",
+          "grid",
+          "story"
         ]
       },
       "explained": {
@@ -259,7 +287,9 @@
           "AI coding tools compared honestly (Claude Code, Cursor, Copilot)",
           "Build something useful with AI without writing code",
           "Which tech jobs AI changes, and what to learn next",
-          "AI tools that save hours at a tech job"
+          "AI tools that save hours at a tech job",
+          "ChatGPT vs Claude vs Gemini: which is best for what",
+          "Running AI free on your own laptop, free vs paid AI plans"
         ],
         "grid": [
           "AI tools and what each is best at (ChatGPT, Gemini, Claude, Copilot, Cursor, Perplexity)",
@@ -298,7 +328,8 @@
           "ChatGPT and Gemini tricks for office work (Excel, emails, reports)",
           "AI for students (notes, exam prep, projects)",
           "AI for daily life (trip plans, budgets, recipes)",
-          "Free AI tools most people don't know"
+          "Free AI tools most people don't know",
+          "AI for Excel, slides and email, step by step"
         ],
         "grid": [
           "Free AI tools and what each does (ChatGPT, Gemini, Claude, Perplexity, Canva AI, NotebookLM)",
@@ -318,6 +349,145 @@
           "beforeafter",
           "flowchart",
           "whiteboard",
+          "spotlight",
+          "grid",
+          "story"
+        ]
+      },
+      "ai_future": {
+        "label": "What AI can and can't do, where AI is going, and its impact on other sectors: can AI think, why it fails at counting and maths, why it can't know today's news, deepfakes, AGI, AI in healthcare, farming, banking, education and law, which jobs change first and why, AI's energy and water use, rules for AI",
+        "hashtags": [
+          "#AI",
+          "#FutureOfAI",
+          "#ArtificialIntelligence"
+        ],
+        "pools": [
+          "Can AI think? What AI can and can't do",
+          "Why AI is bad at counting letters and simple maths, and can't know today's news",
+          "How to spot a deepfake, AI myths vs facts",
+          "AGI explained: what it means and how far away it is",
+          "AI in healthcare, farming, banking, education and law: what changes and why",
+          "Which jobs change first with AI, and why",
+          "AI's energy and water use, and how countries make rules for AI"
+        ],
+        "grid": [
+          "What AI can do vs can't do yet",
+          "Sectors AI is changing and how (healthcare, farming, banking, education, law, support)",
+          "AI words in the news explained (AGI, model, agent, deepfake, regulation)"
+        ],
+        "spotlight": [
+          "How AI helps a doctor read a scan, step by step",
+          "Why AI got a simple maths question wrong, step by step",
+          "5 jobs AI changes first, and why"
+        ],
+        "formats": [
+          "versus",
+          "mythfact",
+          "quiz",
+          "countdown",
+          "stats",
+          "timeline",
+          "beforeafter",
+          "whiteboard",
+          "flowchart",
+          "mindmap",
+          "chat",
+          "spotlight",
+          "grid",
+          "story"
+        ]
+      },
+      "coding": {
+        "label": "Coding concepts explained simply, not tied to one language: how code really runs, APIs, async and promises, OOP, recursion, data structures and Big-O, design patterns, SOLID, clean code, testing, debugging, Git, how a compiler and interpreter work",
+        "hashtags": [
+          "#Coding",
+          "#Programming",
+          "#CodingConcepts"
+        ],
+        "pools": [
+          "How code really runs: compiler vs interpreter, memory, stack and heap",
+          "APIs explained: REST, JSON, status codes, what happens on a request",
+          "Async, promises and threads: why apps don't freeze",
+          "OOP in plain words: class, object, inheritance, polymorphism",
+          "Recursion, data structures and Big-O with everyday examples",
+          "Design patterns and SOLID without jargon",
+          "Clean code, testing and debugging habits that matter",
+          "Git, branches and pull requests: how teams write code together"
+        ],
+        "grid": [
+          "Coding words every beginner should know (variable, function, loop, API, library, framework, compiler, bug)",
+          "Data structures in one screen (array, list, stack, queue, hash map, tree, graph)",
+          "Big-O complexities in one screen (O(1), O(log n), O(n), O(n log n), O(n^2))",
+          "HTTP status codes developers meet daily (200, 201, 400, 401, 403, 404, 500)",
+          "OOP concepts in one screen (class, object, inheritance, polymorphism, encapsulation, abstraction)",
+          "Git commands every beginner needs (clone, commit, push, pull, branch, merge)"
+        ],
+        "spotlight": [
+          "What happens when you call an API, step by step",
+          "How recursion works, step by step",
+          "5 debugging habits that save hours",
+          "How a pull request gets reviewed and merged, step by step"
+        ],
+        "formats": [
+          "editor",
+          "bugfix",
+          "breakfix",
+          "terminal",
+          "memory",
+          "datastruct",
+          "flowchart",
+          "versus",
+          "whiteboard",
+          "devtools",
+          "datatable",
+          "quiz",
+          "mythfact",
+          "countdown",
+          "spotlight",
+          "grid",
+          "story"
+        ]
+      },
+      "architecture": {
+        "label": "Workflows and software architecture explained simply: how big apps are built, system design, monolith vs microservices, request flow, caching, queues and events, load balancing, databases at scale, real app architectures (WhatsApp, Netflix, UPI, Swiggy)",
+        "hashtags": [
+          "#SystemDesign",
+          "#SoftwareArchitecture",
+          "#Tech"
+        ],
+        "pools": [
+          "How a request travels: browser, DNS, load balancer, server, database",
+          "Monolith vs microservices: when each makes sense",
+          "Caching, queues and events: how apps stay fast under load",
+          "Databases at scale: SQL vs NoSQL, replicas, sharding",
+          "System design of apps you use (WhatsApp, Netflix, UPI, Swiggy, YouTube)",
+          "Workflows: how an order, a payment or a login flows through a system",
+          "API gateways, rate limiting and retries: keeping systems alive"
+        ],
+        "grid": [
+          "System design words in one screen (load balancer, cache, queue, CDN, replica, shard, API gateway)",
+          "Monolith vs microservices at a glance",
+          "SQL vs NoSQL at a glance"
+        ],
+        "spotlight": [
+          "How a WhatsApp message travels, step by step",
+          "How a food order flows through the system, step by step",
+          "How a cache makes an app fast, step by step"
+        ],
+        "formats": [
+          "archmap",
+          "flowchart",
+          "packet",
+          "layers",
+          "cloudcity",
+          "pods",
+          "versus",
+          "whiteboard",
+          "timeline",
+          "mindmap",
+          "quiz",
+          "mythfact",
+          "countdown",
           "spotlight",
           "grid",
           "story"
