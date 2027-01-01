@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Cricket career-and-technique video (right-handed batter). Scenes: record, grounds, series,
+     backlift, head, hips, stat, verdict, outro. Same pictures as cricket.html, mirrored, showing an
+     original adult batter. Sound cues are in engine/sfx.py. -->
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #3f97f0; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const W = 1080, H = 1920, TAU = Math.PI * 2;
+const FONT = '"Noto Sans", "Segoe UI", sans-serif';
+const NAVY = "#10245c", ORANGE = "#ff6a13", YELLOW = "#ffd60a";
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = (u) => { u = clamp(u); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+const out = (u) => 1 - Math.pow(1 - clamp(u), 3);
+const back = (u) => { u = clamp(u); return 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2); };
+const prog = (t, a, d) => clamp((t - a) / d);
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+const images = {};
+for (const name of ["backlift", "downswing", "contact", "follow", "sky", "stands", "roof", "city"]) {
+  images[name] = new Image();
+  images[name].src = `../assets/cricket/photo_${name}.webp`;
+}
+
+// The pictures show a left-hander; they are mirrored here for a right-handed batter.
+const MIRRORED = ["backlift", "downswing", "contact", "follow"];
+const P = (x, y) => [(941 - x) * 1080 / 941, y * 1920 / 1672];
+const BODY = {
+  backlift: { head: P(460, 660), eye: P(437, 660), hips: P(455, 975), bat: P(525, 490), tip: P(462, 392), hands: P(645, 650) },
+  contact: { head: P(625, 660), ball: P(118, 878), hands: P(350, 810), bat: P(190, 862) },
+  follow: { head: P(615, 690) },
+};
+
+// ---------------------------------------------------------------- drawing helpers
+// The camera: zoom about a focus point. The returned function maps a picture point to the screen.
+function photo(name, zoom, focus = [540, 960]) {
+  const [fx, fy] = focus;
+  g.save(); g.translate(fx - fx * zoom, fy - fy * zoom); g.scale(zoom, zoom);
+  if (MIRRORED.includes(name)) { g.translate(W, 0); g.scale(-1, 1); }
+  g.drawImage(images[name], 0, 0, W, H); g.restore();
+  return (p) => [fx + (p[0] - fx) * zoom, fy + (p[1] - fy) * zoom];
+}
+const wash = (alpha, rgb = "255,255,255") => { g.fillStyle = `rgba(${rgb},${alpha})`; g.fillRect(0, 0, W, H); };
+function font(size, weight = 900) { g.font = `${weight} ${size}px ${FONT}`; }
+function words(text, x, y, size, { fill = "#fff", edge = NAVY, width = size * .22, scale = 1, alpha = 1, rot = 0, align = "center" } = {}) {
+  if (alpha <= 0 || scale <= 0) return;
+  g.save(); g.globalAlpha = alpha; g.translate(x, y); g.rotate(rot); g.scale(scale, scale);
+  font(size); g.textAlign = align; g.textBaseline = "middle"; g.lineJoin = "round";
+  if (width) { g.strokeStyle = edge; g.lineWidth = width; g.strokeText(text, 0, 0); }
+  g.fillStyle = fill; g.fillText(text, 0, 0); g.restore();
+}
+function panel(x, y, w, h, { fill = "#fff", edge = null, radius = 36, alpha = 1, scale = 1 } = {}) {
+  if (alpha <= 0 || scale <= 0) return;
+  g.save(); g.globalAlpha = alpha; g.translate(x + w / 2, y + h / 2); g.scale(scale, scale);
+  g.shadowColor = "rgba(10,30,90,.3)"; g.shadowBlur = 28; g.shadowOffsetY = 10;
+  g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, radius); g.fillStyle = fill; g.fill();
+  g.shadowColor = "transparent";
+  if (edge) { g.strokeStyle = edge; g.lineWidth = 7; g.stroke(); }
+  g.restore();
+}
+function chip(text, x, y, a, color = ORANGE, size = 48) {
+  if (a <= 0) return;
+  font(size); const w = g.measureText(text).width + 70, h = size * 1.75;
+  panel(x - w / 2, y - h / 2, w, h, { edge: color, radius: h / 2, alpha: clamp(a * 2), scale: back(a) });
+  words(text, x, y + 2, size, { fill: NAVY, width: 0, scale: back(a), alpha: clamp(a * 2) });
+}
+function dot(p, r, color) { g.beginPath(); g.arc(p[0], p[1], Math.max(0, r), 0, TAU); g.fillStyle = color; g.fill(); }
+// A label with a line to the spot it talks about.
+function pointer(text, spot, x, y, a, color = ORANGE) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = clamp(a * 2);
+  for (const [style, width] of [["#fff", 13], [color, 6]]) { g.strokeStyle = style; g.lineWidth = width; g.lineCap = "round"; g.beginPath(); g.moveTo(...spot); g.lineTo(x, y); g.stroke(); }
+  dot(spot, 17, "#fff"); dot(spot, 11, color); g.restore();
+  chip(text, x, y, a, color);
+}
+function ring(p, rx, ry, color, spin, a) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = clamp(a * 2); g.lineCap = "round";
+  for (const [style, width] of [["#fff", 20], [color, 11]]) {
+    g.strokeStyle = style; g.lineWidth = width;
+    g.beginPath(); g.ellipse(p[0], p[1], rx * back(a), ry * back(a), 0, spin, spin + TAU * .8); g.stroke();
+  }
+  g.restore();
+}
+function ball(x, y, r, spin) {
+  g.save(); g.translate(x, y); g.rotate(spin);
+  dot([0, 0], r + 4, "rgba(60,0,10,.55)"); dot([0, 0], r, "#c8102e"); dot([-r * .3, -r * .35], r * .22, "rgba(255,255,255,.55)");
+  g.strokeStyle = "#f6ecd9"; g.lineWidth = r * .14; g.beginPath(); g.ellipse(0, 0, r * .96, r * .3, 0, 0, TAU); g.stroke();
+  g.restore();
+}
+// A fading streak along a curve, ending at `to`.
+function streak(from, bend, to, width, a) {
+  if (a <= 0) return;
+  g.save(); g.lineCap = "round";
+  const at = (u) => [(1 - u) * (1 - u) * from[0] + 2 * u * (1 - u) * bend[0] + u * u * to[0], (1 - u) * (1 - u) * from[1] + 2 * u * (1 - u) * bend[1] + u * u * to[1]];
+  for (let i = 0; i < 30; i++) {
+    const u = i / 30;
+    g.strokeStyle = `rgba(255,${160 + Math.round(70 * u)},30,${a * u * u})`; g.lineWidth = width * u;
+    g.beginPath(); g.moveTo(...at(u)); g.lineTo(...at(u + 1 / 30)); g.stroke();
+  }
+  g.restore();
+}
+function burst(x, y, age) {
+  if (age < 0 || age > .9) return;
+  g.save(); g.lineCap = "round";
+  for (let i = 0; i < 42; i++) {
+    const a = rnd(i) * TAU, v = 300 + rnd(i + 9) * 900, d = v * age * (1 - age * .35), d0 = Math.max(0, d - 70);
+    g.strokeStyle = `rgba(255,${i % 3 ? 200 : 110},0,${1 - age / .9})`; g.lineWidth = 5 + rnd(i + 3) * 9;
+    g.beginPath(); g.moveTo(x + Math.cos(a) * d0, y + Math.sin(a) * d0); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); g.stroke();
+  }
+  if (age < .45) { g.strokeStyle = `rgba(255,255,255,${1 - age / .45})`; g.lineWidth = 16; g.beginPath(); g.arc(x, y, 50 + age * 900, 0, TAU); g.stroke(); }
+  g.restore();
+}
+function confetti(t, a) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = a;
+  for (let i = 0; i < 90; i++) {
+    const y = (rnd(i) * H + t * (260 + rnd(i + 4) * 300)) % H, x = rnd(i + 8) * W + Math.sin(t * 3 + i) * 40;
+    g.save(); g.translate(x, y); g.rotate(t * 5 + i);
+    g.fillStyle = ["#ff6a13", "#ffffff", "#138808", "#ffd60a", "#1565ff"][i % 5]; g.fillRect(-11, -6, 22, 12); g.restore();
+  }
+  g.restore();
+}
+
+// ---------------------------------------------------------------- the timeline
+let spec, plan, said, cuts = [];
+
+// Centred lines of words; a word marked true is highlighted.
+function wrapped(items, y, size) {
+  font(size); const gap = size * .32, lines = [[]]; let width = 0;
+  for (const item of items) {
+    const w = g.measureText(item[0]).width;
+    if (width + w > 960 && lines[lines.length - 1].length) { lines.push([]); width = 0; }
+    lines[lines.length - 1].push([...item, w]); width += w + gap;
+  }
+  lines.forEach((line, row) => {
+    let x = 540 - (line.reduce((n, i) => n + i[2], 0) + gap * (line.length - 1)) / 2;
+    for (const [text, hot, w] of line) { words(text, x + w / 2, y + row * size * 1.3, size, { fill: hot ? YELLOW : "#fff", width: 16, scale: hot ? 1.08 : 1 }); x += w + gap; }
+  });
+}
+function caption(t) {
+  const i = plan.steps.findIndex((s) => t >= s.start && t < s.end);
+  if (i < 0) return;
+  const list = String(spec.steps[i].say || "").split(/\s+/).filter(Boolean), s = plan.steps[i];
+  let starts = (said[i] || {}).words || [];
+  if (starts.length !== list.length) {
+    const len = (said[i] || {}).end || (s.end - s.start);
+    starts = list.map((_, k) => (k / list.length) * len * .95);
+  }
+  let k = 0; while (k + 1 < list.length && s.start + starts[k + 1] <= t) k++;
+  const pages = [[]];
+  list.forEach((w, j) => { const p = pages[pages.length - 1]; p.push(j); if (j + 1 < list.length && (p.length >= 5 || (p.length >= 3 && /[.?!,]$/.test(w)))) pages.push([]); });
+  wrapped(pages.find((p) => p.includes(k)).map((j) => [list[j], j === k]), 300, 60);
+}
+
+function tile(x, y, w, value, name, a) {
+  panel(x, y, w, 210, { edge: ORANGE, alpha: clamp(a * 2), scale: back(a) });
+  words(value, x + w / 2, y + 85, 108, { fill: ORANGE, width: 0, scale: back(a), alpha: clamp(a * 2) });
+  words(name, x + w / 2, y + 168, 36, { fill: NAVY, width: 0, scale: back(a), alpha: clamp(a * 2) });
+}
+function bar(y, name, value, max, color, a, decimals = 0) {
+  if (a <= 0) return;
+  const grow = out(a), alpha = clamp(a * 3);
+  panel(70, y, 940, 140, { alpha, radius: 30 });
+  g.save(); g.globalAlpha = alpha; g.fillStyle = color; g.beginPath(); g.roundRect(84, y + 14, 912 * (value / max) * grow, 112, 22); g.fill(); g.restore();
+  words(name, 110, y + 72, 46, { align: "left", width: 9, alpha });
+  words((value * grow).toFixed(decimals), 970, y + 72, 76, { align: "right", fill: NAVY, edge: "#fff", width: 14, alpha });
+}
+const note = (text) => words(text, 540, 1800, 32, { width: 8 });
+
+const pop = (lt, len, f) => prog(lt, len * f, .35);
+const SCENES = {
+  hook(t) {
+    const at = photo("contact", 1.16 - .14 * out(t / .5) + .01 * t, BODY.contact.head);
+    burst(...at(BODY.contact.ball), t - 1.3);
+    words(String(Math.round(88 * out(prog(t, .1, 1.2)))), 540, 330, 360, { fill: YELLOW, width: 46, scale: lerp(1.7, 1, out(prog(t, 0, .35))) });
+    words("CENTURIES · 100 KAB?", 540, 560, 80, { alpha: prog(t, .5, .2) });
+    const list = String(spec.hook || "").split(" ").filter((_, k) => t > .35 + k * .12);
+    wrapped(list.map((w) => [w, false]), 1610, 72);
+  },
+  record(lt, len) {
+    photo("sky", 1.05 + .08 * lt / len, [540, 1600]);
+    const n = out(prog(lt, .15, 1.1));
+    tile(70, 520, 450, String(Math.round(57 * n)), "ODI", prog(lt, .1, .35));
+    tile(560, 520, 450, String(Math.round(30 * n)), "TEST", prog(lt, .35, .35));
+    tile(200, 770, 680, String(Math.round(n)), "T20 INTERNATIONAL", prog(lt, .6, .35));
+    words("International centuries", 540, 1075, 52, { alpha: pop(lt, len, .28) });
+    bar(1140, "Virat Kohli", 88, 100, ORANGE, prog(lt, len * .3, .8));
+    bar(1305, "Sachin Tendulkar", 100, 100, "#5b7bd5", prog(lt, len * .55, .8));
+  },
+  grounds(lt, len) {
+    photo("stands", 1.06 + .05 * lt / len, [540, 700]); wash(.35);
+    words("Ground pe centuries (all formats)", 540, 600, 52, { alpha: prog(lt, .2, .3) });
+    [["Adelaide Oval", 5], ["Vizag", 5], ["Eden Gardens", 4], ["Pune", 4], ["Nagpur", 4]].forEach(([name, n], k) =>
+      bar(680 + k * 165, name, n, 5, k < 2 ? ORANGE : "#5b7bd5", prog(lt, len * (.08 + .16 * k), .7)));
+    note("Colombo, Dhaka, Port of Spain: 4-4");
+  },
+  series(lt, len) {
+    photo("roof", 1.25 - .15 * ease(lt / len), [540, 1250]); wash(.25);
+    chip("IND vs ZIM · JAN 2027", 540, 560, prog(lt, .15, .35), "#e5173f", 58);
+    [["3 JAN", "Eden Gardens", "4", .18], ["6 JAN", "Hyderabad", "1", .42], ["9 JAN", "Wankhede", "3", .64]].forEach(([day, name, n, f], k) => {
+      const y = 690 + k * 260, a = pop(lt, len, f);
+      panel(70, y, 940, 220, { edge: ORANGE, alpha: clamp(a * 2), scale: back(a) });
+      words(day, 110, y + 70, 48, { fill: ORANGE, width: 0, align: "left", alpha: clamp(a * 2) });
+      words(name, 110, y + 150, 64, { fill: NAVY, width: 0, align: "left", alpha: clamp(a * 2) });
+      words(n, 900, y + 112, 150, { fill: NAVY, width: 0, alpha: clamp(a * 2), scale: back(a) });
+    });
+    chip("50th ODI century · Wankhede 2023", 540, 1580, pop(lt, len, .8), ORANGE, 44);
+    note("Number = is ground par Kohli ki international centuries");
+  },
+  backlift(lt, len) {
+    const b = BODY.backlift, at = photo("backlift", 1.0 + .16 * ease(lt / len), b.hands);
+    const draw = ease(prog(lt, .7, Math.min(2, len * .4)));
+    streak(at(P(930, 1150)), at(P(1010, 420)), at([lerp(P(930, 1150)[0], b.tip[0], draw), lerp(P(930, 1150)[1], b.tip[1], draw)]), 70, draw);
+    pointer("BOTTOM HAND", at(b.hands), 300, 1060, pop(lt, len, .4));
+    pointer("BALL KO GAP MEIN", at(b.bat), 780, 600, pop(lt, len, .66), "#1565ff");
+  },
+  head(lt, len) {
+    const b = BODY.backlift, at = photo("backlift", 1.05 + .65 * ease(lt / (len * .7)), b.head);
+    const [x, y] = at(b.head), a = prog(lt, .2, .4), r = lerp(330, 175, out(a));
+    g.save(); g.globalAlpha = a;
+    for (const [style, width] of [["#fff", 18], [ORANGE, 9]]) {
+      g.strokeStyle = style; g.lineWidth = width; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.beginPath(); g.moveTo(x + dx * (r - 30), y + dy * (r - 30)); g.lineTo(x + dx * (r + 55), y + dy * (r + 55)); g.stroke(); }
+    }
+    g.restore();
+    pointer("SAR STILL", [x + r * .7, y - r * .7], 830, 520, prog(lt, .9, .35));
+    pointer("NAZAR BALL PE", at(b.eye), 740, 1500, pop(lt, len, .55), "#1565ff");
+  },
+  hips(lt, len) {
+    const c = BODY.contact, at = photo("contact", 1.08 + .14 * ease(lt / len), c.hands);
+    wash(.12);
+    ring(at(c.hands), 130, 130, ORANGE, lt * 8, pop(lt, len, .4));
+    pointer("CONTACT", at(c.ball), 800, 1420, pop(lt, len, .4), "#06b6a4");
+    pointer("KALAI GHUMAO", at(c.hands), 300, 1250, pop(lt, len, .62));
+    const q = prog(lt, len * .82, len * .16);
+    if (q > 0) { const from = at(c.ball), v = 1 - q, to = [v * v * from[0] + 2 * v * q * (from[0] - 250) + q * q * 110, v * v * from[1] + 2 * v * q * 150 + q * q * 620]; streak(from, [from[0] - 150, from[1] - 900], to, 50, 1); ball(...to, 34, lt * 14); }
+    chip("LEG SIDE", 220, 540, pop(lt, len, .82), "#1565ff");
+  },
+  stat(lt, len) {
+    photo("city", 1.06 + .05 * lt / len, [540, 960]); wash(.4);
+    chip("2027 KA HISAAB", 540, 620, prog(lt, .3, .35), ORANGE, 58);
+    bar(850, "World Cup se pehle", 19, 30, "#5b7bd5", prog(lt, len * .38, .8));
+    bar(1020, "World Cup samet", 30, 30, ORANGE, prog(lt, len * .68, .8));
+    words("ODI matches, lagbhag", 540, 1230, 46, { alpha: pop(lt, len, .4) });
+    note("Andaaza: kuch series abhi confirm nahi hain");
+  },
+  verdict(lt, len) {
+    photo("sky", 1.05 + .08 * lt / len, [540, 1600]);
+    tile(70, 520, 450, "12", "CHAHIYE", prog(lt, .1, .35));
+    tile(560, 520, 450, "8", "BANAYI THI 2023 MEIN", pop(lt, len, .3));
+    words("2027 mein?", 540, 950, 90, { alpha: pop(lt, len, .52) });
+    const a = pop(lt, len, .58);
+    words("BAHUT MUSHKIL", 540, 1120, 120, { fill: YELLOW, width: 36, rot: -.06, scale: back(a) });
+    burst(540, 1120, lt - len * .58);
+    chip("2028 tak khelna padega", 540, 1360, pop(lt, len, .8), ORANGE, 56);
+    note("Ye hamara andaaza hai, record nahi");
+  },
+  outro(lt, len) {
+    photo("follow", 1.0 + .1 * ease(lt / len), BODY.follow.head);
+    words("100 BANENGI? 👇", 540, 560, 100, { scale: back(prog(lt, .6, .4)) });
+    chip("HAAN", 300, 1700, pop(lt, len, .4), ORANGE, 60);
+    chip("NAHI", 780, 1700, pop(lt, len, .6), "#1565ff", 60);
+    confetti(lt, .7 * prog(lt, .5, .5));
+  },
+};
+
+function frame(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  let i = -1; plan.steps.forEach((s, k) => { if (t >= s.start) i = k; });
+  const step = i >= 0 ? spec.steps[i] : null, kind = step ? step.scene : "hook";
+  const start = i >= 0 ? plan.steps[i].start : 0, end = i >= 0 ? plan.steps[i].end : plan.hook_end;
+  const len = Math.max(.5, end - start), lt = t - start;
+
+  (SCENES[kind] || SCENES.outro)(lt, len);
+
+  if (step) {
+    const pop = lerp(1.5, 1, out(prog(lt, .05, .3)));
+    font(58); const w = g.measureText(step.tag || "").width + 80;
+    panel(540 - w / 2, 112, w, 104, { radius: 52, scale: pop, edge: ORANGE });
+    words(step.tag || "", 540, 166, 58, { fill: NAVY, width: 0, scale: pop });
+    caption(t);
+  }
+  words("Illustration (AI image), not match footage", 540, 1875, 25, { width: 6, alpha: .9 });
+
+  // Transitions: the picture rushes in at every cut, with a flash; the hit shakes it.
+  let tx = 0, ty = 0, sc = 1, blur = 0, flash = 0;
+  const since = i >= 0 ? lt : 99, next = cuts.find((c) => c > t);
+  const coming = next === undefined ? 0 : prog(t, next - .16, .16);
+  if (coming > 0) { sc = 1 + .2 * coming * coming; blur = 20 * coming * coming; tx = -90 * coming * coming; flash = .5 * coming * coming; }
+  if (since < .26) { const k = 1 - out(since / .26); sc = 1 + .18 * k; blur = 18 * k; tx = 80 * k; flash = .5 * k; }
+  if (flash > .01) wash(flash);
+  cv.style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
+  cv.style.filter = blur > .5 ? `blur(${blur}px)` : "none";
+}
+
+window.setSpec = (s) => {
+  spec = s;
+  const n = s.steps.length;
+  plan = s._plan || { hook_end: 3.5, steps: s.steps.map((_, k) => ({ start: 3.5 + k * 6, end: 3.5 + (k + 1) * 6 })), end: 3.5 + n * 6 };
+  said = (s._timing || {}).steps_said || [];
+  cuts = plan.steps.map((x) => x.start);
+};
+window.renderFrame = frame;
+Promise.all(Object.values(images).map((im) => im.decode())).then(() => { window.__ready = true; }, (e) => { window.__failed = true; throw e; });
+</script>
+</body>
+</html>

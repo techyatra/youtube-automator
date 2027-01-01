@@ -1475,6 +1475,13 @@ def run(args: argparse.Namespace) -> None:
     writes = command in ("create", "make", "ideas", "report") or (command == "board" and args.cmd == "redo")
     if writes and not active_channel.INFO.get("can_make"):
         raise SystemExit(f"Videos cannot be made for {active_channel.INFO['name']} yet: its video engine is not built.")
+    # A channel without its own writer only draws scripts saved in channels/<id>/scripts: the
+    # general writer would invent cricket numbers and draw them on a programming layout.
+    if writes and active_channel.INFO.get("ready_scripts_only"):
+        invents = any(getattr(args, a, None) for a in ("topic", "format", "subject"))
+        if not (command == "make" and args.spec) and not (command == "create" and not invents):
+            raise SystemExit(f"{active_channel.INFO['name']} makes videos from ready scripts only: "
+                             "pick one in channels/cricket/scripts (main.py make --spec FILE).")
     if command == "create":
         record = cmd_create(
             state, settings, dry_run=args.dry_run, manual_topic=args.topic,

@@ -25,7 +25,7 @@ from typing import Any
 
 import requests
 
-from engine import buffer, gemini_client
+from engine import buffer, channel, gemini_client
 
 GRAPH_VERSION = os.environ.get("META_GRAPH_VERSION", "v21.0")
 GRAPH_BASE = f"https://graph.facebook.com/{GRAPH_VERSION}"
@@ -50,8 +50,9 @@ def _linkedin_version() -> str:
 
 # --------------------------------------------------------------------------- captions
 
-CAPTION_PROMPT = """You write social posts for "{channel}", a developer-education
-channel for Hindi-speaking students and junior developers in India.
+DEFAULT_ABOUT = "a developer-education\nchannel for Hindi-speaking students and junior developers in India"
+
+CAPTION_PROMPT = """You write social posts for "{channel}", {about}.
 
 A new YouTube Short just went live:
 Title: {title}
@@ -133,6 +134,7 @@ def write_captions(*, script: dict, channel_name: str, api_key: str | None = Non
     return no_made_up_links(gemini_client.generate_json(
         CAPTION_PROMPT.format(
             channel=channel_name,
+            about=channel.INFO.get("about") or DEFAULT_ABOUT,
             title=script["title"],
             description=script["description"],
             narration=narration,
