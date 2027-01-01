@@ -27,7 +27,7 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from engine import brand_logo, github_api, voice_check
+from engine import brand_logo, channel, github_api, voice_check
 from engine.narration import MAX_SECONDS, MIN_SECONDS
 
 TAG_PREFIX = "queue-"
@@ -127,7 +127,9 @@ def _meta(release: dict) -> dict | None:
 
 def items() -> list[dict]:
     """Every queued video, in the order the daily run would take them."""
-    found = [m for m in (_meta(r) for r in github_api.list_releases()) if m]
+    # Videos queued before channels existed carry no tag: they are the default channel's.
+    found = [m for m in (_meta(r) for r in github_api.list_releases())
+             if m and (m.get("channel") or channel.DEFAULT) == channel.ID]
     return sorted(found, key=_order_key)
 
 
@@ -198,6 +200,7 @@ def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_da
     """Stores a finished video (video.mp4, poster.png, spec.json in video_dir) in the queue."""
     meta = {
         "id": uuid.uuid4().hex[:8],
+        "channel": channel.ID,
         "title": spec.get("title") or f"{spec.get('title_top', '')} {spec.get('title_bottom', '')}".strip(),
         "topic": topic,
         "subject": subject or spec.get("subject"),
@@ -226,7 +229,12 @@ def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_da
         if (video_dir / name).is_file():
             github_api.upload_release_asset(release, video_dir / name)
     github_api.ensure_label(QUEUE_LABEL, "0e8a16", "A video waiting in the upload queue")
-    meta["issue"] = github_api.create_issue(title=f"[Queued] {meta['title']}", body=issue_body(meta, release), labels=[QUEUE_LABEL])
+    labels = [QUEUE_LABEL]
+    if not channel.IS_DEFAULT:  # the comment workflow reads the channel from this label
+        label = f"channel-{channel.ID}"
+        github_api.ensure_label(label, "15803d", f"Video for {channel.INFO['name']}")
+        labels.append(label)
+    meta["issue"] = github_api.create_issue(title=f"[Queued] {meta['title']}", body=issue_body(meta, release), labels=labels)
     github_api.update_release(release["id"], body=_body(meta))
     meta["release_id"] = release["id"]
     meta["release_url"] = release.get("html_url")

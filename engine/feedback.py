@@ -14,7 +14,9 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-PATH = Path(__file__).resolve().parent.parent / "data" / "feedback.json"
+from engine import channel
+
+PATH = channel.DATA_DIR / "feedback.json"
 
 
 def load() -> list[dict]:

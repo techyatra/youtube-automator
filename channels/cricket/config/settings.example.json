@@ -1,0 +1,21 @@
+{
+  "niche": "cricket",
+  "channel_name": "Cricket channel",
+  "language": "hinglish",
+  "video_length_seconds_target": 55,
+  "fps": 30,
+  "resolution": {"width": 1080, "height": 1920},
+  "brand_logo": false,
+  "formats": {"stats": 2, "countdown": 2, "versus": 2, "timeline": 1},
+  "youtube": {"category_id": "17", "default_language": "", "contains_synthetic_media": true},
+  "make_when_queue_empty": false,
+  "upload_only_from_queue": true,
+  "publish_mode": "window",
+  "review_window_hours": 1,
+  "min_preview_hours": 12,
+  "publish_hours_ist": [19],
+  "crosspost": {"linkedin": false, "facebook": false, "instagram": false},
+  "playlists": {"enabled": false},
+  "first_comment": {"enabled": false},
+  "github_issues": false
+}

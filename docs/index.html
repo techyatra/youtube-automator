@@ -242,6 +242,10 @@
     #navShade { display: none; position: fixed; inset: 0; background: rgba(16, 24, 40, .35); z-index: 25; }
     body.t-command #curTab { display: block; }
   }
+  #channelPick { font: inherit; font-weight: 700; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--line); background: #fff; color: var(--text); cursor: pointer; max-width: 190px; }
+  html body.ch-other.ch-other { --acc: #15803d; --acc-hover: #166534; --acc-soft: #e9f7ee; --acc-line: #b7e2c5; --acc-bar: #22c55e; --accent: #15803d; }
+  body.ch-other header { border-bottom: 3px solid #15803d; }
+  body.ch-other #channelPick { border-color: #15803d; color: #166534; }
   #curTab { display: none; font-size: 13px; color: var(--muted); }
   #keyPill[hidden] { display: none !important; }
   .pill.switch { cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
@@ -425,6 +429,7 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
 <header>
   <button id="menuBtn" type="button" aria-label="Open the menu" aria-expanded="false">&#9776;</button>
   <div class="logo" id="logo">CR</div>
+  <select id="channelPick" aria-label="YouTube channel"></select>
   <div><h1 id="appTitle">ConceptReel board</h1><div class="sub" id="appSub">Make, schedule and improve Tech Yatra videos</div><div id="curTab">Channel</div></div>
   <div class="right"><button id="aiPill" class="pill switch" type="button" title="Gemini requests used today">Gemini: …</button><button id="keyPill" class="pill switch bad" type="button" hidden>AI key refused</button><button id="dailyPill" class="pill switch" type="button">Daily upload: …</button><span id="connPill" class="pill">Not connected</span></div>
 </header>
@@ -1085,6 +1090,29 @@ if (THEME) document.body.classList.add("t-" + THEME);
 const PALETTE = new URLSearchParams(location.search).get("palette") || localStorage.getItem("cr_palette") || "blue";
 document.body.classList.add("p-" + PALETTE);
 const API = "https://api.github.com";
+
+// ---------------------------------------------------------------- channels
+// The same ids as channels/index.json (tests/test_channels.py checks). Tech Yatra keeps its
+// files in data/ and config/; every other channel keeps them under channels/<id>/.
+const CHANNELS = [
+  { id: "tech-yatra", name: "Tech Yatra", canMake: true },
+  { id: "cricket", name: "Cricket channel", canMake: false },
+];
+const CHANNEL = CHANNELS.find((c) => c.id === (new URLSearchParams(location.search).get("channel") || localStorage.getItem("cr_channel"))) || CHANNELS[0];
+const OTHER_CHANNEL = CHANNEL !== CHANNELS[0];
+const CHANNEL_FLOWS = ["daily-short.yml", "make-videos.yml", "review.yml", "channel-stats.yml"];
+const inChannel = (m) => (m.channel || CHANNELS[0].id) === CHANNEL.id;
+// Points a request at the chosen channel: its files, and its name on the runs it starts.
+function forChannel(path, opts) {
+  if (!OTHER_CHANNEL) return [path, opts];
+  path = path.replace(/\/contents\/(data\/(?!usage|my-projects)|config\/settings)/, `/contents/channels/${CHANNEL.id}/$1`);
+  const flow = /\/actions\/workflows\/([^/]+)\/dispatches/.exec(path);
+  if (flow) {
+    if (!CHANNEL_FLOWS.includes(flow[1])) throw new Error(`This is not available for ${CHANNEL.name} yet.`);
+    opts = { ...opts, body: { ...opts.body, inputs: { ...(opts.body || {}).inputs, channel: CHANNEL.id } } };
+  }
+  return [path, opts];
+}
 const META_RE = /<!-- conceptreel-queue\s*(\{[\s\S]*?\})\s*-->/;
 
 function defaultRepo() {
@@ -1108,6 +1136,7 @@ function toast(msg, bad = false) {
 
 // ---------------------------------------------------------------- GitHub API
 async function gh(path, opts = {}) {
+  [path, opts] = forChannel(path, opts);
   if (DEMO) return demoApi(path, opts);
   if (!store.token) throw new Error("Add your GitHub key in Settings first.");
   const res = await fetch(API + path.replace("{repo}", store.repo), {
@@ -1182,7 +1211,7 @@ async function loadQueue() {
     const m = META_RE.exec(r.body || ""); if (!m) continue;
     try { items.push({ ...JSON.parse(m[1]), release: r }); } catch (_) {}
   }
-  return items.sort((a, b) => orderKey(a).localeCompare(orderKey(b)));
+  return items.filter(inChannel).sort((a, b) => orderKey(a).localeCompare(orderKey(b)));
 }
 function addDays(iso, n) { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 // The day of the next daily run: today if it's before 6:00 AM in India, else tomorrow.
@@ -1260,9 +1289,9 @@ function renderQueue(raw) {
   const when = (m) => new Date(m.expected + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
   $("#nextUp").innerHTML = due
     ? `<h3 style="margin:6px 0 2px">${esc(due.title)}</h3><div class="meta">${DAILY_ON ? "Uploads " + esc(when(due)) + " at about 1:55 AM, public at " + publicTime(0) : "Posts at the first daily run, once the daily upload is on"} · ${esc(due.format || "")}</div>`
-    : `<div class="meta">${items.length ? "Every queued video is held" : "The queue is empty"}, so the daily run will make a fresh video.</div>`;
+    : `<div class="meta">${items.length ? "Every queued video is held" : "The queue is empty"}${CHANNEL.canMake ? ", so the daily run will make a fresh video." : "."}</div>`;
   renderHeld();
-  if (!items.length) { $("#queueList").innerHTML = `<div class="empty">The queue is empty. Make videos with "Add to the upload queue" ticked.</div>`; return; }
+  if (!items.length) { $("#queueList").innerHTML = `<div class="empty">${CHANNEL.canMake ? `The queue is empty. Make videos with "Add to the upload queue" ticked.` : "The queue is empty. Videos cannot be made for this channel yet."}</div>`; return; }
   const note = DAILY_ON ? "" : `<p class="meta" style="margin:0 0 6px">The daily upload is off, so these dates are when each video would go out once it's on.</p>`;
   $("#queueList").innerHTML = hintsHtml() + note + items.map((m, i) => {
     const d = m.hold ? { big: "Held", small: "won't post" } : fmtDay(m.expected);
@@ -1646,7 +1675,7 @@ $$("#perSeg button").forEach((b) => (b.onclick = () => { PERIOD = b.dataset.p; r
 function renderChannel({ channel, report }) {
   CH = channel;
   if (!channel) {
-    $("#chTitle").textContent = "Your channel";
+    $("#chTitle").textContent = OTHER_CHANNEL ? CHANNEL.name : "Your channel";
     $("#chMeta").textContent = "No channel numbers saved yet. Press Refresh numbers to read them from YouTube.";
     $("#chTotals").innerHTML = ""; renderPeriod(); renderGoal(); return;
   }
@@ -1654,7 +1683,7 @@ function renderChannel({ channel, report }) {
   $("#chTitle").textContent = c.title || "Your channel";
   $("#chMeta").textContent = `${c.handle ? c.handle + " · " : ""}numbers from ${ago(channel.updated_at)}`;
   if (c.thumbnail) { $("#chImg").src = c.thumbnail; $("#chImg").hidden = false; $("#logo").innerHTML = `<img src="${esc(c.thumbnail)}" alt="">`; }
-  $("#appTitle").textContent = (c.title || "Tech Yatra") + " · ConceptReel";
+  $("#appTitle").textContent = (c.title || CHANNEL.name) + " · ConceptReel";
   const link = $("#chLink"); link.href = c.handle ? `https://www.youtube.com/${encodeURIComponent(c.handle)}` : `https://www.youtube.com/channel/${encodeURIComponent(c.id)}`; link.hidden = false;
   const p90 = (channel.periods || {})["90"];
   const pace = p90 ? (p90.subs_gained - p90.subs_lost) / 90 : null;
@@ -2215,7 +2244,7 @@ $("#longBtn").onclick = async () => {
 // Each finished long video is a draft release tagged long-video-<run>; its notes are the job's report.
 async function loadLongVideos() {
   const releases = await gh(`/repos/{repo}/releases?per_page=100`);
-  const list = releases.filter((r) => String(r.tag_name).startsWith("long-video-"))
+  const list = releases.filter((r) => String(r.tag_name).startsWith("long-video-") && !OTHER_CHANNEL)
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 8);
   $("#longList").innerHTML = list.length ? list.map((r) => {
     const body = r.body || "", title = (/^Title: (.*)$/m.exec(body) || [])[1] || r.name || r.tag_name;
@@ -2533,7 +2562,7 @@ async function toggleDaily() {
 // ---------------------------------------------------------------- dialog
 function ask(title, text, html, infoOnly = false, okLabel = "OK") {
   return new Promise((resolve) => {
-    const d = $("#dlg"); $("#dlgTitle").textContent = title; $("#dlgText").textContent = text; $("#dlgBody").innerHTML = html;
+    const d = $("#dlg"); $("#dlgTitle").textContent = infoOnly ? title : `${title} · ${CHANNEL.name}`; $("#dlgText").textContent = text; $("#dlgBody").innerHTML = html;
     $("#dlgOk").textContent = infoOnly ? "Close" : okLabel;
     $("[value=cancel]", d).hidden = infoOnly;
     d.onclose = () => { const inp = $("#dlgIn"); resolve(d.returnValue === "ok" ? (inp ? inp.value.trim() : "") : null); };
@@ -2560,7 +2589,7 @@ async function loadAllVideos() {
     add({ title: q.title || q.topic || "Queued Short", kind: "Short", state: "Queued", day: istDay(q.updated_at || q.created_at || q.release.created_at),
       asset: a && a.id, page: q.release.html_url });
   }
-  for (const r of releases.filter((x) => String(x.tag_name).startsWith("long-video-"))) {
+  for (const r of releases.filter((x) => String(x.tag_name).startsWith("long-video-") && !OTHER_CHANNEL)) {
     const a = (r.assets || []).find((x) => x.name === "video.mp4");
     add({ title: (/^Title: (.*)$/m.exec(r.body || "") || [])[1] || r.name || r.tag_name, kind: "Long", state: "Draft",
       day: istDay(r.created_at), asset: a && a.id, page: r.html_url });
@@ -2632,6 +2661,22 @@ function show(tab) {
   if (tab === "designs" && !DESIGNS) loadDesigns().catch((e) => ($("#dGrid").innerHTML = `<div class="empty">${esc(e.message)}</div>`));
 }
 $$("nav button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
+$("#channelPick").innerHTML = CHANNELS.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+$("#channelPick").value = CHANNEL.id;
+// A full reload, so nothing from the other channel stays on the page.
+$("#channelPick").onchange = () => {
+  localStorage.setItem("cr_channel", $("#channelPick").value);
+  const url = new URL(location.href); url.searchParams.set("channel", $("#channelPick").value); location.href = url;
+};
+$("#appSub").textContent = `Make, schedule and improve ${CHANNEL.name} videos`;
+if (OTHER_CHANNEL) {
+  document.body.classList.add("ch-other");
+  $("#appTitle").textContent = `${CHANNEL.name} · ConceptReel`;
+  $("#chTitle").textContent = CHANNEL.name;
+}
+if (!CHANNEL.canMake) { // its video engine is not built yet
+  ["create", "createlong", "designs", "ideas", "suggestions"].forEach((t) => ($(`nav button[data-tab="${t}"]`).hidden = true));
+}
 $("#repo").value = store.repo;
 $("#dailyPill").onclick = toggleDaily;
 $("#themePick").value = THEME;
@@ -2690,6 +2735,7 @@ setInterval(() => { if (DEMO || store.token) refreshRuns(); }, 20000);
 
 // ---------------------------------------------------------------- demo data
 function demoApi(path, opts) {
+  if (/\/contents\/channels\//.test(path)) return Promise.resolve(null); // a new channel has no sample data
   const day = (n) => { const d = new Date(Date.now() + 5.5 * 3600e3 + n * 864e5); return d.toISOString().slice(0, 10); };
   const rel = (id, meta) => ({ id, draft: true, tag_name: "queue-" + id, html_url: "#", assets: [{ id, name: "video.mp4" }], body: `x\n<!-- conceptreel-queue\n${JSON.stringify(meta)}\n-->` });
   if (opts.method && opts.method !== "GET") return Promise.resolve(null);

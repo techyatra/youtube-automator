@@ -37,8 +37,17 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# --channel must be read before the engine modules load, since they fix their data paths then.
+for _i, _arg in enumerate(sys.argv):
+    if __name__ == "__main__" and (_arg == "--channel" or _arg.startswith("--channel=")):
+        _value = _arg.partition("=")[2] or (sys.argv[_i + 1] if _i + 1 < len(sys.argv) else "")
+        del sys.argv[_i:_i + (1 if "=" in _arg else 2)]
+        os.environ["CHANNEL"] = _value
+        break
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from engine import channel as active_channel
 from engine import cheatsheet_writer, content_safety_check, feedback, github_api, looks, script_writer, social  # noqa: E402
 from engine import channel_insights, channel_report, channel_snapshot, video_queue, video_review  # noqa: E402
 from engine.cheatsheet_renderer import probe_seconds, render_cheatsheet  # noqa: E402
@@ -48,8 +57,8 @@ from engine import brand_logo, first_comment, hook_test, long_videos, playlists,
 from engine.scene_renderer import render_video  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
-CONFIG_DIR = ROOT / "config"
-DATA_DIR = ROOT / "data"
+CONFIG_DIR = active_channel.CONFIG_DIR
+DATA_DIR = active_channel.DATA_DIR
 OUTPUT_DIR = ROOT / "output"
 STATE_PATH = DATA_DIR / "state.json"
 LONG_VIDEOS_PATH = DATA_DIR / "long_videos.json"  # your long videos, for the link in each Short
@@ -206,7 +215,7 @@ def topic_search_terms(niche: dict, subject: str | None) -> list[str]:
     """The channel's own search terms (C#/.NET) steer only subjects that ask for them."""
     if ((niche.get("subjects") or {}).get(subject or "") or {}).get("formats"):
         return []
-    return search_topics.for_prompt(ROOT)
+    return search_topics.for_prompt(active_channel.ROOT)
 
 
 def review_issue_body(record: dict, script: dict, captions: dict, settings: dict) -> str:
@@ -367,7 +376,7 @@ def publish_time(now: datetime, settings: dict, n_videos: int) -> datetime:
 
 def cmd_report(state: dict, settings: dict, *, sample: bool = False) -> str:
     """Weekly channel report: posts it as an issue and saves it under data/reports."""
-    channel = settings.get("channel_name", "Tech Yatra")
+    channel = settings.get("channel_name") or active_channel.INFO["name"]
     if sample:
         records, data = channel_report.sample_data()
     else:
@@ -496,8 +505,8 @@ def cmd_ideas() -> None:
     """Trending video ideas for the board's Ideas tab (data/ideas.json)."""
     from engine import trend_ideas
 
-    data = trend_ideas.fetch_and_build(ROOT)
-    out = ROOT / "data" / "ideas.json"
+    data = trend_ideas.fetch_and_build(active_channel.ROOT)
+    out = DATA_DIR / "ideas.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     print(trend_ideas.to_markdown(data))
@@ -556,7 +565,7 @@ def review_videos(state: dict, settings: dict, details: dict) -> None:
     channel_path = DATA_DIR / "channel.json"
     channel = json.loads(channel_path.read_text(encoding="utf-8")) if channel_path.exists() else None
     analytics = None
-    name = settings.get("channel_name", "Tech Yatra")
+    name = settings.get("channel_name") or active_channel.INFO["name"]
     for record in state["videos"]:
         for stage in video_review.due(record, now):
             if stage == "day1":
@@ -598,7 +607,7 @@ def cmd_create(
     """queue_id: upload this queued video now (the owner picked it on the board, so it skips the wait).
     go_public_at: when it goes public, as YYYY-MM-DDTHH:MM in IST; a time already past means right away."""
     niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
-    channel = settings.get("channel_name", "Tech Yatra")
+    channel = settings.get("channel_name") or active_channel.INFO["name"]
     mode = settings.get("publish_mode", "window")
     if not dry_run:
         cmd_sweep(state, settings)
@@ -1010,7 +1019,7 @@ def cmd_make(
     """Makes videos only: no upload, no posting, no change to data/state.json.
     Output goes to output/made/<time>_<title>/ (video.mp4, poster.png, spec.json)."""
     niche = topic_generator.load_niche_config(settings["niche"], CONFIG_DIR / "niches.json")
-    channel = settings.get("channel_name", "Tech Yatra")
+    channel = settings.get("channel_name") or active_channel.INFO["name"]
     language = cheatsheet_writer.normalize_language(language or settings.get("language"))
     made: list[Path] = []
     recent = [v["topic"] for v in state["videos"][-20:]]
@@ -1104,7 +1113,7 @@ def cmd_make(
         print(f"[make] {video}")
         made.append(video)
         if queue:
-            spec = precheck(spec, out_dir, settings.get("channel_name", "Tech Yatra"))
+            spec = precheck(spec, out_dir, settings.get("channel_name") or active_channel.INFO["name"])
             item = video_queue.add(
                 out_dir, spec=spec, topic=spec.get("topic") or title, subject=spec.get("subject"),
                 post_date=dates[i], made_at=iso(now_utc()), voice=heard,
@@ -1206,7 +1215,7 @@ def remake(settings: dict, *, topic: str, fmt: str, subject: str | None,
     def write(length_note: str | None) -> dict:
         made = cheatsheet_writer.write_cheatsheet(
             format=fmt if fmt in cheatsheet_writer.FORMATS else "story", topic=topic, angle=topic,
-            niche_config=niche, subject=subject, channel_name=settings.get("channel_name", "Tech Yatra"),
+            niche_config=niche, subject=subject, channel_name=settings.get("channel_name") or active_channel.INFO["name"],
             language=language or settings.get("language"), owner_notes=owner_notes(settings),
             redo_note=f"{note}\n- {length_note}" if length_note else note,
         )
@@ -1223,7 +1232,7 @@ def remake(settings: dict, *, topic: str, fmt: str, subject: str | None,
     spec, video = right_length(write, draw)
     finished_check(voice_gate(spec, out_dir / "spec.json", video, cs_voice, report), video)
     set_voice_status(None)
-    return precheck(spec, out_dir, settings.get("channel_name", "Tech Yatra"))
+    return precheck(spec, out_dir, settings.get("channel_name") or active_channel.INFO["name"])
 
 
 def cmd_comment(state: dict, settings: dict, issue: int, body: str) -> str:
@@ -1420,6 +1429,9 @@ def run(args: argparse.Namespace) -> None:
         settings["language"] = args.language
     state = load_state()
     command = args.command or "create"
+    writes = command in ("create", "make", "ideas", "report") or (command == "board" and args.cmd == "redo")
+    if writes and not active_channel.INFO.get("can_make"):
+        raise SystemExit(f"Videos cannot be made for {active_channel.INFO['name']} yet: its video engine is not built.")
     if command == "create":
         record = cmd_create(
             state, settings, dry_run=args.dry_run, manual_topic=args.topic,

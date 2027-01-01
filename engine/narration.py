@@ -27,7 +27,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from engine import usage, voice_generator
+from engine import channel, usage, voice_generator
 
 # Free Microsoft Edge voices. Override in settings.json -> "cheatsheet_voice".
 DEFAULT_VOICES = {
@@ -50,7 +50,8 @@ CTA_LINES = {
 
 
 def cta_line(spec: dict) -> str:
-    return spec.get("cta_voice") or CTA_LINES.get(str(spec.get("language") or "hinglish").lower(), CTA_LINES["hinglish"])
+    lines = channel.INFO.get("cta_lines") or CTA_LINES  # channels/index.json; the default channel's are above
+    return spec.get("cta_voice") or lines.get(str(spec.get("language") or "hinglish").lower(), lines["hinglish"])
 TAIL = 0.8          # after the last word
 
 # Why the last plan() returned None, so the voice check can say what went wrong.

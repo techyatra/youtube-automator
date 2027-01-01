@@ -8,6 +8,12 @@ name: Make videos (no upload)
 on:
   workflow_dispatch:
     inputs:
+      channel:
+        description: 'YouTube channel'
+        type: choice
+        required: false
+        default: tech-yatra
+        options: [tech-yatra, cricket]
       topic:
         description: 'Topic (leave empty to let Gemini pick one)'
         required: false
@@ -50,9 +56,14 @@ on:
         required: false
         default: ''
 
+env:
+  CHANNEL: ${{ inputs.channel || 'tech-yatra' }}
+  CHANNEL_DATA: ${{ inputs.channel && inputs.channel != 'tech-yatra' && format('channels/{0}/data', inputs.channel) || 'data' }}
+
 jobs:
   make:
     runs-on: ubuntu-latest
+    environment: ${{ inputs.channel || 'tech-yatra' }}
     env:
       # Print each log line as it happens, so the log's timestamps show where a run spends its time.
       PYTHONUNBUFFERED: '1'
@@ -141,7 +152,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/usage 2>/dev/null || true
-          git add data/voice_status.json 2>/dev/null || true
+          git add "$CHANNEL_DATA/voice_status.json" 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -q -m "chore: AI usage for run ${GITHUB_RUN_ID} [skip ci]"
           bash scripts/push_data.sh || echo "Usage numbers were not saved this time"
