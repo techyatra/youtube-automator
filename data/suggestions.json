@@ -376,11 +376,12 @@
       "at": "2026-12-30T15:46:15Z",
       "source": "After \"Azure for .NET developers? Architecture samajhna hai toh dekho\" (day1)",
       "link": null,
-      "status": "open",
+      "status": "approved",
       "advice": "Broaden the title and hook to target general cloud beginners rather than limiting the topic exclusively to .NET developers.",
       "kind": "note",
       "title": "Broaden hooks for cloud beginners",
-      "text": "Start with general cloud concepts that appeal to all developers, avoiding exclusive focus on .NET."
+      "text": "Start with general cloud concepts that appeal to all developers, avoiding exclusive focus on .NET.",
+      "decided_at": "2027-01-01T17:22:59Z"
     },
     {
       "id": "3f41e23943",
