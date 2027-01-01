@@ -42,7 +42,7 @@
         "likes": 15,
         "comments": 0
       },
-      "stats_at": "2026-12-31T20:32:16Z",
+      "stats_at": "2027-01-01T14:28:34Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -137,7 +137,7 @@
         "likes": 10,
         "comments": 1
       },
-      "stats_at": "2026-12-31T20:32:16Z",
+      "stats_at": "2027-01-01T14:28:34Z",
       "review": {
         "day1": {
           "at": "2026-12-24T08:33:57Z",
@@ -215,11 +215,11 @@
       "created_at": "2026-12-25T07:05:26Z",
       "issue": null,
       "stats": {
-        "views": 200,
+        "views": 207,
         "likes": 12,
         "comments": 1
       },
-      "stats_at": "2026-12-31T20:32:16Z",
+      "stats_at": "2027-01-01T14:28:34Z",
       "published_at": "2026-12-25T14:30:00Z",
       "crosspost": {
         "linkedin": {
@@ -343,11 +343,11 @@
       "created_at": "2026-12-26T13:21:45Z",
       "issue": null,
       "stats": {
-        "views": 118,
+        "views": 122,
         "likes": 9,
         "comments": 1
       },
-      "stats_at": "2026-12-31T20:32:16Z",
+      "stats_at": "2027-01-01T14:28:34Z",
       "published_at": "2026-12-26T13:25:00Z",
       "crosspost": {
         "linkedin": {
@@ -472,11 +472,11 @@
       "crossposted_at": "2026-12-27T16:14:46Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 119,
+        "views": 120,
         "likes": 11,
         "comments": 0
       },
-      "stats_at": "2026-12-31T20:32:16Z",
+      "stats_at": "2027-01-01T14:28:34Z",
       "review": {
         "day1": {
           "at": "2026-12-28T23:22:43Z",
@@ -589,11 +589,11 @@
       "crossposted_at": "2026-12-28T15:03:16Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 516,
+        "views": 517,
         "likes": 17,
         "comments": 0
       },
-      "stats_at": "2026-12-31T20:32:16Z",
+      "stats_at": "2027-01-01T14:28:34Z",
       "review": {
         "day1": {
           "at": "2026-12-29T15:04:46Z",
@@ -832,11 +832,11 @@
       "crossposted_at": "2026-12-30T15:46:24Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 103,
+        "views": 119,
         "likes": 11,
-        "comments": 0
+        "comments": 1
       },
-      "stats_at": "2026-12-31T20:32:16Z",
+      "stats_at": "2027-01-01T14:28:34Z",
       "review": {
         "day1": {
           "at": "2026-12-31T20:32:19Z",
@@ -849,6 +849,76 @@
           "try_next": "Add a clear question prompt at the end asking viewers which AI coding tool they rely on to spark discussions in the comments."
         }
       }
+    },
+    {
+      "run_id": "20270101_142935",
+      "topic": "MCP Server in VS Code: Setup and Agent Workflows",
+      "pool": "queue",
+      "subject": "ai",
+      "format": "packet",
+      "look": "orange",
+      "opening": "card",
+      "comment_question": "Aap kaun sa MCP server test karoge?",
+      "title": "MCP Server in VS Code? Agent setup aise karo",
+      "video_id": "1O4Unxqhun0",
+      "publish_mode": "window",
+      "privacy_status": "public",
+      "publish_at": null,
+      "safety": {
+        "safe": true,
+        "concerns": [],
+        "reasoning": "The narration accurately describes the Model Context Protocol architecture, stdio process execution, and agent tool-calling workflow without violating any YouTube guidelines or technical standards.",
+        "checked_at": "2026-12-30T21:41:29Z",
+        "fixes": 0
+      },
+      "captions": {
+        "linkedin": "Want to connect MCP Server in VS Code for your AI agents? Learn mcp.json configuration, stdio tool execution, and local database workflows. Watch the 50-second Short: https://youtube.com/shorts/placeholder #mcp #ai #TechYatra",
+        "instagram": "VS Code mein MCP Server connect karke AI agents se custom tools execute karwayein! Seekhiye mcp.json configuration aur local database workflows. Full channel: Tech Yatra on YouTube #mcp #ai #vscode #techyatra #dev #coding #developer #hindi #shorts #codinglife",
+        "facebook": "VS Code mein MCP Server connect karke AI agents se custom tools kaise execute karwayein, yeh dekhiye is video mein. Aapne kabhi mcp.json configure kiya hai kya?"
+      },
+      "artifact": "short-53151722276",
+      "queue_id": "a40c9b95",
+      "dry_run": false,
+      "created_at": "2027-01-01T14:29:43Z",
+      "long_video": {
+        "id": "qvbUqjr747c",
+        "title": "JWT Authentication in ASP.NET Core 7 Web API Tutorial",
+        "why": "most viewed"
+      },
+      "playlist": {
+        "status": "added",
+        "playlist_id": "PLEcgoJBwdKR8",
+        "playlist": "AI Tools and Tech Careers (Shorts)",
+        "created": false,
+        "why": "shares the 'LLMs and AI Agents (Shorts)' rule's words ['ai']",
+        "item_id": "UExFY2dvSkJ3ZEtSOC4yODlGNEE0NkRGMEEzMEQy"
+      },
+      "first_comment": {
+        "status": "posted",
+        "id": "UgywejuZSiqAYdVrzJd4AaABAg",
+        "linked": null,
+        "linked_title": "",
+        "playlist_id": "PLEcgoJBwdKR8",
+        "text": "Aap kaun sa MCP server test karoge? Comment mein batao 👇\n\nIs topic ki aur videos: AI Tools and Tech Careers\nhttps://www.youtube.com/playlist?list=PLEcgoJBwdKR8",
+        "at": "2027-01-01T14:29:45Z"
+      },
+      "published_at": "2027-01-01T14:29:43Z",
+      "crosspost": {
+        "linkedin": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        },
+        "facebook": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        },
+        "instagram": {
+          "status": "skipped",
+          "reason": "turned off in settings"
+        }
+      },
+      "crossposted_at": "2027-01-01T14:29:45Z",
+      "crosspost_attempts": 1
     }
   ]
 }

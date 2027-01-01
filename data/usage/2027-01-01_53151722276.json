@@ -1,0 +1,24 @@
+{
+  "day": "2027-01-01",
+  "run": "53151722276",
+  "workflow": "Daily Short (create, upload, schedule)",
+  "models": {
+    "gemini-3.8-flash": {
+      "ok": 1,
+      "failed": 0,
+      "prompt_tokens": 214,
+      "output_tokens": 645,
+      "tokens": 859,
+      "last": {
+        "at": "2027-01-01T14:29:35Z",
+        "ok": true
+      }
+    }
+  },
+  "youtube": {
+    "units": 157,
+    "uploads": 1,
+    "searches": 0,
+    "last_at": "2027-01-01T14:29:44Z"
+  }
+}
