@@ -476,6 +476,11 @@ table.aitable { width: 100%; border-collapse: collapse; font-size: 14px; }
       <div id="socPages"></div>
     </div>
     <div class="card">
+      <h2>Latest videos on YouTube</h2>
+      <p class="hint">Counts as of the last Refresh numbers, without YouTube's 3-day delay.</p>
+      <div id="chRecent"></div>
+    </div>
+    <div class="card">
       <div class="chHead" style="margin-bottom:4px">
         <div class="grow"><h2>How the channel is doing</h2><p class="hint" id="perHint" style="margin:0">YouTube's numbers run about 3 days behind.</p></div>
         <div class="seg" id="perSeg"><button data-p="7">7 days</button><button data-p="28" class="on">28 days</button><button data-p="90">90 days</button></div>
@@ -1707,6 +1712,9 @@ function renderSocial(social) {
 function renderChannel({ channel, report, social }) {
   CH = channel;
   renderSocial(social);
+  const recent = ((channel && channel.recent) || []).filter((v) => v.privacy === "public").slice(0, 8);
+  $("#chRecent").innerHTML = recent.length ? `<table class="mini"><tr><th>Video</th><th>Views</th><th>Likes</th><th>Comments</th></tr>${recent.map((v) =>
+    `<tr><td><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a></td><td>${esc(num(+v.views))}</td><td>${esc(num(+v.likes))}</td><td>${esc(num(+v.comments))}</td></tr>`).join("")}</table>` : `<div class="empty">No public videos yet.</div>`;
   if (!channel) {
     $("#chTitle").textContent = OTHER_CHANNEL ? CHANNEL.name : "Your channel";
     $("#chMeta").textContent = "No channel numbers saved yet. Press Refresh numbers to read them from YouTube.";
