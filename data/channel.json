@@ -1,15 +1,27 @@
 {
-  "updated_at": "2027-01-01T14:28:34Z",
+  "updated_at": "2027-01-01T16:36:24Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
     "handle": "@tech_yatra",
     "thumbnail": "https://yt3.ggpht.com/CnQR1tU8D6DClzPWT_9AaZa9rk164X3XSDCZ3GijFUM7_XOy3YYX-SKnVtg9E0SejGcGS6L_QQ=s240-c-k-c0x00ffffff-no-rj",
-    "subscribers": 3970,
+    "subscribers": 3980,
     "views": 291271,
-    "videos": 241
+    "videos": 242
   },
   "recent": [
+    {
+      "id": "1O4Unxqhun0",
+      "title": "MCP Server in VS Code? Agent setup aise karo",
+      "published_at": "2027-01-01T14:30:10Z",
+      "thumbnail": "https://i.ytimg.com/vi/1O4Unxqhun0/mqdefault.jpg",
+      "privacy": "public",
+      "duration": "PT51S",
+      "views": 12,
+      "likes": 1,
+      "comments": 1,
+      "avg_pct": null
+    },
     {
       "id": "I1L5fjs4P_U",
       "title": "Tech Yatra: AI, Coding, DevOps aur Cloud, aasaan Hinglish mein",
@@ -17,7 +29,7 @@
       "thumbnail": "https://i.ytimg.com/vi/I1L5fjs4P_U/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT45S",
-      "views": 649,
+      "views": 729,
       "likes": 7,
       "comments": 0,
       "avg_pct": null
@@ -29,7 +41,7 @@
       "thumbnail": "https://i.ytimg.com/vi/4CkXGknzuww/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT52S",
-      "views": 120,
+      "views": 129,
       "likes": 11,
       "comments": 1,
       "avg_pct": null
@@ -50,7 +62,7 @@
       "id": "zBZuTpO_K_Y",
       "title": "How AI Code Assistant Works context retrieval in RAG 🤖",
       "published_at": "2026-12-29T15:04:50Z",
-      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CLzu3tkG&rs=AOn4CLAfZ-dep5xJmVizr8npB1qTKS90Rg",
+      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CLSr39kG&rs=AOn4CLD1_bBUhbPFCoHzS8KNdmE4ofxINg",
       "privacy": "private",
       "duration": "PT51S",
       "views": 2,
@@ -65,7 +77,7 @@
       "thumbnail": "https://i.ytimg.com/vi/vb0pRGQceNg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 517,
+      "views": 519,
       "likes": 17,
       "comments": 0,
       "avg_pct": 45.8
@@ -98,7 +110,7 @@
       "id": "srvtZ1_U354",
       "title": "Build Autonomous AI Agents with Google Gemini",
       "published_at": "2026-12-26T06:36:53Z",
-      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CLzu3tkG&rs=AOn4CLB14dzw59CNajmWfQF6SQnbQqKAxA",
+      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CLSr39kG&rs=AOn4CLAEWZD4G4Ud1hqh902qBXaux7R4oQ",
       "privacy": "private",
       "duration": "PT1M1S",
       "views": 1,
@@ -113,7 +125,7 @@
       "thumbnail": "https://i.ytimg.com/vi/wJM7BbxhBU4/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT30S",
-      "views": 207,
+      "views": 208,
       "likes": 12,
       "comments": 1,
       "avg_pct": 64.8
@@ -141,24 +153,12 @@
       "likes": 15,
       "comments": 0,
       "avg_pct": 117.7
-    },
-    {
-      "id": "ZLq5VMcPnys",
-      "title": "Visual Studio 2026 🔥 3 Big Updates Every .NET Developer Should Know! #Shorts",
-      "published_at": "2026-10-15T18:03:17Z",
-      "thumbnail": "https://i.ytimg.com/vi/ZLq5VMcPnys/mqdefault.jpg",
-      "privacy": "public",
-      "duration": "PT46S",
-      "views": 84,
-      "likes": 8,
-      "comments": 1,
-      "avg_pct": 58.4
     }
   ],
   "subscribers_exact": {
     "count": null,
     "analytics_net": 3832,
-    "public_rounded": 3970,
+    "public_rounded": 3980,
     "step": 10
   },
   "last_28_days": {
