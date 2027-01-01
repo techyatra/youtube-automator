@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -119,6 +120,29 @@ def render_cheatsheet_samples(only: list[str] | None = None) -> None:
         print(f"OK: rendered {out} ({out.stat().st_size} bytes)")
 
 
+def reach_previews() -> None:
+    """Long-video thumbnails from real draft videos, and the series opening line on a rendered
+    sample, as stills in output/_smoke_frames (reach review fixes, Jan 2027)."""
+    import json
+
+    from engine import long_video, series
+
+    frames = Path("output") / "_smoke_frames"
+    frames.mkdir(parents=True, exist_ok=True)
+    samples = json.loads((Path(__file__).parent / "samples" / "long_thumbs.json").read_text(encoding="utf-8"))
+    for name, script in samples.items():
+        long_video.thumbnail(script, frames / f"long_thumb_{name}.png")
+    made = sorted(p for p in Path("output").glob("_*.mp4") if "_series" not in p.name)
+    if made:
+        copy_mp4 = Path("output") / "series_preview.mp4"
+        shutil.copy(made[0], copy_mp4)
+        if series.stamp_opening(copy_mp4, {"name": "Tech Samjho", "episode": 3}):
+            for t in (1.0, 3.2, 4.5):
+                subprocess.run(["ffmpeg", "-y", "-ss", str(t), "-i", str(copy_mp4), "-frames:v", "1", "-vf", "scale=540:-1",
+                                str(frames / f"series_opening_{t:.1f}s.png")], check=True, capture_output=True)
+        copy_mp4.unlink(missing_ok=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--real-voice", action="store_true")
@@ -128,6 +152,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.cheatsheets or args.only_cheatsheets:
         render_cheatsheet_samples([n.strip() for n in args.only.split(",") if n.strip()] or None)
+        reach_previews()
         if args.only_cheatsheets:
             return
 

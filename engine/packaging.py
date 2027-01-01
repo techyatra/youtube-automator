@@ -189,7 +189,10 @@ def own_search_terms(root: Path) -> list[dict]:
 
 def apply(spec: dict[str, Any], *, search_term: str | None, topic: str = "", root: Path | None = None,
           subject_tags: list[str] | None = None, language: str = "hinglish", brand: str = BRAND) -> dict[str, Any]:
-    """Topic hashtags in the description and real search terms in the tags."""
+    """Title rules (engine/titles.py), topic hashtags in the description and real search terms in the tags."""
+    from engine import titles
+
+    spec["title"] = titles.clean(spec.get("title", ""), search_term=search_term)
     text = " ".join([spec.get("title", ""), topic or "", search_term or ""])
     interview = "interview" in text.lower()  # not every question title: most are everyday questions
     spec["description"] = set_hashtags(spec.get("description", ""), pick_hashtags(

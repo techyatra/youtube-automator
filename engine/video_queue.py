@@ -221,6 +221,9 @@ def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_da
             print(f"[queue] held: {hold}")
     if hold:
         meta["hold"] = hold
+    notes = check_notes(spec)
+    if notes:
+        meta["check"] = notes  # the board warns before this video goes public
     release = github_api.create_draft_release(tag=TAG_PREFIX + meta["id"], name=f"[Queued] {meta['title']}", body=_body(meta))
     for name in ("video.mp4", "poster.png", "spec.json"):
         if (video_dir / name).is_file():
@@ -231,6 +234,14 @@ def add(video_dir: Path, *, spec: dict, topic: str, subject: str | None, post_da
     meta["release_id"] = release["id"]
     meta["release_url"] = release.get("html_url")
     return meta
+
+
+def check_notes(spec: dict) -> dict | None:
+    """What the script check still noted on a video it passed (spec["_safety"]), kept with the
+    queued video so the board can show a warning before it goes public. None if nothing."""
+    verdict = spec.get("_safety") or {}
+    concerns = [str(c).strip() for c in verdict.get("concerns") or [] if str(c).strip()]
+    return {"safe": bool(verdict.get("safe", True)), "concerns": concerns[:6]} if concerns else None
 
 
 def voice_meta(info: dict | None) -> dict | None:
