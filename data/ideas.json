@@ -1,125 +1,115 @@
 {
-  "updated_at": "2026-12-31T12:58:03Z",
+  "updated_at": "2027-01-01T01:22:23Z",
   "ideas": [
     {
-      "title": "Bina Internet 'Where Is My Train' App Kaise Kaam Karta Hai?",
+      "title": "How UPI Works in India? Simple Explaination",
       "area": "Tech explained",
-      "why": "Explains how the viral app tracks trains offline using cell towers and GPS, based on high viewer curiosity.",
-      "best_as": "short",
-      "search_term": "how where is my train app works without internet",
-      "source": "trending",
-      "heat": 4,
-      "id": "20261231-01"
-    },
-    {
-      "title": "How UPI Works in 60 Seconds: Behind the Payment",
-      "area": "Tech explained",
-      "why": "Breaks down NPCI, PSP apps, and bank switch routing that powers everyday Indian payments.",
+      "why": "It is an evergreen topic frequently searched by Indian viewers wanting to understand their daily payment tech.",
       "best_as": "short",
       "search_term": "how upi works in india",
-      "source": "youtube search",
+      "source": "evergreen",
       "heat": 5,
-      "id": "20261231-02"
+      "id": "20270101-01"
     },
     {
-      "title": "Authenticator App Bina Internet ke OTP Kaise Deta Hai?",
+      "title": "How WhatsApp Works? System Design Simplified",
       "area": "Tech explained",
-      "why": "A simple 1-minute breakdown of TOTP math and shared secret keys that works completely offline.",
-      "best_as": "short",
-      "search_term": "how authenticator app works without internet",
-      "source": "trending",
+      "why": "Viewers are constantly interested in the backend mechanics of the apps they use daily.",
+      "best_as": "long",
+      "search_term": "how whatsapp works system design",
+      "source": "evergreen",
       "heat": 4,
-      "id": "20261231-03"
+      "id": "20270101-02"
     },
     {
-      "title": "Samundar Ke Niche Se Internet Kaise Aata Hai?",
+      "title": "Is Your Phone Tracking You? How GPS Works",
       "area": "Tech explained",
-      "why": "Visual explanation of undersea submarine cables and landing stations connecting India to the global web.",
+      "why": "GPS is a fundamental technology in mobile phones that users constantly query.",
+      "best_as": "short",
+      "search_term": "how gps works explained",
+      "source": "evergreen",
+      "heat": 4,
+      "id": "20270101-03"
+    },
+    {
+      "title": "How Does The Internet Actually Travel Undersea?",
+      "area": "Tech explained",
+      "why": "There is consistent interest in the physical infrastructure of the internet as seen in recent high-performing tech videos.",
       "best_as": "short",
       "search_term": "how internet works in hindi",
       "source": "youtube search",
-      "heat": 4,
-      "id": "20261231-04"
+      "heat": 3,
+      "id": "20270101-04"
     },
     {
-      "title": "How GPS Works in Your Car Without Internet?",
+      "title": "What is DigiLocker and How Does it Work?",
       "area": "Tech explained",
-      "why": "Answers a common myth by explaining satellite trilateration in simple non-expert Hindi.",
+      "why": "Indian government tech adoption is a high-interest evergreen topic for the target demographic.",
       "best_as": "short",
-      "search_term": "how gps works in car",
-      "source": "youtube search",
-      "heat": 4,
-      "id": "20261231-05"
-    },
-    {
-      "title": "IRCTC Tatkal: 10 AM Rush Me Server Crash Kyu Nahi Hota?",
-      "area": "Tech explained",
-      "why": "An evergreen system design topic about how Indian Railways handles millions of concurrent requests during Tatkal booking.",
-      "best_as": "short",
-      "search_term": "how irctc tatkal works backend",
+      "search_term": "what is digilocker",
       "source": "evergreen",
-      "heat": 5,
-      "id": "20261231-06"
+      "heat": 3,
+      "id": "20270101-05"
     },
     {
-      "title": "AI Engineer Roadmap 2027: What to Learn First",
+      "title": "AI Jobs in India: What to Learn in 2027?",
       "area": "AI tools and careers",
-      "why": "Addresses massive anxiety around tech hiring and provides a realistic roadmap beyond basic machine learning.",
+      "why": "Viewers are anxious about career stability due to the rapid advancement of AI models.",
       "best_as": "long",
       "search_term": "ai jobs in india",
       "source": "trending",
       "heat": 5,
-      "id": "20261231-07"
+      "id": "20270101-06"
     },
     {
-      "title": "Cursor AI Complete Setup and Productivity Tricks",
-      "area": "AI tools and careers",
-      "why": "Shows young developers how to leverage AI-first IDE shortcuts to speed up routine coding tasks.",
-      "best_as": "short",
-      "search_term": "cursor ai tutorial",
-      "source": "youtube search",
-      "heat": 4,
-      "id": "20261231-08"
-    },
-    {
-      "title": "Stop ChatGPT From Saving Your Data: Change This Setting",
+      "title": "Hide Your Private Data from ChatGPT",
       "area": "AI for everyone",
-      "why": "A quick actionable privacy guide showing working professionals how to keep office and personal queries private.",
+      "why": "Privacy is a top concern with massive search volume and recent trending videos.",
       "best_as": "short",
       "search_term": "chatgpt privacy settings",
       "source": "trending",
-      "heat": 4,
-      "id": "20261231-09"
+      "heat": 5,
+      "id": "20270101-07"
     },
     {
-      "title": "How to Predict Exam Questions Using ChatGPT PYQ Trick",
-      "area": "AI for everyone",
-      "why": "Demonstrates a prompt pattern for students to extract high-yield question patterns from previous year papers.",
-      "best_as": "short",
-      "search_term": "ai tools for students for exam",
-      "source": "trending",
-      "heat": 4,
-      "id": "20261231-10"
-    },
-    {
-      "title": "What is an AI Agent? LLM vs Autonomous Agent",
+      "title": "What are AI Agents? Simple Explanation",
       "area": "LLMs and agents",
-      "why": "Clarifies the difference between static text prediction and autonomous reasoning loops in under a minute.",
+      "why": "AI agents are the current peak of LLM development discussions.",
       "best_as": "short",
       "search_term": "ai agents tutorial",
-      "source": "youtube search",
+      "source": "trending",
       "heat": 4,
-      "id": "20261231-11"
+      "id": "20270101-08"
     },
     {
-      "title": "System Design Core Concepts: How Caching Actually Works",
+      "title": "CI/CD Pipeline Explained for Beginners",
       "area": "DevOps and core concepts",
-      "why": "Breaks down Redis and in-memory caching layers with real-world app examples for interview prep.",
+      "why": "DevOps is a high-demand evergreen technical topic for our developer audience.",
       "best_as": "long",
-      "search_term": "system design playlist",
-      "source": "trending",
+      "search_term": "ci cd pipeline using jenkins",
+      "source": "youtube search",
       "heat": 3,
-      "id": "20261231-12"
+      "id": "20270101-09"
+    },
+    {
+      "title": "Stop Saving Data! Fix ChatGPT Settings Now",
+      "area": "AI for everyone",
+      "why": "Actionable privacy tips perform very well with the target demographic.",
+      "best_as": "short",
+      "search_term": "chatgpt privacy settings",
+      "source": "trending",
+      "heat": 5,
+      "id": "20270101-10"
+    },
+    {
+      "title": "Docker Basics: Why do developers use it?",
+      "area": "DevOps and core concepts",
+      "why": "Core infrastructure knowledge remains the most requested topic for technical career growth.",
+      "best_as": "short",
+      "search_term": "docker tutorial for beginners",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270101-11"
     }
   ],
   "made": [
@@ -189,70 +179,70 @@
     {
       "title": "2027 Will Be Brutal. You Need To Be Ready!",
       "channel": "Dhruv Rathee",
-      "views_per_day": 4609548,
+      "views_per_day": 4317359,
       "area": "AI tools and careers",
       "id": "Lu9BDYBUQrk"
     },
     {
       "title": "AI Vs Human : AI Mujhe Baap Bola😆🤔#ai #aivshuman #gemini #chatgpt #tech",
       "channel": "TechAkshay 2.0",
-      "views_per_day": 720857,
+      "views_per_day": 580111,
       "area": "AI for everyone",
       "id": "sF15FrptdJM"
     },
     {
       "title": "This $100 Million AI School Rewarded Kids for Failing",
       "channel": "JustSaySteven",
-      "views_per_day": 562110,
+      "views_per_day": 513858,
       "area": "AI for everyone",
       "id": "x2mD_t-p74k"
     },
     {
       "title": "A caneta com IA que responde a PROVA 😱 #professora #escola #react #humor",
       "channel": "profkaren",
-      "views_per_day": 271543,
+      "views_per_day": 239922,
       "area": "AI for everyone",
       "id": "YU6XsZssXvA"
     },
     {
-      "title": "AI in 2027 May Lead to 300 Years Leap",
-      "channel": "New Horizons",
-      "views_per_day": 220282,
-      "area": "AI tools and careers",
-      "id": "BNeLyBbdevg"
+      "title": "ChatGPT Par Apna Private Data Save Hone Se Kaise Roke? 🤖🔒 #shorts",
+      "channel": "AMAN CAPTURES ",
+      "views_per_day": 206178,
+      "area": "AI for everyone",
+      "id": "HW61j-Zybbs"
     },
     {
       "title": "Google Antigravity Just Became a Whole New App Again (13 New Features You Need to See)",
       "channel": "Vaibhav Sisinty",
-      "views_per_day": 213995,
+      "views_per_day": 192302,
       "area": "LLMs and agents",
       "id": "t8ScbZtHnZ4"
     },
     {
       "title": "최태성도 놀라게할 고등학생들의 백지 답안지#최대성#AI",
       "channel": "짤짤튜브",
-      "views_per_day": 200907,
+      "views_per_day": 186359,
       "area": "AI for everyone",
       "id": "YaHdjbV3VtQ"
     },
     {
       "title": "AI reports from 2026 | 60 Minutes Full Episodes",
       "channel": "60 Minutes",
-      "views_per_day": 183585,
+      "views_per_day": 168632,
       "area": "AI tools and careers",
       "id": "QHnCyfTEmV4"
     },
     {
       "title": "How India&#39;s UPI Really Works: America Asks the Hard Questions ☕🇮🇳 #shorts",
       "channel": "GeoBharat",
-      "views_per_day": 178036,
+      "views_per_day": 154431,
       "area": "Tech explained",
       "id": "0yOshJnY4dA"
     },
     {
       "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
       "channel": "CodeWithHarry",
-      "views_per_day": 160342,
+      "views_per_day": 150280,
       "area": "AI tools and careers",
       "id": "qi95XCEGgrA"
     }
@@ -261,27 +251,27 @@
   "search_terms": [
     {
       "term": "linq",
-      "views": 95
+      "views": 89
     },
     {
       "term": "events in c#",
-      "views": 66
+      "views": 64
     },
     {
       "term": "linq c#",
       "views": 40
     },
     {
-      "term": "linq in asp.net c#",
-      "views": 30
-    },
-    {
       "term": "solid principles interview questions in c#",
-      "views": 29
+      "views": 28
     },
     {
       "term": "async await c#",
       "views": 23
+    },
+    {
+      "term": "linq in asp.net c#",
+      "views": 22
     },
     {
       "term": "asynchronous programming c#",
@@ -289,14 +279,10 @@
     },
     {
       "term": "solid principles interview questions",
-      "views": 18
+      "views": 19
     },
     {
       "term": "linq in c#",
-      "views": 15
-    },
-    {
-      "term": "solid principles in c#",
       "views": 15
     },
     {
@@ -304,7 +290,7 @@
       "views": 14
     },
     {
-      "term": "repository pattern",
+      "term": "solid principles in c#",
       "views": 14
     },
     {
@@ -312,8 +298,12 @@
       "views": 13
     },
     {
+      "term": ".net aspire",
+      "views": 12
+    },
+    {
       "term": "api versioning asp.net core web api",
-      "views": 13
+      "views": 12
     },
     {
       "term": "c# linq",
@@ -328,15 +318,9 @@
       "rank": 1
     },
     {
-      "term": "mcp server in vscode",
+      "term": "mcp server and ai agents",
       "seed": "mcp server",
       "area": "LLMs and agents",
-      "rank": 1
-    },
-    {
-      "term": "solid principles interview questions java",
-      "seed": "solid principles interview questions",
-      "area": "Tech explained",
       "rank": 1
     },
     {
@@ -388,7 +372,7 @@
       "rank": 2
     },
     {
-      "term": "cursor ai tutorial",
+      "term": "cursor ai free unlimited",
       "seed": "cursor ai",
       "area": "AI tools and careers",
       "rank": 2
@@ -406,7 +390,7 @@
       "rank": 2
     },
     {
-      "term": "how does ai work",
+      "term": "how does internet work",
       "seed": "how does",
       "area": "Tech explained",
       "rank": 2
@@ -439,6 +423,12 @@
       "term": "how whatsapp works system design",
       "seed": "how whatsapp works",
       "area": "Tech explained",
+      "rank": 2
+    },
+    {
+      "term": "mcp server in vscode",
+      "seed": "mcp server",
+      "area": "LLMs and agents",
       "rank": 2
     }
   ],
