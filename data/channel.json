@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T18:16:28Z",
+  "updated_at": "2027-01-01T20:52:05Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
@@ -17,7 +17,7 @@
       "thumbnail": "https://i.ytimg.com/vi/1O4Unxqhun0/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 20,
+      "views": 46,
       "likes": 1,
       "comments": 1,
       "avg_pct": null
@@ -29,7 +29,7 @@
       "thumbnail": "https://i.ytimg.com/vi/I1L5fjs4P_U/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT45S",
-      "views": 729,
+      "views": 755,
       "likes": 7,
       "comments": 0,
       "avg_pct": null
@@ -41,7 +41,7 @@
       "thumbnail": "https://i.ytimg.com/vi/4CkXGknzuww/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT52S",
-      "views": 129,
+      "views": 135,
       "likes": 11,
       "comments": 1,
       "avg_pct": null
@@ -62,7 +62,7 @@
       "id": "zBZuTpO_K_Y",
       "title": "How AI Code Assistant Works context retrieval in RAG 🤖",
       "published_at": "2026-12-29T15:04:50Z",
-      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CKTa39kG&rs=AOn4CLDd0NQSJYQqPkHWG3m4hBS7WQKmXg",
+      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CPii4NkG&rs=AOn4CLD9sBl-Y9R1g2gZYS4z4eLMsEVg6A",
       "privacy": "private",
       "duration": "PT51S",
       "views": 2,
@@ -77,7 +77,7 @@
       "thumbnail": "https://i.ytimg.com/vi/vb0pRGQceNg/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 521,
+      "views": 522,
       "likes": 17,
       "comments": 0,
       "avg_pct": 45.8
@@ -101,7 +101,7 @@
       "thumbnail": "https://i.ytimg.com/vi/GJ37CWhWAMk/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 122,
+      "views": 123,
       "likes": 9,
       "comments": 1,
       "avg_pct": 42.9
@@ -110,7 +110,7 @@
       "id": "srvtZ1_U354",
       "title": "Build Autonomous AI Agents with Google Gemini",
       "published_at": "2026-12-26T06:36:53Z",
-      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CKTa39kG&rs=AOn4CLDPbeGb4xMsORp3S6RfrfbCJZm3Zw",
+      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CPii4NkG&rs=AOn4CLC1WjnqwPPjZV5djhNDzoJOVLUvxA",
       "privacy": "private",
       "duration": "PT1M1S",
       "views": 1,
@@ -125,7 +125,7 @@
       "thumbnail": "https://i.ytimg.com/vi/wJM7BbxhBU4/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT30S",
-      "views": 212,
+      "views": 213,
       "likes": 12,
       "comments": 1,
       "avg_pct": 64.8
@@ -157,7 +157,7 @@
   ],
   "subscribers_exact": {
     "count": null,
-    "analytics_net": 3832,
+    "analytics_net": 3834,
     "public_rounded": 4000,
     "step": 10
   },
