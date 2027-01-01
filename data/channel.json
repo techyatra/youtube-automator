@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-01T16:36:24Z",
+  "updated_at": "2027-01-01T17:00:35Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
     "handle": "@tech_yatra",
     "thumbnail": "https://yt3.ggpht.com/CnQR1tU8D6DClzPWT_9AaZa9rk164X3XSDCZ3GijFUM7_XOy3YYX-SKnVtg9E0SejGcGS6L_QQ=s240-c-k-c0x00ffffff-no-rj",
-    "subscribers": 3980,
+    "subscribers": 3990,
     "views": 291271,
     "videos": 242
   },
@@ -17,7 +17,7 @@
       "thumbnail": "https://i.ytimg.com/vi/1O4Unxqhun0/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 12,
+      "views": 18,
       "likes": 1,
       "comments": 1,
       "avg_pct": null
@@ -29,7 +29,7 @@
       "thumbnail": "https://i.ytimg.com/vi/I1L5fjs4P_U/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT45S",
-      "views": 729,
+      "views": 649,
       "likes": 7,
       "comments": 0,
       "avg_pct": null
@@ -41,7 +41,7 @@
       "thumbnail": "https://i.ytimg.com/vi/4CkXGknzuww/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT52S",
-      "views": 129,
+      "views": 130,
       "likes": 11,
       "comments": 1,
       "avg_pct": null
@@ -53,7 +53,7 @@
       "thumbnail": "https://i.ytimg.com/vi/BECkYLnypTw/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT52S",
-      "views": 147,
+      "views": 148,
       "likes": 8,
       "comments": 1,
       "avg_pct": 34.3
@@ -62,7 +62,7 @@
       "id": "zBZuTpO_K_Y",
       "title": "How AI Code Assistant Works context retrieval in RAG 🤖",
       "published_at": "2026-12-29T15:04:50Z",
-      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CLSr39kG&rs=AOn4CLD1_bBUhbPFCoHzS8KNdmE4ofxINg",
+      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CJC339kG&rs=AOn4CLDJF0du_SzRksJZXGjNZhA3t-TVTw",
       "privacy": "private",
       "duration": "PT51S",
       "views": 2,
@@ -110,7 +110,7 @@
       "id": "srvtZ1_U354",
       "title": "Build Autonomous AI Agents with Google Gemini",
       "published_at": "2026-12-26T06:36:53Z",
-      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CLSr39kG&rs=AOn4CLAEWZD4G4Ud1hqh902qBXaux7R4oQ",
+      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CJC339kG&rs=AOn4CLCepAwzG8-yXqUupUYeGzm3TRE8nA",
       "privacy": "private",
       "duration": "PT1M1S",
       "views": 1,
@@ -158,7 +158,7 @@
   "subscribers_exact": {
     "count": null,
     "analytics_net": 3832,
-    "public_rounded": 3980,
+    "public_rounded": 3990,
     "step": 10
   },
   "last_28_days": {

@@ -42,7 +42,7 @@
         "likes": 15,
         "comments": 0
       },
-      "stats_at": "2027-01-01T14:28:34Z",
+      "stats_at": "2027-01-01T17:00:28Z",
       "review": {
         "day1": {
           "at": "2026-12-22T19:55:04Z",
@@ -137,7 +137,7 @@
         "likes": 10,
         "comments": 1
       },
-      "stats_at": "2027-01-01T14:28:34Z",
+      "stats_at": "2027-01-01T17:00:28Z",
       "review": {
         "day1": {
           "at": "2026-12-24T08:33:57Z",
@@ -215,11 +215,11 @@
       "created_at": "2026-12-25T07:05:26Z",
       "issue": null,
       "stats": {
-        "views": 207,
+        "views": 208,
         "likes": 12,
         "comments": 1
       },
-      "stats_at": "2027-01-01T14:28:34Z",
+      "stats_at": "2027-01-01T17:00:28Z",
       "published_at": "2026-12-25T14:30:00Z",
       "crosspost": {
         "linkedin": {
@@ -347,7 +347,7 @@
         "likes": 9,
         "comments": 1
       },
-      "stats_at": "2027-01-01T14:28:34Z",
+      "stats_at": "2027-01-01T17:00:28Z",
       "published_at": "2026-12-26T13:25:00Z",
       "crosspost": {
         "linkedin": {
@@ -476,7 +476,7 @@
         "likes": 11,
         "comments": 0
       },
-      "stats_at": "2027-01-01T14:28:34Z",
+      "stats_at": "2027-01-01T17:00:28Z",
       "review": {
         "day1": {
           "at": "2026-12-28T23:22:43Z",
@@ -589,11 +589,11 @@
       "crossposted_at": "2026-12-28T15:03:16Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 517,
+        "views": 519,
         "likes": 17,
         "comments": 0
       },
-      "stats_at": "2027-01-01T14:28:34Z",
+      "stats_at": "2027-01-01T17:00:28Z",
       "review": {
         "day1": {
           "at": "2026-12-29T15:04:46Z",
@@ -717,6 +717,22 @@
           "verdict": "lower",
           "why": "With only 2 views compared to the channel baseline of 71, the numbers are too few to reliably assess retention or audience behavior. The Short has barely been surfaced on the Shorts feed yet, which could be due to the delayed algorithmic pickup typical of narrow-niche topics like .NET-specific cloud architecture. The late evening release at 08:21 PM IST may have also contributed to a slow initial distribution.",
           "try_next": "Broaden the title and hook to target general cloud beginners rather than limiting the topic exclusively to .NET developers."
+        },
+        "day3": {
+          "at": "2027-01-01T17:00:38Z",
+          "views": 0,
+          "avg_pct": 0.0,
+          "avg_seconds": 0,
+          "subs": 0,
+          "likes": 0,
+          "shares": 0,
+          "sources": [],
+          "baseline_views": 62.5,
+          "channel_shorts_avg_pct": 57.1,
+          "verdict": "lower",
+          "note": "YouTube Analytics runs 2-3 days behind, so these may still grow.",
+          "why": "At day 3, the Short has logged 0 views and 0% average percentage watched, which is significantly lower than the channel's baseline of 62.5 views. With zero traffic sources recorded, the performance data is currently too sparse to evaluate the content's actual retention or appeal. This severe lack of reach suggests either delayed reporting in YouTube Analytics or that the title failed to generate initial impressions in the feed.",
+          "try_next": "Test a broader, more action-oriented hook in the title that appeals to all cloud beginners rather than narrowing the audience exclusively to .NET developers."
         }
       }
     },
@@ -832,11 +848,11 @@
       "crossposted_at": "2026-12-30T15:46:24Z",
       "crosspost_attempts": 1,
       "stats": {
-        "views": 119,
+        "views": 130,
         "likes": 11,
         "comments": 1
       },
-      "stats_at": "2027-01-01T14:28:34Z",
+      "stats_at": "2027-01-01T17:00:28Z",
       "review": {
         "day1": {
           "at": "2026-12-31T20:32:19Z",
@@ -918,7 +934,13 @@
         }
       },
       "crossposted_at": "2027-01-01T14:29:45Z",
-      "crosspost_attempts": 1
+      "crosspost_attempts": 1,
+      "stats": {
+        "views": 18,
+        "likes": 1,
+        "comments": 1
+      },
+      "stats_at": "2027-01-01T17:00:28Z"
     }
   ]
 }
