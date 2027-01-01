@@ -1099,7 +1099,7 @@ const API = "https://api.github.com";
 // files in data/ and config/; every other channel keeps them under channels/<id>/.
 const CHANNELS = [
   { id: "tech-yatra", name: "Tech Yatra", canMake: true },
-  { id: "cricket", name: "Cricket channel", canMake: false },
+  { id: "cricket", name: "Cricket In Motion", canMake: false },
 ];
 const CHANNEL = CHANNELS.find((c) => c.id === (new URLSearchParams(location.search).get("channel") || localStorage.getItem("cr_channel"))) || CHANNELS[0];
 const OTHER_CHANNEL = CHANNEL !== CHANNELS[0];
