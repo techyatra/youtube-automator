@@ -34,7 +34,7 @@ ALLOWED: dict[str, Any] = {
     "publish_hours_ist": lambda v: isinstance(v, list) and 0 < len(v) <= 4 and all(isinstance(h, int) and 6 <= h <= 23 for h in v),
     "video_length_seconds_target": lambda v: isinstance(v, int) and 20 <= v <= 180,
     "formats": lambda v: isinstance(v, dict) and set(v) <= {"story", "grid", "spotlight", "explainer"} and all(isinstance(x, int) and 0 <= x <= 5 for x in v.values()),
-    "subjects": lambda v: isinstance(v, dict) and set(v) <= {"programming", "ai", "devops", "cloud", "explained", "ai_tools", "ai_everyday"} and all(isinstance(x, int) and 0 <= x <= 5 for x in v.values()),
+    "subjects": lambda v: isinstance(v, dict) and set(v) <= {"programming", "ai", "devops", "cloud", "explained", "ai_tools", "ai_everyday", "ai_future", "coding", "architecture"} and all(isinstance(x, int) and 0 <= x <= 5 for x in v.values()),
 }
 
 PROMPT = """You turn advice about a YouTube channel's videos into actions a program can apply.
@@ -47,7 +47,7 @@ Settings you may change (key: meaning):
 - publish_hours_ist: list of hours (6 to 23, IST) when videos go public, rotated
 - video_length_seconds_target: target seconds for a Short (20 to 180)
 - formats: weights 0 to 5 for story, grid, spotlight, explainer
-- subjects: weights 0 to 5 for explained (tech explained simply), ai_tools (AI tools and tech careers), ai_everyday (AI for everyone), ai (LLMs, agents, workflows), devops (DevOps, CI/CD, core concepts); programming and cloud are kept at 0
+- subjects: weights 0 to 5 for explained (tech explained simply), ai_tools (AI tools and tech careers), ai_everyday (AI for everyone), ai (LLMs, agents, workflows), devops (DevOps, CI/CD, core concepts), cloud (cloud, AWS and Azure), ai_future (what AI can and cannot do, its future and impact on other sectors), coding (coding concepts, no single language), architecture (workflows and system design); programming is kept at 0
 
 For each piece of advice below, answer with one action:
 - kind "setting" with "key" and the full new "value" when the advice maps cleanly to one setting

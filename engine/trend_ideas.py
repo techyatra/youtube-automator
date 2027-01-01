@@ -32,7 +32,14 @@ AREAS = {
     "AI for everyone": ["chatgpt tips and tricks", "gemini ai tricks", "ai tools for students"],
     "LLMs and agents": ["ai agents explained", "mcp server", "how llm works"],
     "DevOps and core concepts": ["devops explained", "ci cd pipeline explained", "system design basics"],
+    "Cloud, AWS and Azure": ["aws vs azure", "cloud computing explained", "serverless explained"],
+    "AI's future and impact": ["future of ai", "ai impact on jobs", "agi explained"],
+    "Coding concepts": ["coding concepts explained", "api explained", "design patterns explained"],
+    "Workflow and architecture": ["system design explained", "microservices vs monolith", "how whatsapp works system design"],
 }
+# Areas whose ideas may be evergreen concepts with no trending signal behind them.
+EVERGREEN_AREAS = {"Tech explained", "LLMs and agents", "Cloud, AWS and Azure", "AI's future and impact",
+                   "Coding concepts", "Workflow and architecture", "DevOps and core concepts", "AI for everyone"}
 AREA_NAMES = list(AREAS)
 # C#/.NET and other single-language topics are paused (owner's choice, 29 Dec 2026).
 PAUSED = re.compile(r"(^|\W)(c#|\.net|dotnet|asp\.net|linq|entity framework|ef core|blazor)(\W|$)")
@@ -115,26 +122,51 @@ def github_rising(limit: int = 20) -> list[dict]:
 
 PROMPT = """You plan videos for the YouTube channel "Tech Yatra" (Hinglish, for Indian viewers aged 18 to 34:
 students, young working people and developers, watching on phones). The owner has moved the
-channel away from C#, .NET and any single programming language. It now covers five areas:
-- Tech explained: how the technology of daily life works, with Indian examples. Groups:
-  money and payments (UPI, cards, ATMs, online fraud), everyday apps (WhatsApp, Instagram feed,
-  Google Maps traffic, YouTube recommendations, Swiggy, Uber prices), the internet (websites,
-  undersea cables, 5G, Wi-Fi), phones and devices (fast charging, Face ID, GPS, slow phones),
-  India tech (Aadhaar, FASTag, IRCTC Tatkal, DigiLocker), AI inside (how ChatGPT writes, AI
-  images, voice assistants in Hindi, deepfakes), behind the scenes (Netflix streaming, Swiggy
-  delivery, OTPs). The owner likes this area most.
-- AI tools and careers: AI tools for people in tech (Claude Code, Cursor, Copilot, no-code
-  agents), what to learn and which jobs change in the AI era.
-- AI for everyone: ChatGPT, Gemini and Claude tricks for office work, study and daily life.
-- LLMs and agents: how LLMs, agents, workflows, skills and plugins work.
-- DevOps and core concepts: CI/CD, Docker, Kubernetes, servers, cloud, DNS, caching.
+channel away from C# and .NET. Coding concepts in general are welcome, explained without tying
+them to one language. The owner wants these six groups, two ideas each:
+- Coding concepts: how code really runs, APIs, async and threads, OOP, recursion, data
+  structures and Big-O, design patterns, SOLID, clean code, testing, debugging, Git.
+- Workflow and architecture: how big apps are built, system design, monolith vs microservices,
+  how a request travels, caching, queues and events, databases at scale, real app architectures
+  (WhatsApp, Netflix, UPI, Swiggy), how an order, payment or login flows through a system.
+- AI: how LLMs, agents, MCP, skills and plugins work, and AI tools for people in tech. Use the
+  area "LLMs and agents" for how AI works and "AI tools and careers" for tools and careers.
+- AI's future and impact: what AI can and can't do and why, where AI is going (AGI), and how
+  it changes healthcare, farming, banking, education, law and jobs, and why.
+- Cloud, AWS and Azure: what the cloud is, IaaS/PaaS/SaaS, AWS vs Azure vs Google Cloud,
+  serverless, how apps survive huge traffic, cloud bills, GPUs and data centres for AI.
+- DevOps and core concepts: CI/CD, Docker, Kubernetes, servers, DNS, monitoring.
 
-Give 12 ideas: at least 5 "Tech explained", at least 1 from each other area. No idea about
-C#, .NET, LINQ, ASP.NET, Java or any one programming language's syntax. At least 8 of the 12
-must work as a 45 to 60 second Short: one clear question a non-expert understands in under a
-minute. Skip rumours, names you can't confirm from the signals, and news that will be old in
-a week. A "Tech explained" idea may be evergreen (how UPI works) with no signal behind it:
-then set "source" to "evergreen" and "evidence" to "evergreen". Every other idea needs a signal.
+Concept bank the owner wants covered (use these, and find more like them; every idea should
+explain why, not only what):
+- Coding: compiler vs interpreter, stack vs heap, what happens on an API call, REST vs GraphQL,
+  async vs threads, OOP in plain words, recursion, Big-O, design patterns, SOLID, clean code,
+  unit tests, debugging habits, Git branches and pull requests.
+- Architecture: a request's journey (DNS, load balancer, server, database), monolith vs
+  microservices, caching, message queues, SQL vs NoSQL, replicas and sharding, API gateways and
+  rate limits, system design of WhatsApp, Netflix, UPI and Swiggy.
+- How AI works: what an LLM is, tokens and context window, why AI hallucinates, training vs
+  inference, embeddings and vector databases, RAG, prompting vs fine-tuning, open vs closed
+  models, small vs big and reasoning models, what benchmarks mean.
+- Agents: what an AI agent is, MCP in simple words, MCP server vs an API, skills vs plugins vs
+  tools, function calling, agent workflows, prompt injection.
+- AI tools: ChatGPT vs Claude vs Gemini, Cursor vs Claude Code vs Copilot, free AI on your own
+  laptop, free vs paid AI plans.
+- Cloud: renting someone else's computer, IaaS/PaaS/SaaS, AWS vs Azure vs Google Cloud,
+  serverless, a cricket final's traffic, why cloud bills surprise people, why AI needs data centres.
+- AI's limits and future: can AI think, why it fails at counting letters and maths, why it
+  can't know today's news, spotting deepfakes, AI myths, AGI, AI in each sector, which jobs
+  change first, AI's energy and water use, rules for AI.
+
+Give 12 ideas: exactly 2 "Coding concepts", 2 "Workflow and architecture", 2 AI ("LLMs and
+agents" or "AI tools and careers"), 2 "AI's future and impact", 2 "Cloud, AWS and Azure" and
+2 "DevOps and core concepts". No idea about C#, .NET, LINQ or ASP.NET, and no topic that only
+makes sense in one language (Java syntax, Python decorators). At least 8 of the 12 must work as a
+45 to 60 second Short: one clear question a beginner understands in under a minute. Skip rumours,
+names you can't confirm, and news that will be old in a week. Any idea except AI tools and
+careers may be an evergreen concept (what MCP is, how caching works) with no signal behind it:
+then set "source" to "evergreen" and "evidence" to "evergreen". Prefer a topic with a signal
+when one fits.
 
 This week's signals:
 
@@ -157,14 +189,15 @@ Most searched in these areas: YouTube's own search suggestions, best first (sear
 Topics the channel already covered (do not repeat):
 {covered}
 
-Today is {today}. Never name a product or tool that does not appear in the signals above.
+Today is {today}. Never name a product or tool that appears neither in the signals above nor in
+the concept bank.
 For each idea give the evidence from the signals in plain words (for example "3 videos on
 this got over 50K views a day this week"), or say it is an evergreen question people ask.
 
 Respond with ONLY JSON, no markdown:
 {{"ideas": [{{
   "title": "video title, under 70 characters: the search words first, then a short Hinglish hook; no emoji, no filler like guide",
-  "area": "one of: Tech explained, AI tools and careers, AI for everyone, LLMs and agents, DevOps and core concepts",
+  "area": "one of: Coding concepts, Workflow and architecture, LLMs and agents, AI tools and careers, AI's future and impact, Cloud, AWS and Azure, DevOps and core concepts",
   "why": "one sentence: why it may get views, with the evidence",
   "best_as": "short or long",
   "search_term": "what a viewer would type into YouTube",
@@ -286,7 +319,7 @@ def doubtful(idea: dict, text: str, today: date | None = None) -> str | None:
     if PAUSED.search(f" {words} "):
         return "C#/.NET topics are paused (owner's choice, 29 Dec 2026)"
     if str(idea.get("source", "")).lower() == "evergreen":
-        return None if idea.get("area") == "Tech explained" else "only Tech explained ideas may be evergreen"
+        return None if idea.get("area") in EVERGREEN_AREAS else f"{idea.get('area')} ideas need a signal, not evergreen"
     ev = [w for w in _words(idea.get("evidence", "")) if not w.isdigit() and w not in {"yes", "no", "k"}]
     if not ev:
         return "no evidence from the signals"
