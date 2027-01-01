@@ -73,9 +73,9 @@
   "review_window_hours": 1,
   "publish_hours_ist": [18],
   "crosspost": {
-    "linkedin": false,
+    "linkedin": true,
     "facebook": false,
-    "instagram": false
+    "instagram": true
   },
   "analytics_lookback_videos": 30,
   "shorts_as_interview_questions": false,

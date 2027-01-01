@@ -1,7 +1,9 @@
 {
   "channels": [
-    {"id": "tech-yatra", "name": "Tech Yatra", "badge": "TY", "color": "#1d4ed8", "youtube_channel_id": "UCOfIbZhaSSQhNWsoITf8cUQ", "can_make": true},
+    {"id": "tech-yatra", "name": "Tech Yatra", "badge": "TY", "color": "#1d4ed8", "youtube_channel_id": "UCOfIbZhaSSQhNWsoITf8cUQ", "can_make": true,
+     "buffer_pages": ["The Tech Yatra"]},
     {"id": "cricket", "name": "Cricket In Motion", "badge": "CM", "color": "#15803d", "youtube_channel_id": "UCY_6bfZk7Dpg4dTX1ftSaMg", "can_make": false,
+     "buffer_pages": ["Cricket In Motion", "thecricketinmotion"],
      "cta_lines": {"hinglish": "वीडियो अच्छी लगी? तो like, share और subscribe करो!", "english": "Liked this video? Like, share and subscribe!"}}
   ]
 }

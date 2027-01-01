@@ -48,7 +48,7 @@ for _i, _arg in enumerate(sys.argv):
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from engine import channel as active_channel
-from engine import cheatsheet_writer, content_safety_check, feedback, github_api, looks, script_writer, social  # noqa: E402
+from engine import buffer, cheatsheet_writer, content_safety_check, feedback, github_api, looks, script_writer, social  # noqa: E402
 from engine import channel_insights, channel_report, channel_snapshot, video_queue, video_review  # noqa: E402
 from engine.cheatsheet_renderer import probe_seconds, render_cheatsheet  # noqa: E402
 from engine import narration, thumbnail_generator, topic_generator, voice_check, voice_generator  # noqa: E402
@@ -514,6 +514,12 @@ def cmd_ideas() -> None:
 
 def cmd_channel() -> None:
     """Saves data/channel.json (channel numbers and recent uploads) for the board."""
+    if buffer.configured():  # a check that posts nothing: which pages would this channel post to?
+        try:
+            found = buffer.pages()
+            print("[buffer] pages for this channel: " + (", ".join(f"{s} ({p['name']})" for s, p in found.items()) or "none"))
+        except Exception as exc:  # noqa: BLE001 - never stops the numbers
+            print(f"[buffer] {str(exc)[:200]}")
     if not yt.has_credentials():
         print("[channel] YouTube secrets not set; skipping")
         return

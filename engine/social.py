@@ -9,6 +9,9 @@ Video files are uploaded directly to Meta (no public hosting needed):
 - Instagram Reel: resumable upload via rupload.facebook.com
 LinkedIn gets a link post pointing at the YouTube Short, which keeps all
 views counting on YouTube.
+
+With BUFFER_API_KEY set, LinkedIn and Instagram go through Buffer instead
+(engine/buffer.py), for every page of this channel that is connected there.
 """
 
 from __future__ import annotations
@@ -22,7 +25,7 @@ from typing import Any
 
 import requests
 
-from engine import gemini_client
+from engine import buffer, gemini_client
 
 GRAPH_VERSION = os.environ.get("META_GRAPH_VERSION", "v21.0")
 GRAPH_BASE = f"https://graph.facebook.com/{GRAPH_VERSION}"
@@ -65,7 +68,7 @@ link to the Short is added after your text.
   learn, then "Watch the 50-second Short:" (the link is added after your text).
   2-4 hashtags at the end. No emoji spam (at most 2).
 - instagram: 2-4 short lines in Hinglish (Roman script), hook first, then
-  "Full channel: Tech Yatra on YouTube", then 8-12 relevant hashtags.
+  "Full channel: {channel} on YouTube", then 8-12 relevant hashtags.
 - facebook: 2-3 short lines in Hinglish (Roman script), hook first, then a
   question that invites comments.
 
@@ -292,9 +295,27 @@ def crosspost(
     results: dict[str, dict[str, Any]] = {}
     captions = no_made_up_links(captions)  # saved captions from before the check get it too
 
+    pages: dict[str, dict] = {}
+    lookup_error: Exception | None = None
+    if buffer.configured() and not dry_run and any(enabled.get(n, True) for n in buffer.SERVICES):
+        try:
+            pages = buffer.pages()
+        except Exception as exc:  # noqa: BLE001 - reported per platform, so the next sweep retries
+            lookup_error = exc
+
     def attempt(name: str, configured: bool, needs_file: bool, fn) -> None:
         if not enabled.get(name, True):
             results[name] = {"status": "skipped", "reason": "turned off in settings"}
+            return
+        if name in pages:
+            text = captions.get(name, "")
+            if name == "linkedin":
+                text = f"{text.rstrip()}\n{youtube_url}".strip()
+            configured, needs_file = True, True
+            fn = lambda: buffer.post_video(page=pages[name], video_path=video_path, text=text[:2200])  # noqa: E731
+        elif lookup_error and name in buffer.SERVICES:
+            # Never fall back to the direct API here: Buffer may be the only way meant for this page.
+            results[name] = {"status": "failed", "error": str(lookup_error)[:800]}
             return
         if not configured:
             results[name] = {"status": "skipped", "reason": "secrets not set"}
