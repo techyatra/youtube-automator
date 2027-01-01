@@ -1420,9 +1420,9 @@ async function queueAction(act, m) {
     const v = await ask("Feedback on this video", "Saved for every video from now on.", `<textarea id="dlgIn" placeholder="What did you like or not like?"></textarea>`);
     if (!v) return; try { await addFeedback(v, m.title); toast("Saved. Every new video follows it."); } catch (e) { toast(e.message, true); } return;
   } else if (act === "upload") {
-    const ist = new Date(Date.now() + 5.5 * 36e5 + 5 * 6e4).toISOString().slice(0, 16);
+    const ist = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 16);
     const html = `<label>Goes public on YouTube at (India time)</label><input type="datetime-local" id="dlgIn" value="${ist}">
-      <p class="meta" style="margin-top:8px">It uploads as private first and goes public at this time. A time that has already passed makes it public as soon as it's up.</p>`;
+      <p class="meta" style="margin-top:8px">It uploads as private first and goes public at this time. Leave the time as it is to publish as soon as it is up, and to post it to your connected social pages at the same time. Pick a later time and those pages get it on the next evening run after it is public.</p>`;
     if (voiceProblem(m)) return toast(`Not uploaded: ${voiceProblem(m)}. Remake it first.`);
     const held = m.hold ? ` It is held: ${m.hold}. Watch it first.` : "";
     const v = await ask(`Upload "${m.title}" now?`, "This posts it publicly on your YouTube channel at the time you pick." + held + factLine(m), html, false, "Upload");
