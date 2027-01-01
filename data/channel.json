@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-31T20:32:16Z",
+  "updated_at": "2027-01-01T05:44:34Z",
   "channel": {
     "id": "UCOfIbZhaSSQhNWsoITf8cUQ",
     "title": "Tech Yatra(Nishant Gupta)",
     "handle": "@tech_yatra",
     "thumbnail": "https://yt3.ggpht.com/CnQR1tU8D6DClzPWT_9AaZa9rk164X3XSDCZ3GijFUM7_XOy3YYX-SKnVtg9E0SejGcGS6L_QQ=s240-c-k-c0x00ffffff-no-rj",
-    "subscribers": 3850,
-    "views": 290576,
+    "subscribers": 3920,
+    "views": 290858,
     "videos": 241
   },
   "recent": [
@@ -17,7 +17,7 @@
       "thumbnail": "https://i.ytimg.com/vi/I1L5fjs4P_U/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT45S",
-      "views": 168,
+      "views": 421,
       "likes": 6,
       "comments": 0,
       "avg_pct": null
@@ -29,9 +29,9 @@
       "thumbnail": "https://i.ytimg.com/vi/4CkXGknzuww/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT52S",
-      "views": 103,
+      "views": 107,
       "likes": 11,
-      "comments": 0,
+      "comments": 1,
       "avg_pct": null
     },
     {
@@ -44,13 +44,13 @@
       "views": 145,
       "likes": 8,
       "comments": 1,
-      "avg_pct": null
+      "avg_pct": 34.3
     },
     {
       "id": "zBZuTpO_K_Y",
       "title": "How AI Code Assistant Works context retrieval in RAG 🤖",
       "published_at": "2026-12-29T15:04:50Z",
-      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CMj22tkG&rs=AOn4CLAjrOh1s87BxZtr-so7HLqQP5Gabw",
+      "thumbnail": "https://i9.ytimg.com/vi/zBZuTpO_K_Y/mqdefault.jpg?sqp=CLD43NkG&rs=AOn4CLC6Ixke6PnifiOEqJWCT-he_ro9MQ",
       "privacy": "private",
       "duration": "PT51S",
       "views": 2,
@@ -68,7 +68,7 @@
       "views": 516,
       "likes": 17,
       "comments": 0,
-      "avg_pct": 50.1
+      "avg_pct": 45.8
     },
     {
       "id": "7EeIvu5tus0",
@@ -77,10 +77,10 @@
       "thumbnail": "https://i.ytimg.com/vi/7EeIvu5tus0/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 119,
+      "views": 120,
       "likes": 11,
       "comments": 0,
-      "avg_pct": 57.2
+      "avg_pct": 54.9
     },
     {
       "id": "GJ37CWhWAMk",
@@ -89,16 +89,16 @@
       "thumbnail": "https://i.ytimg.com/vi/GJ37CWhWAMk/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT51S",
-      "views": 118,
+      "views": 120,
       "likes": 9,
       "comments": 1,
-      "avg_pct": 41.7
+      "avg_pct": 42.9
     },
     {
       "id": "srvtZ1_U354",
       "title": "Build Autonomous AI Agents with Google Gemini",
       "published_at": "2026-12-26T06:36:53Z",
-      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CMj22tkG&rs=AOn4CLBpebWi_GPlemIdqXnM6dGDrdJsgA",
+      "thumbnail": "https://i9.ytimg.com/vi/srvtZ1_U354/mqdefault.jpg?sqp=CLD43NkG&rs=AOn4CLB8FgN1JPIlYRYH1oPUKge8wuw9Gg",
       "privacy": "private",
       "duration": "PT1M1S",
       "views": 1,
@@ -113,10 +113,10 @@
       "thumbnail": "https://i.ytimg.com/vi/wJM7BbxhBU4/mqdefault.jpg",
       "privacy": "public",
       "duration": "PT30S",
-      "views": 200,
+      "views": 203,
       "likes": 12,
       "comments": 1,
-      "avg_pct": 65.6
+      "avg_pct": 64.8
     },
     {
       "id": "VabJQAIhKHE",
@@ -158,87 +158,87 @@
   "subscribers_exact": {
     "count": null,
     "analytics_net": 3832,
-    "public_rounded": 3850,
+    "public_rounded": 3920,
     "step": 10
   },
   "last_28_days": {
-    "start": "2026-12-01",
-    "end": "2026-12-28",
-    "views": 3840,
-    "watch_hours": 71.4,
-    "subscribers": 16
+    "start": "2026-12-02",
+    "end": "2026-12-29",
+    "views": 4095,
+    "watch_hours": 72.2,
+    "subscribers": 20
   },
   "analytics_note": null,
   "periods": {
     "7": {
-      "start": "2026-12-22",
-      "end": "2026-12-28",
-      "views": 1612,
-      "watch_hours": 20.8,
-      "subs_gained": 14,
+      "start": "2026-12-23",
+      "end": "2026-12-29",
+      "views": 1829,
+      "watch_hours": 20.9,
+      "subs_gained": 13,
       "subs_lost": 3,
-      "avg_view_seconds": 106,
-      "avg_pct": 16.2,
-      "likes": 84,
-      "shares": 4,
+      "avg_view_seconds": 99,
+      "avg_pct": 17.3,
+      "likes": 67,
+      "shares": 5,
       "comments": 3
     },
     "28": {
-      "start": "2026-12-01",
-      "end": "2026-12-28",
-      "views": 3840,
-      "watch_hours": 71.4,
-      "subs_gained": 30,
+      "start": "2026-12-02",
+      "end": "2026-12-29",
+      "views": 4095,
+      "watch_hours": 72.2,
+      "subs_gained": 34,
       "subs_lost": 14,
-      "avg_view_seconds": 148,
-      "avg_pct": 16.1,
-      "likes": 95,
-      "shares": 12,
+      "avg_view_seconds": 143,
+      "avg_pct": 16.5,
+      "likes": 102,
+      "shares": 13,
       "comments": 3
     },
     "90": {
-      "start": "2026-09-30",
-      "end": "2026-12-28",
-      "views": 12924,
-      "watch_hours": 304.4,
-      "subs_gained": 66,
+      "start": "2026-10-01",
+      "end": "2026-12-29",
+      "views": 13109,
+      "watch_hours": 303.1,
+      "subs_gained": 70,
       "subs_lost": 27,
-      "avg_view_seconds": 177,
+      "avg_view_seconds": 175,
       "avg_pct": 16.5,
-      "likes": 141,
-      "shares": 67,
+      "likes": 148,
+      "shares": 68,
       "comments": 6
     }
   },
   "by_type_28": [
     {
       "type": "Shorts",
-      "views": 1175,
-      "subs": 11,
-      "avg_pct": 62.1
+      "views": 1452,
+      "subs": 13,
+      "avg_pct": 57.1
     },
     {
       "type": "Long videos",
-      "views": 2691,
-      "subs": 6,
-      "avg_pct": 15.5
+      "views": 2643,
+      "subs": 8,
+      "avg_pct": 15.8
     }
   ],
   "traffic_28": [
     {
       "source": "YouTube search",
-      "share": 58
+      "share": 57
     },
     {
       "source": "Shorts feed",
-      "share": 9
-    },
-    {
-      "source": "Subscriptions",
-      "share": 8
+      "share": 11
     },
     {
       "source": "Your channel page",
+      "share": 8
+    },
+    {
+      "source": "Subscriptions",
       "share": 8
     },
     {
@@ -247,7 +247,7 @@
     },
     {
       "source": "Playlists",
-      "share": 4
+      "share": 3
     }
   ],
   "search_28": [
@@ -272,10 +272,6 @@
       "views": 6
     },
     {
-      "term": "visual studio 2026",
-      "views": 6
-    },
-    {
       "term": "event in c#",
       "views": 5
     },
@@ -290,12 +286,16 @@
     {
       "term": "solid principles interview questions in c#",
       "views": 5
+    },
+    {
+      "term": "visual studio 2026",
+      "views": 5
     }
   ],
   "countries_28": [
     {
       "country": "IN",
-      "views": 2187
+      "views": 2390
     },
     {
       "country": "PK",
@@ -305,23 +305,18 @@
   "audience_90": [
     {
       "group": "25-34 male",
-      "share": 84.3
+      "share": 86.0
     },
     {
       "group": "18-24 male",
-      "share": 11.0
+      "share": 9.8
     },
     {
       "group": "25-34 female",
-      "share": 4.7
+      "share": 4.2
     }
   ],
   "subs_daily_90": [
-    {
-      "day": "2026-09-30",
-      "net": 0,
-      "views": 217
-    },
     {
       "day": "2026-10-01",
       "net": 1,
@@ -766,6 +761,11 @@
       "day": "2026-12-28",
       "net": 2,
       "views": 497
+    },
+    {
+      "day": "2026-12-29",
+      "net": 4,
+      "views": 402
     }
   ]
 }
