@@ -1,0 +1,64 @@
+{
+  "format": "story",
+  "layout": "cricket_kohli",
+  "brand": "Cricket Ka Science",
+  "title": "Virat Kohli: Kya 100 Centuries Poori Hongi?",
+  "hook": "88 century ho chuki. Kya Virat Kohli 100 tak pahunchenge?",
+  "hook_voice": "अठासी century हो चुकीं। क्या Virat Kohli सौ तक पहुँचेंगे?",
+  "steps": [
+    {
+      "scene": "record",
+      "tag": "88 CENTURIES",
+      "say": "57 ODI mein, 30 Test mein, aur ek T20 mein. Sachin ke 100 se ab sirf 12 door.",
+      "voice": "सत्तावन ODI में, तीस Test में, और एक T20 में। Sachin के सौ से अब सिर्फ़ बारह दूर।"
+    },
+    {
+      "scene": "grounds",
+      "tag": "FAVOURITE GROUNDS",
+      "say": "Unke favourite ground? Adelaide aur Vizag mein paanch-paanch century. Eden, Pune aur Nagpur mein chaar-chaar.",
+      "voice": "उनके favourite ground? Adelaide और Vizag में पाँच-पाँच century. Eden, Pune और Nagpur में चार-चार।"
+    },
+    {
+      "scene": "series",
+      "tag": "ZIMBABWE SERIES",
+      "say": "Aur ab Zimbabwe series! Eden Gardens mein 4, Hyderabad mein sirf ek, aur Wankhede mein 3, jahan pachaasvi ODI century aayi thi.",
+      "voice": "और अब Zimbabwe series! Eden Gardens में चार, Hyderabad में सिर्फ़ एक, और Wankhede में तीन, जहाँ पचासवीं ODI century आई थी।"
+    },
+    {
+      "scene": "backlift",
+      "tag": "1 · BOTTOM HAND",
+      "say": "Technique dekho. Pehla raaz, bottom hand. Neeche wala haath ball ko gap ki taraf mod deta hai.",
+      "voice": "Technique देखो। पहला राज़, bottom hand. नीचे वाला हाथ ball को gap की तरफ़ मोड़ देता है।"
+    },
+    {
+      "scene": "head",
+      "tag": "2 · SAR STILL",
+      "say": "Doosra, sar still aur ball ke upar. Isliye drive zameen pe rehti hai.",
+      "voice": "दूसरा, सर still और ball के ऊपर। इसलिए drive ज़मीन पे रहती है।"
+    },
+    {
+      "scene": "hips",
+      "tag": "3 · WRIST",
+      "say": "Teesra, wrist. Contact ke saath kalai ghoomti hai, aur off stump ki ball leg side!",
+      "voice": "तीसरा, wrist. Contact के साथ कलाई घूमती है, और off stump की ball leg side!"
+    },
+    {
+      "scene": "stat",
+      "tag": "AB MATH",
+      "say": "Ab math. World Cup samet 2027 mein unke paas lagbhag 30 ODI ho sakte hain.",
+      "voice": "अब math. World Cup समेत दो हज़ार सत्ताईस में उनके पास लगभग तीस ODI हो सकते हैं।"
+    },
+    {
+      "scene": "verdict",
+      "tag": "100 TAK?",
+      "say": "Chahiye 12 century. Unka haal ka best saal, 2023, 8 ka tha. Toh 2027 mein bahut mushkil, 2028 tak khelna padega.",
+      "voice": "चाहिए बारह century. उनका हाल का best साल, दो हज़ार तेईस, आठ का था। तो दो हज़ार सत्ताईस में बहुत मुश्किल, दो हज़ार अट्ठाईस तक खेलना पड़ेगा।"
+    },
+    {
+      "scene": "outro",
+      "tag": "AAPKI RAAI",
+      "say": "Aapko kya lagta hai, 100 banengi ya nahi? Comment karo!",
+      "voice": "आपको क्या लगता है, सौ बनेंगी या नहीं? Comment करो!"
+    }
+  ]
+}

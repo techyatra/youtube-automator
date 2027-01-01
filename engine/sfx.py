@@ -86,6 +86,12 @@ def cues(spec: dict) -> list[tuple[str, float, float]]:
         elif scene == "record":
             out += [("pop", start + f, 0.5) for f in (0.1, 0.35, 0.6)]
             out += [("pop", start + length * 0.3, 0.4), ("pop", start + length * 0.55, 0.4)]
+        elif scene == "grounds":
+            out += [("pop", start + length * (0.08 + 0.16 * k), 0.5) for k in range(5)]
+        elif scene == "series":
+            out += [("pop", start + length * f, 0.5) for f in (0.18, 0.42, 0.64, 0.8)]
+        elif scene == "verdict":
+            out += [("pop", start + length * 0.3, 0.5), ("boom", start + length * 0.58, 0.8), ("pop", start + length * 0.8, 0.5)]
         elif scene == "reaction":
             out += [("rise", start + 0.5, 0.35), ("whoosh", start + 0.5 + length * 0.5, 0.6)]
         elif scene == "launch":

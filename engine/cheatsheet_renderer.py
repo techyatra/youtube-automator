@@ -215,7 +215,7 @@ def render_cheatsheet(
 
     track = music.pick_music(seconds, work_dir, seed=seed)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
-    effects = sfx.clips(spec, work_dir / "sfx") if layout == "cricket" else []
+    effects = sfx.clips(spec, work_dir / "sfx") if layout.startswith("cricket") else []
     if voice_plan or effects:
         audio = narration.mix(clips=(voice_plan or {}).get("clips", []) + effects, music=track, seconds=seconds,
                               out_audio=work_dir / "mix.m4a")
