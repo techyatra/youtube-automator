@@ -1,0 +1,453 @@
+{
+  "updated_at": "2027-01-01T06:27:39Z",
+  "ideas": [
+    {
+      "title": "UPI Instant Payment Kaise Kaam Karta Hai? 📲",
+      "area": "Tech explained",
+      "why": "Indian viewers frequently search how UPI processes inter-bank payments in real-time under a minute.",
+      "best_as": "short",
+      "search_term": "how upi works in india",
+      "source": "youtube search",
+      "heat": 5,
+      "id": "20270101-01"
+    },
+    {
+      "title": "Phone Me GPS Location Kaise Kaam Karta Hai? 🛰️",
+      "area": "Tech explained",
+      "why": "Young phone users are curious about the satellite trilateration behind Google Maps blue dot.",
+      "best_as": "short",
+      "search_term": "how gps works in car",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270101-02"
+    },
+    {
+      "title": "WhatsApp Message Instant Kaise Pahunchta Hai? 💬",
+      "area": "Tech explained",
+      "why": "High search interest around the core networking and socket architecture powering everyday chat apps.",
+      "best_as": "short",
+      "search_term": "how whatsapp works system design",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270101-03"
+    },
+    {
+      "title": "Samundar Ke Niche Se Internet Kaise Chalta Hai? 🌊",
+      "area": "Tech explained",
+      "why": "Curiosity about global connectivity via undersea optical fiber cables drives strong Hindi tech searches.",
+      "best_as": "short",
+      "search_term": "how internet works in hindi",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270101-04"
+    },
+    {
+      "title": "AI Galat Jawab (Hallucination) Kyun Deta Hai? 🤖",
+      "area": "LLMs and agents",
+      "why": "Explaining probabilistic next-token prediction clarifies why LLMs confidently invent false information.",
+      "best_as": "short",
+      "search_term": "how llm works hindi",
+      "source": "youtube search",
+      "heat": 5,
+      "id": "20270101-05"
+    },
+    {
+      "title": "AI Agents: Tools, Skills Aur Plugins Me Kya Antar Hai?",
+      "area": "LLMs and agents",
+      "why": "Developers and students are building autonomous systems and need clarity on agent execution boundaries.",
+      "best_as": "long",
+      "search_term": "ai agents tutorial",
+      "source": "evergreen",
+      "heat": 4,
+      "id": "20270101-06"
+    },
+    {
+      "title": "Cursor vs Claude Code: 2027 Me Kaunsa Tool Sikhein? 💻",
+      "area": "AI tools and careers",
+      "why": "Developers are comparing modern AI-assisted code editors to decide which workflows enhance productivity.",
+      "best_as": "long",
+      "search_term": "cursor ai free unlimited",
+      "source": "youtube search",
+      "heat": 5,
+      "id": "20270101-07"
+    },
+    {
+      "title": "ChatGPT Par Apna Private Data Save Hone Se Kaise Roke?",
+      "area": "AI for everyone",
+      "why": "Privacy-conscious students and office workers want practical steps to disable training on sensitive chat logs.",
+      "best_as": "short",
+      "search_term": "chatgpt privacy settings hindi",
+      "source": "trending",
+      "heat": 5,
+      "id": "20270101-08"
+    },
+    {
+      "title": "Docker Container Kya Hota Hai? Simple Words Me Samjho 📦",
+      "area": "DevOps and core concepts",
+      "why": "Containers are foundational for all software deployment and beginners consistently seek straightforward analogies.",
+      "best_as": "short",
+      "search_term": "docker tutorial for beginners",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270101-09"
+    },
+    {
+      "title": "Serverless Kya Hota Hai? Bina Server Ke Code Kaise Chalta Hai",
+      "area": "Cloud, AWS and Azure",
+      "why": "Beginners in cloud computing find the 'serverless' concept counter-intuitive and look for quick mental models.",
+      "best_as": "short",
+      "search_term": "serverless computing explained",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270101-10"
+    },
+    {
+      "title": "Kya AI Sach Me Soch Sakta Hai? Human Brain vs AI 🧠",
+      "area": "AI's future and impact",
+      "why": "Debates around machine consciousness and statistical pattern matching generate widespread general interest.",
+      "best_as": "short",
+      "search_term": "can ai think like humans",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270101-11"
+    },
+    {
+      "title": "AI Se India Me Kaunsi Jobs Khatre Me Hain? 2027 Reality",
+      "area": "AI's future and impact",
+      "why": "Massive viral engagement around career stability in India's tech sector creates immediate demand for analysis.",
+      "best_as": "long",
+      "search_term": "ai impact on jobs india",
+      "source": "trending",
+      "heat": 5,
+      "id": "20270101-12"
+    }
+  ],
+  "made": [
+    {
+      "id": "20261223-12",
+      "title": "Run Uncensored AI Locally with 1 Command using Ollama",
+      "at": "2026-12-23T18:40:44Z"
+    },
+    {
+      "id": "20261226-05",
+      "title": "Claude Code vs GitHub Copilot: Code Quality Showdown",
+      "at": "2026-12-26T08:19:10Z"
+    },
+    {
+      "id": "20261226-07",
+      "title": "Docker or Kubernetes for .NET Microservices?",
+      "at": "2026-12-26T08:19:29Z"
+    },
+    {
+      "id": "20261226-09",
+      "title": "Boost Claude Code with Free AI Plugins – Quick Guide",
+      "at": "2026-12-26T08:20:09Z"
+    },
+    {
+      "id": "20261227-15",
+      "title": "Linq c#",
+      "at": "2026-12-28T19:31:54Z"
+    },
+    {
+      "id": "20261229-02",
+      "title": "Solid Principles in C# 15 Explained Simply",
+      "at": "2026-12-29T11:12:55Z"
+    },
+    {
+      "id": "20261229-11",
+      "title": "Local-First Agents with Skyfall and Gemma",
+      "at": "2026-12-29T11:14:48Z"
+    },
+    {
+      "id": "20261229-01",
+      "title": "Async Await vs Task in C#: Common Bug in Web API",
+      "at": "2026-12-29T11:16:31Z",
+      "skipped": true
+    },
+    {
+      "id": "20261229-08",
+      "title": "MCP Server in VS Code: Setup and Agent Workflows",
+      "at": "2026-12-29T11:18:08Z"
+    },
+    {
+      "id": "20261229-10",
+      "title": "What is Blood Language for AI Agents?",
+      "at": "2026-12-29T11:21:39Z"
+    },
+    {
+      "id": "20261229-13",
+      "title": "Solid principles interview questions in c#",
+      "at": "2026-12-29T11:23:09Z"
+    },
+    {
+      "id": "20261231-11",
+      "title": "MCP vs API Me Kya Farak Hai? AI Interview Question",
+      "at": "2026-12-31T12:52:47Z"
+    }
+  ],
+  "top_youtube": [
+    {
+      "title": "2027 Will Be Brutal. You Need To Be Ready!",
+      "channel": "Dhruv Rathee",
+      "views_per_day": 4188662,
+      "area": "AI tools and careers",
+      "id": "Lu9BDYBUQrk"
+    },
+    {
+      "title": "ИИ-будущее пока отменяется",
+      "channel": "ПРЕМИЯ ДАРВИНА",
+      "views_per_day": 1138799,
+      "area": "AI's future and impact",
+      "id": "LonggIK2SYk"
+    },
+    {
+      "title": "AI Vs Human : AI Mujhe Baap Bola😆🤔#ai #aivshuman #gemini #chatgpt #tech",
+      "channel": "TechAkshay 2.0",
+      "views_per_day": 535570,
+      "area": "AI for everyone",
+      "id": "sF15FrptdJM"
+    },
+    {
+      "title": "This $100 Million AI School Rewarded Kids for Failing",
+      "channel": "JustSaySteven",
+      "views_per_day": 495399,
+      "area": "AI for everyone",
+      "id": "x2mD_t-p74k"
+    },
+    {
+      "title": "AI is breaking the internet. Here’s how.",
+      "channel": "CNN",
+      "views_per_day": 383314,
+      "area": "LLMs and agents",
+      "id": "X5LMlzByXRQ"
+    },
+    {
+      "title": "AI-powered Cyberattacks Being Used To Rob Banks? | How Can You Safeguard Your Money | Akash Banerjee",
+      "channel": "The Deshbhakt",
+      "views_per_day": 316436,
+      "area": "AI's future and impact",
+      "id": "SmEOLSpnWMI"
+    },
+    {
+      "title": "A caneta com IA que responde a PROVA 😱 #professora #escola #react #humor",
+      "channel": "profkaren",
+      "views_per_day": 229839,
+      "area": "AI for everyone",
+      "id": "YU6XsZssXvA"
+    },
+    {
+      "title": "10 Ribu Pake AI SEPUASNYA!! #PecahinBareng AXIS x Google Gemini",
+      "channel": "Taufik Nobo",
+      "views_per_day": 221146,
+      "area": "AI for everyone",
+      "id": "fkZ_phcIwsQ"
+    },
+    {
+      "title": "No More Phones? | Elon Musk on What AI Replaces Next",
+      "channel": "throughcut",
+      "views_per_day": 212137,
+      "area": "AI's future and impact",
+      "id": "fH5o4Av4_Fo"
+    },
+    {
+      "title": "ChatGPT Par Apna Private Data Save Hone Se Kaise Roke? 🤖🔒 #shorts",
+      "channel": "AMAN CAPTURES ",
+      "views_per_day": 209998,
+      "area": "AI for everyone",
+      "id": "HW61j-Zybbs"
+    }
+  ],
+  "sources_missing": [],
+  "search_terms": [
+    {
+      "term": "linq",
+      "views": 89
+    },
+    {
+      "term": "events in c#",
+      "views": 64
+    },
+    {
+      "term": "linq c#",
+      "views": 40
+    },
+    {
+      "term": "solid principles interview questions in c#",
+      "views": 28
+    },
+    {
+      "term": "async await c#",
+      "views": 23
+    },
+    {
+      "term": "linq in asp.net c#",
+      "views": 22
+    },
+    {
+      "term": "asynchronous programming c#",
+      "views": 19
+    },
+    {
+      "term": "solid principles interview questions",
+      "views": 19
+    },
+    {
+      "term": "linq in c#",
+      "views": 15
+    },
+    {
+      "term": "jwt token authentication web api c#",
+      "views": 14
+    },
+    {
+      "term": "solid principles in c#",
+      "views": 14
+    },
+    {
+      "term": "abstraction in c#",
+      "views": 13
+    },
+    {
+      "term": ".net aspire",
+      "views": 12
+    },
+    {
+      "term": "api versioning asp.net core web api",
+      "views": 12
+    },
+    {
+      "term": "c# linq",
+      "views": 12
+    }
+  ],
+  "popular_searches": [
+    {
+      "term": "how llms work",
+      "seed": "how llm works",
+      "area": "LLMs and agents",
+      "rank": 1
+    },
+    {
+      "term": "mcp server and ai agents",
+      "seed": "mcp server",
+      "area": "LLMs and agents",
+      "rank": 1
+    },
+    {
+      "term": "ai agents full course",
+      "seed": "ai agents",
+      "area": "LLMs and agents",
+      "rank": 2
+    },
+    {
+      "term": "ai impact on jobs india",
+      "seed": "ai impact on jobs",
+      "area": "AI's future and impact",
+      "rank": 2
+    },
+    {
+      "term": "ai jobs in india",
+      "seed": "ai jobs",
+      "area": "AI tools and careers",
+      "rank": 2
+    },
+    {
+      "term": "ai tools for developers 2026",
+      "seed": "ai tools for developers",
+      "area": "AI tools and careers",
+      "rank": 2
+    },
+    {
+      "term": "ai tools for students free",
+      "seed": "ai tools for students",
+      "area": "AI for everyone",
+      "rank": 2
+    },
+    {
+      "term": "aws vs azure data engineer",
+      "seed": "aws vs azure",
+      "area": "Cloud, AWS and Azure",
+      "rank": 2
+    },
+    {
+      "term": "can ai think like humans",
+      "seed": "can ai think",
+      "area": "AI's future and impact",
+      "rank": 2
+    },
+    {
+      "term": "chatgpt tricks for students",
+      "seed": "chatgpt tricks",
+      "area": "AI for everyone",
+      "rank": 2
+    },
+    {
+      "term": "ci cd pipeline using jenkins",
+      "seed": "ci cd pipeline",
+      "area": "DevOps and core concepts",
+      "rank": 2
+    },
+    {
+      "term": "claude code tutorial",
+      "seed": "claude code",
+      "area": "AI tools and careers",
+      "rank": 2
+    },
+    {
+      "term": "claude llm model",
+      "seed": "how claude llm works",
+      "area": "LLMs and agents",
+      "rank": 2
+    },
+    {
+      "term": "cloud computing explained in malayalam",
+      "seed": "cloud computing explained",
+      "area": "Cloud, AWS and Azure",
+      "rank": 2
+    },
+    {
+      "term": "cursor ai free unlimited",
+      "seed": "cursor ai",
+      "area": "AI tools and careers",
+      "rank": 2
+    },
+    {
+      "term": "docker tutorial for beginners",
+      "seed": "docker tutorial",
+      "area": "DevOps and core concepts",
+      "rank": 2
+    },
+    {
+      "term": "future of ai technology",
+      "seed": "future of ai",
+      "area": "AI's future and impact",
+      "rank": 2
+    },
+    {
+      "term": "gemini ai photo editing",
+      "seed": "gemini ai",
+      "area": "AI for everyone",
+      "rank": 2
+    },
+    {
+      "term": "how does internet work",
+      "seed": "how does",
+      "area": "Tech explained",
+      "rank": 2
+    },
+    {
+      "term": "how gps works in car",
+      "seed": "how gps works",
+      "area": "Tech explained",
+      "rank": 2
+    }
+  ],
+  "how_picked": [
+    "Your channel's search terms: what viewers typed into YouTube before watching your videos (last 90 days).",
+    "Most searched in your niche: YouTube's own search suggestions for the seven topic areas: Tech explained, LLMs and agents, AI tools and careers, AI for everyone, Cloud, AWS and Azure, AI's future and impact, and DevOps and core concepts.",
+    "Trending this week: YouTube videos with the most views per day, top Hacker News posts and fast-rising GitHub projects.",
+    "One AI call ranks 12 ideas from all of these, skips topics you already made or hid, and drops dated versions and names it can't confirm.",
+    "C#/.NET topics are left out, by your choice. Every idea shows its topic area.",
+    "The daily video picks its topic from the same seven areas, Tech explained most often."
+  ]
+}

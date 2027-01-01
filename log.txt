@@ -1,0 +1,14 @@
+## Video ideas (2027-01-01)
+
+- **UPI Instant Payment Kaise Kaam Karta Hai? 📲** (Tech explained, best as short, heat 5/5): Indian viewers frequently search how UPI processes inter-bank payments in real-time under a minute.
+- **Phone Me GPS Location Kaise Kaam Karta Hai? 🛰️** (Tech explained, best as short, heat 4/5): Young phone users are curious about the satellite trilateration behind Google Maps blue dot.
+- **WhatsApp Message Instant Kaise Pahunchta Hai? 💬** (Tech explained, best as short, heat 4/5): High search interest around the core networking and socket architecture powering everyday chat apps.
+- **Samundar Ke Niche Se Internet Kaise Chalta Hai? 🌊** (Tech explained, best as short, heat 4/5): Curiosity about global connectivity via undersea optical fiber cables drives strong Hindi tech searches.
+- **AI Galat Jawab (Hallucination) Kyun Deta Hai? 🤖** (LLMs and agents, best as short, heat 5/5): Explaining probabilistic next-token prediction clarifies why LLMs confidently invent false information.
+- **AI Agents: Tools, Skills Aur Plugins Me Kya Antar Hai?** (LLMs and agents, best as long, heat 4/5): Developers and students are building autonomous systems and need clarity on agent execution boundaries.
+- **Cursor vs Claude Code: 2027 Me Kaunsa Tool Sikhein? 💻** (AI tools and careers, best as long, heat 5/5): Developers are comparing modern AI-assisted code editors to decide which workflows enhance productivity.
+- **ChatGPT Par Apna Private Data Save Hone Se Kaise Roke?** (AI for everyone, best as short, heat 5/5): Privacy-conscious students and office workers want practical steps to disable training on sensitive chat logs.
+- **Docker Container Kya Hota Hai? Simple Words Me Samjho 📦** (DevOps and core concepts, best as short, heat 4/5): Containers are foundational for all software deployment and beginners consistently seek straightforward analogies.
+- **Serverless Kya Hota Hai? Bina Server Ke Code Kaise Chalta Hai** (Cloud, AWS and Azure, best as short, heat 4/5): Beginners in cloud computing find the 'serverless' concept counter-intuitive and look for quick mental models.
+- **Kya AI Sach Me Soch Sakta Hai? Human Brain vs AI 🧠** (AI's future and impact, best as short, heat 4/5): Debates around machine consciousness and statistical pattern matching generate widespread general interest.
+- **AI Se India Me Kaunsi Jobs Khatre Me Hain? 2027 Reality** (AI's future and impact, best as long, heat 5/5): Massive viral engagement around career stability in India's tech sector creates immediate demand for analysis.
