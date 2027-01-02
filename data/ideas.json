@@ -1,115 +1,125 @@
 {
-  "updated_at": "2027-01-01T01:22:23Z",
+  "updated_at": "2027-01-02T01:10:52Z",
   "ideas": [
     {
-      "title": "How UPI Works in India? Simple Explaination",
-      "area": "Tech explained",
-      "why": "It is an evergreen topic frequently searched by Indian viewers wanting to understand their daily payment tech.",
+      "title": "SOLID Principles Interview Questions: Core Concepts Clear Karo",
+      "area": "Coding concepts",
+      "why": "SOLID principles are heavily searched by candidates preparing for tech interviews.",
       "best_as": "short",
+      "search_term": "solid principles interview questions",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270102-01"
+    },
+    {
+      "title": "Stack vs Heap Memory: RAM Mein Code Kaise Store Hota Hai?",
+      "area": "Coding concepts",
+      "why": "Stack vs heap memory is a fundamental computer science concept essential for writing efficient code.",
+      "best_as": "short",
+      "search_term": "stack vs heap memory",
+      "source": "evergreen",
+      "heat": 4,
+      "id": "20270102-02"
+    },
+    {
+      "title": "How UPI Works in India: System Design Behind Every Payment",
+      "area": "Workflow and architecture",
+      "why": "UPI architecture gets high view counts as tech students want to understand real-world scale system design.",
+      "best_as": "long",
       "search_term": "how upi works in india",
-      "source": "evergreen",
+      "source": "trending",
       "heat": 5,
-      "id": "20270101-01"
+      "id": "20270102-03"
     },
     {
-      "title": "How WhatsApp Works? System Design Simplified",
-      "area": "Tech explained",
-      "why": "Viewers are constantly interested in the backend mechanics of the apps they use daily.",
-      "best_as": "long",
+      "title": "How WhatsApp Works System Design: Message Flow Samajhna Hai",
+      "area": "Workflow and architecture",
+      "why": "WhatsApp system design is a top search query for developers learning real-time app architecture.",
+      "best_as": "short",
       "search_term": "how whatsapp works system design",
-      "source": "evergreen",
-      "heat": 4,
-      "id": "20270101-02"
-    },
-    {
-      "title": "Is Your Phone Tracking You? How GPS Works",
-      "area": "Tech explained",
-      "why": "GPS is a fundamental technology in mobile phones that users constantly query.",
-      "best_as": "short",
-      "search_term": "how gps works explained",
-      "source": "evergreen",
-      "heat": 4,
-      "id": "20270101-03"
-    },
-    {
-      "title": "How Does The Internet Actually Travel Undersea?",
-      "area": "Tech explained",
-      "why": "There is consistent interest in the physical infrastructure of the internet as seen in recent high-performing tech videos.",
-      "best_as": "short",
-      "search_term": "how internet works in hindi",
       "source": "youtube search",
-      "heat": 3,
-      "id": "20270101-04"
+      "heat": 4,
+      "id": "20270102-04"
     },
     {
-      "title": "What is DigiLocker and How Does it Work?",
-      "area": "Tech explained",
-      "why": "Indian government tech adoption is a high-interest evergreen topic for the target demographic.",
-      "best_as": "short",
-      "search_term": "what is digilocker",
-      "source": "evergreen",
-      "heat": 3,
-      "id": "20270101-05"
-    },
-    {
-      "title": "AI Jobs in India: What to Learn in 2027?",
+      "title": "Cursor AI Free Unlimited: Code Editor Bina Cost Ke Kaise Chalaein?",
       "area": "AI tools and careers",
-      "why": "Viewers are anxious about career stability due to the rapid advancement of AI models.",
-      "best_as": "long",
-      "search_term": "ai jobs in india",
-      "source": "trending",
-      "heat": 5,
-      "id": "20270101-06"
-    },
-    {
-      "title": "Hide Your Private Data from ChatGPT",
-      "area": "AI for everyone",
-      "why": "Privacy is a top concern with massive search volume and recent trending videos.",
+      "why": "Developers frequently search for free AI tools like Cursor to boost their coding productivity.",
       "best_as": "short",
-      "search_term": "chatgpt privacy settings",
-      "source": "trending",
-      "heat": 5,
-      "id": "20270101-07"
-    },
-    {
-      "title": "What are AI Agents? Simple Explanation",
-      "area": "LLMs and agents",
-      "why": "AI agents are the current peak of LLM development discussions.",
-      "best_as": "short",
-      "search_term": "ai agents tutorial",
-      "source": "trending",
-      "heat": 4,
-      "id": "20270101-08"
-    },
-    {
-      "title": "CI/CD Pipeline Explained for Beginners",
-      "area": "DevOps and core concepts",
-      "why": "DevOps is a high-demand evergreen technical topic for our developer audience.",
-      "best_as": "long",
-      "search_term": "ci cd pipeline using jenkins",
+      "search_term": "cursor ai free unlimited",
       "source": "youtube search",
-      "heat": 3,
-      "id": "20270101-09"
+      "heat": 4,
+      "id": "20270102-05"
     },
     {
-      "title": "Stop Saving Data! Fix ChatGPT Settings Now",
-      "area": "AI for everyone",
-      "why": "Actionable privacy tips perform very well with the target demographic.",
+      "title": "How LLMs Work: LLM Hallucinate Kyun Karte Hain?",
+      "area": "LLMs and agents",
+      "why": "LLM internals and hallucinations are widely searched topics by developers getting into AI.",
       "best_as": "short",
-      "search_term": "chatgpt privacy settings",
+      "search_term": "how llms work",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270102-06"
+    },
+    {
+      "title": "Can AI Replace Jobs in Future: Indian Tech Workers Par Impact",
+      "area": "AI's future and impact",
+      "why": "Future impact of AI on software engineering jobs generates strong audience interest and high view rates.",
+      "best_as": "long",
+      "search_term": "can ai replace jobs in future",
       "source": "trending",
       "heat": 5,
-      "id": "20270101-10"
+      "id": "20270102-07"
     },
     {
-      "title": "Docker Basics: Why do developers use it?",
+      "title": "Can AI Think Like Humans? Reality vs Hype Samjho",
+      "area": "AI's future and impact",
+      "why": "Understanding AI reasoning limitations is a common query among tech enthusiasts and students.",
+      "best_as": "short",
+      "search_term": "can ai think like humans",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270102-08"
+    },
+    {
+      "title": "Serverless Computing Explained: Server Bina App Kaise Chalti Hai?",
+      "area": "Cloud, AWS and Azure",
+      "why": "Serverless architecture is a major cloud concept searched by backend engineers looking to eliminate infrastructure management.",
+      "best_as": "short",
+      "search_term": "serverless computing explained",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270102-09"
+    },
+    {
+      "title": "Aws vs azure data engineer: AWS vs Azure: Cloud Engineering Mein Kaun Sa Choose Karein?",
+      "area": "Cloud, AWS and Azure",
+      "why": "Engineers comparing cloud platforms actively search for AWS vs Azure differences for career growth.",
+      "best_as": "long",
+      "search_term": "aws vs azure data engineer",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270102-10"
+    },
+    {
+      "title": "Docker Tutorial for Beginners: Containers vs VMs Samjho",
       "area": "DevOps and core concepts",
-      "why": "Core infrastructure knowledge remains the most requested topic for technical career growth.",
+      "why": "Docker containerization is a key skill for beginner software developers and DevOps learners.",
       "best_as": "short",
       "search_term": "docker tutorial for beginners",
       "source": "youtube search",
       "heat": 4,
-      "id": "20270101-11"
+      "id": "20270102-11"
+    },
+    {
+      "title": "Ci cd pipeline using jenkins: CI CD Pipeline Explained: Deployment Automatic Kaise Hota Hai?",
+      "area": "DevOps and core concepts",
+      "why": "CI/CD pipeline automation is a frequently searched topic among students preparing for DevOps roles.",
+      "best_as": "short",
+      "search_term": "ci cd pipeline using jenkins",
+      "source": "youtube search",
+      "heat": 4,
+      "id": "20270102-12"
     }
   ],
   "made": [
@@ -177,74 +187,74 @@
   ],
   "top_youtube": [
     {
-      "title": "2027 Will Be Brutal. You Need To Be Ready!",
-      "channel": "Dhruv Rathee",
-      "views_per_day": 4317359,
-      "area": "AI tools and careers",
-      "id": "Lu9BDYBUQrk"
-    },
-    {
-      "title": "AI Vs Human : AI Mujhe Baap Bola😆🤔#ai #aivshuman #gemini #chatgpt #tech",
-      "channel": "TechAkshay 2.0",
-      "views_per_day": 580111,
-      "area": "AI for everyone",
-      "id": "sF15FrptdJM"
+      "title": "ИИ-будущее пока отменяется",
+      "channel": "ПРЕМИЯ ДАРВИНА",
+      "views_per_day": 986102,
+      "area": "AI's future and impact",
+      "id": "LonggIK2SYk"
     },
     {
       "title": "This $100 Million AI School Rewarded Kids for Failing",
       "channel": "JustSaySteven",
-      "views_per_day": 513858,
+      "views_per_day": 438227,
       "area": "AI for everyone",
       "id": "x2mD_t-p74k"
     },
     {
-      "title": "A caneta com IA que responde a PROVA 😱 #professora #escola #react #humor",
-      "channel": "profkaren",
-      "views_per_day": 239922,
+      "title": "AI Vs Human : AI Mujhe Baap Bola😆🤔#ai #aivshuman #gemini #chatgpt #tech",
+      "channel": "TechAkshay 2.0",
+      "views_per_day": 422269,
       "area": "AI for everyone",
-      "id": "YU6XsZssXvA"
+      "id": "sF15FrptdJM"
+    },
+    {
+      "title": "AI is breaking the internet. Here’s how.",
+      "channel": "CNN",
+      "views_per_day": 333041,
+      "area": "LLMs and agents",
+      "id": "X5LMlzByXRQ"
+    },
+    {
+      "title": "Average speed camera explained: 80 at both cameras, 120 on the challan | System Design 050",
+      "channel": "Few Shot Studio",
+      "views_per_day": 304819,
+      "area": "Workflow and architecture",
+      "id": "7pCZfbbd41U"
     },
     {
       "title": "ChatGPT Par Apna Private Data Save Hone Se Kaise Roke? 🤖🔒 #shorts",
       "channel": "AMAN CAPTURES ",
-      "views_per_day": 206178,
+      "views_per_day": 258245,
       "area": "AI for everyone",
       "id": "HW61j-Zybbs"
     },
     {
-      "title": "Google Antigravity Just Became a Whole New App Again (13 New Features You Need to See)",
-      "channel": "Vaibhav Sisinty",
-      "views_per_day": 192302,
-      "area": "LLMs and agents",
-      "id": "t8ScbZtHnZ4"
-    },
-    {
-      "title": "최태성도 놀라게할 고등학생들의 백지 답안지#최대성#AI",
-      "channel": "짤짤튜브",
-      "views_per_day": 186359,
+      "title": "A caneta com IA que responde a PROVA 😱 #professora #escola #react #humor",
+      "channel": "profkaren",
+      "views_per_day": 206380,
       "area": "AI for everyone",
-      "id": "YaHdjbV3VtQ"
+      "id": "YU6XsZssXvA"
     },
     {
-      "title": "AI reports from 2026 | 60 Minutes Full Episodes",
-      "channel": "60 Minutes",
-      "views_per_day": 168632,
+      "title": "No More Phones? | Elon Musk on What AI Replaces Next",
+      "channel": "throughcut",
+      "views_per_day": 190930,
+      "area": "AI's future and impact",
+      "id": "fH5o4Av4_Fo"
+    },
+    {
+      "title": "Can AI replaces jobs in future? #shorts #ai #robotics #tech #funny #science",
+      "channel": "DeepTechDive",
+      "views_per_day": 187407,
       "area": "AI tools and careers",
-      "id": "QHnCyfTEmV4"
+      "id": "DfKB5XaL0y4"
     },
     {
-      "title": "How India&#39;s UPI Really Works: America Asks the Hard Questions ☕🇮🇳 #shorts",
-      "channel": "GeoBharat",
-      "views_per_day": 154431,
-      "area": "Tech explained",
-      "id": "0yOshJnY4dA"
-    },
-    {
-      "title": "AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)",
-      "channel": "CodeWithHarry",
-      "views_per_day": 150280,
+      "title": "AI Is NOT the Next Industrial Revolution",
+      "channel": "Human Whisperer",
+      "views_per_day": 173618,
       "area": "AI tools and careers",
-      "id": "qi95XCEGgrA"
+      "id": "dBAqLodNVpo"
     }
   ],
   "sources_missing": [],
@@ -255,7 +265,7 @@
     },
     {
       "term": "events in c#",
-      "views": 64
+      "views": 63
     },
     {
       "term": "linq c#",
@@ -263,7 +273,7 @@
     },
     {
       "term": "solid principles interview questions in c#",
-      "views": 28
+      "views": 27
     },
     {
       "term": "async await c#",
@@ -282,19 +292,15 @@
       "views": 19
     },
     {
-      "term": "linq in c#",
-      "views": 15
-    },
-    {
       "term": "jwt token authentication web api c#",
       "views": 14
     },
     {
-      "term": "solid principles in c#",
-      "views": 14
+      "term": "abstraction in c#",
+      "views": 13
     },
     {
-      "term": "abstraction in c#",
+      "term": "linq in c#",
       "views": 13
     },
     {
@@ -308,9 +314,19 @@
     {
       "term": "c# linq",
       "views": 12
+    },
+    {
+      "term": "solid principles",
+      "views": 12
     }
   ],
   "popular_searches": [
+    {
+      "term": "data structures for gate cse",
+      "seed": "data structures",
+      "area": "Coding concepts",
+      "rank": 1
+    },
     {
       "term": "how llms work",
       "seed": "how llm works",
@@ -324,9 +340,27 @@
       "rank": 1
     },
     {
+      "term": "oop concepts explained",
+      "seed": "oop concepts",
+      "area": "Coding concepts",
+      "rank": 1
+    },
+    {
+      "term": "solid principles java interview questions",
+      "seed": "solid principles",
+      "area": "Coding concepts",
+      "rank": 1
+    },
+    {
       "term": "ai agents full course",
       "seed": "ai agents",
       "area": "LLMs and agents",
+      "rank": 2
+    },
+    {
+      "term": "ai impact on jobs india",
+      "seed": "ai impact on jobs",
+      "area": "AI's future and impact",
       "rank": 2
     },
     {
@@ -348,6 +382,24 @@
       "rank": 2
     },
     {
+      "term": "api explained in 6 minutes",
+      "seed": "api explained",
+      "area": "Coding concepts",
+      "rank": 2
+    },
+    {
+      "term": "aws vs azure data engineer",
+      "seed": "aws vs azure",
+      "area": "Cloud, AWS and Azure",
+      "rank": 2
+    },
+    {
+      "term": "can ai think like humans",
+      "seed": "can ai think",
+      "area": "AI's future and impact",
+      "rank": 2
+    },
+    {
       "term": "chatgpt tricks for students",
       "seed": "chatgpt tricks",
       "area": "AI for everyone",
@@ -366,9 +418,9 @@
       "rank": 2
     },
     {
-      "term": "claude llm model",
-      "seed": "how claude llm works",
-      "area": "LLMs and agents",
+      "term": "cloud computing explained in malayalam",
+      "seed": "cloud computing explained",
+      "area": "Cloud, AWS and Azure",
       "rank": 2
     },
     {
@@ -378,66 +430,24 @@
       "rank": 2
     },
     {
-      "term": "docker tutorial for beginners",
-      "seed": "docker tutorial",
-      "area": "DevOps and core concepts",
+      "term": "data structures playlist",
+      "seed": "data structures",
+      "area": "Coding concepts",
       "rank": 2
     },
     {
-      "term": "gemini ai video kaise banaye",
-      "seed": "gemini ai",
-      "area": "AI for everyone",
-      "rank": 2
-    },
-    {
-      "term": "how does internet work",
-      "seed": "how does",
-      "area": "Tech explained",
-      "rank": 2
-    },
-    {
-      "term": "how gps works in car",
-      "seed": "how gps works",
-      "area": "Tech explained",
-      "rank": 2
-    },
-    {
-      "term": "how internet works in hindi",
-      "seed": "how internet works",
-      "area": "Tech explained",
-      "rank": 2
-    },
-    {
-      "term": "how llm works hindi",
-      "seed": "how llm works",
-      "area": "LLMs and agents",
-      "rank": 2
-    },
-    {
-      "term": "how upi works in india",
-      "seed": "how upi works",
-      "area": "Tech explained",
-      "rank": 2
-    },
-    {
-      "term": "how whatsapp works system design",
-      "seed": "how whatsapp works",
-      "area": "Tech explained",
-      "rank": 2
-    },
-    {
-      "term": "mcp server in vscode",
-      "seed": "mcp server",
-      "area": "LLMs and agents",
+      "term": "design patterns in microservices",
+      "seed": "design patterns",
+      "area": "Coding concepts",
       "rank": 2
     }
   ],
   "how_picked": [
     "Your channel's search terms: what viewers typed into YouTube before watching your videos (last 90 days).",
-    "Most searched in your niche: YouTube's own search suggestions for the five topic areas: Tech explained, AI tools and careers, AI for everyone, LLMs and agents, and DevOps and core concepts.",
+    "Most searched in your niche: YouTube's own search suggestions for the topic areas: coding concepts, workflow and architecture, AI, AI's future and impact, cloud and DevOps.",
     "Trending this week: YouTube videos with the most views per day, top Hacker News posts and fast-rising GitHub projects.",
     "One AI call ranks 12 ideas from all of these, skips topics you already made or hid, and drops dated versions and names it can't confirm.",
     "C#/.NET topics are left out, by your choice. Every idea shows its topic area.",
-    "The daily video picks its topic from the same five areas, Tech explained most often."
+    "The daily video picks its topic from the same areas, in about equal turns."
   ]
 }
